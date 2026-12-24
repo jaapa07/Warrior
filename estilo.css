@@ -137,6 +137,7 @@ body.cinema::before, body.cinema::after { content: ""; position: fixed; left: 0;
 @media (max-height: 480px) {
   .marca { left: max(3%, var(--esq)); right: 50%; top: 50%; transform: translateY(-50%); }
   .marca h1 img { width: min(43vw, 94vh); }
+  #titulo.cod .marca h1 img { width: min(43vw, 94vh); }
   .ini { left: auto; right: max(5%, var(--dir)); top: 50%; bottom: auto; transform: translateY(-50%); width: min(340px, 43vw); }
 }
 @media (prefers-reduced-motion: reduce) { .marca h1 img { animation: none; } }
