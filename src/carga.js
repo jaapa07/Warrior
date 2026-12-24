@@ -3,10 +3,12 @@ import { deImagem, solta } from './gl.js';
 const cache = new Map();
 export const carga = { feito: 0, total: 0, ao: null };
 export const BASE = 'arte/';
+const TAM = typeof __TAM__ === 'undefined' ? {} : __TAM__;
+export const arq = n => BASE + n + (TAM[n] ? '?' + TAM[n].toString(36) : '');   // o tamanho no endereço faz o navegador buscar de novo quando a arte muda
 
 export async function bytes(nome, conta = 1) {
   let r, erro;
-  for (let i = 0; i < 3; i++) { try { r = await fetch(BASE + nome); if (r.ok) break; erro = new Error(nome + ' ' + r.status); if (r.status === 404) break; } catch (e) { erro = e; } await new Promise(ok => setTimeout(ok, 350 * (i + 1))); }
+  for (let i = 0; i < 3; i++) { try { r = await fetch(arq(nome)); if (r.ok) break; erro = new Error(nome + ' ' + r.status); if (r.status === 404) break; } catch (e) { erro = e; } await new Promise(ok => setTimeout(ok, 350 * (i + 1))); }
   if (!r?.ok) throw erro || new Error(nome);
   const b = await r.arrayBuffer(); if (conta) { carga.feito += b.byteLength; carga.ao?.(carga); } return b;
 }
