@@ -10,7 +10,7 @@ export const INTERIORES = {
       { t: 'goblin_arq', x: 990, y: 380, n: 2, nv: 5, com: 'goblin' }, { t: 'aranha', x: 990, y: 592, n: 1, nv: 5 }, { t: 'goblin', x: 1110, y: 280, n: 1, nv: 5 },
     ],
     baus: [{ id: 'gr1', x: 1165, y: 298, s: 'raro' }, { id: 'gr2', x: 700, y: 392, s: 'comum' }, { id: 'gr3', x: 312, y: 352, s: 'comum' }],
-    ervas: [['erva', 520, 680], ['erva', 1010, 645], ['minerio', 400, 280], ['minerio', 1135, 418], ['erva', 380, 535]], lascas: [],
+    ervas: [['erva', 520, 680], ['erva', 930, 628], ['minerio', 400, 280], ['minerio', 1040, 432], ['erva', 380, 535]], lascas: [],
   },
   arquivo: {
     nome: 'Arquivo Real', sub: 'Trezentos anos de papel sob Valdoro', nivel: [4, 7], musica: 'cristais', ambiente: 'salao', cor: '#d9a45c', seguro: 1, interno: 1, pai: 'cidade',
@@ -41,13 +41,13 @@ export const INTERIORES = {
   },
   subsolo: {
     nome: 'Subsolo do Coliseu', sub: 'Onde esperavam os que iam lutar', nivel: [11, 14], musica: 'ruinas', ambiente: 'sombrio', cor: '#d0a35a', interno: 1, pai: 'ruinas',
-    dia: [.97, .95, .97], escuro: .55, vazio: [.004, .004, .004], clima: { brasas: .5, cinza: .5 }, nuvem: 0,
+    dia: [.93, .91, .94], escuro: .5, vazio: [.004, .004, .004], clima: { brasas: .5, cinza: .5 }, nuvem: 0,
     volta: [470, 680],
     inimigos: [
-      { t: 'esqueleto', x: 420, y: 560, n: 3, nv: 11 }, { t: 'esq_arq', x: 440, y: 380, n: 2, nv: 11, com: 'esqueleto' }, { t: 'escudo', x: 700, y: 330, n: 2, nv: 12 }, { t: 'laminas', x: 1010, y: 640, n: 2, nv: 13 }, { t: 'esqueleto', x: 1150, y: 540, n: 3, nv: 13 },
+      { t: 'esqueleto', x: 420, y: 560, n: 3, nv: 11 }, { t: 'esq_arq', x: 404, y: 330, n: 2, nv: 11, com: 'esqueleto' }, { t: 'escudo', x: 770, y: 420, n: 2, nv: 12 }, { t: 'laminas', x: 1040, y: 240, n: 2, nv: 13 }, { t: 'esqueleto', x: 1110, y: 520, n: 3, nv: 13 },
     ],
-    baus: [{ id: 'su1', x: 480, y: 250, s: 'raro' }, { id: 'su2', x: 1240, y: 480, s: 'raro' }, { id: 'su3', x: 760, y: 690, s: 'comum' }],
-    ervas: [['osso', 380, 420], ['osso', 690, 210], ['osso', 1120, 640]], lascas: [],
+    baus: [{ id: 'su1', x: 480, y: 250, s: 'raro' }, { id: 'su2', x: 1196, y: 452, s: 'raro' }, { id: 'su3', x: 776, y: 660, s: 'comum' }],
+    ervas: [['osso', 366, 400], ['osso', 690, 210], ['osso', 1108, 572]], lascas: [],
   },
   minas: {
     nome: 'Minas Profundas', sub: 'Cavaram até achar o que não deviam', nivel: [14, 17], musica: 'vulcao', ambiente: 'forja', cor: '#ff9a4a', lava: 1, interno: 1, pai: 'vulcao',
