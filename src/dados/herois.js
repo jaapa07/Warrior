@@ -17,7 +17,7 @@ export const HEROIS = {
       { id: 'orbe_fogo', nome: 'Orbe de Fogo', icone: 'orbe_fogo', cd: 6, desc: 'Explode em chamas e deixa queimando.', nv: 3 },
       { id: 'muralha', nome: 'Muralha do Leão', icone: 'amuleto_leao', cd: 17, desc: 'O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.', nv: 6 },
     ],
-    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da aurora atravessa o campo e protege o grupo.' },
+    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da Aurora atravessa o campo e protege o grupo.' },
     talentos: [['Juba de ferro', '+8% de vida', { hpP: .08 }], ['Lâmina acesa', 'O terceiro golpe queima (+25% por nível)', { queimaForte: .25 }], ['Bastião', 'Barreiras 20% maiores', { escudoP: .2 }], ['Orbes gêmeos', 'Orbe de Fogo 25% mais forte', { h_orbe_fogo: .25 }], ['Aparo perfeito', 'Esquivar no último instante reflete dano (+60%)', { aparo: .6 }], ['Coração do leão', '+5% de ataque e defesa', { atqP: .05, defP: .05 }]],
   },
   barbara: {
