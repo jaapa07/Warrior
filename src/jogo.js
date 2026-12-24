@@ -32,8 +32,8 @@ function mede() { const q = J.S?.op?.qual || 0, m = q === 1 ? 1.25 : q === 2 ? 3
 export function redimensiona() { mede(); G.gl.viewport(0, 0, G.w, G.h); if (!J.mundo) return; J.mundo.redimensiona(); ajustaAltura(1); ui.mede?.(); if (J.heroi && J.mundo.atual) J.mundo.corta(J.heroi.x, J.heroi.y - .4); }
 // tamanho do herói na tela: cresce em telas grandes e nunca deixa sobrar borda da pintura
 function ajustaAltura(ja) {
-  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3;
-  const b = lim(Math.min(W, H) * .205, 66, 128), a = z ? Math.max(b, W / z.w * 1.002, H * (em ? .86 : 1) / z.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
+  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; J.altoPainel = em ? 52 : t && W < 720 ? 216 : 74;
+  const b = lim(Math.min(W, H) * .205, 66, 128) * (c && W > H ? lim((H - J.altoPainel - 26) / (lim(Math.min(W, H) * .205, 66, 128) * (c.a.alto + 1.35)), .78, 1) : 1), a = z ? Math.max(b, W / z.w * 1.002, H * (em ? .86 : 1) / z.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
 }
 
 export const jogo = {
@@ -146,6 +146,7 @@ export function passo(real) {
   jogo.travessia(); missoes.quadro(d); if (J.t - salvou > 25 && !J.combate && !J.trava && !J.chefe) jogo.salva();
   // câmera: um pouco à frente do herói; na luta, puxa para o meio da briga
   let ax = h.x + J.entrada.x * .55, ay = h.y - .45 + J.entrada.y * .4; if (J.foco) { ax = J.foco.x; ay = J.foco.y; } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }
+  const cf = J.chefe; if (cf && !J.foco && !cf.morto && !cf.escondido && cf.a && distE(cf, h) < 7) { const vh = M.cam.vh, topo = cf.y - (cf.a.voa || 0) - cf.a.alto - .12; ay = Math.max(Math.min(ay, topo + vh / 2 - J.altoPainel / M.alturaHeroi), h.y + .2 - vh * (J.altoPainel > 200 ? .12 : .37)); }   // a cabeça do chefe abaixo da barra de vida, sem perder o herói
   ajustaAltura(0); M.camera(d, ax, ay, J.foco ? 3.2 : 6.5); M.atual.fluxo(M.cam); if (M.viz) M.viz.fluxo?.(M.cam); J.fx.ambiente(M.atual, d); J.fx.quadro(d); ui.quadro(d);
 }
 
