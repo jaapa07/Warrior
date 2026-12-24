@@ -233,7 +233,7 @@ const LADO = [
 ];
 
 // ---- procurados: um inimigo com nome em cada terra
-const P = (id, art, nome, t, z, x, y, nv, texto, ouro) => ({ id: 'p_' + id, nome, tipo: 'procurado', de: 'mural', pre: 'm4', nv, resumo: texto, etapas: [{ t: 'matar', z, n: 1, cria: [{ t, x, y, n: 1, nv, elite: 1, nome }], txt: `Derrube ${art}${nome}` }], premio: { xp: Math.round(60 + nv * nv * 3.2), ouro, sorte: .5 } });
+const P = (id, art, nome, t, z, x, y, nv, texto, ouro) => ({ id: 'p_' + id, nome, tipo: 'procurado', de: 'mural', pre: z === 'cristais' ? 'x0' : 'm4', nv, resumo: texto, etapas: [{ t: 'matar', z, n: 1, cria: [{ t, x, y, n: 1, nv, elite: 1, nome }], txt: `Derrube ${art}${nome}` }], premio: { xp: Math.round(60 + nv * nv * 3.2), ouro, sorte: .5 } });
 const PROCURADOS = [
   P('presas', 'o ', 'Velho Três-Presas', 'javali', 'vale', 300, 566, 6, 'Já foi dado como morto quatro vezes. Ninguém contou para ele.', 90), P('rato', 'o ', 'Rato-Rei', 'rato', 'cidade', 110, 640, 7, 'Usa uma tampinha como coroa e exige respeito.', 100), P('viuva', 'a ', 'Viúva Azul', 'aranha', 'floresta', 1150, 590, 9, 'Tece um retrato de cada um que comeu. Os retratos são bons.', 150),
   P('rede', 'o ', 'Ceifa-Rede', 'caranguejo', 'costa', 1060, 240, 11, 'Todos os pescadores da vila têm uma cicatriz com a letra dele.', 190), P('decano', 'o ', 'Decano Sem-Mão', 'esqueleto', 'ruinas', 1235, 290, 13, 'Dava aula de esgrima. Continua dando.', 230), P('fumega', '', 'Dona Fumega', 'salamandra', 'vulcao', 430, 706, 16, 'Mora num forno e reclama da corrente de ar.', 290),
