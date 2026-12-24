@@ -13,18 +13,20 @@ import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, LIGACOES, ORDEM_LUGARES } from './dados/lugares.js';
 import { COISAS, sorteiaEquip, gera, LENDARIOS, BASES, valorDe } from './dados/itens.js';
-import { ent, leEntrada, preparaEntrada } from './entrada.js';
+import { ent, leEntrada, preparaEntrada, armado } from './entrada.js';
 import * as salva from './salva.js';
 import { missoes, NPCS } from './missoes.js';
 import { ui } from './ui.js';
 import { objetos } from './objetos.js';
 import { carga, tex } from './carga.js';
+import { balao, passaBaloes, calaBaloes } from './balao.js';
+import { papos } from './papos.js';
 
 J.avisos = []; J.extras = []; J.trilha = []; J.zoomBase = 1; J.combate = 0; J.combateT = -99; J.dific = 1;
 let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0;
 
 export async function prepara(canvas) {
-  inicia(canvas); mede(); J.mundo = new Mundo(); J.fx = new Fx(J.mundo); preparaAtores(); J.som = new Som(); J.ui = ui; J.jogo = jogo; J.missoes = missoes; J.mundo.posiciona(); J.objs = objetos; redimensiona();
+  inicia(canvas); mede(); J.mundo = new Mundo(); J.fx = new Fx(J.mundo); preparaAtores(); J.som = new Som(); J.ui = ui; J.jogo = jogo; J.missoes = missoes; J.balao = balao; J.mundo.posiciona(); J.objs = objetos; redimensiona();
   addEventListener('resize', () => { redimensiona(); if (ligado) pintaTudo(0); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { J.som.pausar(); if (ligado && J.modo === 'jogo') jogo.salva(); } else { ult = performance.now(); J.som.retomar(); } });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ui.caiu(); }); await objetos.prepara();
 }
@@ -39,7 +41,7 @@ function ajustaAltura(ja) {
 export const jogo = {
   // ---- começo de partida
   async comeca(S) {
-    J.S = S; J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id);
+    J.S = S; J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); missoes.antigas();
     J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z); if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); }
   },
   async montaGrupo() {
@@ -51,14 +53,14 @@ export const jogo = {
   },
   // coloca o grupo num ponto de um lugar (coordenadas da pintura)
   async poeEm(id, px, py, inicio) {
-    const M = J.mundo, z = M.zona(id); J.trava = 1; if (!z.pronta) { ui.cortina?.(true); await z.carrega(); } const velha = M.atual; M.viz = null; M.passagem = 1; M.atual = z; if (velha && velha !== z) velha.esvazia(); const q = z.perto(px, py), g = z.m(q.x, q.y); let i = 0;
+    missoes.saiu(); const M = J.mundo, z = M.zona(id); J.trava = 1; if (!z.pronta) { ui.cortina?.(true); await z.carrega(); } const velha = M.atual; M.viz = null; M.passagem = 1; M.atual = z; if (velha && velha !== z) velha.esvazia(); const q = z.perto(px, py), g = z.m(q.x, q.y); let i = 0;
     for (const h of J.grupo) { const w = i * 2.2 + .6, r = i ? .55 : 0, n = z.p(g.x + Math.cos(w) * r, g.y + Math.sin(w) * r * YV), l = z.perto(n.x, n.y), m = z.m(l.x, l.y); h.zona = z; h.poeXY(m.x, m.y); h.kx = h.ky = 0; h.a.zona = z; i++; } if (J.heroi) { const h = J.heroi; h.poeXY(g.x, g.y); }
     J.trilha.length = 0; J.S.lugar = id; ajustaAltura(1); M.corta(g.x, g.y - .4); M.medidas(); M.clima(0); this.povoa(z); z.fluxo(M.cam, 1); await z.primeiros?.(); ui.cortina?.(false); this.chegou(z, inicio); J.trava = 0;
   },
   chegou(z, inicio) {
     const S = J.S, id = z.id; if (!S.visitados.includes(id)) { S.visitados.push(id); toca('nivel', { forca: .6 }); ui.aviso('Lugar descoberto: ' + z.l.nome, '#ffd76a'); missoes.xpGrupo(30 + z.l.nivel[0] * 12, 1); } if (!inicio || S.tempo > 5) ui.nomeLugar(z); J.som.ambiente(z.l.ambiente); this.musica(); for (const s of z.sai || []) J.mundo.zona(s.para).carrega().catch(() => {}); missoes.entrou(id); objetos.povoa(z); ui.mapinha?.(z); this.salva();
   },
-  musica() { const z = J.mundo.atual; if (!z || J.modo !== 'jogo') return; J.som.musica(J.musCena || (J.chefe ? (J.chefe.d.final ? 'final' : 'chefe') : J.combate && !z.l.seguro ? (J.eliteViva ? 'elite' : 'batalha') : z.l.musica)); },
+  musica() { const z = J.mundo.atual; if (!z || J.modo !== 'jogo') return; J.som.musica(J.musCena || (J.chefe ? (J.chefe.d.final ? 'final' : 'chefe') : J.combate && !z.l.seguro ? (J.eliteViva ? 'elite' : 'batalha') : J.musEtapa || z.l.musica)); },
 
   // ---- inimigos do lugar
   povoa(z) {
@@ -89,7 +91,7 @@ export const jogo = {
     }
   },
   cruza(s, N) {
-    const M = J.mundo, z = M.atual, h = J.heroi; M.viz = z; M.atual = N; N.vindo = s.la.lado; M.passagem = 0; J.S.lugar = N.id; const L = J.grupo.slice().sort(a => a === h ? -1 : 1);
+    missoes.saiu(); const M = J.mundo, z = M.atual, h = J.heroi; M.viz = z; M.atual = N; N.vindo = s.la.lado; M.passagem = 0; J.S.lugar = N.id; const L = J.grupo.slice().sort(a => a === h ? -1 : 1);
     const p = N.p(h.x, h.y), c = { e: [1, 0], d: [-1, 0], c: [0, 1], b: [0, -1] }[s.la.lado], e = s.la; if (e.lado === 'e') p.x = Math.max(p.x, 26); if (e.lado === 'd') p.x = Math.min(p.x, LARG - 26); if (e.lado === 'c') p.y = Math.max(p.y, 26); if (e.lado === 'b') p.y = Math.min(p.y, ALT - 26); if (c[0]) p.y = lim(p.y, e.i + 4, e.f - 4); else p.x = lim(p.x, e.i + 4, e.f - 4);
     const q = N.perto(p.x, p.y, 60), g = N.m(q.x, q.y); L.forEach((v, i) => { v.zona = N; const n = N.p(g.x + (i ? -c[1] * .45 * (i % 2 ? 1 : -1) : 0), g.y + (i ? c[0] * .35 * (i % 2 ? 1 : -1) : 0)), r = N.perto(n.x, n.y, 60), m = N.m(r.x, r.y); v.poeXY(m.x, m.y); v.kx = v.ky = 0; v.a.zona = N; }); J.trilha.length = 0; travaSaida = .9; this.povoa(N); z.fica = 0; setTimeout(() => { if (J.mundo.atual !== z) z.esvazia(); }, 1600); this.chegou(N);
   },
@@ -98,7 +100,7 @@ export const jogo = {
   // ---- vida, queda e descanso
   descansa(tudo = 1) { for (const h of J.grupo) { if (h.caido) h.levanta(1); h.hp = h.st.hp; h.ef = {}; if (tudo) h.cd = [0, 0, 0]; } },
   async caiuTodos() {
-    if (J.derrota) return; J.derrota = 1; J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
+    if (J.derrota) return; J.derrota = 1; calaBaloes(); J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
     for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou na pedra das runas. Perdeu ${per} moedas.`, '#ffb07a');
   },
   pocao(id = 'pocao') {
@@ -123,7 +125,9 @@ J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera
 
 // ---- botões de ação
 Object.assign(ent.ao, {
-  atq: v => { atqBotao = v; if (v && J.modo === 'jogo' && !J.trava) { miraMouse(); J.heroi?.ataca(); } }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
+  atq: v => { atqBotao = v; if (v && J.modo === 'jogo' && !J.trava) { const g = armado(); if (g && J.heroi?.especial(g.d, g.n)) { armado(1); return; } miraMouse(); J.heroi?.ataca(); } },
+  // já estava com o ataque apertado, ou puxou o botão de ataque numa direção
+  direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, puxa: d => { if (J.modo === 'jogo' && !J.trava) J.heroi.especial(d, 2); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
   mapa: v => v && ui.abre('mapa'), mochila: v => v && ui.abre('mochila'), missoes: v => v && ui.abre('missoes'), grupo: v => v && ui.abre('grupo'), menu: v => v && ui.menu(),
 });
 const usaHab = i => { if (J.modo === 'jogo' && !J.trava) { miraMouse(); J.heroi.usa(i); } };
@@ -136,10 +140,11 @@ function quadro(ts) {
 function mediaQuadro(ms) { if (J.dprTeste || J.S?.op?.qual || ms > 200) return; soma += ms; if (++medidos < 100) return; const m = soma / medidos; medidos = soma = 0; if (m > 27 && lentos < 3) { lentos++; J.fx.qualidade = 1 - lentos * .2; redimensiona(); } }
 export function passo(real) {
   const d = rel.passo(real * (J.velTeste || 1)); J.dt = d; J.t += d; const M = J.mundo; M.t += d; M.dt = d; if (J.modo !== 'jogo') { M.camera(d, M.alvo?.x ?? M.cam.x, M.alvo?.y ?? M.cam.y, 2); return; }
-  const S = J.S, h = J.heroi; S.tempo += d; if (!J.trava) M.hora = (M.hora + d / 900) % 1; leEntrada(); if (J.trava) { J.entrada.x = J.entrada.y = 0; }
+  const S = J.S, h = J.heroi; S.tempo += d; if (J.horaFixa != null) { const q = ((J.horaFixa - M.hora + 1.5) % 1) - .5; M.hora = (M.hora + Math.sign(q) * Math.min(Math.abs(q), d * .16) + 1) % 1; } else if (!J.trava) M.hora = (M.hora + d / 900) % 1; leEntrada(); if (J.trava) { J.entrada.x = J.entrada.y = 0; }
   atualizaCampo(M.atual, h.x, h.y); if (atqBotao && !J.trava && !h.ocupado && !h.caido) { miraMouse(); h.ataca(); }
   for (const v of J.grupo) { passaEfeitos(v, d); passaCorpo(v, d); v.quadro(d); } for (const v of J.inimigos) { if (!v.morto) { passaEfeitos(v, d); passaCorpo(v, d); } const longe = Math.abs(v.x - h.x) > 15 || Math.abs(v.y - h.y) > 12; if (!longe || v.acordado) v.quadro(d); } J.inimigos = J.inimigos.filter(v => !v.fim);
-  passaProj(d); passaAreas(d); separa([...J.grupo.filter(q => !q.caido), ...J.inimigos.filter(q => !q.morto && !q.escondido && Math.abs(q.x - h.x) < 9)]); for (const n of J.npcs) n.quadro(d); objetos.quadro(d);
+  for (const v of J.aliados.slice()) { if (!v.caido) { passaEfeitos(v, d); passaCorpo(v, d); } v.quadro(d); } for (const f of J.figuras.slice()) f.quadro(d);
+  passaProj(d); passaAreas(d); separa([...J.grupo.filter(q => !q.caido), ...J.aliados.filter(q => !q.caido), ...J.inimigos.filter(q => !q.morto && !q.escondido && Math.abs(q.x - h.x) < 9)]); for (const n of J.npcs) n.quadro(d); objetos.quadro(d);
   const u = J.trilha[J.trilha.length - 1]; if (!u || dist(u, h) > .1) { J.trilha.push({ x: h.x, y: h.y }); if (J.trilha.length > 60) J.trilha.shift(); S.estat.passos += .1; }
   const antes = J.combate; J.combate = J.t - J.combateT < 1.8 && J.inimigos.some(v => v.acordado && !v.morto && v.est !== 'volta') ? 1 : 0; J.eliteViva = J.combate && J.inimigos.some(v => v.elite && v.acordado && !v.morto); if (antes !== J.combate) { J.mudou = J.t; if (!J.combate) { for (const v of J.grupo) if (v.caido && !J.derrota) rel.espera(1.2).then(() => { if (v.caido && !J.combate && !J.derrota) { v.levanta(.35); ui.grupo(); } }); } ui.combate?.(J.combate); } if (J.combate && J.t - (J.mudou || 0) > .5 || !J.combate && J.t - (J.mudou || 0) > 3) jogo.musica(); if (!J.combate && !J.trava) for (const v of vivos()) if (v.hp < v.st.hp) v.hp = Math.min(v.st.hp, v.hp + v.st.hp * d * (J.t - (J.mudou || 0) > 4 ? .035 : .008));
   if (J.t > prxVolta) { prxVolta = J.t + 1.5; jogo.repoe(); }
@@ -148,14 +153,14 @@ export function passo(real) {
   let ax = h.x + J.entrada.x * .55, ay = h.y - .45 + J.entrada.y * .4; if (J.foco) { ax = J.foco.x; ay = J.foco.y; } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }
   const cf = J.chefe; if (cf && !J.foco && !cf.morto && !cf.escondido && cf.a && distE(cf, h) < 7) { const vh = M.cam.vh, topo = cf.y - (cf.a.voa || 0) - cf.a.alto - .12; ay = Math.max(Math.min(ay, topo + vh / 2 - J.altoPainel / M.alturaHeroi), h.y + .1 - vh * (J.altoPainel < 200 ? .37 : ent.toque ? .16 : .32)); if (J.altoPainel > 200) ax = h.x + lim((cf.x - h.x) * .5, -1.5, 1.5); }   // a cabeça do chefe abaixo da barra de vida, sem perder o herói
   if (M.folga.lado && !J.foco) ax += .42;
-  ajustaAltura(0); M.camera(d, ax, ay, J.foco ? 3.2 : 6.5); M.atual.fluxo(M.cam); if (M.viz) M.viz.fluxo?.(M.cam); J.fx.ambiente(M.atual, d); J.fx.quadro(d); ui.quadro(d);
+  ajustaAltura(0); M.camera(d, ax, ay, J.foco ? 3.2 : 6.5); M.atual.fluxo(M.cam); if (M.viz) M.viz.fluxo?.(M.cam); J.fx.ambiente(M.atual, d); J.fx.quadro(d); ui.quadro(d); passaBaloes(d); papos.quadro(d);
 }
 
 const COR_VIDA = [.86, .2, .16], COR_ELITE = [1, .66, .2], COR_FUNDO = [.05, .04, .05], COR_ESC = [.55, .82, 1], COR_AMIGO = [.36, .85, .42];
 export function pintaTudo() {
-  const M = J.mundo, fx = J.fx; if (!M.atual) return; M.clima(J.dt || 0); objetos.luzes(); M.pintaLuz(); M.pinta(); fx.pintaChao(); objetos.pintaChao(); const L = [...J.inimigos, ...J.grupo, ...J.npcs].filter(v => !v.escondido).map(v => v.a).concat(J.extras, objetos.atores()); const c = M.cam, vis = L.filter(a => Math.abs(a.x - c.x) < c.vw / 2 + 2.5 && a.y > c.y - c.vh / 2 - 1 && a.y - a.alto * 1.6 - a.voa < c.y + c.vh / 2 + 1);
+  const M = J.mundo, fx = J.fx; if (!M.atual) return; M.clima(J.dt || 0); objetos.luzes(); M.pintaLuz(); M.pinta(); fx.pintaChao(); objetos.pintaChao(); const L = [...J.inimigos, ...J.grupo, ...J.aliados, ...J.npcs].filter(v => !v.escondido).map(v => v.a).concat(J.extras, objetos.atores()); const c = M.cam, vis = L.filter(a => Math.abs(a.x - c.x) < c.vw / 2 + 2.5 && a.y > c.y - c.vh / 2 - 1 && a.y - a.alto * 1.6 - a.voa < c.y + c.vh / 2 + 1);
   mistura('normal'); for (const a of vis) a.pintaSombra(M); vis.sort((a, b) => a.y + a.ordem - b.y - b.ordem); for (const a of vis) a.pinta(M); objetos.pintaAlto(); fx.pintaAlto();
   if (J.modo === 'jogo' && !J.cena) for (const v of J.inimigos) { if (v.morto || v.chefe || !(v.barraT > 0 || v.acordado && v.hp < v.st.hp) || v.escondido) continue; const p = M.tela(v.x, v.y - v.a.voa - v.a.alto - .13), w = v.elite ? 58 : 40, k = lim(v.hp / v.st.hp, 0, 1), kv = lim(v.hpV / v.st.hp, 0, 1); fx.barra(p.x - w / 2 - 1, p.y - 1, w + 2, 6, COR_FUNDO, .75); fx.barra(p.x - w / 2, p.y, w * kv, 4, [1, .85, .6], .8); if (k > 0) fx.barra(p.x - w / 2, p.y, Math.max(3, w * k), 4, v.elite ? COR_ELITE : COR_VIDA, 1); if (v.escudo > 0) fx.barra(p.x - w / 2, p.y - 3, w * lim(v.escudo / v.st.hp, 0, 1), 2, COR_ESC, 1); }
-  if (J.modo === 'jogo' && J.combate) for (const v of J.grupo) { if (v.caido || v === J.heroi) continue; const p = M.tela(v.x, v.y - v.a.alto - .1), w = 32, k = v.hp / v.st.hp; if (k > .995) continue; fx.barra(p.x - w / 2 - 1, p.y - 1, w + 2, 5, COR_FUNDO, .6); fx.barra(p.x - w / 2, p.y, Math.max(3, w * k), 3, COR_AMIGO, .95); }
+  if (J.modo === 'jogo' && J.combate) for (const v of J.grupo.concat(J.aliados)) { if (v.caido || v === J.heroi) continue; const p = M.tela(v.x, v.y - v.a.alto - .1), w = 32, k = v.hp / v.st.hp; if (k > .995) continue; fx.barra(p.x - w / 2 - 1, p.y - 1, w + 2, 5, COR_FUNDO, .6); fx.barra(p.x - w / 2, p.y, Math.max(3, w * k), 3, COR_AMIGO, .95); }
   objetos.marcas(); fx.pintaTela();
 }

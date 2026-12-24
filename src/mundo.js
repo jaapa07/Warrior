@@ -3,6 +3,7 @@ import { G, prog, poe, desenha, mistura, textura, alvo, noAlvo, RUIDO, solta, de
 import { imagem, tex } from './carga.js';
 import { lim, mis, segue } from './tempo.js';
 import { LUGARES, LIGACOES } from './dados/lugares.js';
+import { J } from './ctx.js';
 
 export const LARG = 1344, ALT = 756, GRADE = 4, GX = LARG / GRADE, GY = ALT / GRADE, TETO = 800;
 const DZ = __ZONAS__;               // medidas de cada pintura (pasta medidas/)
@@ -127,7 +128,7 @@ export class Mundo {
   clima(dt) {
     const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
     const noite = (l.noite || [.42, .48, .74]).map(v => v * 1.14 + .03), dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
-    this.sol = inter || sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
+    if (J.climaX?.chuva && !inter) a = a.map((v, i) => v * [.7, .76, .86][i]); this.sol = inter || sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
   }
   luz(x, y, r, c, f = 1) { this.luzes.push([x, y, r, c, f]); }     // luz de um golpe ou feitiço, só neste quadro
   pintaLuz() {

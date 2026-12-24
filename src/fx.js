@@ -3,6 +3,7 @@ import { G, prog, poe, desenha, mistura, RUIDO, cor, Lote, textura, deImagem } f
 import { rel, E, sorte, lim, mis } from './tempo.js';
 import { tex } from './carga.js';
 import { LARG, ALT, TETO } from './mundo.js';
+import { J } from './ctx.js';
 
 const V = `in vec2 a;uniform vec4 C;uniform vec2 P,S,O;uniform float rot,chao,Hz;out vec2 v,q;
 void main(){v=a;vec2 l=(a-.5)*S;float s=sin(rot),k=cos(rot);l=mat2(k,s,-s,k)*l;l.y*=mix(1.,.62,chao);vec2 m=P+l;q=(m-O)*Hz;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);}`;
@@ -29,6 +30,11 @@ void main(){
   else if(T==16){float bo=smoothstep(.05,0.,abs(r-.96)),A=abs(an);float d=step(A,g);float e=smoothstep(.05,0.,abs(A-g))*step(r,1.);al=d*step(r,1.)*(.13+.3*smoothstep(k+.02,k-.04,r))+(bo*d+e)*.6;f=c*al;}
   else if(T==17){float x=smoothstep(1.,.0,abs(p.x)*3.)*smoothstep(1.,.2,abs(p.y));x+=smoothstep(1.,0.,abs(p.y)*3.)*smoothstep(1.,.2,abs(p.x));x*=smoothstep(1.,.1,r);f=(c*x+vec3(1.)*smoothstep(.25,0.,r))*k;}
   else if(T==18){float a=smoothstep(1.,.88,r);vec3 b=mix(c*.55,c*1.15,smoothstep(.85,.6,r))*(.75+.4*(1.-v.y));b=mix(b,vec3(1.,.97,.8),smoothstep(.35,.0,length(p-vec2(-.35,-.4)))*.8);f=b*a;al=a;}
+  else if(T==19){float a=g>1.5?smoothstep(1.,.62,r+vn(vec2(an*2.+uvr.x,3.))*.3-.1):max(smoothstep(1.,.78,length((p-vec2(.3,0.))/vec2(.62,.72))),smoothstep(1.,.72,length((p+vec2(.62,0.))/vec2(.32,.5))));f=c*a*k;al=a*k*.92;}
+  else if(T==20){float a=smoothstep(1.,0.,abs(p.y)),n=.8+.2*vn(vec2(v.x*g*3.-t*2.,p.y*2.));f=(c*a*a*n+vec3(1.)*smoothstep(.3,0.,abs(p.y))*.8)*k;}
+  else if(T==21){float A=abs(an),d=smoothstep(g+.03,g-.06,A)*smoothstep(1.,.93,r);float b=smoothstep(.05,0.,abs(A-g))*step(r,1.);f=c*(d*(.75-.45*r)+b*.35)*k;al=d*.05*k;}
+  else if(T==22){float gr=smoothstep(0.,.1,k),x=0.,b=0.;for(int j=0;j<2;j++){float J=float(j),N=j<1?6.:11.,A=(an/6.28318+.5)*N+s*.37,i=mod(floor(A),N),h=fract(sin(i*91.7+s*13.+J*31.)*437.5),e=fract(sin(i*37.1+s*7.+J*17.)*953.1),L=(j<1?.38+.6*h:.2+.4*h*h)*gr,q2=(vn(vec2(r*6.+i*5.,s+h*9.))-.5)*.3+(vn(vec2(r*19.+i*3.,s+e*7.))-.5)*.13;float d=abs((fract(A)-.5+(e-.5)*.55)*r*6.28318/N+q2*smoothstep(.02,.4,r)),w=(j<1?.036:.02)*pow(max(0.,1.-r/max(L,.001)),.7)+.002,on=step(r,L);x=max(x,smoothstep(w,w*.45,d)*on);b=max(b,smoothstep(w*3.2,0.,d)*on);}
+    x=max(x,smoothstep(.13,.04,r+(vn(vec2(an*2.5,s))-.5)*.1)*.7*gr);al=x*.74*(1.-smoothstep(.55,1.,k));f=vec3(.09,.06,.045)*al+c*b*.6*(1.-smoothstep(0.,.35,k));}
   f*=alfa;al*=alfa;float mxx=max(f.r,max(f.g,f.b));if(mxx+al<.004)discard;
   if(chao>.5||pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}
   o=vec4(f,al);
@@ -51,7 +57,7 @@ const FN = `in vec2 u;in vec4 c;uniform sampler2D m;out vec4 o;void main(){vec4 
 const VB = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;uniform vec2 T;out vec4 c;out vec2 v;out vec2 s;void main(){v=a;s=i1.zw;c=i2;vec2 p=i1.xy+a*i1.zw;gl_Position=vec4(p.x/T.x*2.-1.,1.-p.y/T.y*2.,0.,1.);}`;
 const FB = `in vec4 c;in vec2 v,s;out vec4 o;void main(){vec2 p=abs(v-.5)*s;float r=min(s.y*.5,3.);vec2 q=p-(s*.5-r);float d=length(max(q,0.))-r;float a=smoothstep(.6,-.6,d)*c.a;o=vec4(c.rgb*(1.08-.3*v.y)*a,a);}`;
 
-export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17 };
+export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22 };
 const MAXP = 1500, U1 = [0, 0, 1, 1];
 
 export class Fx {
@@ -84,6 +90,7 @@ export class Fx {
   corte(x, y, ang, c, tam = 1, { vira = 1, dur = .2, g = 1 } = {}) { return this.efeito('corte', x, y, tam * 1.9, tam * 1.9 * vira, c, dur, { rot: ang, g }); }
   impacto(x, y, c, tam = 1, dur = .24) { this.M.luz(x, y, tam * 1.8, cor(c), .5); return this.efeito('impacto', x, y, tam * 1.5, tam * 1.5, c, dur, { s: Math.random() * 9 }, E.sai); }
   onda(x, y, c, tam = 1, dur = .5) { return this.efeito('onda', x, y, tam * 2, tam * 2, c, dur, { chao: 1 }, E.sai); }
+  racha(x, y, c, tam = 1, dur = 2.2) { return this.efeito('racha', x, y, tam * 2, tam * 2, c, dur, { chao: 1, s: Math.random() * 20 | 0 }); }
   circulo(x, y, c, tam = 1, dur = 1) { return this.efeito('runas', x, y, tam * 2, tam * 2, c, dur, { chao: 1, m: this.runas, ao: (q, k) => { q.k = Math.sin(Math.min(1, k * 1.1) * Math.PI) ** .5; q.g = k * 1.5; } }); }
   coluna(x, y, c, larg = .8, dur = .8) { this.sobe(x, y, c, 12, larg * .5); return this.efeito('coluna', x, y - .85, larg, 1.8, c, dur, { y1: y }); }
   fumo(x, y, c, { n = 6, tam = .7, dur = 1, espalha = .5, sobe = .3 } = {}) { for (let i = 0; i < n; i++) { const x0 = x + sorte(-.5, .5) * espalha, y0 = y + sorte(-.4, .3) * espalha, a = Math.random() * 6.28, z = tam * sorte(.7, 1.3); this.efeito('fumo', x0, y0, z, z, c, dur * sorte(.75, 1.25), { s: Math.random() * 40, rot: a, ao: (q, k) => { const e = z * (.45 + .75 * E.sai(k)); q.w = q.h = e; q.x = x0 + Math.cos(a) * .3 * E.sai(k); q.y = y0 - sobe * k; } }); } }
@@ -139,7 +146,7 @@ export class Fx {
     z.fogos.forEach((f, i) => { const p = z.m(f[0], f[1]), s = (f[2] || 1) ** .6; if (!na(p.x, p.y)) return; for (let k = chance('f' + i, 20 * s); k--;) this.par({ x: p.x + sorte(-.11, .11) * s, y: p.y + sorte(-.04, .04), vy: -sorte(.45, .95) * s, vx: sorte(-.08, .08), arr: .6, tam: sorte(.05, .1) * s, c: Math.random() < .5 ? [1, .55, .16] : [1, .32, .08], a: .55, dur: sorte(.3, .6) }); if (chance('b' + i, 2.4)) this.par({ x: p.x, y: p.y - .1, vx: sorte(-.25, .25), vy: -sorte(.6, 1.2), tam: .018, c: [1, .7, .3], dur: sorte(.7, 1.4), onda: .4 }); });
     (z.d.fumaca || []).forEach((f, i) => { const p = z.m(f[0], f[1]); if (na(p.x, p.y, 1.5) && chance('s' + i, 2.6)) this.par({ x: p.x, y: p.y, vx: sorte(.05, .22), vy: -sorte(.3, .5), tam: sorte(.13, .24) * (f[2] || 1), c: [.6, .6, .64], a: .22, tp: 4, ad: 0, dur: sorte(1.6, 2.8), gira: .3 }); });
     (z.d.queda || []).forEach((f, i) => { const p = z.m(sorte(f[0], f[2]), f[3]); if (na(p.x, p.y) && chance('q' + i, 14)) this.par({ x: p.x, y: p.y, vx: sorte(-.3, .3), vy: -sorte(.1, .4), g: .6, tam: sorte(.06, .16), c: [.85, .95, 1], a: .3, tp: 4, ad: .3, dur: sorte(.5, 1) }); });
-    const T = z.l.clima || {}, area = c.vw * c.vh / 40, cai = () => [c.x + sorte(-.55, .55) * c.vw, c.y + sorte(-.6, .5) * c.vh], sol = this.M.sol;
+    const T = J.climaX ? { ...z.l.clima, ...J.climaX } : z.l.clima || {}, area = c.vw * c.vh / 40, cai = () => [c.x + sorte(-.55, .55) * c.vw, c.y + sorte(-.6, .5) * c.vh], sol = this.M.sol;
     if (T.folhas) for (let k = chance('fo', T.folhas * area); k--;) { const [x, y] = cai(); this.par({ x, y, vx: -sorte(.2, .6), vy: sorte(.15, .4), tam: sorte(.035, .06), rot: Math.random() * 6, gira: sorte(-2, 2), c: escolheCor(T.corFolha || [[.45, .6, .25], [.62, .62, .25], [.7, .5, .2]]), a: .9, tp: 2, ad: 0, dur: sorte(2.5, 5), onda: .5 }); }
     if (T.neve) for (let k = chance('ne', T.neve * area); k--;) { const [x, y] = cai(); this.par({ x, y: y - .6, vx: -sorte(.1, .7), vy: sorte(.4, 1), tam: sorte(.012, .036), c: [.95, .98, 1], a: .85, tp: 3, ad: .25, dur: sorte(2.5, 4.5), onda: .4 }); }
     if (T.brasas) for (let k = chance('br', T.brasas * area); k--;) { const [x, y] = cai(); this.par({ x, y: y + .5, vx: sorte(-.2, .3), vy: -sorte(.25, .8), tam: sorte(.012, .03), c: [1, sorte(.35, .7), .15], a: .95, dur: sorte(1.8, 3.8), onda: .5 }); }

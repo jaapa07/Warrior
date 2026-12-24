@@ -1,9 +1,7 @@
 // A história: moradores, missões, conversas e o que tranca cada estrada.
 import { J } from '../ctx.js';
-import { rel } from '../tempo.js';
-
-const tem = id => S => !!S.herois[id], sem = id => S => !S.herois[id];
-const f = id => (S, M) => M.feita(id), nao = id => (S, M) => !M.feita(id);
+import { tem, sem, f, nao, embosca, lembranca, quantos } from './ajudas.js';
+import { NPCS1, CAP1, CONVERSAS1 } from './cap1.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -39,40 +37,14 @@ export const NPCS = {
   n_skaldur: { nome: 'Skaldur', papel: 'Guardião do portão', heroi: 'gelo', z: 'gelo', x: 788, y: 312, arte: 'gelo', tam: 1, cor: '#8fe3ff', vira: -1, se: sem('gelo') },
   estatua: { nome: 'Estátua do Norte', papel: 'Pedra, com opiniões', z: 'gelo', x: 566, y: 338, arte: 'vigia', invis: 1, tam: 1, cor: '#cfd6e6', fala: '…' },
 };
+Object.assign(NPCS, NPCS1);
 for (const k in NPCS) NPCS[k].id = k;
-
-// ---- ajudantes
-const embosca = (z, L, nv) => { if (J.mundo.atual.id !== z) return; const Z = J.mundo.atual; for (const [t, n, x, y] of L) for (const v of J.jogo.criaGrupo(Z, { t, x, y, n, nv }, 'emb', { desperto: 1 })) { v.a.alfa = 0; rel.anima(.45, k => v.a.alfa = k); J.fx.fumo(v.x, v.y - .4, v.cor || '#6a4a9a', { n: 3, tam: .7, dur: .7 }); v.surge = .5; rel.espera(.55).then(() => v.acorda(1)); } };
-// lembrança do acendedor: tela escurece, a voz fala, uma letra brilha
-const lembranca = (letra, L, depois) => async M => { if (!M.feita('letra_' + letra)) J.jogo.ganhaCoisa('estilhaco', 1, 1); M.sinalPoe('letra_' + letra); await M.cena(async c => { J.musCena = 'triste'; J.jogo.musica(); await J.ui.memoria?.(letra, L); if (depois) await c.fala(depois); J.musCena = null; }); J.ui.estilhaco?.(letra); J.jogo.musica(); };
-const quantos = S => ['f1', 'k1', 'r1', 'l1', 'g1'].filter(k => S.feitas.includes(k)).length;
 
 // ---- principais
 const PRINCIPAL = [
-  { id: 'm1', nome: 'Três noites sem aurora', cap: 'Capítulo 1 · A estrada partida', tipo: 'principal', auto: 1, nv: 1, resumo: 'Auren acorda num acampamento de fugitivos. A Aurora, a luz que guardava Valdoro, se partiu.', etapas: [
-    { t: 'falar', npc: 'ilva', txt: 'Fale com Ilva, perto da fogueira', fala: [
-      ['ilva', '', 'Devagar, capitão. Você dormiu duas noites inteiras.'], ['guerreiro', 'susto', 'Duas noites? E Valdoro?'], ['ilva', '', 'Portões fechados. Quem conseguiu sair está aqui, em volta desta fogueira. Somos onze.'],
-      ['guerreiro', 'serio', 'A Aurora…'], ['ilva', '', 'Apagou no céu e caiu em pedaços. Eu contei cinco riscos, cada um para um lado. Desde então a noite anda mais comprida.'], ['ilva', '', 'Os goblins também perceberam. Estão no trigo, lá em cima. Se levarem a colheita, ninguém aqui passa do inverno.'],
-      ['guerreiro', 'bravo', 'Onde?'], ['ilva', '', 'Suba a estrada até a cerca. E volte inteiro. Espada, a gente só tem a sua.']] },
-    { t: 'matar', z: 'vale', q: 'goblin', n: 3, cria: [{ t: 'goblin', x: 345, y: 262, n: 3, nv: 1 }], txt: 'Expulse os goblins do trigal', ini: () => J.ui.dica?.('luta') },
-    { t: 'falar', npc: 'ilva', txt: 'Volte até Ilva', fala: [['ilva', '', 'Três a menos. Você luta como quem pede desculpa para a espada.'], ['guerreiro', 'sorriso', 'Ela é mais velha que eu.'], ['ilva', '', 'Tome este casaco. Era do meu irmão. Couro não para tudo, mas para o frio.'], ['ilva', '', 'Tem um mercador sentado na estrada do norte, abraçado numa roda. Veja se ele ainda tem alguma coisa para vender.']] }],
-    premio: { xp: 45, ouro: 25, equip: [['couro', 2]] }, fim: () => J.ui.dica?.('mochila') },
+  ...CAP1,
 
-  { id: 'm2', nome: 'A carroça de Tibo', tipo: 'principal', auto: 1, pre: 'm1', nv: 2, resumo: 'Um mercador perdeu três caixas na estrada. Uma delas ele prefere não comentar.', etapas: [
-    { t: 'falar', npc: 'tibo', txt: 'Encontre o mercador na estrada do norte', fala: [['tibo', '', 'Já levaram tudo! A roda também, se quiser.'], ['guerreiro', 'serio', 'Sou da guarda de Valdoro.'], ['tibo', '', 'Então chegou atrasado com muita elegância.'], ['tibo', '', 'Três caixas, capitão. Poções, ferro, e uma terceira. Goblin não sabe abrir tranca, então larga pelo caminho.'], ['guerreiro', 'serio', 'O que tem na terceira?'], ['tibo', '', 'Queijo.']] },
-    { t: 'usar', z: 'vale', txt: 'Recupere as caixas de Tibo', rotulo: 'Pegar a caixa', som: 'bau', gesto: 0, dur: .2, pts: [[250, 214], [46, 188], [212, 516]], uso: (M, i) => { if (i === 0) embosca('vale', [['goblin', 2, 330, 250]], 1); if (i === 1) embosca('vale', [['goblin', 1, 130, 200], ['goblin_arq', 1, 150, 180]], 2); if (i === 2) embosca('vale', [['javali', 1, 310, 545]], 2); } },
-    { t: 'falar', npc: 'tibo', txt: 'Leve as caixas para Tibo', fala: [['tibo', '', 'O queijo! Inteiro!'], ['guerreiro', 'sorriso', 'Era mesmo queijo.'], ['tibo', '', 'Eu não minto sobre queijo. Escute: o chefe deles é grande, de coroa torta, e se chama Gorbak. Fechou a estrada de Valdoro com uma barricada.'], ['tibo', '', 'Ele mesmo dorme longe do trabalho, do outro lado da ponte de pedra. Derrube o Cobrador e o resto corre.'], ['tibo', '', 'Leve estas poções. O próximo frasco eu cobro.']] }],
-    premio: { xp: 60, ouro: 30, coisas: [['pocao', 3]] } },
-
-  { id: 'm3', nome: 'O Cobrador', tipo: 'principal', auto: 1, pre: 'm2', nv: 3, resumo: 'Gorbak cobra pedágio de quem passa, de quem respira e de quem trabalha para ele.', etapas: [
-    { t: 'ir', z: 'vale', x: 1052, y: 338, r: 1.3, txt: 'Atravesse a ponte de pedra' },
-    { t: 'falar', npc: 'n_brynja', txt: 'Fale com a mulher dos machados', fala: [['barbara', 'serio', 'Se veio cobrar pedágio, aviso: estou de mau humor e com dois machados.'], ['guerreiro', 'serio', 'Vim acabar com quem cobra.'], ['barbara', 'riso', 'Ah. Então entre na fila.'], ['guerreiro', 'serio', 'Que fila?'], ['barbara', 'sorriso', 'Brynja. Aquele saco de pulgas me contratou para guardar a ponte. Trabalhei uma semana. Na hora de pagar, disse que o pedágio também valia para mim.'], ['guerreiro', 'sorriso', 'E você ficou.'], ['barbara', 'furia', 'Fiquei esperando ele dormir. Ou alguém como você aparecer. Tanto faz.']], ao: M => M.recruta('barbara', 3) },
-    { t: 'matar', z: 'vale', n: 5, cria: [{ t: 'goblin', x: 1175, y: 232, n: 3, nv: 3 }, { t: 'goblin_arq', x: 1235, y: 205, n: 2, nv: 3 }], txt: 'Abra caminho até o acampamento de Gorbak', ini: () => J.ui.dica?.('troca') },
-    { t: 'chefe', z: 'vale', q: 'gorbak', x: 1216, y: 176, nv: 4, raio: 3.4, txt: 'Derrube Gorbak, o Cobrador', fala: [['gorbak', '', 'Quem pisa, paga! Quem respira, paga! Quem me olha assim, paga dobrado!'], ['barbara', 'furia', 'Você me deve oito pratas e uma bota.'], ['gorbak', '', 'Cobrador não deve! Cobrador COBRA!']] },
-    { t: 'falar', npc: 'ilva', txt: 'Conte a Ilva que a estrada está livre', fala: [['ilva', '', 'A barricada caiu. Eles correram tanto que largaram os sapatos.'], ['ilva', '', 'Fique com isto. Abre o portão pequeno de Valdoro. Meu marido era da guarda.'], ['guerreiro', 'serio', 'Era?'], ['ilva', '', 'A estrada é para o oeste, capitão. Vá enquanto tem luz.'], ['barbara', 'sorriso', 'Oito pratas, Auren. Agora a dívida é sua.']] }],
-    premio: { xp: 130, ouro: 60, coisas: [['pocao', 2]], equip: [['amuleto_leao', 2]] } },
-
-  { id: 'm4', nome: 'A cidade do leão', cap: 'Capítulo 2 · A cidade sem aurora', tipo: 'principal', auto: 1, pre: 'm3', nv: 4, resumo: 'Valdoro está de pé, mas à noite alguma coisa anda pelos telhados e recolhe nomes.', etapas: [
+  { id: 'm4', nome: 'A cidade do leão', cap: 'Capítulo 2 · A cidade sem aurora', tipo: 'principal', auto: 1, pre: 'v6', nv: 4, resumo: 'Valdoro está de pé, mas à noite alguma coisa anda pelos telhados e recolhe nomes.', etapas: [
     { t: 'lugar', z: 'cidade', txt: 'Siga a estrada do oeste até Valdoro' },
     { t: 'falar', npc: 'elenor', txt: 'Suba a escadaria e fale com a prefeita', fala: [['elenor', '', 'Capitão Auren. Eu já tinha mandado gravar seu nome na pedra.'], ['guerreiro', 'serio', 'Pode apagar, prefeita.'], ['elenor', '', 'Com prazer. Cobram por letra.'], ['elenor', '', 'A Aurora ficou trezentos anos em cima daquela torre. Ninguém encostou nela. Ela simplesmente se partiu.'], ['guerreiro', 'serio', 'Nada se parte sozinho.'], ['elenor', '', 'A vidente disse o mesmo. Ela está perto das barracas e não conversa com quem chega de mãos limpas. As suas servem.']] },
     { t: 'falar', npc: 'zaira', txt: 'Procure Zaíra, a vidente, perto das barracas', fala: [['zaira', '', 'Você cheira a estrada. Ótimo. Quem fica parado já foi ouvido.'], ['guerreiro', 'serio', 'Ouvido por quem?'], ['zaira', '', 'Pelo que mora onde a luz não chega. A Aurora segurava uma porta. Agora a porta tem cinco frestas.'], ['zaira', '', 'Cinco pedaços, cinco lugares. Em cada um, alguém que já foi bom e está virando outra coisa.'], ['barbara', 'serio', 'Ela fala sempre assim ou é para cobrar mais?'], ['zaira', '', 'Silêncio. A fonte parou.'], ['guerreiro', 'bravo', 'Todos para dentro! Agora!']] },
@@ -249,7 +221,7 @@ const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 
 export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
-  cidade: { abre: 'm3', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas o portão de Valdoro só abre com o passe. Fale com Ilva antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
+  cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
   floresta: { abre: 'm4', txt: 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
   ruinas: { abre: 'm4', txt: 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa.' },
@@ -257,6 +229,7 @@ export const TRANCAS = {
 
 // ---- conversas soltas (a última condição verdadeira também entra no rodízio)
 export const CONVERSAS = {
+  ...CONVERSAS1,
   ilva: [{ se: '!m3', f: [['ilva', '', 'Lobo avisa antes de morder. Olhe para o chão: onde o mato mexe, não fique.']] }, { se: '!m4', f: [['ilva', '', 'Coma alguma coisa. Herói com fome é só um sujeito com espada.']] }, { se: 'm4', f: [['ilva', '', 'Metade do acampamento já voltou para casa. A outra metade gostou do meu guisado.']] }, { se: 'm4', f: [['ilva', '', 'Se for para Lumevivo, não assobie. Lá, alguém sempre assobia de volta.']] }, { se: 'fim', f: [['ilva', '', 'Faz três noites que eu não acordo antes do sol. Não sei se gosto.']] }],
   nina: [{ f: [['nina', '', 'Eu sei desenhar cavalo. Não sei desenhar pata. Então ele fica atrás do mato.']] }, { f: [['nina', '', 'Você dorme de armadura?'], ['guerreiro', 'sorriso', 'Só quando preciso.'], ['nina', '', 'Deve ser ruim de virar.']] }],
   nina2: [{ f: [['nina2', '', 'Os leões da fonte têm nome. Aquele é o Bigode. Aquele também.']] }, { f: [['nina2', '', 'Desenhei você. O cabelo ficou bom, a cara não.']] }, { se: 'fim', f: [['nina2', '', 'Sabia que agora eu fico acordada até o fim da história?']] }],
