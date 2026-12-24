@@ -27,7 +27,7 @@ function pinta(topo) {
   if (servicoAtual) { const s = servicoAtual; P.innerHTML = `<div class="livro sv-${s.t}">${cab(esc({ loja: 'Loja do Tibo', forja: 'Forja da Marta', taverna: 'Taverna do Olavo', mural: 'Mural de caçadas' }[s.t]))}<div class="corpo">${s.f ? `<div class="diz">${U.retrato(s.n.id, '', 58)}<p>${esc(s.f)}</p></div>` : ''}${{ loja, forja, taverna, mural }[s.t]()}</div></div>`; }
   else P.innerHTML = `<div class="livro">${cab({ grupo: 'Grupo', mochila: 'Mochila', missoes: 'Missões', mapa: 'Mapa', ajustes: 'Ajustes' }[aba])}<nav class="abas">${ABAS.map(([k, n, i]) => `<button type="button" data-ab="${k}" class="${k === aba ? 'on' : ''}">${U.svg(i)}<span>${n}</span></button>`).join('')}</nav><div class="corpo">${{ grupo, mochila, missoes: diario, mapa, ajustes }[aba]()}</div></div>`;
   for (const e of P.querySelectorAll('[data-pose]')) { const i = new Image(); i.onload = () => e.style.backgroundSize = i.naturalWidth * e.dataset.k + 'px auto'; i.src = `${BASE}a_${e.dataset.pose}.webp`; }
-  const n = P.querySelector('.corpo'); if (mesma && !topo) n.scrollTop = y; if (aba === 'mapa' && !servicoAtual) { const m = P.querySelector('.mundo'), k = PINOS[J.S.lugar]; if (m && !mesma) m.scrollLeft = m.scrollWidth * k[0] / 100 - m.clientWidth / 2; }
+  const n = P.querySelector('.corpo'); if (mesma && !topo) n.scrollTop = y; if (aba === 'mapa' && !servicoAtual) { const m = P.querySelector('.mundo'), k = PINOS[J.S.lugar]; if (m && !mesma) { m.scrollLeft = m.scrollWidth * k[0] / 100 - m.clientWidth / 2; const f = m.querySelector('.folha'); if (f.offsetHeight > n.clientHeight) n.scrollTop = f.offsetHeight * k[1] / 100 - n.clientHeight * .55; } }
 }
 
 // ---- grupo

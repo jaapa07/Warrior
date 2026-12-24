@@ -21,7 +21,7 @@ import { objetos } from './objetos.js';
 import { carga, tex } from './carga.js';
 
 J.avisos = []; J.extras = []; J.trilha = []; J.zoomBase = 1; J.combate = 0; J.combateT = -99; J.dific = 1;
-let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0;
+let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0;
 
 export async function prepara(canvas) {
   inicia(canvas); mede(); J.mundo = new Mundo(); J.fx = new Fx(J.mundo); preparaAtores(); J.som = new Som(); J.ui = ui; J.jogo = jogo; J.missoes = missoes; J.mundo.posiciona(); J.objs = objetos; redimensiona();
@@ -32,7 +32,7 @@ function mede() { const q = J.S?.op?.qual || 0, m = q === 1 ? 1.25 : q === 2 ? 3
 export function redimensiona() { mede(); G.gl.viewport(0, 0, G.w, G.h); if (!J.mundo) return; J.mundo.redimensiona(); ajustaAltura(1); ui.mede?.(); if (J.heroi && J.mundo.atual) J.mundo.corta(J.heroi.x, J.heroi.y - .4); }
 // tamanho do herói na tela: cresce em telas grandes e nunca deixa sobrar borda da pintura
 function ajustaAltura(ja) {
-  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76;
+  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3;
   const b = lim(Math.min(W, H) * .205, 66, 128), a = z ? Math.max(b, W / z.w * 1.002, H * (em ? .86 : 1) / z.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
 }
 
@@ -63,6 +63,15 @@ export const jogo = {
   // ---- inimigos do lugar
   povoa(z) {
     J.inimigos = J.inimigos.filter(v => v.missao && v.zona === z); J.proj.length = 0; J.areas.length = 0; J.avisos.length = 0; zeraFichas(); const S = J.S; (z.l.inimigos || []).forEach((g, i) => { const ch = z.id + i; if ((S.limpos[ch] || 0) > S.tempo) return; if (g.cond && !missoes.feita(g.cond)) return; this.criaGrupo(z, g, ch); });
+  },
+  // bandos derrotados voltam depois de uns minutos, longe da vista; quando uma missão precisa deles, voltam logo, até saindo do mato na sua frente
+  repoe() {
+    const z = J.mundo.atual, S = J.S, h = J.heroi; if (J.chefe || J.trava || J.combate) return; const quer = missoes.procura(z.id), dista = (x, y) => { const m = z.m(x, y); return Math.hypot(m.x - h.x, m.y - h.y); };
+    (z.l.inimigos || []).forEach((g, i) => {
+      const ch = z.id + i, urge = quer.has(g.t) || quer.has(g.com); if (!S.limpos[ch] || (g.cond && !missoes.feita(g.cond)) || S.limpos[ch] - S.tempo > (urge ? 222 : 0) || J.inimigos.some(v => v.grupo === ch && !v.morto)) return;
+      const perto = dista(g.x, g.y) < 8.5; if (perto && !urge) return; delete S.limpos[ch]; const R = this.criaGrupo(z, g, ch); if (perto) { toca('folhas', { forca: .5 }); for (const v of R) { v.a.alfa = 0; v.surge = .7; rel.anima(.45, k => v.a.alfa = k); J.fx.fumo(v.x, v.y - .3, '#8f8468', { n: 4, tam: .7, dur: .8, espalha: .5 }); } }
+    });
+    if ((z.l.ervas || []).some(([, x, y], i) => { const t = S.colhidos[z.id + '.' + i]; return t && t <= S.tempo && dista(x, y) > 8.5 && !J.objs.lista.some(o => o.ch === z.id + '.' + i); })) J.objs.refaz();
   },
   nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); return Math.max(nv, Math.min(m - 2, nv + 12)); },
   criaGrupo(z, g, ch, o = {}) {
@@ -133,6 +142,7 @@ export function passo(real) {
   passaProj(d); passaAreas(d); separa([...J.grupo.filter(q => !q.caido), ...J.inimigos.filter(q => !q.morto && !q.escondido && Math.abs(q.x - h.x) < 9)]); for (const n of J.npcs) n.quadro(d); objetos.quadro(d);
   const u = J.trilha[J.trilha.length - 1]; if (!u || dist(u, h) > .1) { J.trilha.push({ x: h.x, y: h.y }); if (J.trilha.length > 60) J.trilha.shift(); S.estat.passos += .1; }
   const antes = J.combate; J.combate = J.t - J.combateT < 1.8 && J.inimigos.some(v => v.acordado && !v.morto && v.est !== 'volta') ? 1 : 0; J.eliteViva = J.combate && J.inimigos.some(v => v.elite && v.acordado && !v.morto); if (antes !== J.combate) { J.mudou = J.t; if (!J.combate) { for (const v of J.grupo) if (v.caido && !J.derrota) rel.espera(1.2).then(() => { if (v.caido && !J.combate && !J.derrota) { v.levanta(.35); ui.grupo(); } }); } ui.combate?.(J.combate); } if (J.combate && J.t - (J.mudou || 0) > .5 || !J.combate && J.t - (J.mudou || 0) > 3) jogo.musica(); if (!J.combate && !J.trava) for (const v of vivos()) if (v.hp < v.st.hp) v.hp = Math.min(v.st.hp, v.hp + v.st.hp * d * (J.t - (J.mudou || 0) > 4 ? .035 : .008));
+  if (J.t > prxVolta) { prxVolta = J.t + 1.5; jogo.repoe(); }
   jogo.travessia(); missoes.quadro(d); if (J.t - salvou > 25 && !J.combate && !J.trava && !J.chefe) jogo.salva();
   // câmera: um pouco à frente do herói; na luta, puxa para o meio da briga
   let ax = h.x + J.entrada.x * .55, ay = h.y - .45 + J.entrada.y * .4; if (J.foco) { ax = J.foco.x; ay = J.foco.y; } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }

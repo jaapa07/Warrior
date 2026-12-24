@@ -63,7 +63,7 @@ export const INIMIGOS = {
   // ---- chefes
   gorbak: { nome: 'Gorbak, o Cobrador', sub: 'Rei dos goblins do trigo', chefe: 1, arte: 'goblin', tam: 1.35, anim: 'agil', cor: '#8fd05a', hp: 1500, atq: 34, def: 9, vel: 1.7, r: .45, xp: 90, ouro: [60, 80], fraco: ['fogo'], som: 'golpe_espada',
     ataques: [a('bate', { prep: .55, m: 1.2, r: 1.5 }), a('bote', { alc: 4, prep: .75, m: 1.5, r: 3.8, cd: 4 }), a('onda', { alc: 1.8, prep: .9, r: 2, m: 1.3, cd: 6 }), a('invoca', { alc: 8, prep: 1, cd: 14, t: 'goblin', n: 2, fase: 2 })] },
-  carrasco: { nome: 'O Carrasco Sem Rosto', sub: 'A primeira sombra de Valdoro', chefe: 1, arte: 'sombra', tam: 1.6, anim: 'agil', cor: '#9a5cff', hp: 2700, atq: 46, def: 11, vel: 2.1, r: .45, xp: 150, ouro: [90, 120], fraco: ['espirito', 'fogo'], resiste: ['sombra'], elem: 'sombra', som: 'golpe_adaga',
+  carrasco: { nome: 'O Carrasco Sem Rosto', sub: 'A primeira sombra de Valdoro', chefe: 1, arte: 'sombra', tam: 1.6, anim: 'agil', cor: '#9a5cff', hp: 2400, atq: 38, def: 11, vel: 2.1, r: .45, xp: 150, ouro: [90, 120], fraco: ['espirito', 'fogo'], resiste: ['sombra'], elem: 'sombra', som: 'golpe_adaga',
     ataques: [a('bate', { prep: .48, m: 1.1, r: 1.5, cd: 1.9 }), a('bote', { alc: 5, prep: .6, m: 1.4, r: 4.4, cd: 3.4, rep: 2 }), a('chuva', { alc: 6, prep: .9, r: .8, n: 5, cd: 6, proj: 'roxo' }), a('invoca', { alc: 8, prep: 1, cd: 13, t: 'sombra', n: 2, fase: 2 })] },
   raizmae: { nome: 'Raiz-Mãe', sub: 'A árvore que esqueceu a luz', chefe: 1, arte: 'ent', tam: 2.3, anim: 'pesado', cor: '#5dff9a', hp: 7600, atq: 66, def: 15, vel: .8, r: .8, xp: 300, ouro: [150, 190], fraco: ['fogo', 'gelo'], resiste: ['espirito'], elem: 'espirito', som: 'terremoto',
     ataques: [a('bate', { prep: .8, m: 1.4, r: 2.1, alc: 1.8 }), a('chuva', { alc: 7, prep: 1, r: .85, n: 6, cd: 5, proj: 'raiz' }), a('faixa', { k: 'raizes', alc: 6, prep: .9, m: 1.4, r: 5.5, n: 3, cd: 5.5 }), a('invoca', { alc: 9, prep: 1, cd: 13, t: 'cogumelo', n: 3, fase: 2 }), a('onda', { alc: 2.2, prep: 1, r: 2.7, m: 1.5, cd: 7, fase: 2, ef: ['veneno', 4, .1] })] },
@@ -79,6 +79,6 @@ export const INIMIGOS = {
     ataques: [a('bate', { prep: .6, m: 1.3, r: 2.3, alc: 1.9, cd: 2 }), a('bote', { alc: 6, prep: .7, m: 1.5, r: 5.6, cd: 4, rep: 2 }), a('tiro', { alc: 8, prep: .8, n: 7, m: .9, cd: 4.6, proj: 'roxo' }), a('chuva', { alc: 8, prep: .95, r: 1, n: 9, cd: 6, proj: 'roxo', fase: 2 }), a('onda', { alc: 3, prep: 1, r: 3.4, m: 1.6, cd: 6, fase: 2 }), a('invoca', { alc: 9, prep: 1, cd: 18, t: 'sombra', n: 3, fase: 2 }), a('raizes', { alc: 8, prep: .9, m: 1.5, r: 7, n: 5, cd: 6, cor: '#b47cff', proj: 'roxo', fase: 3 })] },
 };
 export const vidaDe = (d, nv) => Math.round(d.hp * (d.chefe ? 1 : (1 + .27 * (nv - 1) + .013 * (nv - 1) ** 2) * (1 + Math.min(1.3, .3 + (nv - 1) * .11) * Math.min(1, 60 / d.hp))));   // os grandes já aguentam bastante
-export const forcaDe = (d, nv) => d.atq * (d.chefe ? 1 : (1 + .115 * (nv - 1)) * (1.2 + Math.min(.35, nv * .035)));   // começa manso e aperta até o nível 10
+export const forcaDe = (d, nv) => d.atq * (d.chefe ? 1 : (1 + .115 * (nv - 1)) * (1.2 + Math.min(.85, nv * .043)));   // começa manso e aperta até o nível 10
 export const defesaDe = (d, nv) => d.def * (d.chefe ? 1 : 1 + .07 * (nv - 1));
 export const xpDe = (d, nv) => Math.round(d.xp * (d.chefe ? 1 : 1 + .16 * (nv - 1)));
