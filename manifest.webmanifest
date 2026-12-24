@@ -10,8 +10,21 @@
   "background_color": "#14201c",
   "theme_color": "#16241f",
   "icons": [
-    { "src": "arte/icone-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "arte/icone-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "arte/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "arte/icone-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "arte/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "arte/icone-masc.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

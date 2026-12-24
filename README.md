@@ -1,3 +1,5 @@
+<p align="center"><img src="arte/compartilhar.jpg" alt="Warrior: a Aurora partida" width="800"></p>
+
 # Warrior: a Aurora partida
 
 RPG de mundo aberto pintado à mão, em português, que roda direto no navegador do celular ou do computador.
@@ -6,7 +8,11 @@ Auren, capitão da guarda de Valdoro, anda por oito lugares para juntar os peda�
 
 ## Jogar
 
-O jogo é uma página só, sem instalação. Para abrir no seu computador:
+**https://jaapa07.github.io/Warrior/**
+
+Abre no navegador do celular ou do computador, sem instalar nada. No celular, use "Adicionar à Tela de Início" para jogar em tela cheia, com ícone próprio.
+
+Para abrir uma cópia no seu computador:
 
 ```
 python3 -m http.server 8080
