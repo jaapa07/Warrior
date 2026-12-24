@@ -40,4 +40,3 @@ async function entra(S) {
 }
 if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.ent = ent; }
 abre();
-self.claude?.hot?.snapshot?.(() => { try { J.jogo?.salva(); } catch { /* sem partida aberta */ } return { v: 1 }; });   // página atualizada com o jogo aberto: guarda antes de recarregar
