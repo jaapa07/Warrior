@@ -36,7 +36,7 @@ export function visao(z, x0, y0, x1, y1) { const a = z.p(x0, y0), b = z.p(x1, y1
 const campo = { d: new Int16Array(GX * GY), f: new Int32Array(GX * GY), z: null, t: -9 };
 export function atualizaCampo(z, x, y) {
   if (campo.z === z && J.t - campo.t < .3) return; campo.z = z; campo.t = J.t; const { d, f } = campo; d.fill(-1); const p = z.p(x, y), i0 = lim(p.x / GRADE | 0, 0, GX - 1), j0 = lim(p.y / GRADE | 0, 0, GY - 1); let a = 0, b = 0; f[b++] = j0 * GX + i0; d[j0 * GX + i0] = 0;
-  while (a < b) { const k = f[a++], i = k % GX, v = d[k] + 1; if (v > 170) break; if (i > 0 && d[k - 1] < 0 && z.g[k - 1]) { d[k - 1] = v; f[b++] = k - 1; } if (i < GX - 1 && d[k + 1] < 0 && z.g[k + 1]) { d[k + 1] = v; f[b++] = k + 1; } if (k >= GX && d[k - GX] < 0 && z.g[k - GX]) { d[k - GX] = v; f[b++] = k - GX; } if (k < GX * GY - GX && d[k + GX] < 0 && z.g[k + GX]) { d[k + GX] = v; f[b++] = k + GX; } }
+  while (a < b) { const k = f[a++], i = k % GX, v = d[k] + 1; if (v > 340) break; if (i > 0 && d[k - 1] < 0 && z.g[k - 1]) { d[k - 1] = v; f[b++] = k - 1; } if (i < GX - 1 && d[k + 1] < 0 && z.g[k + 1]) { d[k + 1] = v; f[b++] = k + 1; } if (k >= GX && d[k - GX] < 0 && z.g[k - GX]) { d[k - GX] = v; f[b++] = k - GX; } if (k < GX * GY - GX && d[k + GX] < 0 && z.g[k + GX]) { d[k + GX] = v; f[b++] = k + GX; } }
 }
 export function rumo(z, x, y) {              // direção que diminui a distância
   const p = z.p(x, y), i = p.x / GRADE | 0, j = p.y / GRADE | 0; let m = 1e9, bx = 0, by = 0; const c = campo.d[j * GX + i]; if (campo.z !== z) return null;
@@ -51,7 +51,7 @@ export function poeEfeito(v, nome, dur, val = 0, de = null) {
   const e = v.ef[nome]; if (e && e.t > 0) { e.t = Math.max(e.t, dur); e.v = Math.max(e.v, val); e.de = de || e.de; } else v.ef[nome] = { t: dur, v: val, ac: 0, de }; if (nome === 'congelar' || nome === 'atordoar') { v.tk++; v.ocupado = null; v.prep = null; if (v.a) { v.a.pose = null; v.a.rot = 0; v.a.incl = 0; } v.aviso?.(); }
 }
 export function passaEfeitos(v, dt) {
-  for (const n in v.ef) { const e = v.ef[n]; if (e.t <= 0) continue; e.t -= dt; if (n === 'queimar' || n === 'veneno' || n === 'sangrar') { e.ac += dt; if (e.ac >= .5) { e.ac -= .5; perde(v, Math.max(1, e.v * .5), e.de, COR_EF[n], .62, 1); } } else if (n === 'regen') { e.ac += dt; if (e.ac >= .5) { e.ac -= .5; cura(v, v.st.hp * e.v * .5, 1); } } }
+  const ef = v.ef; for (const n in ef) { if (v.ef !== ef) break; const e = ef[n]; if (e.t <= 0) continue; e.t -= dt; if (n === 'queimar' || n === 'veneno' || n === 'sangrar') { e.ac += dt; if (e.ac >= .5) { e.ac -= .5; perde(v, Math.max(1, e.v * .5), e.de, COR_EF[n], .62, 1); } } else if (n === 'regen') { e.ac += dt; if (e.ac >= .5) { e.ac -= .5; cura(v, v.st.hp * e.v * .5, 1); } } }
   if (v.escudo > 0 && (v.escT -= dt) <= 0) v.escudo = 0; if (v.invul > 0) v.invul -= dt; const a = v.a; if (a) { a.gelo = segue(a.gelo, v.tem('congelar') ? 1 : v.tem('lento') ? .28 : 0, 10, dt); a.brasa = segue(a.brasa, v.tem('queimar') ? 1 : 0, 8, dt); a.toxi = segue(a.toxi, v.tem('veneno') ? 1 : 0, 8, dt); }
 }
 export function poeEscudo(v, q, dur) { if (v.caido) return; v.escudo = Math.max(v.escudo, Math.round(q)); v.escT = Math.max(v.escT, dur); J.fx.efeito('cupula', v.x, v.y - v.a.alto * .5, v.a.alto * 1.5, v.a.alto * 1.5, '#8fd0ff', .7, { ao: (f, k) => { f.k = Math.sin(k * 3.14); f.x = v.x; f.y = v.y - v.a.alto * .5; } }); }

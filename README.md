@@ -2,7 +2,7 @@
 
 RPG de mundo aberto pintado à mão, em português, que roda direto no navegador do celular ou do computador.
 
-Auren, último da guarda de Valdoro, anda por oito lugares para juntar os pedaços da Aurora, a luz que guardava o reino. No caminho aceita pedidos, caça monstros procurados, encontra companheiros, acha equipamento e sobe de nível.
+Auren, capitão da guarda de Valdoro, anda por oito lugares para juntar os pedaços da Aurora, a luz que guardava o reino. No caminho aceita pedidos, caça monstros procurados, encontra companheiros, acha equipamento e sobe de nível.
 
 ## Jogar
 

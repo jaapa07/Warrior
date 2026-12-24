@@ -48,9 +48,10 @@ export class Inimigo extends Vivo {
     if (this.chefe) { const f = this.hp < this.st.hp * .33 ? 3 : this.hp < this.st.hp * .66 ? 2 : 1; if (f > this.fase) { this.mudaFase(f); return; } }
     // escolhe um golpe que dê para usar agora
     if (ve && (this.chefe || fichas < maxFichas() || this.tenhoFicha)) { let op = null, mp = -1; this.d.ataques.forEach((g, i) => { if (this.cds[i] > 0 || (g.fase || 1) > this.fase || d > g.alc + this.r * .6) return; if (g.k === 'invoca' && J.inimigos.filter(v => !v.morto && v.acordado).length > 5) return; if (g.k === 'cura' && !J.inimigos.some(v => !v.morto && v.hp < v.st.hp * .75 && distE(this, v) < g.alc)) return; if (g.k === 'tiro' && d < .5 && !this.d.longe) return; const p = g.peso * (g.cd + 1) * sorte(.5, 1); if (p > mp) { mp = p; op = i; } }); if (op !== null) { this.golpe(op, al); return; } }
+    if (d > 4) this.tedio = (this.tedio || 0) + dt; else if (ve) this.tedio = 0; if (this.tedio > 6 && !this.chefe && !this.persegue) { this.tedio = 0; this.est = 'volta'; this.voltaT = 5; this.invul = 5; return; }     // desistiu: ninguém ao alcance
     if (this.fixo) { if (Math.abs(al.x - this.x) > .1) this.a.vira = al.x > this.x ? 1 : -1; return; }
     const quer = this.d.longe ? this.d.longe : (this.chefe || fichas < maxFichas()) ? Math.max(.42, this.r + .2) : 1.5 + this.r, w = angE(this, al); let dx = Math.cos(w), dy = Math.sin(w);
-    if (d > quer + .25 || !ve) { if (!ve) { const q = rumo(this.zona, this.x, this.y); if (q) { dx = q.x; dy = q.y / YV; } } this.anda(dx, dy, dt, 1); }
+    if (d > quer + .25 || !ve) { if (!ve) { const q = rumo(this.zona, this.x, this.y); if (q) { dx = q.x; dy = q.y / YV; } else this.tedio = (this.tedio || 0) + dt * 2; } this.anda(dx, dy, dt, 1); }
     else if (d < quer - .5 && (this.d.longe || quer > 1)) this.anda(-dx, -dy, dt, .75);
     else { this.a.vira = dx > 0 ? 1 : -1; if (quer > 1) { if (Math.random() < dt * .4) this.lado *= -1; this.anda(-dy * this.lado, dx * this.lado, dt, .38); this.a.vira = dx > 0 ? 1 : -1; } }
   }

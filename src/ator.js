@@ -27,7 +27,7 @@ void main(){
   if(c.a<.01)discard;
   float h=0.;for(int i=0;i<4;i++){vec2 d=vec2(float(i&1)-.5,float(i>>1)-.5)*.7;h+=step(pe+1.5,B(q+d));}h*=.25;
   vec3 a=c.rgb/c.a;float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lum=dot(a,vec3(.3,.59,.11));
-  vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;
+  vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;L=L*.8+.25;
   vec3 v=textureLod(pv,vec2(q.x,min(pe,tam.y-2.))/tam,4.5).rgb;float vl=dot(v,vec3(.3,.59,.11));vec3 tinta=mix(vec3(1.),v/max(vl,.08),.13)*mix(.84,1.1,smoothstep(.12,.5,vl));
   float br=smoothstep(.62,.95,mx)*smoothstep(.35,.7,(mx-mn)/max(mx,.01));
   vec3 r=a*mix(L*tinta,max(L*tinta,vec3(1.1)),br)*claro;

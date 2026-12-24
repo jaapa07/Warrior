@@ -126,7 +126,7 @@ export class Mundo {
   // luz do lugar conforme a hora: 0 = meia-noite, .5 = meio-dia
   clima(dt) {
     const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
-    const noite = l.noite || [.42, .48, .74], dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
+    const noite = (l.noite || [.42, .48, .74]).map(v => v * 1.14 + .03), dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
     this.sol = inter || sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
   }
   luz(x, y, r, c, f = 1) { this.luzes.push([x, y, r, c, f]); }     // luz de um golpe ou feitiço, só neste quadro

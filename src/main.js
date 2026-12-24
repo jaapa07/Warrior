@@ -3,7 +3,7 @@ import { J, toca } from './ctx.js';
 import { prepara, jogo } from './jogo.js';
 import { ui, el, $, esc } from './ui.js';
 import { pergunta } from './menus.js';
-import { preparaEntrada } from './entrada.js';
+import { preparaEntrada, ent } from './entrada.js';
 import { carga, tex, bytes, BASE } from './carga.js';
 import { HEROIS } from './dados/herois.js';
 import { LUGARES } from './dados/lugares.js';
@@ -12,10 +12,10 @@ import * as itens from './dados/itens.js';
 
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
 const PROLOGO = [
-  ['narra', '', 'Durante duzentos anos, uma luz atravessou o céu de Valdoro todas as noites. Chamavam de Aurora.'],
-  ['narra', '', 'Diziam que o rei Aldemar a acendeu com a própria espada. Há uma estátua dele na praça. Ninguém confere uma estátua.'],
-  ['narra', '', 'Há três noites, a Aurora se partiu. Os pedaços caíram nas cinco terras, e uma coisa sem rosto passou a andar pelas estradas.'],
-  ['narra', '', 'O castelo caiu na primeira noite. Auren, o último da guarda, saiu carregando quem conseguiu carregar.'],
+  ['narra', '', 'Durante trezentos anos, a Aurora ardeu sobre a torre mais alta de Valdoro. Com ela acesa, nenhuma sombra ficava de pé.'],
+  ['narra', '', 'A estátua da praça diz que um rei a acendeu. Ninguém costuma conferir uma estátua.'],
+  ['narra', '', 'Há três noites, ela se partiu. Cinco riscos de luz caíram do céu, um para cada terra.'],
+  ['narra', '', 'Naquela noite, o capitão Auren abriu os portões e tirou da cidade quem conseguiu alcançar. Andou até cair.'],
 ];
 
 async function abre() {
@@ -38,5 +38,5 @@ async function entra(S) {
   I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S; if (novo) { S = salva.novoJogo(); J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) setTimeout(() => ui.dica('anda'), 4900);
 }
-if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; }
+if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.ent = ent; }
 abre();
