@@ -4,10 +4,10 @@ import { rel, E, dist, sorte, lim, segue, escolhe } from './tempo.js';
 import { Ator } from './ator.js';
 import { HEROIS, PODER, ELEM, xpPara, NIVEL_MAX } from './dados/herois.js';
 import { bonusDe } from './dados/itens.js';
-import { Vivo, move, fere, arco, area, areaTempo, atira, maisPerto, distE, angE, poeEfeito, poeEscudo, cura, YV, alvosDe, visao } from './combate.js';
+import { Vivo, move, fere, arco, area, areaTempo, atira, maisPerto, distE, angE, poeEfeito, poeEscudo, cura, YV, alvosDe, visao, doGrupo } from './combate.js';
 import { cor } from './gl.js';
 
-const MOD0 = () => ({ hpP: 0, atqP: 0, magP: 0, defP: 0, velP: 0, crit: 0, critDano: 0, vampiro: 0, supP: 0, cdP: 0, xpP: 0, ouroP: 0, escudoP: 0, curaP: 0, regen: 0, furia: 0, executa: 0, predador: 0, fraqP: 0, espinhos: 0, aura: 0, queimaForte: 0, aparo: 0, veneno: 0, esqP: 0, giroMais: 0, fumacaMais: 0, totemMais: 0, droneP: 0, geleiraCura: 0, alcForte: 0, atq: 0, mag: 0, def: 0, hp: 0 });
+const MOD0 = () => ({ hpP: 0, atqP: 0, magP: 0, defP: 0, velP: 0, crit: 0, critDano: 0, vampiro: 0, supP: 0, cdP: 0, xpP: 0, ouroP: 0, escudoP: 0, curaP: 0, regen: 0, regenG: 0, furia: 0, executa: 0, predador: 0, fraqP: 0, espinhos: 0, aura: 0, queimaForte: 0, aparo: 0, veneno: 0, esqP: 0, giroMais: 0, fumacaMais: 0, totemMais: 0, droneP: 0, geleiraCura: 0, alcForte: 0, atq: 0, mag: 0, def: 0, hp: 0 });
 export function calcula(id, s) {       // atributos finais a partir do salvamento do herói
   const d = HEROIS[id], n = s.nv - 1, m = MOD0(); const soma = o => { for (const k in o) m[k] = (m[k] || 0) + o[k]; };
   d.talentos.forEach((t, i) => { const q = s.tal[i] || 0; for (const k in t[2]) m[k] = (m[k] || 0) + t[2][k] * q; }); for (const k of ['arma', 'armadura', 'rel1', 'rel2']) if (s.eq[k]) soma(bonusDe(s.eq[k]));
@@ -28,7 +28,7 @@ export class Heroi extends Vivo {
   anda(dx, dy, dt, f = 1) { const v = this.velAtual() * f; move(this, dx * v * dt, dy * v * dt * YV); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.vv = v * Math.hypot(dx, dy); }
   quadro(dt) {
     this.vv = 0; if (this.caido) { this.caido += dt; this.pos(dt); return; }
-    for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; if (this.st.regen) cura(this, this.st.hp * this.st.regen * dt, 1);
+    for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + doGrupo('regenG'); if (rg) cura(this, this.st.hp * rg * dt, 1);
     if (this === J.heroi) this.controla(dt); else this.pensa(dt); this.pos(dt);
   }
   pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); a.alfa = segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); if (this === J.heroi) toca('passo', { forca: .32 }); } }

@@ -54,7 +54,7 @@ export const HEROIS = {
       { id: 'lamento', nome: 'Chamado dos Mortos', icone: 'o_orbe', cd: 13, desc: 'Espíritos caçam os inimigos e derrubam a defesa deles.', nv: 6 },
     ],
     supremo: { id: 'furia_anc', nome: 'Fúria Ancestral', icone: 'fx_totem', desc: 'A matilha inteira responde: fere todos, cura e levanta o grupo.' },
-    talentos: [['Raiz funda', 'Curas 12% mais fortes', { curaP: .12 }], ['Osso afiado', '+5% de magia', { magP: .05 }], ['Alcateia', 'Lobo Espiritual 25% mais forte', { h_lobo_esp: .25 }], ['Vigília', 'O grupo recupera 0,4% da vida por segundo', { regen: .004 }], ['Dívida dos mortos', 'Rouba 3% do dano como vida', { vampiro: .03 }], ['Totem largo', 'O totem dura 1 s a mais', { totemMais: 1 }]],
+    talentos: [['Raiz funda', 'Curas 12% mais fortes', { curaP: .12 }], ['Osso afiado', '+5% de magia', { magP: .05 }], ['Alcateia', 'Lobo Espiritual 25% mais forte', { h_lobo_esp: .25 }], ['Vigília', 'O grupo recupera 0,4% da vida por segundo', { regenG: .004 }], ['Dívida dos mortos', 'Rouba 3% do dano como vida', { vampiro: .03 }], ['Totem largo', 'O totem dura 1 s a mais', { totemMais: 1 }]],
   },
   anao: {
     nome: 'Durgan', titulo: 'Engenheiro Rúnico', cor: '#43d9ff', elem: 'raio', alto: .8, papel: 'Barreiras e runas', frase: 'Mestre de Brasafunda. Conversa com máquinas porque elas escutam.',
