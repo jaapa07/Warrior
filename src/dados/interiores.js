@@ -71,7 +71,7 @@ export const INTERIORES = {
   },
   trono: {
     nome: 'Sala do Trono', sub: 'O leão não senta mais aqui', nivel: [20, 24], musica: 'cidade', ambiente: 'salao', cor: '#e6b34a', seguro: 1, interno: 1, pai: 'cidade',
-    dia: [.98, .97, 1], escuro: .35, vazio: [.052, .052, .06], clima: { luzes: .9, corLuz: [[1, .9, .7], [1, .95, .85]] }, nuvem: 0,
+    dia: [.9, .89, .93], escuro: .4, vazio: [.052, .052, .06], clima: { luzes: .9, corLuz: [[1, .9, .7], [1, .95, .85]] }, nuvem: 0,
     volta: [545, 690],
     inimigos: [], baus: [{ id: 'tr1', x: 180, y: 520, s: 'raro' }, { id: 'tr2', x: 1110, y: 700, s: 'raro' }], ervas: [], lascas: [],
   },
@@ -86,7 +86,7 @@ export const PORTAS = [
   { z: 'costa', x: 1092, y: 188, para: 'navio', px: 1235, py: 335, rotulo: 'Entrar na caverna do naufrágio', volta: { x: 1285, y: 312, rotulo: 'Sair para a praia' } },
   { z: 'ruinas', x: 452, y: 652, para: 'subsolo', px: 480, py: 668, rotulo: 'Descer ao subsolo', volta: { x: 420, y: 735, rotulo: 'Subir para as ruínas' } },
   { z: 'vulcao', x: 1318, y: 606, para: 'minas', px: 190, py: 425, rotulo: 'Seguir os trilhos da mina', volta: { x: 140, y: 398, rotulo: 'Voltar para a forja' } },
-  { z: 'gelo', x: 858, y: 222, para: 'salao', px: 480, py: 650, rotulo: 'Entrar no salão do rei', volta: { x: 440, y: 690, rotulo: 'Sair do salão' } },
+  { z: 'gelo', x: 858, y: 222, para: 'salao', px: 470, py: 545, rotulo: 'Entrar no salão do rei', volta: { x: 424, y: 704, rotulo: 'Sair do salão' } },
 ];
 // portas vistas de um lugar, nos dois sentidos
 export const portasDe = z => PORTAS.flatMap(p => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);
