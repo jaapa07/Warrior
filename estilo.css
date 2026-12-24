@@ -118,6 +118,8 @@ body.cinema::before, body.cinema::after { content: ""; position: fixed; left: 0;
 @media (max-width: 719px) and (min-height: 481px) and (max-height: 720px) { .faixa { padding-block: 9px 10px; } .faixa > .ret { width: 66px !important; height: 66px !important; } .ganhos p { font-size: 16px; } }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 481px) { #faixas { top: 8%; } }
 @media (max-width: 1100px) { body:not(.toque) .ganhos { bottom: calc(var(--baixo) + 104px); } }
+@media (max-width: 760px) { body:not(.toque) .ganhos { bottom: calc(var(--baixo) + 152px); } }
+@media (orientation: portrait) and (max-width: 719px) { .chefe { top: calc(var(--cima) + 158px); } }
 /* monitor grande: painel, conversa e menus crescem junto */
 @media (min-width: 1600px) and (min-height: 900px) { .eu, .outros, .rastro, .canto, .acoes, .usar, .chefe, .avisos p, .ganhos, .livro, #fala .cx, .faixa, .dica, .ini, .perg > div { zoom: 1.24; } }
 .det > .bt.pri { position: sticky; bottom: 0; z-index: 1; }
