@@ -1,10 +1,11 @@
-// O que existe no chão do mundo: baús, ervas, lascas da aurora, pedras de runa, moradores, moedas e itens caídos.
+// O que existe no chão do mundo: baús, ervas, lascas da Aurora, pedras de runa, moradores, moedas e itens caídos.
 import { J, vivos, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, escolhe, lim, segue } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
 import { tex } from './carga.js';
 import { cor, G } from './gl.js';
 import { distE, YV } from './combate.js';
+import { GRADE, GX } from './mundo.js';
 import { COISAS, BASES, sorteiaEquip, gera, LENDARIOS, COR_RARO, sorteiaRaro } from './dados/itens.js';
 import { LUGARES } from './dados/lugares.js';
 import { missoes, NPCS } from './missoes.js';
@@ -32,12 +33,17 @@ export const objetos = {
   async prepara() { const t = await tex('icones.webp', { mip: true }); this.icT = t.t; },
   // ---- monta o lugar
   povoa(z) {
-    const S = J.S; this.z = z; this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
+    const S = J.S; this.z = z; this.abre(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
     for (const b of l.baus || []) this.lista.push(this.bau(z, b, S.baus.includes(b.id)));
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
     if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
     for (const d of Object.values(NPCS)) if (d.z === z.id && (!d.se || d.se(J.S, missoes))) J.npcs.push(new Npc(d, z)); this.refaz();
+  },
+  // pontes e estradas que ficaram fechadas por um fiapo na medição do chão
+  abre(z) {
+    if (z.abertos || !z.l.abre) return; z.abertos = 1; const q = GRADE;
+    for (const [x0, y0, x1, y1, r] of z.l.abre) for (let y = Math.min(y0, y1) - r; y <= Math.max(y0, y1) + r; y += q) for (let x = Math.min(x0, x1) - r; x <= Math.max(x0, x1) + r; x += q) { const dx = x1 - x0, dy = y1 - y0, k = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(x - x0 - dx * k, y - y0 - dy * k) <= r) { const i = (y / q | 0) * GX + (x / q | 0); z.g[i] = z.fixo[i] = 1; } }
   },
   // a barricada dos goblins na estrada do oeste: cai junto com Gorbak
   barreira(z) {
@@ -61,7 +67,7 @@ export const objetos = {
   moedas(x, y, total, n = 5) { n = Math.max(1, Math.min(n, total)); for (let i = 0; i < n; i++) { const v = Math.max(1, Math.round(total / n)), w = Math.random() * 6.28, f = sorte(.5, 1.5); this.chao.push({ tipo: 'moeda', v, x, y, alt: .3, vx: Math.cos(w) * f, vy: Math.sin(w) * f * YV, va: sorte(1.6, 2.8), t: 0, gira: Math.random() }); } },
   cai(x, y, q, i = 0) { const w = sorte(.3, 2.8), f = sorte(.7, 1.2), z = J.mundo.atual, r = q.it?.r || (q.c === 'fenix' || q.c === 'elixir' ? 3 : 1), c = COR_RARO[r]; const ic = new Icone(q.it ? q.it.b : q.c, x, y, z, { h: q.it ? .46 : .36, cor: c, brilha: r > 1 ? .8 : .4 }); this.chao.push({ tipo: 'item', ...q, r, x, y, alt: .3, vx: Math.cos(w) * f, vy: Math.sin(w) * f * YV * .8, va: sorte(2.2, 3), t: -i * .06, ic }); },
   solta(v) {
-    const d = v.d, k = 1 + (v.nv - 1) * .13, S = J.S; const [a, b] = d.ouro || [1, 3]; this.moedas(v.x, v.y, Math.max(1, Math.round(sorte(a, b) * (d.chefe ? 1 : k) * (v.elite ? 3 : 1))), v.chefe ? 14 : v.elite ? 8 : 3 + (Math.random() * 3 | 0)); let i = 0; for (const [c, p] of d.saque || []) if (Math.random() < p * (v.elite ? 1.8 : 1)) this.cai(v.x, v.y, { c, n: v.elite ? 2 : 1 }, i++);
+    const d = v.d, k = 1 + (v.nv - 1) * .13, S = J.S; const [a, b] = d.ouro || [1, 3]; this.moedas(v.x, v.y, Math.max(1, Math.round(sorte(a, b) * (d.chefe ? 1 : k) * (v.elite ? 3 : 1))), v.chefe ? 14 : v.elite ? 8 : 3 + (Math.random() * 3 | 0)); let i = 0; for (const [c, p] of d.saque || []) if (Math.random() < Math.min(.9, p * (v.elite ? 1.8 : 1) * (missoes.pede(c) ? 1.7 : 1)))   /* o que uma missão pede cai mais */ this.cai(v.x, v.y, { c, n: v.elite ? 2 : 1 }, i++);
     const nv = v.nv; if (v.chefe) { const novo = !S.chefes.includes(v.id); this.cai(v.x, v.y, { it: sorteiaEquip(nv + 1, .45, S.grupo) }, i++); this.cai(v.x, v.y, { it: sorteiaEquip(nv + 1, .3, S.grupo) }, i++); if (novo && nv > 4) { const L = LENDARIOS.filter(b => (!BASES[b].de || S.herois[BASES[b].de]) && !S.mochila.some(q => q.b === b) && !Object.values(S.herois).some(h => Object.values(h.eq).some(q => q?.b === b))); if (L.length) this.cai(v.x, v.y, { it: gera(escolhe(L), nv + 1) }, i++); } this.cai(v.x, v.y, { c: 'fenix', n: 1 }, i++); } else if (Math.random() < (v.elite ? .75 : .07)) this.cai(v.x, v.y, { it: sorteiaEquip(nv, v.elite ? .22 : 0, S.grupo) }, i++); if (!v.chefe && Math.random() < .035) this.cai(v.x, v.y, { c: 'pocao', n: 1 }, i++);
   },
   pega(o) { if (o.tipo === 'moeda') { J.jogo.ganhaOuro(o.v, 0); toca('moeda', { forca: .35, tom: 1 + Math.random() * .2 }); } else if (o.it) { J.jogo.ganhaEquip(o.it); toca('item'); if (o.r >= 4) { J.fx.coluna(o.x, o.y, COR_RARO[o.r], .8, 1); toca('nivel', { forca: .5, atraso: .1 }); } } else { J.jogo.ganhaCoisa(o.c, o.n); toca('item', { forca: .5 }); } J.fx.faiscas(o.x, o.y - .2, o.tipo === 'moeda' ? '#ffd76a' : COR_RARO[o.r], o.tipo === 'moeda' ? 3 : 10, .6); },
@@ -78,7 +84,7 @@ export const objetos = {
   colhe(o) {
     o.foi = 1; const S = J.S, i = this.lista.indexOf(o); rel.anima(.25, k => { if (o.ic) { o.ic.alt = (o.ic.alt || 0) + .03; o.ic.alfa = 1 - k; } }).then(() => { const j = this.lista.indexOf(o); if (j >= 0) this.lista.splice(j, 1); });
     if (o.tipo === 'erva') { S.colhidos[o.ch] = S.tempo + 420; J.jogo.ganhaCoisa(o.coisa, 1); toca('item', { forca: .6 }); J.fx.faiscas(o.x, o.y - .2, '#9dff8a', 12, .8, { tp: 2, ad: 0 }); missoes.xpGrupo(2 + J.mundo.atual.l.nivel[0], 1); }
-    else if (o.tipo === 'lasca') { S.lascas.push(o.id); toca('nivel'); J.fx.coluna(o.x, o.y, '#ffc66a', 1, 1.3); J.fx.onda(o.x, o.y, '#ffc66a', 1.8, .8); J.fx.faiscas(o.x, o.y - .4, '#ffd9a0', 34, 1.6, { tp: 5 }); const n = S.lascas.length; J.ui.aviso(n % 5 ? `Lasca da aurora ${n} de 40` : `${n} lascas da aurora! O grupo ficou mais forte: +2% de vida, +1,5% de ataque e magia.`, '#ffd9a0'); for (const h of J.grupo) h.recalcula(); missoes.usou('lasca', o.id); J.jogo.salva(); }
+    else if (o.tipo === 'lasca') { S.lascas.push(o.id); toca('nivel'); J.fx.coluna(o.x, o.y, '#ffc66a', 1, 1.3); J.fx.onda(o.x, o.y, '#ffc66a', 1.8, .8); J.fx.faiscas(o.x, o.y - .4, '#ffd9a0', 34, 1.6, { tp: 5 }); const n = S.lascas.length; J.ui.aviso(n % 5 ? `Lasca da Aurora ${n} de 40` : `${n} lascas da Aurora! O grupo ficou mais forte: +2% de vida, +1,5% de ataque e magia.`, '#ffd9a0'); for (const h of J.grupo) h.recalcula(); missoes.usou('lasca', o.id); J.jogo.salva(); }
   },
   maisPerto() { const h = J.heroi; if (!h || h.caido || J.combate && !J.podeUsar) return null; let m = null, md = 9; for (const o of [...this.lista, ...J.npcs]) { if (o.auto || !o.raio) continue; let d = distE(o, h) / o.raio; if (d >= 1) continue; if (o.tipo === 'ponto' || o.anel || o.d && missoes.sinal(o.id)) d -= 1; /* o que é da missão vem antes de conversa solta */ if (d < md) { md = d; m = o; } } return m; },
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },

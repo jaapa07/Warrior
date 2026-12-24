@@ -4,10 +4,10 @@ export const COR_RARO = ['', '#b9b4a8', '#7bd06a', '#5ab4ff', '#c07cff', '#ffc04
 // bases de equipamento: slot arma | armadura | reliquia
 export const BASES = {
   g_espada: { n: 'Montante', slot: 'arma', de: 'guerreiro' }, b_machado: { n: 'Machado do Norte', slot: 'arma', de: 'barbara' }, b_machadao: { n: 'Machadão', slot: 'arma', de: 'barbara' },
-  e_adagas: { n: 'Adagas Curvas', slot: 'arma', de: 'elfo' }, e_facas: { n: 'Facas do Beco', slot: 'arma', de: 'elfo' }, o_martelo: { n: 'Martelo de Osso', slot: 'arma', de: 'orc' }, a_martelo: { n: 'Martelo a Vapor', slot: 'arma', de: 'anao' }, a_chave: { n: 'Chave de Mestre', slot: 'arma', de: 'anao' },
+  e_adagas: { n: 'Adagas Curvas', g: 'fp', slot: 'arma', de: 'elfo' }, e_facas: { n: 'Facas do Beco', g: 'fp', slot: 'arma', de: 'elfo' }, o_martelo: { n: 'Martelo de Osso', slot: 'arma', de: 'orc' }, a_martelo: { n: 'Martelo a Vapor', slot: 'arma', de: 'anao' }, a_chave: { n: 'Chave de Mestre', g: 'f', slot: 'arma', de: 'anao' },
   i_martelo: { n: 'Martelo do Portão', slot: 'arma', de: 'gelo' },
   placa: { n: 'Peitoral de Aço', slot: 'armadura', def: 1.25, hp: .9 }, couro: { n: 'Couro Batido', slot: 'armadura', def: .85, hp: 1.1, extra: 'velP' }, manto: { n: 'Manto Tecido', slot: 'armadura', def: .65, hp: 1, extra: 'magP' },
-  anel_runas: { n: 'Anel de Runas', slot: 'reliquia' }, amuleto_leao: { n: 'Amuleto do Leão', slot: 'reliquia' }, i_pingentes: { n: 'Pingente de Degelo', slot: 'reliquia' }, o_ossos: { n: 'Talismã de Ossos', slot: 'reliquia' }, o_orbe: { n: 'Olho do Ancestral', slot: 'reliquia' }, i_runa: { n: 'Runa do Silêncio', slot: 'reliquia' },
+  anel_runas: { n: 'Anel de Runas', slot: 'reliquia' }, amuleto_leao: { n: 'Amuleto do Leão', slot: 'reliquia' }, i_pingentes: { n: 'Pingente de Degelo', slot: 'reliquia' }, o_ossos: { n: 'Talismã de Ossos', slot: 'reliquia' }, o_orbe: { n: 'Olho do Ancestral', slot: 'reliquia' }, i_runa: { n: 'Runa do Silêncio', g: 'f', slot: 'reliquia' },
   // lendários: únicos, com efeito próprio
   espada_leao: { n: 'Coração-de-Leão', slot: 'arma', de: 'guerreiro', unico: { supP: .3, h_orbe_fogo: .3 }, conta: 'A lâmina esquenta quando alguém mente perto dela.' },
   machado_selvagem: { n: 'Machado dos Ermos', slot: 'arma', de: 'barbara', unico: { vampiro: .06, furia: .15 }, conta: 'Tem sede. Brynja diz que é charme.' },
@@ -29,6 +29,7 @@ export const BONUS = {
 };
 const AFIXOS = [['crit', .02, .05], ['critDano', .08, .22], ['hpP', .04, .1], ['atqP', .03, .08], ['magP', .03, .08], ['defP', .04, .1], ['velP', .02, .05], ['vampiro', .01, .03], ['supP', .08, .2], ['cdP', .03, .08], ['xpP', .05, .1], ['ouroP', .08, .2]];
 const SUFIXO = { crit: 'Certeiro', critDano: 'Cruel', hpP: 'do Urso', atqP: 'da Fúria', magP: 'do Sábio', defP: 'do Muro', velP: 'do Vento', vampiro: 'Sedento', supP: 'da Aurora', cdP: 'Ligeiro', xpP: 'do Aprendiz', ouroP: 'do Mercador' };
+const SUFIXO_G = { f: { crit: 'Certeira', vampiro: 'Sedenta', cdP: 'Ligeira' }, fp: { crit: 'Certeiras', critDano: 'Cruéis', vampiro: 'Sedentas', cdP: 'Ligeiras' } };   // chave e runa, adagas e facas
 const r2 = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k, F_RARO = [0, 1, 1.2, 1.45, 1.75, 2.1];
 let seq = 1;
 export const novoId = () => Date.now().toString(36) + (seq++).toString(36);
@@ -37,7 +38,7 @@ export function gera(base, nv, raro, sorteia = Math.random) {
   if (b.slot === 'arma') { const k = b.de === 'orc' ? 'mag' : 'atq'; m[k] = Math.round(pw * .82); if (b.de !== 'orc') m.mag = Math.round(pw * .3); }
   else if (b.slot === 'armadura') { m.def = Math.max(1, Math.round(pw * .55 * b.def)); m.hp = Math.round(pw * 3.4 * b.hp); if (b.extra) m[b.extra] = r2(.02 + raro * .008); }
   else { const q = ['atq', 'mag', 'def', 'hp'][Math.floor(sorteia() * 4)]; m[q] = Math.round(q === 'hp' ? pw * 3 : pw * (q === 'def' ? .4 : .42)); }
-  if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); suf ||= SUFIXO[k]; }
+  if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); suf ||= SUFIXO_G[b.g]?.[k] || SUFIXO[k]; }
   return { id: novoId(), b: base, r: raro, n: nv, m, p: 0, nome: b.unico || !suf ? b.n : b.n + ' ' + suf };
 }
 export function sorteiaRaro(q = 0, rnd = Math.random) { const v = rnd() - q; return v < .03 ? 4 : v < .16 ? 3 : v < .48 ? 2 : 1; }
@@ -52,7 +53,7 @@ export const FORJA_MAX = 10;
 
 // materiais, chaves e consumíveis
 export const COISAS = {
-  pocao: { n: 'Poção vermelha', d: 'Recupera 45% da vida de todo o grupo.', uso: 1, preco: 28 }, antidoto: { n: 'Antídoto de musgo', d: 'Tira veneno, fogo e gelo do grupo e protege por 10 segundos.', uso: 1, preco: 22 }, elixir: { n: 'Elixir da aurora', d: 'Enche a barra do supremo.', uso: 1, preco: 60 }, fenix: { n: 'Sangue de dragão', d: 'Levanta quem caiu com 60% da vida.', uso: 1, preco: 55 },
+  pocao: { n: 'Poção vermelha', d: 'Recupera 45% da vida de todo o grupo.', uso: 1, preco: 28 }, antidoto: { n: 'Antídoto de musgo', d: 'Tira veneno, fogo e gelo do grupo e protege por 10 segundos.', uso: 1, preco: 22 }, elixir: { n: 'Elixir da Aurora', d: 'Enche a barra do supremo.', uso: 1, preco: 60 }, fenix: { n: 'Sangue de dragão', d: 'Levanta quem caiu com 60% da vida.', uso: 1, preco: 55 },
   estilhaco: { n: 'Pedaço da Aurora', d: 'Quente como mão de gente. Falta o nome.', chave: 1 }, desenho: { n: 'Desenho de Nina', d: 'Um homem, uma vara, uma chama. As letras: N, A, D, R, E.', chave: 1 },
   erva: { n: 'Erva-lume', d: 'Brilha fraco no escuro. Vira poção.', v: 5 }, presa: { n: 'Presa de javali', d: 'Serve de cunha, adorno e aviso.', v: 7 }, pele: { n: 'Pele grossa', d: 'Quente e difícil de furar.', v: 9 }, carne: { n: 'Carne de caça', d: 'O taverneiro paga bem.', v: 8 }, seda: { n: 'Seda de Lumevivo', d: 'Mais forte que corda.', v: 14 }, osso: { n: 'Osso antigo', d: 'Ainda guarda um pouco do dono.', v: 12 }, perola: { n: 'Pérola do Farol', d: 'O mar cobra por elas.', v: 26 }, minerio: { n: 'Minério de Brasafunda', d: 'A base de toda melhoria na forja.', v: 12 }, nucleo: { n: 'Núcleo de lava', d: 'Para melhorias acima de +5.', v: 34 }, gelo: { n: 'Lasca de gelo eterno', d: 'Não derrete. Nem adianta insistir.', v: 22 }, lasca_roxa: { n: 'Lasca do Vazio', d: 'Olhar demais dá sono.', v: 30 }, essencia: { n: 'Essência espectral', d: 'Um resto de voz num vidro.', v: 16 }, bolsa: { n: 'Bolsa perdida', d: 'Moedas de alguém com pressa.', v: 20 }, pergaminho: { n: 'Pergaminho de treino', d: 'Dá 120 de experiência a todo o grupo.', uso: 1, preco: 90 },
 };

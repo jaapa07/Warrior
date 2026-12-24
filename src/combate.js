@@ -13,6 +13,8 @@ export class Vivo {
   get parado() { return this.tem('atordoar') || this.tem('congelar'); }
   poeXY(x, y) { this.x = x; this.y = y; if (this.a) { this.a.x = x; this.a.y = y; } }
 }
+// talentos que valem para o grupo inteiro enquanto o dono está de pé
+export const doGrupo = k => { let s = 0; for (const h of J.grupo) if (!h.caido) s += h.st[k] || 0; return s; };
 export const distE = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / YV);     // distância no chão, corrigindo a perspectiva
 export const angE = (a, b) => Math.atan2((b.y - a.y) / YV, b.x - a.x);
 
@@ -64,9 +66,9 @@ const somElem = { fogo: 'fogo', gelo: 'gelo', raio: 'raio', sombra: 'sombra', es
 export function fere(de, em, m, o = {}) {
   if (!em || em.morto || em.caido || em.intocavel) return 0; if (em.invul > 0) { em.esquivou?.(de, o); return 0; }
   const D = de.st, S = em.st, el = o.elem || de.elem || 'aco'; let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem('forca') ? de.ef.forca.v : 0)); const df = S.def * (em.tem('exposto') ? .65 : 1); d *= 100 / (100 + df * 2.1);
-  if (D.furia) d *= 1 + D.furia * (1 - de.hp / D.hp) * 2.2; if (D.executa && em.hp < em.st.hp * .35) d *= 1 + D.executa; if (D.predador && (em.tem('lento') || em.tem('congelar'))) d *= 1 + D.predador;
+  if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2); if (D.executa && em.hp < em.st.hp * .35) d *= 1 + D.executa; if (D.predador && (em.tem('lento') || em.tem('congelar'))) d *= 1 + D.predador;
   const cr = o.certo || Math.random() < D.crit; if (cr) d *= 1.6 + (D.critDano || 0); let fr = 0; if (em.fraco?.includes(el)) { fr = 1; d *= 1.4 * (1 + (D.fraqP || 0)); } else if (em.resiste?.includes(el)) { fr = -1; d *= .6; }
-  if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (S.aura) d *= 1 - S.aura; if (em.atordoadoMais && em.parado) d *= 1.25; if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
+  if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (em.time === 0) d *= 1 - doGrupo('aura'); if (em.atordoadoMais && em.parado) d *= 1.25; if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
   let abs = 0; if (em.escudo > 0) { abs = Math.min(em.escudo, d); em.escudo -= abs; d -= abs; if (em.escudo <= 0) { J.fx.faiscas(em.x, em.y - em.a.alto * .5, '#8fd0ff', 16, 1, { tp: 7 }); toca('bloqueio', { pan: pan(em.x) }); } }
   em.hp -= d; const px = em.x, py = em.y - (em.a.voa + em.a.alto * .5), a = o.ang ?? angE(de, em), ce = ELEM[el]?.cor || '#fff', her = em.time === 0;
   if (d > 0) J.fx.numero(d, px, em.y - em.a.voa - em.a.alto * .95, her ? '#ff6a5a' : cr ? '#ffd24a' : fr > 0 ? '#ffb07a' : '#ffffff', (cr ? 1.35 : 1) * (o.forte ? 1.15 : .95) * (her && em !== J.heroi ? .65 : 1)); else if (abs) J.fx.numero(abs, px, em.y - em.a.voa - em.a.alto, '#9fd4ff', .7);

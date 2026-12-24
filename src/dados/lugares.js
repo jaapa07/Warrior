@@ -1,9 +1,10 @@
 // Os oito lugares: clima, música, moradores, baús, runas e quem anda por lá. Coordenadas na pintura (1344 x 756).
+// abre: trechos de ponte e estrada que a medição do chão fechou sem motivo [x0, y0, x1, y1, meia largura]
 export const LUGARES = {
   vale: {
     nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'floresta', cor: '#d8b45a',
     noite: [.36, .43, .72], dia: [1.02, 1, .96], clima: { folhas: .5, vagalumes: 1.4 }, nuvem: .2, brilhoAgua: [.85, .98, 1],
-    pedra: [594, 385], volta: [600, 650],
+    pedra: [594, 385], volta: [600, 650], abre: [[1176, 505, 1224, 513, 8]],
     inimigos: [
       { t: 'goblin', x: 390, y: 235, n: 2, nv: 1 }, { t: 'goblin', x: 250, y: 215, n: 2, nv: 2, com: 'goblin_arq' }, { t: 'javali', x: 260, y: 560, n: 1, nv: 2 }, { t: 'javali', x: 470, y: 470, n: 1, nv: 2 },
       { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 },
@@ -22,7 +23,7 @@ export const LUGARES = {
   floresta: {
     nome: 'Lumevivo', sub: 'A floresta que escuta', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
     noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
-    pedra: [520, 470], volta: [560, 560],
+    pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [903, 618, 903, 646, 8]],
     inimigos: [
       { t: 'cogumelo', x: 330, y: 500, n: 3, nv: 5 }, { t: 'lobo', x: 560, y: 690, n: 3, nv: 6 }, { t: 'aranha', x: 720, y: 330, n: 2, nv: 6 }, { t: 'fantasma', x: 940, y: 300, n: 2, nv: 7 },
       { t: 'aranha', x: 1140, y: 570, n: 2, nv: 8 }, { t: 'totem', x: 1180, y: 380, n: 1, nv: 8, com: 'lobo' }, { t: 'cogumelo', x: 60, y: 560, n: 2, nv: 7 }, { t: 'fantasma', x: 1250, y: 710, n: 2, nv: 8 },
@@ -34,7 +35,7 @@ export const LUGARES = {
   costa: {
     nome: 'Costa do Farol', sub: 'O mar não devolve tudo', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
     noite: [.33, .43, .74], dia: [1.02, 1.01, .98], clima: { maresia: .6, folhas: .12 }, nuvem: .2, brilhoAgua: [.9, 1, 1], fundo: [.16, .36, .48],
-    pedra: [1010, 460], volta: [960, 580],
+    pedra: [1010, 460], volta: [960, 580], abre: [[1178, 428, 1204, 414, 8], [1182, 431, 1224, 419, 10]],
     inimigos: [
       { t: 'caranguejo', x: 520, y: 480, n: 2, nv: 8 }, { t: 'caranguejo', x: 640, y: 430, n: 1, nv: 9 }, { t: 'afogado', x: 330, y: 370, n: 2, nv: 9 }, { t: 'afogado', x: 250, y: 575, n: 2, nv: 9 },
       { t: 'caranguejo', x: 1080, y: 215, n: 2, nv: 10 }, { t: 'afogado', x: 860, y: 285, n: 2, nv: 10 }, { t: 'lobo_c', x: 1280, y: 260, n: 3, nv: 9 },
@@ -70,7 +71,7 @@ export const LUGARES = {
   gelo: {
     nome: 'Nevasca', sub: 'O portão esqueceu de abrir', nivel: [15, 19], musica: 'gelo', ambiente: 'neve', cor: '#8fd8ff',
     noite: [.42, .52, .8], dia: [.96, 1, 1.05], clima: { neve: 5 }, nuvem: .16,
-    pedra: [640, 480], volta: [560, 520],
+    pedra: [640, 480], volta: [560, 520], abre: [[964, 594, 1004, 557, 7]],
     inimigos: [
       { t: 'lobo_g', x: 180, y: 610, n: 3, nv: 15 }, { t: 'yeti', x: 320, y: 560, n: 1, nv: 16 }, { t: 'cristal', x: 420, y: 520, n: 3, nv: 16 }, { t: 'lobo_g', x: 250, y: 120, n: 3, nv: 17 },
       { t: 'guardiao', x: 700, y: 370, n: 1, nv: 17, com: 'lobo_g' }, { t: 'yeti', x: 1130, y: 640, n: 1, nv: 18, com: 'cristal' }, { t: 'vigia', x: 1290, y: 680, n: 1, nv: 18 },
@@ -80,7 +81,7 @@ export const LUGARES = {
     lascas: [[345, 130], [560, 500], [830, 330], [930, 740], [10, 560]],
   },
   cristais: {
-    nome: 'Coração do Vazio', sub: 'Aqui a aurora se partiu', nivel: [18, 24], musica: 'cristais', ambiente: 'salao', cor: '#b47cff',
+    nome: 'Coração do Vazio', sub: 'Onde a Aurora nasceu', nivel: [18, 24], musica: 'cristais', ambiente: 'salao', cor: '#b47cff',
     noite: [.5, .44, .74], dia: [.92, .88, 1], clima: { luzes: 3, corLuz: [[.75, .45, 1], [.9, .6, 1], [.5, .5, 1]] }, nuvem: .1, brilhoAgua: [.9, .7, 1], fundo: [.08, .05, .12],
     pedra: [600, 545], volta: [560, 540],
     inimigos: [

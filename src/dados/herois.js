@@ -17,7 +17,7 @@ export const HEROIS = {
       { id: 'orbe_fogo', nome: 'Orbe de Fogo', icone: 'orbe_fogo', cd: 6, desc: 'Explode em chamas e deixa queimando.', nv: 3 },
       { id: 'muralha', nome: 'Muralha do Leão', icone: 'amuleto_leao', cd: 17, desc: 'O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.', nv: 6 },
     ],
-    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da aurora atravessa o campo e protege o grupo.' },
+    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da Aurora atravessa o campo e protege o grupo.' },
     talentos: [['Juba de ferro', '+8% de vida', { hpP: .08 }], ['Lâmina acesa', 'O terceiro golpe queima (+25% por nível)', { queimaForte: .25 }], ['Bastião', 'Barreiras 20% maiores', { escudoP: .2 }], ['Orbes gêmeos', 'Orbe de Fogo 25% mais forte', { h_orbe_fogo: .25 }], ['Aparo perfeito', 'Esquivar no último instante reflete dano (+60%)', { aparo: .6 }], ['Coração do leão', '+5% de ataque e defesa', { atqP: .05, defP: .05 }]],
   },
   barbara: {
@@ -54,7 +54,7 @@ export const HEROIS = {
       { id: 'lamento', nome: 'Chamado dos Mortos', icone: 'o_orbe', cd: 13, desc: 'Espíritos caçam os inimigos e derrubam a defesa deles.', nv: 6 },
     ],
     supremo: { id: 'furia_anc', nome: 'Fúria Ancestral', icone: 'fx_totem', desc: 'A matilha inteira responde: fere todos, cura e levanta o grupo.' },
-    talentos: [['Raiz funda', 'Curas 12% mais fortes', { curaP: .12 }], ['Osso afiado', '+5% de magia', { magP: .05 }], ['Alcateia', 'Lobo Espiritual 25% mais forte', { h_lobo_esp: .25 }], ['Vigília', 'O grupo recupera 0,4% da vida por segundo', { regen: .004 }], ['Dívida dos mortos', 'Rouba 3% do dano como vida', { vampiro: .03 }], ['Totem largo', 'O totem dura 1 s a mais', { totemMais: 1 }]],
+    talentos: [['Raiz funda', 'Curas 12% mais fortes', { curaP: .12 }], ['Osso afiado', '+5% de magia', { magP: .05 }], ['Alcateia', 'Lobo Espiritual 25% mais forte', { h_lobo_esp: .25 }], ['Vigília', 'O grupo recupera 0,4% da vida por segundo', { regenG: .004 }], ['Dívida dos mortos', 'Rouba 3% do dano como vida', { vampiro: .03 }], ['Totem largo', 'O totem dura 1 s a mais', { totemMais: 1 }]],
   },
   anao: {
     nome: 'Durgan', titulo: 'Engenheiro Rúnico', cor: '#43d9ff', elem: 'raio', alto: .8, papel: 'Barreiras e runas', frase: 'Mestre de Brasafunda. Conversa com máquinas porque elas escutam.',
