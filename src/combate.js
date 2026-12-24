@@ -91,7 +91,7 @@ export function maisPerto(de, raio, lista = alvosDe(de), f) { let m = null, md =
 
 // ---- projéteis
 export const TIROS = {
-  esp: { cor: '#5dfcb0', tam: .42, vel: 6.4 }, fogo: { cor: '#ff8a2a', tam: .5, vel: 5, rastro: 1, expl: .8 }, gelo: { cor: '#7fd8ff', tam: .42, vel: 5.2, rastro: 1 }, roxo: { cor: '#b46cff', tam: .46, vel: 4.6, rastro: 1 }, runa: { cor: '#43d9ff', tam: .34, vel: 6.5 }, flecha: { cor: '#e8dcc0', tam: .5, vel: 7.5, flecha: 1 }, teia: { cor: '#dfe8ea', tam: .42, vel: 4.6 }, pedra: { cor: '#b9b0a4', tam: .5, vel: 4.6, pedra: 1 }, faca: { cor: '#c9a0ff', tam: .42, vel: 9, flecha: 1 }, raiz: { cor: '#5dff9a', tam: .4, vel: 5 }, esporo: { cor: '#cfe86a', tam: .46, vel: 3.9, rastro: 1 },
+  esp: { cor: '#5dfcb0', tam: .42, vel: 6.4 }, fogo: { cor: '#ff8a2a', tam: .5, vel: 5, rastro: 1, expl: .8 }, gelo: { cor: '#7fd8ff', tam: .42, vel: 5.2, rastro: 1 }, roxo: { cor: '#b46cff', tam: .46, vel: 4.6, rastro: 1 }, runa: { cor: '#43d9ff', tam: .34, vel: 6.5 }, flecha: { cor: '#e8dcc0', tam: .5, vel: 7.5, flecha: 1 }, teia: { cor: '#dfe8ea', tam: .42, vel: 4.6 }, pedra: { cor: '#b9b0a4', tam: .5, vel: 4.6, pedra: 1 }, faca: { cor: '#c9a0ff', tam: .42, vel: 9, flecha: 1 }, raiz: { cor: '#5dff9a', tam: .4, vel: 5 }, esporo: { cor: '#cfe86a', tam: .46, vel: 3.9, rastro: 1 }, moeda: { cor: '#ffd24a', tam: .36, vel: 5.4, rastro: 1 },
 };
 export function atira(de, tipo, ang, m, o = {}) { const T = TIROS[tipo]; const h = o.h ?? (de.a.voa + de.a.alto * .45); const p = { de, T, tipo, x: de.x + Math.cos(ang) * .3, y: de.y + Math.sin(ang) * .3 * YV, h, ang, vel: (o.vel || T.vel), m, o, vida: o.vida || 1.5, r: o.r || .22, t: 0, bateu: new Set(), time: de.time }; J.proj.push(p); return p; }
 export function passaProj(dt) {

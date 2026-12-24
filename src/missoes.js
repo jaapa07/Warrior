@@ -47,7 +47,7 @@ export const missoes = {
     const S = J.S, q = Q[id]; if (!q || this.ativa(id)) return; S.miss[id] = { e: 0, n: 0, p: [] }; if (!q.oculta) { if (q.tipo === 'principal' && !(S.marcada && Q[S.marcada]?.tipo === 'principal' && S.miss[S.marcada] && S.marcada !== id) || !S.marcada || !S.miss[S.marcada]) S.marcada = id; if (!quieto) { toca('buff', { forca: .6 }); J.ui.missaoNova(q); } } this.inicia(id);
   },
   inicia(id) {
-    const st = this.etapa(id), S = J.S, s = S.miss[id]; if (!st) return this.conclui(id); s.n = 0; s.p = []; delete s.v; st.ini?.(this, s); if (st.t === 'lugar' && J.mundo.atual?.id === st.z) return this.avanca(id); this.conta(st, s); if (st.t === 'juntar') { s.n = Math.min(st.n, S.coisas[st.q] || 0); } this.acerta(); this.cria(id); J.objs?.refaz(); J.ui.rastro(); this.confere(id);
+    const st = this.etapa(id), S = J.S, s = S.miss[id]; if (!st) return this.conclui(id); if (st.se && !st.se(S, this)) { s.e++; return this.inicia(id); } s.n = 0; s.p = []; delete s.v; st.ini?.(this, s); if (st.t === 'lugar' && J.mundo.atual?.id === st.z) return this.avanca(id); this.conta(st, s); if (st.t === 'juntar') { s.n = Math.min(st.n, S.coisas[st.q] || 0); } this.acerta(); this.cria(id); J.objs?.refaz(); J.ui.rastro(); this.confere(id);
   },
   // etapas que contam o que já se tem (as quarenta lascas, por exemplo) leem o número verdadeiro
   conta(st, s) { if (st?.conta) s.n = Math.min(st.n || 1, st.conta(J.S)); },
@@ -81,7 +81,7 @@ export const missoes = {
   },
   saiu() { ondas = null; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
   entrou(z) { ondas = null; this.autos(); this.acerta(); for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'lugar' && st.z === z) this.avanca(id); else this.cria(id); } },
-  matou(t, v) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) continue; if (st.t === 'matar' && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) { s.n++; J.ui.rastro(1); this.confere(id); } } if (ondas && v.missao === ondas.id) ondas.vivos--; },
+  matou(t, v) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) continue; if (st.t === 'matar' && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) { s.n++; st.uso?.(this, s.n, v); J.ui.rastro(1); this.confere(id); } } if (ondas && v.missao === ondas.id) ondas.vivos--; },
   caiu(v) { const id = v.missao, st = this.etapa(id); if (st?.t === 'chefe' && v.chefe) { J.S.miss[id].n = 1; rel.espera(1.9, 1).then(() => this.avanca(id)); } },
   coletou(c, n) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (st?.t === 'juntar' && st.q === c) { s.n = Math.min(st.n, J.S.coisas[c] || 0); J.ui.rastro(1); this.confere(id); } } },
   usou(t, q) { for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'fazer' && st.q === t && (!st.id || st.id === q)) { const s = J.S.miss[id]; s.n++; this.conta(st, s); J.ui.rastro(1); if (s.n >= (st.n || 1)) this.avanca(id); } } },

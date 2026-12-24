@@ -1,5 +1,5 @@
 // Quem anda com o grupo por um tempo: moradores que lutam junto, gente a proteger, objetos a defender e figurantes de cena.
-import { J, toca, pan } from './ctx.js';
+import { J, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, escolhe } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
 import { Vivo, move, arco, atira, fere, distE, angE, visao, YV } from './combate.js';
@@ -31,7 +31,7 @@ export class Aliado extends Vivo {
     if (this.modo === 'fica') { if (this.casa && dist(this, this.casa) > .3) this.rumoA(this.casa.x, this.casa.y, dt, .8); return; }
     if (this.modo !== 'segue') return; const dl = dist(this, L); if (dl > 8.5) { this.falaT -= dt; if (this.falaT <= 0) { this.falaT = 7; J.balao?.(this, escolhe(this.o.espera || ['Espere por mim!', 'Calma, minhas pernas são curtas!'])); } }
     if (J.combate) { let p = null, md = 5; for (const v of J.inimigos) if (!v.morto && v.acordado) { const d = distE(this, v); if (d < md) { md = d; p = v; } } if (p) { const w = angE(p, L), x = L.x + Math.cos(w) * 1.15, y = L.y + Math.sin(w) * 1.15 * YV; this.rumoA(x, y, dt, 1, .35); return; } }
-    const k = J.grupo.filter(h => !h.caido).length + J.aliados.indexOf(this), q = J.trilha[Math.max(0, J.trilha.length - 1 - Math.round(k * 6.2))]; if (!q) return; const d = Math.hypot(q.x - this.x, q.y - this.y); if (d > .34 || (d > .12 && L.vv > .2)) this.rumoA(q.x, q.y, dt, d > 2 ? 1.3 : lim(d * 1.5, .5, 1.2), .1);
+    const k = J.grupo.filter(h => !h.caido).length + J.aliados.indexOf(this), q = atras(k * .62); if (!q) return; const d = Math.hypot(q.x - this.x, q.y - this.y); if (d > .34 || (d > .12 && L.vv > .2)) this.rumoA(q.x, q.y, dt, d > 2 ? 1.3 : lim(d * 1.5, .5, 1.2), .1);
   }
   // ---- anda sozinho até um ponto (cenas e guias)
   vai(px, py, f = .8) { const a = this.zona.p(this.x, this.y), c = caminho(this.zona, a.x, a.y, px, py); return new Promise(ok => { this.passeia?.ok(); this.passeia = { c: c ? c.slice(1).map(p => this.zona.m(p.x, p.y)) : [], f, ok }; }); }

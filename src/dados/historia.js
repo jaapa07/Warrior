@@ -224,6 +224,9 @@ export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
   floresta: { abre: 'm4', txt: 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
   ruinas: { abre: 'm4', txt: 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
+  gruta: { abre: (S, M) => M.feita('v5') || !!S.miss.v5, txt: 'Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder.' },
+  arquivo: { abre: 'm4', txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
+  trono: { abre: S => quantos(S) >= 3, txt: 'A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa.' },
 };
 

@@ -79,9 +79,9 @@ export const INTERIORES = {
 
 // portas: ponto do lado de fora (z, x, y) e onde o grupo aparece do lado de dentro (px, py); volta é a saída, lá dentro. cond é o nome de uma tranca de historia.js.
 export const PORTAS = [
-  { z: 'vale', x: 922, y: 266, para: 'gruta', px: 612, py: 692, rotulo: 'Entrar atrás da cachoeira', volta: { x: 604, y: 716, rotulo: 'Sair da gruta' } },
-  { z: 'cidade', x: 354, y: 234, para: 'arquivo', px: 455, py: 672, rotulo: 'Descer ao Arquivo Real', volta: { x: 396, y: 736, rotulo: 'Subir para Valdoro' } },
-  { z: 'cidade', x: 372, y: 84, para: 'trono', px: 548, py: 684, rotulo: 'Entrar na Sala do Trono', volta: { x: 530, y: 728, rotulo: 'Sair do castelo' } },
+  { z: 'vale', x: 922, y: 266, para: 'gruta', cond: 'gruta', oculta: 1, px: 612, py: 692, rotulo: 'Entrar atrás da cachoeira', volta: { x: 604, y: 716, rotulo: 'Sair da gruta' } },
+  { z: 'cidade', x: 354, y: 234, para: 'arquivo', cond: 'arquivo', px: 455, py: 672, rotulo: 'Descer ao Arquivo Real', volta: { x: 396, y: 736, rotulo: 'Subir para Valdoro' } },
+  { z: 'cidade', x: 372, y: 84, para: 'trono', cond: 'trono', px: 548, py: 684, rotulo: 'Entrar na Sala do Trono', volta: { x: 530, y: 728, rotulo: 'Sair do castelo' } },
   { z: 'floresta', x: 512, y: 362, para: 'raizes', px: 676, py: 590, rotulo: 'Descer pelas raízes', volta: { x: 654, y: 610, rotulo: 'Voltar pelo tronco oco' } },
   { z: 'costa', x: 1092, y: 188, para: 'navio', px: 1235, py: 335, rotulo: 'Entrar na caverna do naufrágio', volta: { x: 1285, y: 312, rotulo: 'Sair para a praia' } },
   { z: 'ruinas', x: 452, y: 652, para: 'subsolo', px: 480, py: 668, rotulo: 'Descer ao subsolo', volta: { x: 420, y: 735, rotulo: 'Subir para as ruínas' } },
@@ -89,4 +89,4 @@ export const PORTAS = [
   { z: 'gelo', x: 858, y: 222, para: 'salao', px: 470, py: 545, rotulo: 'Entrar no salão do rei', volta: { x: 424, y: 704, rotulo: 'Sair do salão' } },
 ];
 // portas vistas de um lugar, nos dois sentidos
-export const portasDe = z => PORTAS.flatMap(p => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);
+export const portasDe = z => PORTAS.flatMap(p => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond, oculta: p.oculta }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);

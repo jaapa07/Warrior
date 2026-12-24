@@ -9,3 +9,5 @@ export const vivos = () => J.grupo.filter(h => !h.caido && !h.fora);      // for
 export const presas = () => J.aliados.length ? vivos().concat(J.aliados.filter(a => !a.caido && !a.intocavel)) : vivos();
 export const toca = (n, o) => J.som?.toca(n, o);
 export const pan = x => { const c = J.mundo.cam; return Math.max(-1, Math.min(1, (x - c.x) / (c.vw || 1) * 1.6)); };
+// ponto da trilha do líder a tantos metros para trás (por distância, para não depender da velocidade do aparelho)
+export function atras(m) { const T = J.trilha; let i = T.length - 1; if (i < 0) return null; for (; i > 0; i--) { const a = T[i], b = T[i - 1], d = Math.hypot(a.x - b.x, a.y - b.y); if (d >= m) { const k = m / (d || 1); return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; } m -= d; } return T[0]; }

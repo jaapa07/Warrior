@@ -48,23 +48,23 @@ var init_define_ZONAS = __esm({
 // src/gl.js
 function inicia(canvas) {
   const op = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", premultipliedAlpha: true, preserveDrawingBuffer: false };
-  const gl = G.gl = canvas.getContext("webgl2", op);
+  const gl = G2.gl = canvas.getContext("webgl2", op);
   if (!gl) throw new Error("sem-webgl2");
-  G.canvas = canvas;
+  G2.canvas = canvas;
   gl.disable(gl.DEPTH_TEST);
   gl.disable(gl.CULL_FACE);
   gl.enable(gl.BLEND);
   mistura("normal");
-  G.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  G.aniso = gl.getExtension("EXT_texture_filter_anisotropic");
-  G.quad = malha(1, 1);
-  G.grade = malha(14, 20);
-  G.branca = textura(1, 1, new Uint8Array([255, 255, 255, 255]));
-  G.preta = textura(1, 1, new Uint8Array([0, 0, 0, 255]));
+  G2.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  G2.aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+  G2.quad = malha(1, 1);
+  G2.grade = malha(14, 20);
+  G2.branca = textura(1, 1, new Uint8Array([255, 255, 255, 255]));
+  G2.preta = textura(1, 1, new Uint8Array([0, 0, 0, 255]));
   return gl;
 }
 function malha(nx, ny) {
-  const gl = G.gl, v = [], id = [];
+  const gl = G2.gl, v = [], id = [];
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx, j / ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const a2 = j * (nx + 1) + i, b = a2 + nx + 1;
@@ -84,7 +84,7 @@ function malha(nx, ny) {
   return { vao, n: id.length, vb, ib };
 }
 function prog(vs, fs, nome = "") {
-  const gl = G.gl, faz2 = (tipo, src) => {
+  const gl = G2.gl, faz2 = (tipo, src) => {
     const s = gl.createShader(tipo);
     gl.shaderSource(s, V_PADRAO + "\n" + src);
     gl.compileShader(s);
@@ -111,13 +111,13 @@ function prog(vs, fs, nome = "") {
 }
 function usa(P4) {
   if (_p !== P4) {
-    G.gl.useProgram(P4.p);
+    G2.gl.useProgram(P4.p);
     _p = P4;
   }
   return P4;
 }
 function poe(P4, o) {
-  const gl = G.gl;
+  const gl = G2.gl;
   usa(P4);
   for (const k in o) {
     const u = P4.u[k], v = o[k];
@@ -125,7 +125,7 @@ function poe(P4, o) {
     if (u.t === "t") {
       if (_tx[u.un] !== v) {
         gl.activeTexture(gl.TEXTURE0 + u.un);
-        gl.bindTexture(gl.TEXTURE_2D, v || G.branca);
+        gl.bindTexture(gl.TEXTURE_2D, v || G2.branca);
         _tx[u.un] = v;
       }
       continue;
@@ -150,21 +150,21 @@ function poe(P4, o) {
     }
   }
 }
-function desenha(m = G.quad) {
-  const gl = G.gl;
+function desenha(m = G2.quad) {
+  const gl = G2.gl;
   gl.bindVertexArray(m.vao);
   gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
 }
 function mistura(m) {
   if (_mis === m) return;
   _mis = m;
-  const gl = G.gl;
+  const gl = G2.gl;
   if (m === "normal") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   else if (m === "soma") gl.blendFunc(gl.ONE, gl.ONE);
   else if (m === "nada") gl.blendFunc(gl.ONE, gl.ZERO);
 }
 function textura(w, h, dados = null, { linear = true, repete = false, fmt } = {}) {
-  const gl = G.gl, t2 = gl.createTexture();
+  const gl = G2.gl, t2 = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, t2);
   _tx[0] = t2;
@@ -182,7 +182,7 @@ function textura(w, h, dados = null, { linear = true, repete = false, fmt } = {}
   return t2;
 }
 function deImagem(im, { mip = true, linear = true, premult = true, repete = false } = {}) {
-  const gl = G.gl, t2 = gl.createTexture();
+  const gl = G2.gl, t2 = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, t2);
   _tx[0] = t2;
@@ -203,28 +203,28 @@ function deImagem(im, { mip = true, linear = true, premult = true, repete = fals
 function solta(t2) {
   if (!t2) return;
   for (let i = 0; i < _tx.length; i++) if (_tx[i] === t2) _tx[i] = null;
-  G.gl.deleteTexture(t2);
+  G2.gl.deleteTexture(t2);
 }
 function alvo(w, h) {
-  const gl = G.gl, t2 = textura(w, h), f2 = gl.createFramebuffer();
+  const gl = G2.gl, t2 = textura(w, h), f2 = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, f2);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t2, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return { t: t2, f: f2, w, h };
 }
 function noAlvo(a2) {
-  const gl = G.gl;
+  const gl = G2.gl;
   gl.bindFramebuffer(gl.FRAMEBUFFER, a2 ? a2.f : null);
-  gl.viewport(0, 0, a2 ? a2.w : G.w, a2 ? a2.h : G.h);
+  gl.viewport(0, 0, a2 ? a2.w : G2.w, a2 ? a2.h : G2.h);
 }
-var G, V_PADRAO, _p, _tx, _mis, Lote, RUIDO, cor;
+var G2, V_PADRAO, _p, _tx, _mis, Lote, RUIDO, cor;
 var init_gl = __esm({
   "src/gl.js"() {
     init_define_ATORES();
     init_define_ICONES();
     init_define_TAM();
     init_define_ZONAS();
-    G = { gl: null, w: 1, h: 1, dpr: 1 };
+    G2 = { gl: null, w: 1, h: 1, dpr: 1 };
     V_PADRAO = `#version 300 es
 precision highp float;`;
     _p = null;
@@ -232,14 +232,14 @@ precision highp float;`;
     _mis = "";
     Lote = class {
       constructor(max, attrs) {
-        const gl = G.gl;
+        const gl = G2.gl;
         this.max = max;
         this.n = 0;
         this.passo = attrs.reduce((a2, b) => a2 + b, 0);
         this.d = new Float32Array(max * this.passo);
         this.vao = gl.createVertexArray();
         gl.bindVertexArray(this.vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, G.quad.vb);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G2.quad.vb);
         gl.enableVertexAttribArray(0);
         gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         this.b = gl.createBuffer();
@@ -252,7 +252,7 @@ precision highp float;`;
           gl.vertexAttribDivisor(i + 1, 1);
           of += s;
         });
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.quad.ib);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G2.quad.ib);
         gl.bindVertexArray(null);
       }
       zera() {
@@ -264,7 +264,7 @@ precision highp float;`;
       }
       desenha() {
         if (!this.n) return;
-        const gl = G.gl;
+        const gl = G2.gl;
         gl.bindVertexArray(this.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.b);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.d, 0, this.n * this.passo);
@@ -375,6 +375,12 @@ init_define_ICONES();
 init_define_TAM();
 init_define_ZONAS();
 
+// src/etapas.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+
 // src/ctx.js
 init_define_ATORES();
 init_define_ICONES();
@@ -413,13 +419,20 @@ var pan = (x) => {
   const c = J.mundo.cam;
   return Math.max(-1, Math.min(1, (x - c.x) / (c.vw || 1) * 1.6));
 };
-
-// src/jogo.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-init_gl();
+function atras(m) {
+  const T2 = J.trilha;
+  let i = T2.length - 1;
+  if (i < 0) return null;
+  for (; i > 0; i--) {
+    const a2 = T2[i], b = T2[i - 1], d = Math.hypot(a2.x - b.x, a2.y - b.y);
+    if (d >= m) {
+      const k = m / (d || 1);
+      return { x: a2.x + (b.x - a2.x) * k, y: a2.y + (b.y - a2.y) * k };
+    }
+    m -= d;
+  }
+  return T2[0];
+}
 
 // src/tempo.js
 init_define_ATORES();
@@ -483,6 +496,160 @@ var segue = (a2, b, vel, dt) => a2 + (b - a2) * (1 - Math.exp(-vel * dt));
 var dist = (a2, b) => Math.hypot(a2.x - b.x, a2.y - b.y);
 var sorte = (a2, b) => a2 + Math.random() * (b - a2);
 var escolhe = (l) => l[Math.random() * l.length | 0];
+
+// src/combate.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+
+// src/dados/herois.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var ELEM = {
+  aco: { nome: "Aço", cor: "#e8e4d8" },
+  fogo: { nome: "Fogo", cor: "#ff9a3c" },
+  gelo: { nome: "Gelo", cor: "#7fd8ff" },
+  sombra: { nome: "Sombra", cor: "#b47cff" },
+  espirito: { nome: "Espírito", cor: "#5dfcb0" },
+  raio: { nome: "Runa", cor: "#43d9ff" }
+};
+var ORDEM = ["guerreiro", "barbara", "elfo", "orc", "anao", "gelo"];
+var G = (m, o = {}) => ({ m, alc: 1.15, ab: 1.15, t: 0.11, f: 0.3, avanca: 0.22, ...o });
+var HEROIS = {
+  guerreiro: {
+    nome: "Auren",
+    titulo: "Guerreiro da Aurora",
+    cor: "#ffc04a",
+    elem: "aco",
+    alto: 1,
+    papel: "Defesa e lâmina",
+    frase: "Capitão de Valdoro. Segura a linha quando todos recuam.",
+    base: { hp: 128, atq: 16, mag: 13, def: 14, crit: 0.07, vel: 2.35 },
+    cresce: { hp: 13, atq: 2, mag: 1.6, def: 1.5 },
+    icone: "g_espada",
+    som: "golpe_espada",
+    golpes: [G(1), G(1.05), G(1.7, { t: 0.17, f: 0.46, ab: 1.7, alc: 1.35, avanca: 0.35, forte: 1 })],
+    habs: [
+      { id: "investida", nome: "Investida do Bastião", icone: "escudo_bastiao", cd: 7, desc: "Avança com o ombro à frente, atordoa quem estiver no caminho e ganha uma barreira." },
+      { id: "orbe_fogo", nome: "Orbe de Fogo", icone: "orbe_fogo", cd: 6, desc: "Explode em chamas e deixa queimando.", nv: 3 },
+      { id: "muralha", nome: "Muralha do Leão", icone: "amuleto_leao", cd: 17, desc: "O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.", nv: 6 }
+    ],
+    supremo: { id: "carga_leao", nome: "Carga do Leão", icone: "fx_investida", desc: "O leão da Aurora atravessa o campo e protege o grupo." },
+    talentos: [["Juba de ferro", "+8% de vida", { hpP: 0.08 }], ["Lâmina acesa", "O terceiro golpe queima (+25% por nível)", { queimaForte: 0.25 }], ["Bastião", "Barreiras 20% maiores", { escudoP: 0.2 }], ["Orbes gêmeos", "Orbe de Fogo 25% mais forte", { h_orbe_fogo: 0.25 }], ["Aparo perfeito", "Esquivar no último instante reflete dano (+60%)", { aparo: 0.6 }], ["Coração do leão", "+5% de ataque e defesa", { atqP: 0.05, defP: 0.05 }]]
+  },
+  barbara: {
+    nome: "Brynja",
+    titulo: "Fúria do Norte",
+    cor: "#ff6a4a",
+    elem: "aco",
+    alto: 0.98,
+    papel: "Dano bruto",
+    frase: "Mercenária sem dono. Cobra caro, ri alto e bate primeiro.",
+    base: { hp: 116, atq: 19, mag: 7, def: 10, crit: 0.12, vel: 2.5 },
+    cresce: { hp: 11.5, atq: 2.5, mag: 0.8, def: 1.1 },
+    icone: "b_machado",
+    som: "golpe_machado",
+    golpes: [G(0.95, { ab: 1.4 }), G(0.95, { ab: 1.4 }), G(1.9, { t: 0.2, f: 0.5, ab: 2.2, alc: 1.45, forte: 1 })],
+    habs: [
+      { id: "quebra_cranio", nome: "Quebra-Crânio", icone: "b_martelo", cd: 7, desc: "Salta e esmaga: dano em área e atordoa." },
+      { id: "rugido", nome: "Rugido da Fera", icone: "b_machadao", cd: 13, desc: "Empurra os inimigos, recupera 10% da vida e bate 30% mais forte por 7 segundos.", nv: 3 },
+      { id: "trompa", nome: "Trompa de Guerra", icone: "b_trompa", cd: 20, desc: "O grupo causa 25% a mais de dano e corre mais por 8 segundos.", nv: 6 }
+    ],
+    supremo: { id: "turbilhao", nome: "Turbilhão Berserk", icone: "fx_turbilhao", desc: "Gira sem parar. Dá para andar enquanto gira." },
+    talentos: [["Pele de urso", "+7% de vida e +2 de defesa", { hpP: 0.07, def: 2 }], ["Fio cruel", "+4% de crítico", { crit: 0.04 }], ["Ossos quebrados", "Quebra-Crânio 25% mais forte", { h_quebra_cranio: 0.25 }], ["Fúria crescente", "Até +12% de dano com pouca vida", { furia: 0.12 }], ["Sede de sangue", "Rouba 2% do dano como vida", { vampiro: 0.02 }], ["Turbilhão longo", "O Turbilhão dura 0,6 s a mais", { giroMais: 0.6 }]]
+  },
+  elfo: {
+    nome: "Vesper",
+    titulo: "Lâmina Sombria",
+    cor: "#b47cff",
+    elem: "sombra",
+    alto: 1,
+    papel: "Críticos e sombra",
+    frase: "Ladrão, espião, talvez aliado. Nunca diz tudo o que sabe.",
+    base: { hp: 92, atq: 17, mag: 13, def: 8, crit: 0.2, vel: 2.75 },
+    cresce: { hp: 9, atq: 2.3, mag: 1.4, def: 0.9 },
+    icone: "e_adagas",
+    som: "golpe_adaga",
+    golpes: [G(0.62, { t: 0.07, f: 0.2 }), G(0.62, { t: 0.07, f: 0.2 }), G(0.62, { t: 0.07, f: 0.2 }), G(1.45, { t: 0.12, f: 0.36, ab: 1.6, avanca: 0.6, forte: 1 })],
+    habs: [
+      { id: "facas", nome: "Leque de Facas", icone: "e_facas", cd: 5, desc: "Cinco facas em leque que fazem sangrar." },
+      { id: "fumaca", nome: "Bomba de Fumaça", icone: "e_fumaca", cd: 12, desc: "Vesper some por 3 segundos. O próximo golpe é crítico garantido.", nv: 3 },
+      { id: "danca", nome: "Dança da Morte", icone: "laminas_sombra", cd: 13, desc: "Salta de inimigo em inimigo cortando até cinco vezes.", nv: 6 }
+    ],
+    supremo: { id: "salto", nome: "Salto Sombrio", icone: "fx_salto", desc: "Atravessa a sombra do alvo três vezes. Se derrotar, a barra volta pela metade." },
+    talentos: [["Passo leve", "+4% de velocidade e esquiva mais longa", { velP: 0.04, esqP: 0.1 }], ["Veneno de runa", "Golpes têm 12% de chance de envenenar", { veneno: 0.12 }], ["Críticos letais", "Críticos causam 12% a mais", { critDano: 0.12 }], ["Facas extras", "Leque de Facas 25% mais forte", { h_facas: 0.25 }], ["Execução", "+15% de dano em alvos com pouca vida", { executa: 0.15 }], ["Névoa larga", "A fumaça dura 0,8 s a mais", { fumacaMais: 0.8 }]]
+  },
+  orc: {
+    nome: "Morga",
+    titulo: "Voz dos Ancestrais",
+    cor: "#5dfcb0",
+    elem: "espirito",
+    alto: 1.02,
+    papel: "Cura e espíritos",
+    frase: "Xamã de Lumevivo. Conversa com os mortos e eles respondem.",
+    base: { hp: 108, atq: 12, mag: 17, def: 11, crit: 0.06, vel: 2.3 },
+    cresce: { hp: 11, atq: 1.4, mag: 2.3, def: 1.2 },
+    icone: "o_martelo",
+    som: "espirito",
+    magico: 1,
+    golpes: [G(0.85, { tiro: "esp", t: 0.13, f: 0.34, alc: 5 }), G(0.85, { tiro: "esp", t: 0.13, f: 0.34, alc: 5 }), G(1.5, { tiro: "esp", t: 0.2, f: 0.5, alc: 5, forte: 1 })],
+    habs: [
+      { id: "lobo_esp", nome: "Lobo Espiritual", icone: "fx_totem", cd: 6, desc: "O lobo ancestral corre em linha e atravessa tudo." },
+      { id: "totem_vida", nome: "Totem da Vida", icone: "o_totem", cd: 15, desc: "Um totem cura quem ficar perto por 6 segundos.", nv: 3 },
+      { id: "lamento", nome: "Chamado dos Mortos", icone: "o_orbe", cd: 13, desc: "Espíritos caçam os inimigos e derrubam a defesa deles.", nv: 6 }
+    ],
+    supremo: { id: "furia_anc", nome: "Fúria Ancestral", icone: "fx_totem", desc: "A matilha inteira responde: fere todos, cura e levanta o grupo." },
+    talentos: [["Raiz funda", "Curas 12% mais fortes", { curaP: 0.12 }], ["Osso afiado", "+5% de magia", { magP: 0.05 }], ["Alcateia", "Lobo Espiritual 25% mais forte", { h_lobo_esp: 0.25 }], ["Vigília", "O grupo recupera 0,4% da vida por segundo", { regenG: 4e-3 }], ["Dívida dos mortos", "Rouba 3% do dano como vida", { vampiro: 0.03 }], ["Totem largo", "O totem dura 1 s a mais", { totemMais: 1 }]]
+  },
+  anao: {
+    nome: "Durgan",
+    titulo: "Engenheiro Rúnico",
+    cor: "#43d9ff",
+    elem: "raio",
+    alto: 0.8,
+    papel: "Barreiras e runas",
+    frase: "Mestre de Brasafunda. Conversa com máquinas porque elas escutam.",
+    base: { hp: 122, atq: 16, mag: 15, def: 15, crit: 0.07, vel: 2.15 },
+    cresce: { hp: 12, atq: 1.9, mag: 2, def: 1.6 },
+    icone: "a_martelo",
+    som: "golpe_martelo",
+    golpes: [G(1.1, { t: 0.15, f: 0.38 }), G(1.8, { t: 0.22, f: 0.55, ab: 2.4, alc: 1.35, forte: 1 })],
+    habs: [
+      { id: "cadeia", nome: "Choque em Cadeia", icone: "martelo_runas", cd: 8, desc: "O raio salta por até cinco inimigos e trava cada um." },
+      { id: "drone", nome: "Drone Sentinela", icone: "a_drone", cd: 16, desc: "Um drone segue Durgan e atira por 10 segundos.", nv: 3 },
+      { id: "baluarte", nome: "Baluarte Rúnico", icone: "a_escudo", cd: 16, desc: "Barreira rúnica em todo o grupo.", nv: 6 }
+    ],
+    supremo: { id: "runaforja", nome: "Esmagar da Runaforja", icone: "fx_runas", desc: "O chão se abre em runas e atordoa todos em volta." },
+    talentos: [["Rebites extras", "Barreiras 15% maiores", { escudoP: 0.15 }], ["Caldeira quente", "+5% de ataque", { atqP: 0.05 }], ["Circuito aberto", "Choque em Cadeia 25% mais forte", { h_cadeia: 0.25 }], ["Drone gêmeo", "O drone atira 20% mais rápido", { droneP: 0.2 }], ["Placa reativa", "Devolve 15% do dano recebido", { espinhos: 0.15 }], ["Martelo calibrado", "+10% de dano em fraquezas", { fraqP: 0.1 }]]
+  },
+  gelo: {
+    nome: "Skaldur",
+    titulo: "Guardião do Degelo",
+    cor: "#8fe3ff",
+    elem: "gelo",
+    alto: 0.82,
+    papel: "Controle e proteção",
+    frase: "Guarda o portão há tanto tempo que esqueceu quem mandou.",
+    base: { hp: 138, atq: 17, mag: 14, def: 16, crit: 0.06, vel: 2.1 },
+    cresce: { hp: 14, atq: 2.1, mag: 1.8, def: 1.7 },
+    icone: "i_martelo",
+    som: "golpe_martelo",
+    golpes: [G(1.15, { t: 0.16, f: 0.4 }), G(1.95, { t: 0.24, f: 0.58, ab: 2.2, alc: 1.45, forte: 1 })],
+    habs: [
+      { id: "fenda", nome: "Fenda Congelante", icone: "i_cristais", cd: 8, desc: "Uma linha de gelo rasga o chão e congela." },
+      { id: "geleira", nome: "Escudo de Geleira", icone: "i_escudo", cd: 14, desc: "Barreira de gelo no grupo. Quem encosta em Skaldur fica lento.", nv: 3 },
+      { id: "vortice", nome: "Vórtice Rúnico", icone: "i_runa", cd: 14, desc: "Nevasca no lugar do alvo por 4 segundos.", nv: 6 }
+    ],
+    supremo: { id: "era_gelo", nome: "Era do Gelo", icone: "i_cristais", desc: "O mundo para. Tudo em volta congela." },
+    talentos: [["Sangue frio", "+8% de vida", { hpP: 0.08 }], ["Gelo antigo", "+12% de dano em alvos lentos ou congelados", { predador: 0.12 }], ["Fenda profunda", "Fenda Congelante 25% mais forte", { h_fenda: 0.25 }], ["Vigia eterno", "O grupo sofre 3% menos dano", { aura: 0.03 }], ["Geleira viva", "O Escudo de Geleira também cura 5%", { geleiraCura: 0.05 }], ["Avalanche", "O golpe forte ganha 15% de alcance", { alcForte: 0.15 }]]
+  }
+};
+var PODER = { investida: 1.9, orbe_fogo: 2.3, carga_leao: 6.2, quebra_cranio: 2.7, turbilhao: 0.95, facas: 0.85, danca: 1.5, salto: 3.2, lobo_esp: 2.5, lamento: 1.35, furia_anc: 4.6, cadeia: 1.7, drone: 0.42, runaforja: 5.6, fenda: 2.2, vortice: 0.5, era_gelo: 4.8 };
+var xpPara = (n) => Math.round(42 + 24 * Math.pow(n, 1.62));
+var NIVEL_MAX = 40;
 
 // src/mundo.js
 init_define_ATORES();
@@ -710,16 +877,16 @@ var INTERIORES = {
   }
 };
 var PORTAS = [
-  { z: "vale", x: 922, y: 266, para: "gruta", px: 612, py: 692, rotulo: "Entrar atrás da cachoeira", volta: { x: 604, y: 716, rotulo: "Sair da gruta" } },
-  { z: "cidade", x: 354, y: 234, para: "arquivo", px: 455, py: 672, rotulo: "Descer ao Arquivo Real", volta: { x: 396, y: 736, rotulo: "Subir para Valdoro" } },
-  { z: "cidade", x: 372, y: 84, para: "trono", px: 548, py: 684, rotulo: "Entrar na Sala do Trono", volta: { x: 530, y: 728, rotulo: "Sair do castelo" } },
+  { z: "vale", x: 922, y: 266, para: "gruta", cond: "gruta", oculta: 1, px: 612, py: 692, rotulo: "Entrar atrás da cachoeira", volta: { x: 604, y: 716, rotulo: "Sair da gruta" } },
+  { z: "cidade", x: 354, y: 234, para: "arquivo", cond: "arquivo", px: 455, py: 672, rotulo: "Descer ao Arquivo Real", volta: { x: 396, y: 736, rotulo: "Subir para Valdoro" } },
+  { z: "cidade", x: 372, y: 84, para: "trono", cond: "trono", px: 548, py: 684, rotulo: "Entrar na Sala do Trono", volta: { x: 530, y: 728, rotulo: "Sair do castelo" } },
   { z: "floresta", x: 512, y: 362, para: "raizes", px: 676, py: 590, rotulo: "Descer pelas raízes", volta: { x: 654, y: 610, rotulo: "Voltar pelo tronco oco" } },
   { z: "costa", x: 1092, y: 188, para: "navio", px: 1235, py: 335, rotulo: "Entrar na caverna do naufrágio", volta: { x: 1285, y: 312, rotulo: "Sair para a praia" } },
   { z: "ruinas", x: 452, y: 652, para: "subsolo", px: 480, py: 668, rotulo: "Descer ao subsolo", volta: { x: 420, y: 735, rotulo: "Subir para as ruínas" } },
   { z: "vulcao", x: 1318, y: 606, para: "minas", px: 190, py: 425, rotulo: "Seguir os trilhos da mina", volta: { x: 140, y: 398, rotulo: "Voltar para a forja" } },
   { z: "gelo", x: 858, y: 222, para: "salao", px: 470, py: 545, rotulo: "Entrar no salão do rei", volta: { x: 424, y: 704, rotulo: "Sair do salão" } }
 ];
-var portasDe = (z) => PORTAS.flatMap((p) => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);
+var portasDe = (z) => PORTAS.flatMap((p) => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond, oculta: p.oculta }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);
 
 // src/dados/lugares.js
 var LUGARES = {
@@ -1209,10 +1376,10 @@ var Mundo = class {
   }
   medidas() {
     const c = this.cam;
-    c.esc = this.alturaHeroi * G.dpr * c.zoom;
-    c.vw = G.w / c.esc;
-    c.vh = G.h / c.esc;
-    c.C = [c.x + c.tx, c.y + c.ty, 2 * c.esc / G.w, -2 * c.esc / G.h];
+    c.esc = this.alturaHeroi * G2.dpr * c.zoom;
+    c.vw = G2.w / c.esc;
+    c.vh = G2.h / c.esc;
+    c.C = [c.x + c.tx, c.y + c.ty, 2 * c.esc / G2.w, -2 * c.esc / G2.h];
   }
   prende(z, x, y) {
     const c = this.cam, q = z.q, X = q.w <= c.vw ? z.ox + q.x + q.w / 2 : lim(x, z.ox + q.x + c.vw / 2, z.ox + q.x + q.w - c.vw / 2);
@@ -1255,20 +1422,20 @@ var Mundo = class {
   }
   tela(x, y) {
     const c = this.cam;
-    return { x: ((x - c.x - c.tx) * c.esc + G.w / 2) / G.dpr, y: ((y - c.y - c.ty) * c.esc + G.h / 2) / G.dpr };
+    return { x: ((x - c.x - c.tx) * c.esc + G2.w / 2) / G2.dpr, y: ((y - c.y - c.ty) * c.esc + G2.h / 2) / G2.dpr };
   }
   daTela(x, y) {
     const c = this.cam;
-    return { x: (x * G.dpr - G.w / 2) / c.esc + c.x, y: (y * G.dpr - G.h / 2) / c.esc + c.y };
+    return { x: (x * G2.dpr - G2.w / 2) / c.esc + c.x, y: (y * G2.dpr - G2.h / 2) / c.esc + c.y };
   }
   treme(f2) {
     this.cam.treme = Math.min(0.16, this.cam.treme + f2);
   }
   redimensiona() {
-    const w = Math.max(8, G.w >> 3), h = Math.max(8, G.h >> 3);
+    const w = Math.max(8, G2.w >> 3), h = Math.max(8, G2.h >> 3);
     if (this.lz.w !== w || this.lz.h !== h) {
       solta(this.lz.t);
-      G.gl.deleteFramebuffer(this.lz.f);
+      G2.gl.deleteFramebuffer(this.lz.f);
       this.lz = alvo(w, h);
     }
   }
@@ -1287,7 +1454,7 @@ var Mundo = class {
   }
   // luz de um golpe ou feitiço, só neste quadro
   pintaLuz() {
-    const gl = G.gl, a2 = this.amb;
+    const gl = G2.gl, a2 = this.amb;
     noAlvo(this.lz);
     gl.clearColor(a2[0] * 0.5, a2[1] * 0.5, a2[2] * 0.5, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1305,7 +1472,7 @@ var Mundo = class {
   }
   pintaZona(z, alfa, bd) {
     if (!z?.pronta) return;
-    const c = this.cam, l = z.l, base = { C: c.C, O: [z.ox, z.oy], un: z.un, mk: z.mk, fl: z.fl, lz: this.lz.t, tam: [LARG, ALT], res: [G.w, G.h], t: this.t, nuvem: l.nuvem ?? 0.16, agC: l.brilhoAgua || [0.8, 0.95, 1], lava: l.lava ? 1 : 0, bd: bd || [0, 0, 0, 0], filtro: this.filtro, borrao: 0 };
+    const c = this.cam, l = z.l, base = { C: c.C, O: [z.ox, z.oy], un: z.un, mk: z.mk, fl: z.fl, lz: this.lz.t, tam: [LARG, ALT], res: [G2.w, G2.h], t: this.t, nuvem: l.nuvem ?? 0.16, agC: l.brilhoAgua || [0.8, 0.95, 1], lava: l.lava ? 1 : 0, bd: bd || [0, 0, 0, 0], filtro: this.filtro, borrao: 0 };
     const x0 = (c.x + c.tx - c.vw / 2 - z.ox) * z.H - 4, x1 = x0 + c.vw * z.H + 8, y0 = (c.y + c.ty - c.vh / 2 - z.oy) * z.H - 4, y1 = y0 + c.vh * z.H + 8;
     if (z.falta(x0, y0, x1, y1)) {
       poe(this.pc, { ...base, tx: z.pv, T: [0, 0, LARG, ALT], R: [0, 0, LARG, ALT], alfa });
@@ -1320,7 +1487,7 @@ var Mundo = class {
     }
   }
   pinta() {
-    const gl = G.gl;
+    const gl = G2.gl;
     gl.clearColor(...this.atual.l.vazio || [0.062, 0.098, 0.086], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     mistura("normal");
@@ -1335,6 +1502,513 @@ var Mundo = class {
     }
   }
 };
+
+// src/combate.js
+init_gl();
+var YV = 0.74;
+var seq = 1;
+var Vivo = class {
+  constructor() {
+    this.uid = seq++;
+    this.x = 0;
+    this.y = 0;
+    this.r = 0.28;
+    this.ang = 0;
+    this.ef = {};
+    this.escudo = 0;
+    this.escT = 0;
+    this.invul = 0;
+    this.tk = 0;
+    this.ocupado = null;
+    this.kx = 0;
+    this.ky = 0;
+    this.zona = null;
+    this.hp = 1;
+    this.st = { hp: 1, atq: 1, mag: 1, def: 1, crit: 0.05, critDano: 0, vel: 2 };
+  }
+  tem(n) {
+    return this.ef[n] && this.ef[n].t > 0;
+  }
+  get parado() {
+    return this.tem("atordoar") || this.tem("congelar");
+  }
+  poeXY(x, y) {
+    this.x = x;
+    this.y = y;
+    if (this.a) {
+      this.a.x = x;
+      this.a.y = y;
+    }
+  }
+};
+var doGrupo = (k) => {
+  let s = 0;
+  for (const h of J.grupo) if (!h.caido) s += h.st[k] || 0;
+  return s;
+};
+var distE = (a2, b) => Math.hypot(a2.x - b.x, (a2.y - b.y) / YV);
+var angE = (a2, b) => Math.atan2((b.y - a2.y) / YV, b.x - a2.x);
+function move(v, dx, dy, livre = 0) {
+  const z = v.zona, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (z.un * 2.5)));
+  dx /= n;
+  dy /= n;
+  let andou = 0;
+  for (let i = 0; i < n; i++) {
+    const x = v.x, y = v.y;
+    if (livre || z.livre(x + dx, y + dy)) {
+      v.x += dx;
+      v.y += dy;
+      andou = 1;
+      continue;
+    }
+    if (!z.livre(x, y)) {
+      const p = z.p(x, y), q = z.perto(p.x, p.y), m = z.m(q.x, q.y);
+      v.x = m.x;
+      v.y = m.y;
+      continue;
+    }
+    if (Math.abs(dx) > 1e-5 && z.livre(x + dx, y)) {
+      v.x += dx;
+      andou = 1;
+      continue;
+    }
+    if (Math.abs(dy) > 1e-5 && z.livre(x, y + dy)) {
+      v.y += dy;
+      andou = 1;
+      continue;
+    }
+    const L2 = Math.hypot(dx, dy), a2 = Math.atan2(dy, dx);
+    let ok = 0;
+    for (const g of [0.5, -0.5, 0.95, -0.95, 1.25, -1.25]) {
+      const nx = Math.cos(a2 + g) * L2 * 0.8, ny = Math.sin(a2 + g) * L2 * 0.8;
+      if (z.livre(x + nx, y + ny)) {
+        v.x += nx;
+        v.y += ny;
+        ok = andou = 1;
+        break;
+      }
+    }
+    if (!ok) break;
+  }
+  return andou;
+}
+function visao(z, x0, y0, x1, y1) {
+  const a2 = z.p(x0, y0), b = z.p(x1, y1), n = Math.ceil(Math.hypot(b.x - a2.x, b.y - a2.y) / GRADE);
+  for (let i = 1; i < n; i++) if (!z.livreP(a2.x + (b.x - a2.x) * i / n, a2.y + (b.y - a2.y) * i / n)) return false;
+  return true;
+}
+var campo = { d: new Int16Array(GX * GY), f: new Int32Array(GX * GY), z: null, t: -9 };
+function atualizaCampo(z, x, y) {
+  if (campo.z === z && J.t - campo.t < 0.3) return;
+  campo.z = z;
+  campo.t = J.t;
+  const { d, f: f2 } = campo;
+  d.fill(-1);
+  const p = z.p(x, y), i0 = lim(p.x / GRADE | 0, 0, GX - 1), j0 = lim(p.y / GRADE | 0, 0, GY - 1);
+  let a2 = 0, b = 0;
+  f2[b++] = j0 * GX + i0;
+  d[j0 * GX + i0] = 0;
+  while (a2 < b) {
+    const k = f2[a2++], i = k % GX, v = d[k] + 1;
+    if (v > 340) break;
+    if (i > 0 && d[k - 1] < 0 && z.g[k - 1]) {
+      d[k - 1] = v;
+      f2[b++] = k - 1;
+    }
+    if (i < GX - 1 && d[k + 1] < 0 && z.g[k + 1]) {
+      d[k + 1] = v;
+      f2[b++] = k + 1;
+    }
+    if (k >= GX && d[k - GX] < 0 && z.g[k - GX]) {
+      d[k - GX] = v;
+      f2[b++] = k - GX;
+    }
+    if (k < GX * GY - GX && d[k + GX] < 0 && z.g[k + GX]) {
+      d[k + GX] = v;
+      f2[b++] = k + GX;
+    }
+  }
+}
+function rumo(z, x, y) {
+  const p = z.p(x, y), i = p.x / GRADE | 0, j = p.y / GRADE | 0;
+  let m = 1e9, bx = 0, by = 0;
+  const c = campo.d[j * GX + i];
+  if (campo.z !== z) return null;
+  for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) {
+    const a2 = i + r, b = j + q;
+    if (a2 < 0 || b < 0 || a2 >= GX || b >= GY) continue;
+    const v = campo.d[b * GX + a2];
+    if (v < 0) continue;
+    const s = v + Math.hypot(q, r) * 0.3;
+    if (s < m) {
+      m = s;
+      bx = r;
+      by = q;
+    }
+  }
+  if (m > 9e8 || c >= 0 && c <= 1) return null;
+  const l = Math.hypot(bx, by) || 1;
+  return { x: bx / l, y: by / l, d: c };
+}
+var COR_EF = { queimar: "#ff8a3a", veneno: "#8be05a", sangrar: "#ff4a5a", regen: "#6dffa8" };
+function poeEfeito(v, nome, dur, val = 0, de = null) {
+  if (v.caido || v.morto) return;
+  if (v.chefe && (nome === "congelar" || nome === "atordoar")) {
+    if ((v.imune || 0) > J.t) {
+      J.fx.numero(["Imune"], v.x, v.y - v.a.alto, "#cfd6e6", 0.55);
+      return;
+    }
+    dur *= 0.5;
+    v.imune = J.t + 7;
+  }
+  if (v.time === 0 && (nome === "lento" || nome === "veneno" || nome === "queimar" || nome === "congelar") && J.t < (J.efeitosGrupo.antidoto || 0)) return;
+  const e2 = v.ef[nome];
+  if (e2 && e2.t > 0) {
+    e2.t = Math.max(e2.t, dur);
+    e2.v = Math.max(e2.v, val);
+    e2.de = de || e2.de;
+  } else v.ef[nome] = { t: dur, v: val, ac: 0, de };
+  if (nome === "congelar" || nome === "atordoar") {
+    v.tk++;
+    v.ocupado = null;
+    v.prep = null;
+    if (v.a) {
+      v.a.pose = null;
+      v.a.rot = 0;
+      v.a.incl = 0;
+    }
+    v.aviso?.();
+  }
+}
+function passaEfeitos(v, dt) {
+  const ef = v.ef;
+  for (const n in ef) {
+    if (v.ef !== ef) break;
+    const e2 = ef[n];
+    if (e2.t <= 0) continue;
+    e2.t -= dt;
+    if (n === "queimar" || n === "veneno" || n === "sangrar") {
+      e2.ac += dt;
+      if (e2.ac >= 0.5) {
+        e2.ac -= 0.5;
+        perde(v, Math.max(1, e2.v * 0.5), e2.de, COR_EF[n], 0.62, 1);
+      }
+    } else if (n === "regen") {
+      e2.ac += dt;
+      if (e2.ac >= 0.5) {
+        e2.ac -= 0.5;
+        cura(v, v.st.hp * e2.v * 0.5, 1);
+      }
+    }
+  }
+  if (v.escudo > 0 && (v.escT -= dt) <= 0) v.escudo = 0;
+  if (v.invul > 0) v.invul -= dt;
+  const a2 = v.a;
+  if (a2) {
+    a2.gelo = segue(a2.gelo, v.tem("congelar") ? 1 : v.tem("lento") ? 0.28 : 0, 10, dt);
+    a2.brasa = segue(a2.brasa, v.tem("queimar") ? 1 : 0, 8, dt);
+    a2.toxi = segue(a2.toxi, v.tem("veneno") ? 1 : 0, 8, dt);
+  }
+}
+function poeEscudo(v, q, dur) {
+  if (v.caido) return;
+  v.escudo = Math.max(v.escudo, Math.round(q));
+  v.escT = Math.max(v.escT, dur);
+  J.fx.efeito("cupula", v.x, v.y - v.a.alto * 0.5, v.a.alto * 1.5, v.a.alto * 1.5, "#8fd0ff", 0.7, { ao: (f2, k) => {
+    f2.k = Math.sin(k * 3.14);
+    f2.x = v.x;
+    f2.y = v.y - v.a.alto * 0.5;
+  } });
+}
+function cura(v, q, quieto = 0) {
+  if (v.caido || v.morto || q <= 0) return;
+  const a2 = v.hp;
+  v.hp = Math.min(v.st.hp, v.hp + q);
+  if (!quieto && v.hp - a2 >= 1) {
+    J.fx.numero("+" + Math.round(q), v.x, v.y - v.a.alto, "#7dff9a", 0.8);
+    J.fx.sobe(v.x, v.y, "#7dff9a", 8, 0.3);
+  }
+}
+function perde(v, d, de, c, tam, mudo) {
+  if (v.morto || v.caido) return;
+  d = Math.round(d);
+  v.hp -= d;
+  J.fx.numero(d, v.x, v.y - v.a.alto * 0.9, c, tam);
+  if (v.hp <= 0) {
+    v.hp = 0;
+    v.cai(de);
+  }
+}
+var somElem = { fogo: "fogo", gelo: "gelo", raio: "raio", sombra: "sombra", espirito: "espirito" };
+function fere(de, em3, m, o = {}) {
+  if (!em3 || em3.morto || em3.caido || em3.intocavel) return 0;
+  if (em3.invul > 0) {
+    em3.esquivou?.(de, o);
+    return 0;
+  }
+  const D = de.st, S = em3.st, el2 = o.elem || de.elem || "aco";
+  let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem("forca") ? de.ef.forca.v : 0));
+  const df = S.def * (em3.tem("exposto") ? 0.65 : 1);
+  d *= 100 / (100 + df * 2.1);
+  if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2);
+  if (D.executa && em3.hp < em3.st.hp * 0.35) d *= 1 + D.executa;
+  if (D.predador && (em3.tem("lento") || em3.tem("congelar"))) d *= 1 + D.predador;
+  const cr = o.certo || Math.random() < D.crit;
+  if (cr) d *= 1.6 + (D.critDano || 0);
+  let fr = 0;
+  if (em3.fraco?.includes(el2)) {
+    fr = 1;
+    d *= 1.4 * (1 + (D.fraqP || 0));
+  } else if (em3.resiste?.includes(el2)) {
+    fr = -1;
+    d *= 0.6;
+  }
+  if (em3.tem("protecao")) d *= 1 - em3.ef.protecao.v;
+  if (em3.time === 0) d *= 1 - doGrupo("aura");
+  if (em3.atordoadoMais && em3.parado) d *= 1.25;
+  if (em3.noAr) {
+    d *= 1.2;
+    if (em3.leve && em3.vz < 2.2 && (em3.jg = (em3.jg || 0) + 1) < 7) em3.vz = 2.4 - em3.jg * 0.3;
+  }
+  if (de.time === 0 && de !== J.heroi) d *= 0.62;
+  if (em3.time === 0 && em3 !== J.heroi) d *= 0.45;
+  if (em3.time === 0) d *= J.dific || 1;
+  d = Math.max(1, Math.round(d * sorte(0.93, 1.07)));
+  let abs = 0;
+  if (em3.escudo > 0) {
+    abs = Math.min(em3.escudo, d);
+    em3.escudo -= abs;
+    d -= abs;
+    if (em3.escudo <= 0) {
+      J.fx.faiscas(em3.x, em3.y - em3.a.alto * 0.5, "#8fd0ff", 16, 1, { tp: 7 });
+      toca("bloqueio", { pan: pan(em3.x) });
+    }
+  }
+  em3.hp -= d;
+  const px = em3.x, py = em3.y - (em3.a.voa + em3.a.alto * 0.5), a2 = o.ang ?? angE(de, em3), ce = ELEM[el2]?.cor || "#fff", her = em3.time === 0;
+  if (d > 0) J.fx.numero(d, px, em3.y - em3.a.voa - em3.a.alto * 0.95, her ? "#ff6a5a" : cr ? "#ffd24a" : fr > 0 ? "#ffb07a" : "#ffffff", (cr ? 1.35 : 1) * (o.forte ? 1.15 : 0.95) * (her && em3 !== J.heroi ? 0.65 : 1));
+  else if (abs) J.fx.numero(abs, px, em3.y - em3.a.voa - em3.a.alto, "#9fd4ff", 0.7);
+  if (cr && !her) J.fx.numero(["Crítico"], px, em3.y - em3.a.voa - em3.a.alto * 1.2, "#ffd24a", 0.55);
+  if (fr > 0 && !her && Math.random() < 0.5) J.fx.numero(["Fraqueza"], px, em3.y - em3.a.voa - em3.a.alto * 0.6, ce, 0.5);
+  else if (fr < 0 && !her && Math.random() < 0.3) J.fx.numero(["Resistiu"], px, em3.y - em3.a.voa - em3.a.alto * 0.6, "#a8b0c0", 0.5);
+  J.fx.impacto(px, py, ce, o.forte || cr ? 0.95 : 0.62);
+  J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a2, ab: 0.8, tp: 1, tam: 0.03, g: 2 });
+  em3.a.lampeja(her ? "#ff5a4a" : "#ffffff", 0.8, 0.14);
+  toca(cr ? "critico" : o.forte ? "impacto_pesado" : "impacto", { pan: pan(em3.x), forca: de === J.heroi || em3 === J.heroi ? 0.9 : 0.4 });
+  if (o.som !== 0 && somElem[el2] && (o.forte || Math.random() < 0.3)) toca(somElem[el2], { pan: pan(em3.x), forca: 0.5 });
+  const kb = (o.kb ?? (o.forte ? 0.5 : 0.16)) * (em3.peso ? 1 / em3.peso : 1) * (em3.chefe ? 0.12 : 1);
+  if (kb && !em3.fixo) {
+    em3.kx += Math.cos(a2) * kb * 7;
+    em3.ky += Math.sin(a2) * kb * 7 * YV;
+  }
+  if (de === J.heroi || em3 === J.heroi) {
+    rel.congela(o.forte || cr ? 0.055 : 0.022);
+    J.mundo.treme(o.forte || cr ? 0.05 : her ? 0.045 : 0.016);
+    if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25);
+  }
+  if (o.ef) {
+    const [n, t2, k] = o.ef;
+    poeEfeito(em3, n, t2, n === "queimar" || n === "veneno" || n === "sangrar" ? (o.mag ? D.mag : D.atq) * (k || 0.12) : k || 0, de);
+  }
+  if (D.vampiro && de.time === 0) cura(de, d * D.vampiro, 1);
+  if (S.espinhos && !o.volta && her) {
+    perde(de, d * S.espinhos + 1, em3, "#ffd0a0", 0.6);
+  }
+  if (de.time === 0) {
+    de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi ? 1 : 0.6)));
+  }
+  if (her) em3.sup = Math.min(100, (em3.sup || 0) + 2.2 * (1 + (S.supP || 0)));
+  em3.apanhou?.(de, d, o);
+  if (em3.hp <= 0) {
+    em3.hp = 0;
+    em3.cai(de, o);
+  }
+  return d;
+}
+function arco(de, ang, alc, ab, m, o = {}) {
+  let n = 0;
+  for (const v of alvosDe(de)) {
+    const d = distE(de, v) - v.r;
+    if (d > alc) continue;
+    let da = Math.abs((angE(de, v) - ang + 9.4248) % 6.2832 - 3.1416);
+    if (d > 0.35 && da > ab / 1 + 0.1) continue;
+    if (fere(de, v, m, o)) n++;
+  }
+  return n;
+}
+function area(de, x, y, r, m, o = {}) {
+  let n = 0;
+  const p = { x, y };
+  for (const v of alvosDe(de)) if (distE(p, v) - v.r * 0.8 <= r) {
+    if (fere(de, v, m, { ang: angE(p, v), ...o })) n++;
+  }
+  return n;
+}
+var alvosDe = (v) => v.time === 0 ? J.inimigos.filter((e2) => !e2.morto && !e2.escondido) : presas();
+function maisPerto(de, raio, lista = alvosDe(de), f2) {
+  let m = null, md = raio;
+  for (const v of lista) {
+    if (f2 && !f2(v)) continue;
+    const d = distE(de, v) - v.r;
+    if (d < md) {
+      md = d;
+      m = v;
+    }
+  }
+  return m;
+}
+var TIROS = {
+  esp: { cor: "#5dfcb0", tam: 0.42, vel: 6.4 },
+  fogo: { cor: "#ff8a2a", tam: 0.5, vel: 5, rastro: 1, expl: 0.8 },
+  gelo: { cor: "#7fd8ff", tam: 0.42, vel: 5.2, rastro: 1 },
+  roxo: { cor: "#b46cff", tam: 0.46, vel: 4.6, rastro: 1 },
+  runa: { cor: "#43d9ff", tam: 0.34, vel: 6.5 },
+  flecha: { cor: "#e8dcc0", tam: 0.5, vel: 7.5, flecha: 1 },
+  teia: { cor: "#dfe8ea", tam: 0.42, vel: 4.6 },
+  pedra: { cor: "#b9b0a4", tam: 0.5, vel: 4.6, pedra: 1 },
+  faca: { cor: "#c9a0ff", tam: 0.42, vel: 9, flecha: 1 },
+  raiz: { cor: "#5dff9a", tam: 0.4, vel: 5 },
+  esporo: { cor: "#cfe86a", tam: 0.46, vel: 3.9, rastro: 1 },
+  moeda: { cor: "#ffd24a", tam: 0.36, vel: 5.4, rastro: 1 }
+};
+function atira(de, tipo, ang, m, o = {}) {
+  const T2 = TIROS[tipo];
+  const h = o.h ?? de.a.voa + de.a.alto * 0.45;
+  const p = { de, T: T2, tipo, x: de.x + Math.cos(ang) * 0.3, y: de.y + Math.sin(ang) * 0.3 * YV, h, ang, vel: o.vel || T2.vel, m, o, vida: o.vida || 1.5, r: o.r || 0.22, t: 0, bateu: /* @__PURE__ */ new Set(), time: de.time };
+  J.proj.push(p);
+  return p;
+}
+function passaProj(dt) {
+  for (let i = J.proj.length - 1; i >= 0; i--) {
+    const p = J.proj[i];
+    p.t += dt;
+    const al = p.o.segue;
+    if (al && !al.morto && !al.caido) {
+      const w = angE(p, al);
+      let d = (w - p.ang + 9.4248) % 6.2832 - 3.1416;
+      p.ang += lim(d, -dt * 7, dt * 7);
+    }
+    p.x += Math.cos(p.ang) * p.vel * dt;
+    p.y += Math.sin(p.ang) * p.vel * dt * YV;
+    const c = cor(p.T.cor);
+    J.mundo.luz(p.x, p.y - p.h, 1.1, c, 0.55);
+    if (p.T.rastro || p.tipo === "esp") J.fx.par({ x: p.x, y: p.y - p.h, vx: sorte(-0.2, 0.2), vy: sorte(-0.3, 0.1), tam: sorte(0.05, 0.1), c, a: 0.7, dur: 0.35 });
+    let fim = p.t > p.vida || p.t > 0.08 && !p.o.atravessaMuro && !p.de.zona.livre(p.x, p.y) && muroAlto(p);
+    for (const v of p.time === 0 ? J.inimigos : presas()) {
+      if (v.morto || v.escondido || p.bateu.has(v) || distE(p, v) > v.r + p.r) continue;
+      p.bateu.add(v);
+      if (p.T.expl || p.o.expl) {
+        fim = 1;
+        break;
+      }
+      fere(p.de, v, p.m, { ang: p.ang, ...p.o });
+      if (!p.o.atravessa) {
+        fim = 1;
+        break;
+      }
+    }
+    if (fim) {
+      J.proj.splice(i, 1);
+      const e2 = p.o.expl || p.T.expl;
+      if (e2) {
+        J.fx.onda(p.x, p.y, p.T.cor, e2 * 1.1, 0.4);
+        J.fx.impacto(p.x, p.y - 0.3, p.T.cor, e2 * 1.2, 0.3);
+        J.fx.faiscas(p.x, p.y - 0.2, p.T.cor, 18, 1.3);
+        toca("explosao", { pan: pan(p.x), forca: 0.55 });
+        area(p.de, p.x, p.y, e2, p.m, p.o);
+      } else J.fx.faiscas(p.x, p.y - p.h, p.T.cor, 7, 0.7);
+      p.o.aoFim?.(p);
+    }
+  }
+}
+function muroAlto(p) {
+  const z = p.de.zona, q = z.p(p.x, p.y);
+  return q.x < 0 || q.y < 0 || q.x > LARG || q.y > ALT;
+}
+function areaTempo(o) {
+  J.areas.push({ t: 0, ac: 0, cada: 0.5, ...o });
+}
+function passaAreas(dt) {
+  for (let i = J.areas.length - 1; i >= 0; i--) {
+    const a2 = J.areas[i];
+    a2.t += dt;
+    a2.ac += dt;
+    while (a2.ac >= a2.cada && a2.t <= a2.dur + 0.01) {
+      a2.ac -= a2.cada;
+      a2.fn(a2);
+    }
+    a2.quadro?.(a2, dt);
+    if (a2.t >= a2.dur) {
+      J.areas.splice(i, 1);
+      a2.fim?.(a2);
+    }
+  }
+}
+function lanca(v, f2 = 1) {
+  if (v.morto || v.caido || v.fixo) return;
+  const pes = v.chefe ? 0.34 : v.peso > 1.8 ? 0.55 : 1;
+  v.vz = 5.3 * Math.sqrt(pes) * f2;
+  v.noAr = 1;
+  v.jg = 0;
+  v.leve = pes > 0.5;
+  if (v.leve) poeEfeito(v, "atordoar", 0.5);
+  v.a.incl = 0;
+  toca("erro_golpe", { forca: 0.5, tom: 0.7, pan: pan(v.x) });
+}
+function derruba(v) {
+  if (v.noAr) v.vz = -16;
+}
+function voo(v, dt) {
+  const a2 = v.a;
+  v.vz -= 12.5 * dt;
+  a2.alt = Math.max(0, a2.alt + v.vz * dt);
+  if (v.leve) {
+    a2.rot = lim((a2.rot || 0) - dt * 1.7, -1.1, 0);
+    if (!v.chefe) v.ef.atordoar = { t: Math.max(v.ef.atordoar?.t || 0, 0.12), v: 0, ac: 0 };
+  }
+  if (a2.alt <= 0 && v.vz < 0) {
+    const f2 = -v.vz;
+    v.noAr = 0;
+    v.vz = 0;
+    a2.alt = 0;
+    if (v.leve) {
+      rel.anima(0.25, (k) => a2.rot = -1 * (1 - k) * (v.morto ? 0 : 1));
+      a2.estica?.(1.2, 0.8, 0.22);
+    }
+    J.fx.poeira(v.x, v.y, f2 > 9 ? 14 : 7, v.zona?.l.poeira);
+    if (f2 > 9) {
+      J.mundo.treme(0.06);
+      toca("impacto_pesado", { forca: 0.6, pan: pan(v.x) });
+    }
+  }
+}
+function passaCorpo(v, dt) {
+  if (v.noAr) voo(v, dt);
+  if (Math.abs(v.kx) + Math.abs(v.ky) > 0.02) {
+    move(v, v.kx * dt, v.ky * dt);
+    const f2 = Math.exp(-dt * 9);
+    v.kx *= f2;
+    v.ky *= f2;
+  }
+}
+function separa(L2) {
+  for (let i = 0; i < L2.length; i++) for (let j = i + 1; j < L2.length; j++) {
+    const a2 = L2[i], b = L2[j];
+    if (a2.morto || b.morto || a2.caido || b.caido || a2.atravessa || b.atravessa) continue;
+    const dx = b.x - a2.x, dy = (b.y - a2.y) / YV, d = Math.hypot(dx, dy) || 0.01, m = (a2.r + b.r) * (a2.time === b.time ? 0.95 : 0.72) - d;
+    if (m <= 0) continue;
+    const ux = dx / d, uy = dy / d * YV, fa = a2.fixo ? 0 : b.fixo ? 1 : (b.peso || 1) / ((a2.peso || 1) + (b.peso || 1));
+    const ka = a2 === J.heroi && b.time === 0 ? 0 : fa, kb = b === J.heroi && a2.time === 0 ? 0 : 1 - fa;
+    if (ka) move(a2, -ux * m * ka * 0.5, -uy * m * ka * 0.5);
+    if (kb && !b.fixo) move(b, ux * m * kb * 0.5, uy * m * kb * 0.5);
+  }
+}
+
+// src/aliado.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
 
 // src/ator.js
 init_define_ATORES();
@@ -1547,16 +2221,2253 @@ var Ator = class {
     u.alfa = 0.34 * this.alfa * this.sombraF * (1 - this.some) * lim(1.1 - (this.alt + this.voa) * 0.5, 0.25, 1);
     u.sk = -0.42;
     poe(PG, u);
-    desenha(G.grade);
+    desenha(G2.grade);
   }
   pinta(mundo) {
     if (!this.pronto || !this.zona?.pronta || this.alfa < 0.01) return;
     const u = this._us(mundo, 0), z = this.zona;
-    Object.assign(u, { lz: mundo.lz.t, pv: z.pv, res: [G.w, G.h], px: [1 / this.tw, 1 / this.th], alfa: this.alfa, flash: this.flash, flashC: this.flashC, some: this.some, gelo: this.gelo, brasa: this.brasa, toxi: this.toxi, contorno: this.contorno, corC: this.contC || this.cor, fant: this.fant, eco: this.eco, claro: this.claro, filtro: mundo.filtro });
+    Object.assign(u, { lz: mundo.lz.t, pv: z.pv, res: [G2.w, G2.h], px: [1 / this.tw, 1 / this.th], alfa: this.alfa, flash: this.flash, flashC: this.flashC, some: this.some, gelo: this.gelo, brasa: this.brasa, toxi: this.toxi, contorno: this.contorno, corC: this.contC || this.cor, fant: this.fant, eco: this.eco, claro: this.claro, filtro: mundo.filtro });
     poe(PG, u);
-    desenha(G.grade);
+    desenha(G2.grade);
   }
 };
+
+// src/caminho.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var fila = new Int32Array(GX * GY);
+var veio = new Int32Array(GX * GY);
+var DIR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+var ind = (p) => (p.y / GRADE | 0) * GX + (p.x / GRADE | 0);
+function reta(z, a2, b) {
+  const n = Math.ceil(Math.hypot(b.x - a2.x, b.y - a2.y) / GRADE * 1.5);
+  for (let i = 1; i < n; i++) if (!z.livreP(a2.x + (b.x - a2.x) * i / n, a2.y + (b.y - a2.y) * i / n)) return false;
+  return true;
+}
+function caminho(z, ax, ay, bx, by) {
+  const a2 = z.perto(ax, ay), b = z.perto(bx, by), ia = ind(a2), ib = ind(b);
+  if (ia === ib) return [a2, b];
+  veio.fill(-1);
+  let p = 0, q = 0;
+  fila[q++] = ib;
+  veio[ib] = ib;
+  while (p < q) {
+    const k = fila[p++];
+    if (k === ia) break;
+    const i2 = k % GX, j = k / GX | 0;
+    for (const [dx, dy] of DIR) {
+      const x = i2 + dx, y = j + dy;
+      if (x < 0 || y < 0 || x >= GX || y >= GY) continue;
+      const n = y * GX + x;
+      if (!z.g[n] || veio[n] >= 0 || dx && dy && (!z.g[j * GX + x] || !z.g[y * GX + i2])) continue;
+      veio[n] = k;
+      fila[q++] = n;
+    }
+  }
+  if (veio[ia] < 0) return null;
+  const L2 = [a2];
+  for (let k = veio[ia]; k !== ib; k = veio[k]) L2.push({ x: (k % GX + 0.5) * GRADE, y: ((k / GX | 0) + 0.5) * GRADE });
+  L2.push(b);
+  const R = [a2];
+  let i = 0;
+  while (i < L2.length - 1) {
+    let j = Math.min(L2.length - 1, i + 90);
+    while (j > i + 1 && !reta(z, L2[i], L2[j])) j -= j - i > 12 ? 4 : 1;
+    R.push(L2[j]);
+    i = j;
+  }
+  return R;
+}
+function trilha(z, P4) {
+  const R = [];
+  for (let i = 0; i < P4.length - 1; i++) {
+    const c = caminho(z, P4[i][0], P4[i][1], P4[i + 1][0], P4[i + 1][1]) || [{ x: P4[i][0], y: P4[i][1] }, { x: P4[i + 1][0], y: P4[i + 1][1] }];
+    R.push(...i ? c.slice(1) : c);
+  }
+  return R;
+}
+function mede(z, L2) {
+  let s = 0;
+  const D = [0];
+  for (let i = 1; i < L2.length; i++) {
+    s += Math.hypot(L2[i].x - L2[i - 1].x, L2[i].y - L2[i - 1].y) / z.H;
+    D.push(s);
+  }
+  return { L: L2, D, s, z };
+}
+function em(c, d) {
+  const { L: L2, D, z } = c;
+  let i = 1;
+  while (i < L2.length - 1 && D[i] < d) i++;
+  const a2 = L2[i - 1], b = L2[i], k = Math.max(0, Math.min(1, (d - D[i - 1]) / (D[i] - D[i - 1] || 1))), m = z.m(a2.x + (b.x - a2.x) * k, a2.y + (b.y - a2.y) * k);
+  m.ang = Math.atan2(b.y - a2.y, b.x - a2.x);
+  return m;
+}
+
+// src/aliado.js
+var HEROI_ARTE = ["guerreiro", "barbara", "elfo", "orc", "anao", "gelo"];
+var nvGrupo = () => Math.max(1, ...J.grupo.map((h) => h.s.nv));
+function faz(o, zona) {
+  const h = HEROI_ARTE.includes(o.arte), a2 = new Ator(temFolha(o.arte) ? o.arte : "guerreiro", { tam: o.tam || 1, cor: o.cor || "#9fe0a8", anim: o.anim || (h ? "heroi" : "agil"), voa: o.voa });
+  a2.zona = zona;
+  a2.dir = h ? "lado" : "frente";
+  if (o.pose) a2.pose = o.pose;
+  return a2;
+}
+var Aliado = class extends Vivo {
+  constructor(o, zona) {
+    super();
+    this.o = o;
+    this.id = o.id || o.arte;
+    this.nome = o.nome || "";
+    this.time = 0;
+    this.aliado = 1;
+    this.caido = 0;
+    this.sup = 0;
+    this.zona = zona;
+    this.modo = o.modo || "segue";
+    this.objeto = !!o.objeto;
+    this.r = o.r || (o.objeto ? 0.5 : 0.28);
+    this.elem = o.elem || "aco";
+    this.d = { cor: o.cor || "#9fe0a8", nome: this.nome };
+    this.s = { nv: nvGrupo() };
+    const h = J.heroi.st, f2 = Math.max(h.atq, h.mag);
+    this.st = { ...h, vampiro: 0, espinhos: 0, regen: 0, aura: 0, regenG: 0, furia: 0, executa: 0, supP: 0, hp: Math.round(h.hp * (o.hp || 1.1)), atq: f2 * (o.forca || 0.8), mag: f2 * (o.forca || 0.8), def: h.def * (o.def || 1), vel: h.vel };
+    this.hp = this.st.hp;
+    this.a = o.objeto ? J.objs.atorObj(o.arte, { x: 0, y: 0 }, zona, { tam: o.tam || 1 }) : faz(o, zona);
+    this.fixo = this.objeto;
+    this.casa = null;
+    this.cdG = sorte(0.4, 1.2);
+    this.esp = 0;
+    this.falaT = 0;
+    if (o.objeto) this.peso = 99;
+  }
+  poe(px, py) {
+    const q = this.objeto ? { x: px, y: py } : this.zona.perto(px, py), m = this.zona.m(q.x, q.y);
+    this.poeXY(m.x, m.y);
+    this.casa = { ...m };
+    if (this.o.vira) this.a.vira = this.o.vira;
+    return this;
+  }
+  quadro(dt) {
+    this.vv = 0;
+    if (this.caido) {
+      this.caido += dt;
+      if (!J.combate && this.caido > 1.6 && !this.objeto) this.levanta(0.6);
+    } else if (!this.objeto && !this.parado && !this.ocupado && (!J.trava || this.passeia)) this.pensa(dt);
+    const a2 = this.a;
+    a2.x = this.x;
+    a2.y = this.y;
+    a2.zona = this.zona;
+    a2.quadro(dt);
+    a2.passoAnim?.(dt, this.vv);
+  }
+  anda(dx, dy, dt, f2 = 1) {
+    const v = J.heroi.st.vel * 1.16 * f2 * (this.tem("lento") ? 0.55 : 1);
+    if (Math.abs(dx) > 0.1) this.a.vira = dx > 0 ? 1 : -1;
+    if (HEROI_ARTE.includes(this.o.arte)) this.a.olha(dx, dy);
+    if (move(this, dx * v * dt, dy * v * dt * YV)) this.vv = v * Math.hypot(dx, dy);
+  }
+  irAte(x, y, dt, f2 = 1, perto2 = 0.3) {
+    const dx = x - this.x, dy = (y - this.y) / YV, d = Math.hypot(dx, dy);
+    if (d < perto2) return true;
+    this.anda(dx / d, dy / d, dt, f2 * lim(d * 1.6, 0.45, 1));
+    return false;
+  }
+  // vai até um ponto: em linha reta quando dá, pelo caminho quando há coisa no meio ou quando enroscou
+  rumoA(x, y, dt, f2 = 1, perto2 = 0.3) {
+    if (Math.hypot(x - this.x, (y - this.y) / YV) < perto2) {
+      this.cam = null;
+      this.preso = 0;
+      return true;
+    }
+    const a2 = this.x, b = this.y;
+    if (J.t > (this.viaT || 0) && visao(this.zona, a2, b, x, y)) {
+      this.cam = null;
+      this.irAte(x, y, dt, f2, perto2);
+      this.preso = Math.hypot(this.x - a2, this.y - b) < J.heroi.st.vel * 0.25 * dt ? (this.preso || 0) + dt : 0;
+      if (this.preso > 0.25) {
+        this.viaT = J.t + 1.4;
+        this.preso = 0;
+      }
+      return false;
+    }
+    if (!this.cam || J.t > this.camT) {
+      const p2 = this.zona.p(a2, b), q = this.zona.p(x, y), c = caminho(this.zona, p2.x, p2.y, q.x, q.y);
+      this.cam = c ? c.slice(1).map((k) => this.zona.m(k.x, k.y)) : [];
+      this.camT = J.t + 0.9;
+    }
+    while (this.cam.length > 1 && Math.hypot(this.cam[0].x - a2, this.cam[0].y - b) < 0.16) this.cam.shift();
+    const p = this.cam[0] || { x, y }, dx = p.x - a2, dy = (p.y - b) / YV, d = Math.hypot(dx, dy) || 1;
+    this.anda(dx / d, dy / d, dt, f2 * (this.cam.length > 1 ? 1 : lim(d * 1.6, 0.45, 1)));
+    return false;
+  }
+  pensa(dt) {
+    if (this.cdG > 0) this.cdG -= dt;
+    if (this.passeia) return this.passeio(dt);
+    const L2 = J.heroi;
+    if (!L2) return;
+    if (this.o.luta && J.combate) {
+      const raio = this.modo === "fica" ? 4.2 : 5.4;
+      let al = this.alvo;
+      if (!al || al.morto || al.escondido || Math.random() < dt * 0.4) {
+        al = null;
+        let md = 1e9;
+        for (const v of J.inimigos) {
+          if (v.morto || !v.acordado || v.escondido || distE(this.modo === "fica" ? this.casa : L2, v) > raio) continue;
+          const d2 = distE(this, v);
+          if (d2 < md) {
+            md = d2;
+            al = v;
+          }
+        }
+        this.alvo = al;
+      }
+      if (al) return this.luta(al, dt);
+    }
+    if (this.modo === "fica") {
+      if (this.casa && dist(this, this.casa) > 0.3) this.rumoA(this.casa.x, this.casa.y, dt, 0.8);
+      return;
+    }
+    if (this.modo !== "segue") return;
+    const dl = dist(this, L2);
+    if (dl > 8.5) {
+      this.falaT -= dt;
+      if (this.falaT <= 0) {
+        this.falaT = 7;
+        J.balao?.(this, escolhe(this.o.espera || ["Espere por mim!", "Calma, minhas pernas são curtas!"]));
+      }
+    }
+    if (J.combate) {
+      let p = null, md = 5;
+      for (const v of J.inimigos) if (!v.morto && v.acordado) {
+        const d2 = distE(this, v);
+        if (d2 < md) {
+          md = d2;
+          p = v;
+        }
+      }
+      if (p) {
+        const w = angE(p, L2), x = L2.x + Math.cos(w) * 1.15, y = L2.y + Math.sin(w) * 1.15 * YV;
+        this.rumoA(x, y, dt, 1, 0.35);
+        return;
+      }
+    }
+    const k = J.grupo.filter((h) => !h.caido).length + J.aliados.indexOf(this), q = atras(k * 0.62);
+    if (!q) return;
+    const d = Math.hypot(q.x - this.x, q.y - this.y);
+    if (d > 0.34 || d > 0.12 && L2.vv > 0.2) this.rumoA(q.x, q.y, dt, d > 2 ? 1.3 : lim(d * 1.5, 0.5, 1.2), 0.1);
+  }
+  // ---- anda sozinho até um ponto (cenas e guias)
+  vai(px, py, f2 = 0.8) {
+    const a2 = this.zona.p(this.x, this.y), c = caminho(this.zona, a2.x, a2.y, px, py);
+    return new Promise((ok) => {
+      this.passeia?.ok();
+      this.passeia = { c: c ? c.slice(1).map((p) => this.zona.m(p.x, p.y)) : [], f: f2, ok };
+    });
+  }
+  passeio(dt) {
+    const p = this.passeia;
+    if (!p.c.length || this.irAte(p.c[0].x, p.c[0].y, dt, p.f, p.c.length > 1 ? 0.3 : 0.12)) {
+      p.c.shift();
+      if (!p.c.length) {
+        this.passeia = null;
+        const q = this.zona;
+        this.casa = { x: this.x, y: this.y };
+        p.ok();
+      }
+    }
+  }
+  // ---- briga
+  luta(al, dt) {
+    const d = distE(this, al) - al.r, tiro = this.o.tiro, alc = tiro ? 3.8 : 0.85;
+    if (d > alc || tiro && !visao(this.zona, this.x, this.y, al.x, al.y)) return void this.rumoA(al.x, al.y, dt, 0.95, 0.2);
+    if (tiro && d < 1.5) {
+      const w = angE(al, this);
+      this.anda(Math.cos(w), Math.sin(w), dt, 0.7);
+    }
+    this.a.vira = al.x > this.x ? 1 : -1;
+    if (this.cdG <= 0) this.golpe(al);
+  }
+  async golpe(al) {
+    const tk = ++this.tk, a2 = this.a;
+    this.ocupado = "golpe";
+    this.cdG = sorte(1, 1.7) * (this.o.ritmo || 1);
+    this.ang = angE(this, al);
+    const cx = Math.cos(this.ang), cy = Math.sin(this.ang), h = HEROI_ARTE.includes(this.o.arte);
+    if (h) {
+      a2.dir = "lado";
+      a2.pose = "ga";
+    }
+    await rel.anima(0.2, (k) => {
+      a2.incl = -0.16 * k;
+      a2.rx = -cx * 0.08 * k;
+    });
+    if (tk !== this.tk || this.caido) return;
+    if (h) a2.pose = a2.tem("gb") ? "gb" : "ga";
+    if (this.o.tiro) {
+      const p = atira(this, this.o.tiro, this.ang, 0.9, { segue: al, vel: 7 });
+      p.o.elem = this.elem;
+      toca("erro_golpe", { pan: pan(this.x), forca: 0.5 });
+    } else {
+      J.fx.corte(this.x + cx * 0.35, this.y - a2.alto * 0.45 + cy * 0.3, this.ang, this.d.cor, 0.95, { vira: a2.vira, dur: 0.2 });
+      arco(this, this.ang, 1.05, 0.8, 1, { elem: this.elem, kb: 0.25 });
+      toca(this.o.som || "golpe_espada", { pan: pan(this.x), forca: 0.4 });
+    }
+    await rel.anima(0.22, (k) => {
+      const s = Math.sin(k * 3.14);
+      a2.incl = 0.2 * s;
+      a2.rx = cx * 0.24 * s;
+    }, E.lin);
+    a2.incl = a2.rx = 0;
+    if (h) a2.pose = null;
+    if (tk === this.tk) this.ocupado = null;
+    if (Math.random() < 0.12) J.balao?.(this, escolhe(this.o.grito || ["Toma!", "Por aqui não!", "Mais um!"]));
+  }
+  apanhou(de, d) {
+    this.bate = J.t;
+    this.a.empurra?.((this.x > de.x ? 1 : -1) * 0.06, 0);
+    if (this.objeto) J.fx.poeira(this.x, this.y - 0.2, 4);
+  }
+  cai() {
+    if (this.caido) return;
+    this.caido = 0.01;
+    this.tk++;
+    this.ocupado = null;
+    this.ef = {};
+    this.escudo = 0;
+    const a2 = this.a;
+    a2.claro = 0.6;
+    toca(this.objeto ? "explosao" : "morte", { forca: 0.6 });
+    J.fx.poeira(this.x, this.y, 12);
+    if (!this.objeto) rel.anima(0.45, (k) => a2.rot = -1.3 * k, E.entra);
+    this.aoCair?.(this);
+  }
+  levanta(q = 0.6) {
+    if (!this.caido) return;
+    this.caido = 0;
+    this.hp = Math.round(this.st.hp * q);
+    const a2 = this.a;
+    a2.claro = 1;
+    if (!this.objeto) rel.anima(0.4, (k) => a2.rot = -1.3 * (1 - k), E.sai);
+    this.invul = 1.4;
+    J.fx.coluna(this.x, this.y, "#9fe0a8", 0.7, 0.8);
+    toca("cura", { forca: 0.5 });
+  }
+};
+var Figurante = class {
+  constructor(arte, px, py, o = {}, zona = J.mundo.atual) {
+    this.o = o;
+    this.id = o.id || arte;
+    this.zona = zona;
+    const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y);
+    this.x = m.x;
+    this.y = m.y;
+    this.a = o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1 }) : faz({ ...o, arte }, zona);
+    this.a.x = m.x;
+    this.a.y = m.y;
+    if (o.vira) this.a.vira = o.vira;
+    if (o.alfa !== void 0) this.a.alfa = o.alfa;
+    if (o.eco) this.a.eco = o.eco;
+    if (o.claro) this.a.claro = o.claro;
+    this.vv = 0;
+    this.r = 0.28;
+    J.extras.push(this.a);
+    (J.figuras ??= []).push(this);
+  }
+  quadro(dt) {
+    this.vv = this.mv || 0;
+    const c = this.c;
+    if (c && !this.pausa) {
+      this.d = Math.min(c.s, this.d + this.vel * dt);
+      const m = em(c, this.d);
+      if (Math.abs(m.x - this.x) > 2e-3) this.a.vira = m.x > this.x ? 1 : -1;
+      if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang));
+      this.x = m.x;
+      this.y = m.y;
+      this.vv = this.vel;
+      if (this.d >= c.s) {
+        this.c = null;
+        this.ok?.();
+      }
+    }
+    const a2 = this.a;
+    a2.x = this.x;
+    a2.y = this.y;
+    a2.quadro(dt);
+    a2.passoAnim?.(dt, this.vv);
+  }
+  vai(px, py, vel = 1.9) {
+    const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }];
+    this.c = mede(this.zona, c);
+    this.d = 0;
+    this.vel = vel;
+    return new Promise((ok) => this.ok = ok);
+  }
+  olha(x) {
+    this.a.vira = x > this.x ? 1 : -1;
+    return this;
+  }
+  salta(n = 1) {
+    const a2 = this.a;
+    return rel.anima(0.34 * n, (k) => {
+      a2.alt = Math.abs(Math.sin(k * 3.1416 * n)) * 0.28;
+    }, E.lin).then(() => a2.alt = 0);
+  }
+  aparece(cor2 = "#cdbfe8") {
+    const a2 = this.a;
+    a2.alfa = 0;
+    J.fx.fumo(this.x, this.y - 0.4, cor2, { n: 5, tam: 0.8, dur: 0.8 });
+    return rel.anima(0.45, (k) => a2.alfa = k);
+  }
+  async some(modo = "fumo") {
+    const a2 = this.a;
+    if (modo === "fumo") {
+      J.fx.fumo(this.x, this.y - 0.4, this.o.fumo || "#4a4560", { n: 7, tam: 0.9, dur: 0.9 });
+      toca("fumaca", { forca: 0.5 });
+    }
+    await rel.anima(0.4, (k) => {
+      a2.alfa = 1 - k;
+      if (modo === "cinza") a2.some = k;
+    });
+    this.tira();
+  }
+  tira() {
+    const i = J.extras.indexOf(this.a);
+    if (i >= 0) J.extras.splice(i, 1);
+    const k = J.figuras.indexOf(this);
+    if (k >= 0) J.figuras.splice(k, 1);
+    this.fora = 1;
+    this.ok?.();
+  }
+};
+
+// src/balao.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var L = [];
+var caixa = null;
+function balao(v, texto, dur = 0) {
+  if (!v || !v.a || !texto) return;
+  caixa ??= document.querySelector("#baloes") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "baloes" }));
+  caixa.setAttribute("aria-live", "polite");
+  const velho = L.find((q) => q.v === v);
+  if (velho) tira(velho);
+  while (L.length > 2) tira(L[0]);
+  const e2 = document.createElement("p");
+  e2.textContent = texto;
+  e2.style.setProperty("--c", v.d?.cor || v.o?.cor || "#d8a43a");
+  caixa.append(e2);
+  const o = { v, e: e2, t: 0, dur: dur || 1.6 + texto.length * 0.055 };
+  L.push(o);
+  poe2(o);
+  return o;
+}
+function tira(o) {
+  const i = L.indexOf(o);
+  if (i >= 0) L.splice(i, 1);
+  o.e.classList.add("sai");
+  setTimeout(() => o.e.remove(), 260);
+}
+function poe2(o) {
+  const v = o.v, p = J.mundo.tela(v.x, v.y - (v.a.voa || 0) - (v.a.alto || 1) - 0.12), W = innerWidth, l = o.w ||= o.e.offsetWidth || 160, x = lim(p.x, l / 2 + 8, W - l / 2 - 8), y = lim(p.y, 74, innerHeight - 90);
+  o.e.style.transform = `translate(${(x - l / 2).toFixed(1)}px,${y.toFixed(1)}px) translateY(-100%)`;
+  o.e.style.setProperty("--s", lim(p.x - x + l / 2, 14, l - 14) + "px");
+}
+function passaBaloes(dt) {
+  for (const o of L.slice()) {
+    o.t += dt;
+    if (o.t > o.dur || J.cena || o.v.fora || o.v.morto) {
+      tira(o);
+      continue;
+    }
+    poe2(o);
+  }
+}
+function calaBaloes() {
+  for (const o of L.slice()) tira(o);
+}
+
+// src/etapas.js
+init_gl();
+
+// src/dados/gente.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var GENTE = {
+  // heróis (quando aparecem fora do grupo)
+  barbara: { arte: "barbara", nome: "Brynja", cor: "#ff6a4a" },
+  elfo: { arte: "elfo", nome: "Vesper", cor: "#b47cff" },
+  orc: { arte: "orc", nome: "Morga", cor: "#5dfcb0" },
+  anao: { arte: "anao", nome: "Durgan", cor: "#43d9ff" },
+  gelo: { arte: "gelo", nome: "Skaldur", cor: "#8fe3ff" },
+  guerreiro: { arte: "guerreiro", nome: "Auren", cor: "#ffc04a" },
+  // Vale
+  ilva: { npc: "ilva", arte: "cacadora", nome: "Ilva", cor: "#c98a4a", luta: 1, tiro: "flecha", forca: 0.85, hp: 1.1, espera: ["Não corra tanto, capitão.", "Estou logo atrás."], grito: ["Uma a menos!", "À esquerda!", "Boa mira essa."] },
+  nina: { npc: "nina", arte: "menina", tam: 0.62, nome: "Nina", cor: "#ff9ab0", hp: 0.9, espera: ["Espera! Minha perna é curta!", "Você anda igual cavalo!"] },
+  osmar: { npc: "osmar", arte: "eremita", tam: 0.98, nome: "Velho Osmar", cor: "#b8a47a", luta: 1, tiro: "pedra", forca: 0.6, hp: 1, espera: ["Devagar. As pedras também andam, e ninguém percebe."], grito: ["Com licença.", "As pedras mandam lembranças."] },
+  tibo: { npc: "tibo", arte: "tibo", tam: 0.9, nome: "Tibo", cor: "#ffc04a", luta: 1, tiro: "pedra", forca: 0.5, hp: 0.9, espera: ["Eu vendo rodas, não corro como uma!"], grito: ["Esse frasco era caro!", "Não aceito devolução!"] },
+  cota: { npc: "cota", arte: "cota", tam: 1.06, nome: "Dona Cota", cor: "#e07a5a", luta: 1, forca: 1.1, hp: 1.7, som: "golpe_martelo", espera: ["Menino, me espere!"], grito: ["Lave as mãos antes!", "Na minha panela, não!", "Repete se for homem!"] },
+  nhoque: { npc: "nhoque", arte: "nhoque", tam: 0.72, nome: "Nhoque", cor: "#8fd05a", luta: 1, forca: 0.55, hp: 0.9, som: "golpe_martelo", espera: ["Nhoque não é cavalo!", "Calma, a panela pesa!"], grito: ["Desculpa! Desculpa!", "Nhoque avisou!", "Isso é por nunca lavar a louça!"] },
+  tonho: { npc: "tonho", arte: "mineiro", tam: 0.84, nome: "Tonho", cor: "#e0a05a" },
+  zemare: { npc: "zemare", arte: "pescador", nome: "Zé Maré", cor: "#7ab8c8" },
+  lino: { npc: "lino", arte: "guarda", nome: "Cabo Lino", cor: "#8ab0e0" },
+  // Valdoro
+  salustro: { npc: "salustro", arte: "salustro", nome: "Mestre Salustro", cor: "#6a86c8" },
+  pulga: { npc: "pulga", arte: "pulga", tam: 0.74, nome: "Pulga", cor: "#8fc46a", luta: 1, tiro: "pedra", forca: 0.55, hp: 0.8, espera: ["Vai logo, lata velha!"], grito: ["Na testa!", "Essa foi de estilingue!"] },
+  rolf: { npc: "rolf", arte: "guarda", nome: "Sargento Rolf", cor: "#8ab0e0", luta: 1, forca: 0.9, hp: 1.5, grito: ["Formação!", "Por Valdoro!", "Escudo no alto!"] },
+  guarda: { arte: "guarda", nome: "Guarda", cor: "#8ab0e0", luta: 1, forca: 0.6, hp: 1.1, grito: ["Segurem!", "Mais um!"] },
+  marta: { npc: "marta", arte: "ferreira", tam: 1.02, nome: "Marta Brasa", cor: "#ff8a3c", luta: 1, forca: 1.1, hp: 1.5, som: "golpe_martelo", grito: ["Amassou!", "Isso não tem conserto!"] },
+  olavo: { npc: "olavo", arte: "taverneiro", nome: "Olavo", cor: "#e0a860", luta: 1, forca: 0.8, hp: 1.6, som: "golpe_martelo", grito: ["A casa está fechada!", "Conta paga!"] },
+  elenor: { npc: "elenor", arte: "prefeita", nome: "Prefeita Elenor", cor: "#6a9ae0" },
+  zaira: { npc: "zaira", arte: "vidente", tam: 0.96, nome: "Zaíra", cor: "#b47cff", luta: 1, tiro: "roxo", forca: 0.7, hp: 0.9 },
+  teodoro: { npc: "semnome", arte: "guarda", nome: "Guarda sem nome", cor: "#8ab0e0", luta: 1, forca: 0.7, hp: 1.3 },
+  // as outras terras
+  suspiro: { npc: "suspiro", arte: "fantasma", anim: "flutua", tam: 0.8, nome: "Suspiro", cor: "#bfffe6" },
+  iris: { npc: "iris", arte: "faroleira", nome: "Íris", cor: "#5cc4e0", luta: 1, tiro: "fogo", forca: 0.7, hp: 1.1 },
+  damiao: { npc: "damiao", arte: "pescador", nome: "Damião", cor: "#7ab8c8", luta: 1, forca: 0.7, hp: 1.3 },
+  cassiano: { npc: "cassiano", arte: "fantasma", anim: "flutua", tam: 0.95, nome: "Cassiano", cor: "#ffe0a0" },
+  juiza: { npc: "juiza", arte: "juiza", anim: "flutua", tam: 1.15, nome: "Juíza Honória", cor: "#9fc4ff" },
+  grum: { npc: "grum", arte: "mineiro", tam: 0.84, nome: "Grum", cor: "#e0a05a", luta: 1, forca: 0.8, hp: 1.3, som: "golpe_martelo" },
+  brunilda: { npc: "brunilda", arte: "brunilda", tam: 0.84, nome: "Brunilda", cor: "#ff9a4a", luta: 1, forca: 1, hp: 1.5, som: "golpe_martelo" },
+  berta: { npc: "berta", arte: "berta", nome: "Capitã Berta", cor: "#7fb4e8", luta: 1, forca: 1, hp: 1.6, grito: ["Firmes!", "Ninguém recua!"] },
+  edran: { arte: "edran", nome: "Edran", cor: "#ffd76a" },
+  // do outro lado
+  raspador: { arte: "raspador", nome: "Raspador", cor: "#5a7ad8", fumo: "#28304a" },
+  goblin: { arte: "goblin", tam: 0.74, nome: "Goblin", cor: "#8fd05a" },
+  quarenta: { arte: "goblin", tam: 1.06, nome: "Quarenta", cor: "#8fd05a" },
+  sombra: { arte: "sombra", nome: "Sombra", cor: "#9a5cff" },
+  soldado: { arte: "soldado", tam: 1.1, nome: "Soldado de mármore", cor: "#ffd98a" }
+};
+
+// src/etapas.js
+var OURO = "#ffd76a";
+var viva = {};
+var abre = (id) => viva[id] || (viva[id] = { on: 1, figs: [] });
+function limpaEtapa(id) {
+  const r = viva[id];
+  if (!r) return;
+  delete viva[id];
+  r.on = 0;
+  r.fim?.();
+  for (const f2 of r.figs.slice()) if (!f2.fora) {
+    f2.tf = J.t;
+    (J.ultFig ??= {})[f2.id] = f2;
+    f2.tira?.();
+  }
+  if (r.med) J.ui.medidor(null);
+  if (r.quem) {
+    r.quem.carga = null;
+  }
+}
+var limpaTudo = () => {
+  for (const id in viva) limpaEtapa(id);
+};
+var ponto = (z, x, y) => {
+  const q = z.perto(x, y);
+  return z.m(q.x, q.y);
+};
+var med = (r, o) => {
+  r.med = 1;
+  J.ui.medidor(o);
+};
+var aliado = (id) => J.aliados.find((a2) => a2.id === id);
+var some = (v) => {
+  if (v.morto) return;
+  v.morto = true;
+  v.tk++;
+  v.ocupado = null;
+  J.fx.fumo(v.x, v.y - 0.4, "#8a8478", { n: 3, tam: 0.7, dur: 0.8 });
+  rel.anima(0.45, (k) => v.a.alfa = 1 - k).then(() => v.fim = 1);
+};
+function bando(id, L2, px, py, o = {}) {
+  const z = J.mundo.atual, V3 = [];
+  for (const [t2, n, nv, x, y, e2] of L2) for (const v of J.jogo.criaGrupo(z, { t: t2, n, nv, x: x ?? px, y: y ?? py }, "e:" + id, { missao: id, desperto: 1, elite: e2?.elite, nome: e2?.nome })) {
+    v.a.alfa = 0;
+    rel.anima(0.5, (k) => v.a.alfa = k);
+    if (o.corre) J.fx.poeira(v.x, v.y, 6);
+    else J.fx.fumo(v.x, v.y - 0.4, v.cor || "#6a4a9a", { n: 3, tam: 0.7, dur: 0.7 });
+    v.surge = 0.6;
+    v.persegue = 1;
+    if (o.quer) v.quer = o.quer;
+    rel.espera(0.6).then(() => v.acorda(1));
+    V3.push(v);
+  }
+  toca(o.som || "sombra", { forca: 0.5 });
+  return V3;
+}
+function emVolta(r = 2.6) {
+  const h = J.heroi, z = J.mundo.atual, w = Math.random() * 6.28;
+  for (let i = 0; i < 12; i++) {
+    const a2 = w + i * 0.52, x = h.x + Math.cos(a2) * r, y = h.y + Math.sin(a2) * r * YV;
+    if (z.livre(x, y) && visao(z, h.x, h.y, x, y)) return z.p(x, y);
+  }
+  return z.p(h.x, h.y);
+}
+var pertoDe = (L2, v) => {
+  let m = null, md = 1e9;
+  for (const p of L2) {
+    const d = distE(p, v);
+    if (d < md) {
+      md = d;
+      m = p;
+    }
+  }
+  return m;
+};
+var ETAPAS = {
+  // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
+  // { pts: [[x, y, texto ou falas], …], de: [x, y], cor, uso }
+  rastro: {
+    cria(M, id, st, s, r, z) {
+      const P4 = [st.de || st.pts[0], ...st.pts];
+      r.tr = st.pts.map((p, i) => mede(z, trilha(z, [P4[i], p])));
+      r.alvos = st.pts.map((p) => ponto(z, p[0], p[1]));
+      r.t0 = J.t;
+    },
+    async quadro(M, id, st, s, r) {
+      const a2 = r.alvos[s.n], h = J.heroi;
+      if (r.ocup || !a2 || J.trava || J.combate) return;
+      if (distE(a2, h) > (st.raio || 0.95)) return;
+      r.ocup = 1;
+      const t2 = st.pts[s.n][2];
+      J.fx.onda(a2.x, a2.y, st.brilho || OURO, 0.9, 0.5);
+      toca("item", { forca: 0.6 });
+      if (typeof t2 === "string") {
+        if (J.aliados[0] && st.quemAcha) balao(aliado(st.quemAcha) || h, t2, 3.4);
+        else J.ui.aviso(t2);
+      } else if (t2) await M.cena((c) => c.fala(t2));
+      await st.uso?.(M, s.n, s, a2);
+      if (!r.on) return;
+      s.n++;
+      r.t0 = J.t;
+      r.ocup = 0;
+      J.ui.rastro(1);
+      if (s.n >= st.pts.length) M.avanca(id);
+    },
+    alvo(M, id, st, s, r) {
+      const p = st.pts[s.n];
+      if (!p) return null;
+      if (J.mundo.atual?.id !== st.z || !r) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 };
+      return J.t - r.t0 < (st.espera ?? 14) ? null : { z: st.z, x: p[0], y: p[1], semAnel: 1 };
+    },
+    texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
+    chao(L2, st, s, r) {
+      const c = r.tr?.[s.n], h = J.heroi;
+      if (!c) return;
+      const C2 = cor(st.cor || "#241a3a"), passo2 = st.passo || 0.44;
+      let i = 0;
+      for (let d = 0.3; d < c.s - 0.2; d += passo2, i++) {
+        const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV);
+        if (q > 4.6) continue;
+        const w = m.ang + 1.571, l = (i % 2 ? 0.1 : -0.1) * (st.tam || 1);
+        L2.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: 0.3 * (st.tam || 1), h: 0.19 * (st.tam || 1), rot: m.ang, cor: C2, k: 0.8 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * 0.22, 0, 1), chao: 1 });
+      }
+      const a2 = r.alvos[s.n];
+      if (distE(a2, h) < 3.4) L2.push({ tipo: 15, x: a2.x, y: a2.y, w: 1.1, h: 1.1, cor: cor(st.brilho || OURO), k: 1, chao: 1, alfa: 0.55 + 0.25 * Math.sin(J.t * 3) });
+    }
+  },
+  // levar alguém em segurança: { quem, x, y, r, embosca: [[quanto do caminho, inimigos, fala], …] }   quem precisa estar em `com`
+  escolta: {
+    cria(M, id, st, s, r) {
+      r.k = 0;
+      r.tot = 0;
+      r.d = 99;
+    },
+    quadro(M, id, st, s, r, z) {
+      const h = J.heroi, a2 = aliado(st.quem);
+      if (!a2 || J.trava) return;
+      if (J.t > (r.prx || 0)) {
+        r.prx = J.t + 0.6;
+        const p = z.p(h.x, h.y), c = caminho(z, p.x, p.y, st.x, st.y);
+        r.d = c ? mede(z, c).s : 0;
+        r.tot = Math.max(r.tot, r.d);
+        r.k = 1 - r.d / (r.tot || 1);
+      }
+      if (J.combate) return;
+      (st.embosca || []).forEach(([k, L2, f2], i) => {
+        if (s.p[i] || r.k < k || J.combate) return;
+        s.p[i] = 1;
+        if (f2) balao(a2, f2, 2.6);
+        const p = emVolta(2.8);
+        bando(id, L2, p.x, p.y);
+      });
+      if (!J.combate && J.t > (r.prxFala || 0)) {
+        const i = (st.papo || []).findIndex(([k], i2) => !s.v?.[i2] && r.k >= k);
+        if (i >= 0) {
+          const [, q, t2] = st.papo[i];
+          (s.v ??= [])[i] = 1;
+          const v = q === "guerreiro" ? h : aliado(q) || J.grupo.find((g) => g.id === q);
+          if (v) {
+            const d = 1.5 + t2.length * 0.055;
+            balao(v, t2, d);
+            r.prxFala = J.t + d * 0.9;
+          }
+        }
+      }
+      const m = ponto(z, st.x, st.y);
+      if (distE(h, m) < (st.r || 1.3) && distE(a2, m) < 2.2 && !a2.caido) M.avanca(id);
+    },
+    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r })
+  },
+  // segurar um lugar: { alvo: {quem ou arte, x, y, nome, hp}, x, y, ondas: [[{t, n, nv, x, y}]], titulo, rotulo, ja }
+  defende: {
+    cria(M, id, st, s, r, z) {
+      const g = { ...GENTE[st.alvo.quem] || {}, objeto: 1, ...st.alvo };
+      r.v = new Aliado({ ...g, id: "defesa", modo: "fica", npc: null }, z);
+      r.v.poe(g.x, g.y);
+      r.v.a.alfa = g.invis ? 0 : 1;
+      if (g.invis) r.v.a.sombraF = 0;
+      J.aliados.push(r.v);
+      r.fim = () => {
+        const i = J.aliados.indexOf(r.v);
+        if (i >= 0) J.aliados.splice(i, 1);
+      };
+      if (st.ja && !r.roda) this.roda(M, id, st, s, r, z);
+    },
+    pontos(M, id, st, s, r, z) {
+      if (r.roda || st.ja) return [];
+      const m = ponto(z, st.x ?? st.alvo.x, st.y ?? st.alvo.y);
+      return [{ tipo: "ponto", x: m.x, y: m.y, raio: 1.2, anel: 1, cor: "#ff9a5a", rotulo: () => st.rotulo || "Começar a defesa", usa: () => this.roda(M, id, st, s, r, z) }];
+    },
+    async roda(M, id, st, s, r, z) {
+      if (r.roda) return;
+      r.roda = 1;
+      J.objs.refaz();
+      await st.comeca?.(M, r);
+      if (!r.on) return;
+      toca("trompa");
+      const N = st.ondas.length;
+      for (let i = s.n; i < N; ) {
+        J.ui.nomeGrande(st.titulo || "Defenda", N > 1 ? `${i + 1} de ${N}` : "");
+        await rel.espera(1.5);
+        if (!r.on) return;
+        st.antes?.(M, i, r);
+        let V3 = [];
+        r.V = V3;
+        for (const g of st.ondas[i]) {
+          if (g.depois) await rel.espera(g.depois);
+          if (!r.on || r.v.caido) break;
+          V3.push(...bando(id, [[g.t, g.n || 1, g.nv, g.x, g.y, g]], g.x, g.y, { quer: g.livre ? null : r.v, corre: g.corre, som: g.som }));
+        }
+        while (r.on && !r.v.caido && V3.some((v) => !v.morto)) await rel.espera(0.3);
+        if (!r.on) return;
+        if (r.v.caido) {
+          for (const v of V3) some(v);
+          J.ui.aviso(st.perdeu || "Não segurou. O grupo respira e tenta de novo.", "#ffb07a");
+          await rel.espera(2.2);
+          if (!r.on) return;
+          r.v.levanta(1);
+          for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * 0.4);
+          continue;
+        }
+        s.n = ++i;
+        J.ui.rastro(1);
+        toca("nivel", { forca: 0.5 });
+        r.v.hp = Math.min(r.v.st.hp, r.v.hp + r.v.st.hp * 0.35);
+        for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * 0.25);
+        J.jogo.salva();
+      }
+      M.avanca(id);
+    },
+    quadro(M, id, st, s, r) {
+      if (r.roda) med(r, { nome: st.alvo.nome || r.v.nome, k: r.v.hp / r.v.st.hp, cor: "#7fd86a" });
+    },
+    alvo: (M, id, st, s, r) => ({ z: st.z, x: st.x ?? st.alvo.x, y: st.y ?? st.alvo.y, semAnel: 1 }),
+    texto: (M, id, st, s) => st.ondas.length > 1 ? ` (${s.n}/${st.ondas.length})` : ""
+  },
+  // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }
+  corre: {
+    cria(M, id, st, s, r) {
+      r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1);
+      r.vale = 0;
+      s.n = 0;
+      s.p = [];
+      if (st.ja) r.espera = J.t + 0.8;
+    },
+    comeca(M, id, st, s, r) {
+      r.vale = 1;
+      r.resta = r.max;
+      toca("trompa", { forca: 0.6 });
+      st.comeca?.(M, r);
+      J.objs.refaz();
+      J.ui.rastro(1);
+    },
+    pontos(M, id, st, s, r, z) {
+      if (!r.vale) {
+        if (st.ja) return [];
+        const m = ponto(z, st.inicio[0], st.inicio[1]);
+        return [{ tipo: "ponto", x: m.x, y: m.y, raio: 1.1, anel: 1, cor: "#ff9a5a", rotulo: () => st.rotuloInicio || "Começar", usa: () => this.comeca(M, id, st, s, r) }];
+      }
+      if (!st.usa) return [];
+      return st.pts.map((p, i) => ({ p, i })).filter((q) => !s.p[q.i]).map(({ p, i }) => {
+        const m = ponto(z, p[0], p[1]);
+        return { tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || "Usar", usa: () => this.pega(M, id, st, s, r, i, m) };
+      });
+    },
+    pega(M, id, st, s, r, i, m) {
+      if (s.p[i] || !r.vale) return;
+      s.p[i] = 1;
+      s.n++;
+      J.fx.onda(m.x, m.y, st.cor || OURO, 1.2, 0.5);
+      toca(st.som || "item");
+      st.uso?.(M, i, s, m);
+      J.ui.rastro(1);
+      if (st.usa) J.objs.refaz();
+      if (s.n >= st.pts.length) {
+        r.vale = 0;
+        M.avanca(id);
+      }
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      if (r.espera && J.t > r.espera && !J.trava) {
+        r.espera = 0;
+        this.comeca(M, id, st, s, r);
+      }
+      if (!r.vale || J.trava) return;
+      r.resta -= dt;
+      med(r, { nome: st.nome || "Tempo", k: r.resta / r.max, txt: Math.max(0, Math.ceil(r.resta)) + " s", cor: r.resta < r.max * 0.3 ? "#ff6a4a" : "#ffc66a" });
+      if (!st.usa) st.pts.forEach((p, i) => {
+        if (s.p[i] || st.ordem && i !== s.n) return;
+        const m = ponto(z, p[0], p[1]);
+        if (distE(m, J.heroi) < (st.raio || 1)) this.pega(M, id, st, s, r, i, m);
+      });
+      if (r.resta <= 0) {
+        r.vale = 0;
+        r.max *= 1.22;
+        s.n = 0;
+        s.p = [];
+        J.ui.medidor(null);
+        J.ui.aviso(st.perdeu || "O tempo acabou. Mais uma vez.", "#ffb07a");
+        toca("ui_erro");
+        st.falhou?.(M, r);
+        J.objs.refaz();
+        J.ui.rastro();
+        if (st.ja) r.espera = J.t + 3;
+      }
+    },
+    alvo(M, id, st, s, r) {
+      if (r && !r.vale && !st.ja) return { z: st.z, x: st.inicio[0], y: st.inicio[1], semAnel: 1 };
+      const L2 = st.pts.filter((p2, i) => !s.p[i]), z = J.mundo.atual;
+      if (!L2.length) return null;
+      const p = st.ordem || z?.id !== st.z ? L2[0] : L2.map((q) => [dist(z.m(q[0], q[1]), J.heroi), q]).sort((a2, b) => a2[0] - b[0])[0][1];
+      return { z: st.z, x: p[0], y: p[1], semAnel: !!st.usa, r: st.raio || 1 };
+    },
+    texto: (M, id, st, s) => st.pts.length > 1 ? ` (${s.n}/${st.pts.length})` : ""
+  },
+  // alguém foge: { quem, via: [[x, y], …], min: parte do caminho antes de dar para pegar, larga: cor da sujeira que atrasa, grito, pega }
+  persegue: {
+    cria(M, id, st, s, r, z) {
+      const g = GENTE[st.quem] || {};
+      r.c = mede(z, trilha(z, st.via));
+      r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, ...st.jeito, solto: 1 }, z);
+      r.figs.push(r.f);
+      r.d = 0;
+      r.corre = 0;
+      r.min = st.min ?? 0.55;
+      r.poca = [];
+      r.prx = 0;
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      const f2 = r.f, h = J.heroi, d = distE(f2, h);
+      if (r.pegou || J.trava) return;
+      if (!r.corre) {
+        f2.olha(h.x);
+        if (d < (st.raio || 3) && !J.combate) {
+          r.corre = 1;
+          balao(f2, st.grito || "Não fui eu!", 2.4);
+          f2.salta();
+          toca("fumaca", { forca: 0.4 });
+          r.foge = J.t + 0.45;
+        }
+        return;
+      }
+      if (J.t < r.foge) return;
+      const vh = h.velAtual(), k = r.d / r.c.s;
+      let v = vh * (d < 1.7 ? 1.08 : d < 3 ? 0.97 : d < 5 ? 0.8 : 0.42);
+      if (k < r.min && d < 1 && J.t > (r.salto || 0)) {
+        r.salto = J.t + 2;
+        r.pique = J.t + 0.8;
+        balao(f2, escolhe(st.escapa || ["Quase!", "Sai, sai, sai!", "Mão boba!"]), 1.6);
+        f2.salta();
+      }
+      if (J.t < (r.pique || 0)) v = vh * 1.75;
+      if (k >= r.min) v *= 0.86;
+      r.d = Math.min(r.c.s, r.d + v * dt);
+      const m = em(r.c, r.d);
+      if (Math.abs(m.x - f2.x) > 2e-3) f2.a.vira = m.x > f2.x ? 1 : -1;
+      f2.x = m.x;
+      f2.y = m.y;
+      f2.mv = v;
+      if (Math.random() < dt * 9) J.fx.poeira(f2.x, f2.y, 1, z.l.poeira);
+      if (st.larga && J.t > r.prx && d < 5.5 && k < 0.96) {
+        r.prx = J.t + sorte(1.7, 2.8);
+        r.poca.push({ x: f2.x, y: f2.y, t: J.t });
+        toca("erro_golpe", { forca: 0.3 });
+        J.fx.faiscas(f2.x, f2.y - 0.1, st.larga, 7, 0.7, { ad: 0 });
+      }
+      for (const p of r.poca) if (!p.foi && J.t - p.t > 0.3 && distE(p, h) < 0.42 && !h.invul) {
+        p.foi = 1;
+        h.ef.lento = { t: 1, v: 0, ac: 0 };
+        J.fx.faiscas(p.x, p.y - 0.1, st.larga, 10, 0.8, { ad: 0 });
+        toca("erro_golpe");
+      }
+      r.poca = r.poca.filter((p) => !p.foi && J.t - p.t < 9);
+      med(r, { nome: st.nome || "Fugitivo", k: lim(1 - (d - 0.6) / 7, 0.02, 1), cor: d < 2 ? "#ffc66a" : "#8fb0d8" });
+      if (r.d >= r.c.s && d < 1.3 || k >= r.min && d < 0.85) this.pega(M, id, st, s, r);
+    },
+    async pega(M, id, st, s, r) {
+      r.pegou = 1;
+      J.ui.medidor(null);
+      r.med = 0;
+      const f2 = r.f;
+      f2.mv = 0;
+      toca("impacto", { forca: 0.6 });
+      J.fx.poeira(f2.x, f2.y, 10);
+      f2.a.estica?.(1.2, 0.8, 0.3);
+      if (st.pega) await M.cena(async (c) => {
+        c.foco((f2.x + J.heroi.x) / 2, f2.y - 0.4, 1.15);
+        f2.olha(J.heroi.x);
+        if (typeof st.pega === "function") await st.pega(M, c, f2);
+        else await c.fala(st.pega);
+      });
+      if (r.on) M.avanca(id);
+    },
+    alvo(M, id, st, s, r) {
+      if (!r?.f || J.mundo.atual?.id !== st.z) return { z: st.z, x: st.via[0][0], y: st.via[0][1], semAnel: 1 };
+      const p = r.f.zona.p(r.f.x, r.f.y);
+      return { z: st.z, x: p.x, y: p.y, semAnel: 1 };
+    },
+    chao(L2, st, s, r) {
+      const C2 = cor(st.larga || "#7a5a3a");
+      for (const p of r.poca || []) L2.push({ tipo: 19, x: p.x, y: p.y, w: 0.8, h: 0.62, cor: C2, k: 0.85 * lim(9 - J.t + p.t, 0, 1), g: 2, chao: 1 });
+    }
+  },
+  // tocar na ordem certa: { pts: [[x, y, rótulo]], certo: [índices], som, cor, errou, erro }
+  ordem: {
+    cria(M, id, st, s, r) {
+      r.erros = 0;
+    },
+    pontos(M, id, st, s, r, z) {
+      return st.pts.map((p, i) => ({ p, i })).filter((q) => !s.p.includes(q.i)).map(({ p, i }) => {
+        const m = ponto(z, p[0], p[1]);
+        return { tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, semSinal: 1, rotulo: () => p[2] || st.rotulo || "Tocar", usa: () => this.toca(M, id, st, s, r, i, z.m(p[0], p[1])) };
+      });
+    },
+    toca(M, id, st, s, r, i, m) {
+      if (r.ocup) return;
+      const ok = st.certo[s.n] === i, c = st.cor || OURO;
+      J.fx.onda(m.x, m.y, ok ? c : "#ff5a4a", 1.3, 0.5);
+      if (ok) {
+        s.p.push(i);
+        s.n++;
+        J.fx.coluna(m.x, m.y, c, 0.8, 1);
+        toca(st.som || "cristal", { tom: 1 + s.n * 0.12 });
+        st.uso?.(M, i, s, m);
+      } else {
+        s.n = 0;
+        s.p = [];
+        r.erros++;
+        toca("ui_erro");
+        J.mundo.treme(0.05);
+        J.ui.aviso(typeof st.errou === "function" ? st.errou(i, r.erros) : st.errou || "Não era essa. Tudo se apaga.", "#ffb07a");
+        st.erro?.(M, i, r.erros);
+      }
+      J.objs.refaz();
+      J.ui.rastro(1);
+      if (s.n >= st.certo.length) M.avanca(id);
+    },
+    alvo(M, id, st, s, r) {
+      const z = J.mundo.atual, L2 = st.pts, cx = st.x ?? L2.reduce((a2, p) => a2 + p[0], 0) / L2.length, cy = st.y ?? L2.reduce((a2, p) => a2 + p[1], 0) / L2.length;
+      if (z?.id !== st.z || !r) return { z: st.z, x: cx, y: cy, semAnel: 1 };
+      if (r.erros >= (st.ajuda || 3)) {
+        const p = L2[st.certo[s.n]];
+        return p && { z: st.z, x: p[0], y: p[1], semAnel: 1 };
+      }
+      return dist(z.m(cx, cy), J.heroi) > 7 ? { z: st.z, x: cx, y: cy, semAnel: 1 } : null;
+    },
+    texto: (M, id, st, s) => ` (${s.n}/${st.certo.length})`,
+    chao(L2, st, s, r, z) {
+      for (const i of s.p) {
+        const m = z.m(st.pts[i][0], st.pts[i][1]);
+        L2.push({ tipo: 3, x: m.x, y: m.y, w: 1.7, h: 1.7, cor: cor(st.cor || OURO), k: 0.7, g: J.t * 0.3, chao: 1, m: J.fx.runas });
+      }
+    }
+  },
+  // repetir a melodia pisando nas pedras: { x, y, pts: [[x, y]], seq: [[0, 2, 1], …], cores }
+  notas: {
+    cria(M, id, st, s, r, z) {
+      r.P = st.pts.map((p) => ({ ...z.m(p[0], p[1]), b: 0 }));
+      r.fase = "longe";
+      r.k = 0;
+      r.em = -1;
+    },
+    som(r, i, f2 = 1) {
+      r.P[i].b = 1;
+      toca("cristal", { tom: [0.75, 0.89, 1, 1.12, 1.33][i] || 1, forca: 0.8 * f2 });
+      const p = r.P[i];
+      J.fx.onda(p.x, p.y, r.cores[i], 0.8, 0.45);
+    },
+    async mostra(M, id, st, s, r) {
+      r.fase = "mostra";
+      await rel.espera(0.6);
+      for (const i of st.seq[s.n]) {
+        if (!r.on || r.fase !== "mostra") return;
+        this.som(r, i);
+        await rel.espera(st.ritmo || 0.62);
+      }
+      if (!r.on || r.fase !== "mostra") return;
+      r.fase = "vez";
+      r.k = 0;
+      r.em = r.P.findIndex((p) => distE(p, J.heroi) < 0.55);
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      r.cores ??= st.cores || ["#7fe0ff", "#ffd76a", "#ff9ac0", "#9dff8a", "#c79aff"];
+      for (const p of r.P) p.b = segue(p.b, 0, 3.2, dt);
+      if (J.trava || J.combate) return;
+      const c = z.m(st.x, st.y), h = J.heroi;
+      if (distE(c, h) > (st.raio || 3.4)) {
+        r.fase = "longe";
+        return;
+      }
+      if (r.fase === "longe") return void this.mostra(M, id, st, s, r);
+      if (r.fase !== "vez") return;
+      const i = r.P.findIndex((p) => distE(p, h) < 0.5);
+      if (i === r.em) {
+        r.q = -1;
+        return;
+      }
+      if (i < 0) {
+        r.em = r.q = -1;
+        return;
+      }
+      if (r.q !== i) {
+        r.q = i;
+        r.qt = J.t;
+        return;
+      }
+      if (J.t - r.qt < 0.15) return;
+      r.em = i;
+      const L2 = st.seq[s.n];
+      this.som(r, i);
+      if (L2[r.k] === i) {
+        if (++r.k >= L2.length) {
+          s.n++;
+          r.fase = "fim";
+          J.ui.rastro(1);
+          toca("nivel", { forca: 0.5 });
+          for (const p of r.P) J.fx.coluna(p.x, p.y, "#fff0c0", 0.5, 0.8);
+          if (s.n >= st.seq.length) M.avanca(id);
+          else rel.espera(1).then(() => r.on && this.mostra(M, id, st, s, r));
+        }
+      } else {
+        r.fase = "erro";
+        r.erros = (r.erros || 0) + 1;
+        toca("ui_erro");
+        J.mundo.treme(0.04);
+        balao(h, escolhe(["Não era essa.", "De novo.", "Quase."]), 1.4);
+        st.erro?.(M, r.erros);
+        rel.espera(1).then(() => r.on && this.mostra(M, id, st, s, r));
+      }
+    },
+    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, semAnel: 1 }),
+    texto: (M, id, st, s) => ` (${s.n}/${st.seq.length})`,
+    chao(L2, st, s, r) {
+      (r.P || []).forEach((p, i) => {
+        const c = cor(r.cores?.[i] || "#7fe0ff");
+        L2.push({ tipo: 11, x: p.x, y: p.y, w: 1.9 + p.b * 0.7, h: 1.9 + p.b * 0.7, cor: c, k: 0.34 + p.b, chao: 1 }, { tipo: 3, x: p.x, y: p.y, w: 1.35, h: 1.35, cor: c, k: 0.62 + p.b * 0.9, g: J.t * 0.2 + i, chao: 1, m: J.fx.runas });
+      });
+    }
+  },
+  // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]] } }
+  carrega: {
+    cria(M, id, st, s, r, z) {
+      r.p = ponto(z, ...s.p[0] || st.de);
+      r.fogo = 1;
+      r.ult = r.p;
+    },
+    figura(st, m, z) {
+      return st.pose ? J.objs.atorObj(st.pose, m, z, { tam: st.tam || 0.6 }) : J.objs.icone(st.icone || "o_orbe", m, z, { h: st.tam || 0.5, cor: st.cor || OURO, brilha: st.chama ? 1 : 0.5, boia: 0.02 });
+    },
+    pontos(M, id, st, s, r, z) {
+      if (r.quem) {
+        const m = ponto(z, st.x, st.y);
+        return [{ tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1.1, anel: 1, cor: st.cor, rotulo: () => st.solta || "Colocar", usa: async () => {
+          const h = r.quem;
+          h.carga = null;
+          r.quem = null;
+          if (r.med) J.ui.medidor(null);
+          toca(st.som || "item");
+          J.fx.onda(m.x, m.y, st.cor || OURO, 1.3, 0.5);
+          await st.uso?.(M, m);
+          M.avanca(id);
+        } }];
+      }
+      return [{ tipo: "ponto", x: r.p.x, y: r.p.y, raio: 1, anel: 1, cor: st.cor, ic: this.figura(st, r.p, z), rotulo: () => st.rotulo || "Pegar", usa: () => {
+        const h = J.heroi;
+        r.quem = h;
+        h.carga = { larga: () => this.larga(M, id, st, s, r) };
+        r.ic = this.figura(st, h, z);
+        toca("item");
+        J.objs.refaz();
+        J.ui.rastro(1);
+        st.pegou?.(M);
+      } }];
+    },
+    larga(M, id, st, s, r, onde) {
+      const h = r.quem;
+      if (!h) return;
+      h.carga = null;
+      r.quem = null;
+      r.p = onde || { x: h.x, y: h.y };
+      const z = J.mundo.atual, p = z.p(r.p.x, r.p.y);
+      s.p[0] = [Math.round(p.x), Math.round(p.y)];
+      J.objs.refaz();
+      J.ui.rastro(1);
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      const h = r.quem;
+      if (!h) return;
+      if (h.caido || h !== J.heroi) return this.larga(M, id, st, s, r);
+      r.ic.x = h.x;
+      r.ic.y = h.y + 0.01;
+      r.ic.alt = h.a.alto * 0.92;
+      if (!st.chama || J.trava) return;
+      r.fogo -= dt / st.chama.tempo;
+      for (const p of st.chama.pts) {
+        const m = z.m(p[0], p[1]);
+        if (distE(m, h) < 1.3) {
+          if (r.fogo < 0.85) {
+            toca("fogo", { forca: 0.6 });
+            J.fx.coluna(h.x, h.y, "#ffb45a", 0.5, 0.6);
+          }
+          r.fogo = 1;
+          r.ult = { x: h.x, y: h.y };
+        }
+      }
+      med(r, { nome: st.chama.nome || "Chama", k: r.fogo, cor: r.fogo < 0.3 ? "#ff6a4a" : "#ffb45a" });
+      J.mundo.luz(h.x, h.y - 0.8, 1 + 2.4 * r.fogo, [1.1, 0.7, 0.35], 0.9);
+      if (r.fogo <= 0) {
+        r.fogo = 1;
+        J.fx.fumo(h.x, h.y - 1, "#5a5a66", { n: 5, tam: 0.6, dur: 0.8 });
+        toca("fumaca");
+        J.ui.aviso(st.chama.apagou || "A chama apagou. Volte ao último fogo.", "#ffb07a");
+        J.ui.medidor(null);
+        this.larga(M, id, st, s, r, r.ult);
+      }
+    },
+    atores: (r) => r.quem && r.ic ? [r.ic] : [],
+    alvo(M, id, st, s, r) {
+      if (r?.quem) return { z: st.z, x: st.x, y: st.y, semAnel: 1 };
+      const p = s.p[0] || st.de;
+      return { z: st.z, x: p[0], y: p[1], semAnel: 1 };
+    }
+  },
+  // cena que começa quando o herói chega perto (ou na hora, sem x): { x, y, r, fn(M, c) }
+  cena: {
+    quadro(M, id, st, s, r, z) {
+      if (r.ocup || J.trava || J.combate || J.chefe) return;
+      if (st.x !== void 0 && distE(z.m(st.x, st.y), J.heroi) > (st.r || 1.5)) return;
+      r.ocup = 1;
+      M.cena((c) => st.fn(M, c, r)).then(() => {
+        if (r.on) M.avanca(id);
+      });
+    },
+    alvo: (M, id, st) => st.x === void 0 ? null : { z: st.z, x: st.x, y: st.y, r: st.r || 1.2 }
+  },
+  // passar sem ser visto, um herói só: { heroi, guardas: [{ arte, rota: [[x, y]…], alc, ab }], inicio: [x, y], x, y, r }
+  furtivo: {
+    async cria(M, id, st, s, r, z) {
+      r.sus = 0;
+      r.G = st.guardas.map((g, i) => {
+        const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f2 = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z);
+        f2.dd = c.s * (g.k ?? i * 0.37 % 1);
+        f2.c0 = c;
+        f2.g = g;
+        f2.w = 0;
+        f2.vel0 = g.vel || 0.95;
+        r.figs.push(f2);
+        return f2;
+      });
+      r.fim = () => {
+        M.junta();
+      };
+      if (st.heroi) {
+        await M.solo(st.heroi);
+        if (!r.on) return;
+      }
+      if (st.inicio && !s.p[0]) {
+        s.p[0] = 1;
+        const m = ponto(z, ...st.inicio);
+        J.heroi.poeXY(m.x, m.y);
+        J.mundo.corta(m.x, m.y - 0.4);
+      }
+      r.pronto = 1;
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      if (!r.pronto) return;
+      const h = J.heroi;
+      let ve = 0;
+      for (const f2 of r.G) {
+        const c = f2.c0;
+        if (!J.trava && !f2.desconfia) {
+          f2.dd = (f2.dd + f2.vel0 * dt) % c.s;
+          f2.mv = f2.vel0;
+        } else f2.mv = 0;
+        const m = em(c, f2.dd), w = Math.atan2(Math.sin(m.ang) / YV, Math.cos(m.ang));
+        if (!f2.desconfia) {
+          f2.w += Math.atan2(Math.sin(w - f2.w), Math.cos(w - f2.w)) * Math.min(1, dt * 5);
+          f2.x = m.x;
+          f2.y = m.y;
+        } else {
+          const q = angE(f2, h);
+          f2.w += Math.atan2(Math.sin(q - f2.w), Math.cos(q - f2.w)) * Math.min(1, dt * 3);
+        }
+        if (Math.abs(Math.cos(f2.w)) > 0.1) f2.a.vira = Math.cos(f2.w) > 0 ? 1 : -1;
+        const alc = f2.g.alc || 3, d = distE(f2, h), a2 = Math.abs(Math.atan2(Math.sin(angE(f2, h) - f2.w), Math.cos(angE(f2, h) - f2.w))), on = !h.tem("furtivo") && (d < alc && a2 < (f2.g.ab || 0.5) || d < 0.75) && visao(z, f2.x, f2.y, h.x, h.y);
+        if (on) {
+          ve = Math.max(ve, 1.7 - d / alc);
+          if (!f2.desconfia) {
+            f2.desconfia = 1;
+            balao(f2, escolhe(["Hein?", "Quem está aí?", "Ouvi um passo."]), 1.3);
+            toca("ui_erro", { forca: 0.4 });
+          }
+        } else if (f2.desconfia && r.sus < 0.05) f2.desconfia = 0;
+        f2.on = on;
+      }
+      if (J.trava) return;
+      r.sus = lim(r.sus + (ve ? ve * dt * 1.05 : -dt * 0.55), 0, 1);
+      if (r.sus > 0.01) med(r, { nome: "Atenção dos guardas", k: r.sus, cor: r.sus > 0.6 ? "#ff5a4a" : "#ffc66a" });
+      else if (r.med) {
+        r.med = 0;
+        J.ui.medidor(null);
+      }
+      if (r.sus >= 1) {
+        r.sus = 0;
+        s.q = (s.q || 0) + 1;
+        this.pego(M, id, st, s, r, z);
+      } else if (distE(z.m(st.x, st.y), h) < (st.r || 1)) M.avanca(id);
+    },
+    async pego(M, id, st, s, r, z) {
+      J.trava = 1;
+      toca("trompa", { forca: 0.6 });
+      const f2 = pertoDe(r.G, J.heroi);
+      balao(f2, st.pego || "Ali! Nas estantes!", 2);
+      await rel.espera(1.1);
+      await J.ui.cortina(true);
+      if (!r.on) return;
+      const p = st.volta?.(s) || st.inicio, m = ponto(z, ...p);
+      J.heroi.poeXY(m.x, m.y);
+      J.mundo.corta(m.x, m.y - 0.4);
+      for (const g of r.G) g.desconfia = 0;
+      await J.ui.cortina(false);
+      J.trava = 0;
+      J.ui.aviso(st.perdeu || "Visto. Vesper sumiu na fumaça e voltou para a entrada.", "#c9a0ff");
+    },
+    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r || 1 }),
+    chao(L2, st, s, r) {
+      for (const f2 of r.G || []) {
+        const alc = f2.g.alc || 3;
+        L2.push({ tipo: 21, x: f2.x, y: f2.y, w: alc * 2, h: alc * 2, rot: Math.atan2(Math.sin(f2.w), Math.cos(f2.w)), g: f2.g.ab || 0.5, cor: cor(f2.on ? "#ff5a4a" : f2.desconfia ? "#ffb04a" : "#ffe9a8"), k: f2.on ? 0.75 : 0.42, chao: 1 });
+      }
+    }
+  }
+};
+
+// src/dados/historia.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+
+// src/dados/ajudas.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var sem = (id) => (S) => !S.herois[id];
+var f = (id) => (S, M) => M.feita(id);
+var nao = (id) => (S, M) => !M.feita(id);
+var embosca = (z, L2, nv) => {
+  if (J.mundo.atual.id !== z) return;
+  const Z = J.mundo.atual;
+  for (const [t2, n, x, y] of L2) for (const v of J.jogo.criaGrupo(Z, { t: t2, x, y, n, nv }, "emb", { desperto: 1 })) {
+    v.a.alfa = 0;
+    rel.anima(0.45, (k) => v.a.alfa = k);
+    J.fx.fumo(v.x, v.y - 0.4, v.cor || "#6a4a9a", { n: 3, tam: 0.7, dur: 0.7 });
+    v.surge = 0.5;
+    rel.espera(0.55).then(() => v.acorda(1));
+  }
+};
+var lembranca = (letra, L2, depois) => async (M) => {
+  if (!M.feita("letra_" + letra)) J.jogo.ganhaCoisa("estilhaco", 1, 1);
+  M.sinalPoe("letra_" + letra);
+  await M.cena(async (c) => {
+    J.musCena = "triste";
+    J.jogo.musica();
+    await J.ui.memoria?.(letra, L2);
+    if (depois) await c.fala(depois);
+    J.musCena = null;
+  });
+  J.ui.estilhaco?.(letra);
+  J.jogo.musica();
+};
+var quantos = (S) => ["f1", "k1", "r1", "l1", "g1"].filter((k) => S.feitas.includes(k)).length;
+var fogos = { L: [], poe(z, pts, t2 = 0.55) {
+  this.tira();
+  for (const [x, y] of pts) {
+    const f2 = [x, y, t2];
+    this.L.push({ z, f: f2 });
+    z.fogos.push(f2);
+  }
+}, apaga(i) {
+  const q = this.L[i];
+  if (!q || q.ok) return;
+  q.ok = 1;
+  const k = q.z.fogos.indexOf(q.f);
+  if (k >= 0) q.z.fogos.splice(k, 1);
+}, tira() {
+  this.L.forEach((q, i) => this.apaga(i));
+  this.L = [];
+} };
+
+// src/dados/cap1.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var FOGO = [[292, 398], [352, 372], [262, 366], [330, 432], [392, 408], [232, 412]];
+var BARRICADAS = [[352, 536], [438, 482], [392, 604]];
+var BARRICADA = { quem: "barricada", objeto: 1, solto: 1, tam: 0.72 };
+var CARROCA = { quem: "carroca", objeto: 1, solto: 1, x: 470, y: 566 };
+var poeBarricadas = BARRICADAS.map(([x, y]) => ({ ...BARRICADA, x, y }));
+var sopa = (M, v, fs) => {
+  const n = J.aliados.find((q) => q.id === "nhoque" && !q.caido);
+  if (!n || v.morto) return;
+  M.balao(n, fs < 3 ? "Nhoque tem sopa! Come, bicho! Come!" : "Última tigela! É a que tem carne!", 2.4);
+  n.a.estica?.(1.2, 0.85, 0.3);
+  toca("flecha");
+  const x0 = n.x, y0 = n.y - n.a.alto * 0.7, x1 = v.x, y1 = v.y - v.a.alto * 0.5, o = J.fx.add({ tipo: 18, x: x0, y: y0, w: 0.34, h: 0.34, cor: "#e8a24a", k: 1 });
+  rel.anima(0.65, (k) => {
+    o.x = x0 + (x1 - x0) * k;
+    o.y = y0 + (y1 - y0) * k - Math.sin(k * 3.1416) * 1.3;
+  }, E.lin).then(() => {
+    J.fx.tira(o);
+    if (v.morto) return;
+    J.fx.faiscas(x1, y1, "#e8a24a", 26, 1.4);
+    J.fx.fumo(x1, y1, "#e8b87a", { n: 5, tam: 0.8, dur: 0.9 });
+    toca("bau");
+    v.imune = 0;
+    poeEfeito(v, "atordoar", 7);
+    poeEfeito(v, "exposto", 4);
+    v.a.estica?.(1.25, 0.8, 0.5);
+    rel.espera(0.5).then(() => M.balao(J.aliados.find((q) => q.id === "nhoque"), "Ele está comendo! AGORA!", 2));
+  });
+};
+var cobranca = (M, v, fs) => {
+  const b = J.grupo.find((h) => h.id === "barbara" && !h.caido);
+  M.balao(v, fs < 3 ? "JUROS! Agora tem JUROS!" : "Gorbak parcela! Em três vezes!", 2.2);
+  if (!b) return;
+  rel.espera(1.7).then(() => {
+    if (v.morto || b.caido) return;
+    M.balao(b, fs < 3 ? "Oito pratas, saco de pulgas!" : "E A BOTA!", 2);
+    if (b !== J.heroi) {
+      b.alvo = v;
+      b.ocupado = null;
+      b.cdC.b = 0;
+      b.especial("b", 2);
+    }
+    rel.espera(0.55).then(() => {
+      if (v.morto) return;
+      v.imune = 0;
+      poeEfeito(v, "atordoar", 4);
+      poeEfeito(v, "exposto", 4);
+    });
+  });
+};
+var PRESOS = ["tonho", "zemare", "lino"];
+var GAIOLAS = [[338, 410], [560, 296], [952, 352]];
+var gaiola = (i) => [{ quem: PRESOS[i], x: GAIOLAS[i][0], y: GAIOLAS[i][1] - 3 }, { quem: "gaiola", objeto: 1, tam: 1.15, x: GAIOLAS[i][0], y: GAIOLAS[i][1] }];
+var abreGaiola = (i, fala, resto) => ({ t: "usar", z: "gruta", com: ["nhoque"], figs: [...i < 1 ? gaiola(1) : [], ...i < 2 ? gaiola(2) : []], rotulo: "Abrir a gaiola", som: "bau", dur: 0.9, raio: 1.25, pts: [GAIOLAS[i]], pecas: { antes: (_, [x, y]) => [{ quem: PRESOS[i], x, y: y - 3, ate: 1 }, { quem: "gaiola", objeto: 1, tam: 1.15 }] }, uso: async (M) => {
+  await M.cena((c) => c.fala(fala));
+}, ...resto });
+var nh = (M, t2, d = 2.8) => M.balao(J.aliados.find((q) => q.id === "nhoque") || J.heroi, t2, d);
+var NPCS1 = {
+  cota: { nome: "Dona Cota", papel: "Cozinheira do acampamento", z: "vale", x: 672, y: 664, arte: "cota", tam: 1.06, cor: "#e07a5a" },
+  nhoque: { nome: "Nhoque", papel: "Goblin que cozinha", z: "vale", x: 640, y: 706, arte: "nhoque", tam: 0.72, cor: "#8fd05a", se: f("v2") },
+  lino: { nome: "Cabo Lino", papel: "Mensageiro sem carta", z: "vale", x: 470, y: 612, arte: "guarda", tam: 1, cor: "#8ab0e0", se: (S, M) => M.feita("v5") && !M.feita("m4") },
+  tonho: { nome: "Tonho", papel: "Mineiro a caminho", z: "vale", x: 905, y: 590, arte: "mineiro", tam: 0.84, cor: "#e0a05a", vira: -1, se: (S, M) => M.feita("v5") && !M.feita("m4") },
+  zemare: { nome: "Zé Maré", papel: "Pescador perdido", z: "vale", x: 880, y: 520, arte: "pescador", tam: 1, cor: "#7ab8c8", se: (S, M) => M.feita("v5") && !M.feita("m4") }
+};
+var CAP1 = [
+  {
+    id: "m1",
+    nome: "Três noites sem aurora",
+    cap: "Capítulo 1 · A estrada partida",
+    tipo: "principal",
+    auto: 1,
+    nv: 1,
+    resumo: "Auren acorda num acampamento de fugitivos. A Aurora, a luz que guardava Valdoro, se partiu.",
+    etapas: [
+      { t: "falar", npc: "ilva", txt: "Fale com Ilva, perto da fogueira", fala: [
+        ["ilva", "", "Devagar, capitão. Você dormiu duas noites inteiras."],
+        ["guerreiro", "susto", "Duas noites? E Valdoro?"],
+        ["ilva", "", "Portões fechados. Quem conseguiu sair está aqui, em volta desta fogueira. Somos onze."],
+        ["guerreiro", "serio", "A Aurora…"],
+        ["ilva", "", "Apagou no céu e caiu em pedaços. Eu contei cinco riscos, cada um para um lado. Desde então a noite anda mais comprida."],
+        ["ilva", "", "Os goblins também perceberam. Estão no trigo, lá em cima. Se levarem a colheita, ninguém aqui passa do inverno."],
+        ["guerreiro", "bravo", "Onde?"],
+        ["ilva", "", "Suba a estrada até a cerca. E volte inteiro. Espada, a gente só tem a sua."]
+      ] },
+      { t: "matar", z: "vale", q: "goblin", n: 3, cria: [{ t: "goblin", x: 345, y: 262, n: 3, nv: 1 }], txt: "Expulse os goblins do trigal", ini: () => J.ui.dica?.("luta") },
+      { t: "falar", npc: "ilva", txt: "Volte até Ilva", fala: [["ilva", "", "Três a menos. Você luta como quem pede desculpa para a espada."], ["guerreiro", "sorriso", "Ela é mais velha que eu."], ["ilva", "", "Tome este casaco. Era do meu irmão. Couro não para tudo, mas para o frio."], ["ilva", "", "Tem um mercador sentado na estrada do norte, abraçado numa roda. Veja se ele ainda tem alguma coisa para vender."]] }
+    ],
+    premio: { xp: 45, ouro: 25, equip: [["couro", 2]] },
+    fim: () => J.ui.dica?.("mochila")
+  },
+  {
+    id: "m2",
+    nome: "A carroça de Tibo",
+    tipo: "principal",
+    auto: 1,
+    pre: "m1",
+    nv: 2,
+    resumo: "Um mercador perdeu três caixas na estrada. Uma delas ele prefere não comentar.",
+    etapas: [
+      { t: "falar", npc: "tibo", txt: "Encontre o mercador na estrada do norte", fala: [["tibo", "", "Já levaram tudo! A roda também, se quiser."], ["guerreiro", "serio", "Sou da guarda de Valdoro."], ["tibo", "", "Então chegou atrasado com muita elegância."], ["tibo", "", "Três caixas, capitão. Poções, ferro, e uma terceira. Goblin não sabe abrir tranca, então larga pelo caminho."], ["guerreiro", "serio", "O que tem na terceira?"], ["tibo", "", "Queijo."]] },
+      { t: "usar", z: "vale", txt: "Recupere as caixas de Tibo", rotulo: "Pegar a caixa", som: "bau", gesto: 0, dur: 0.2, pts: [[250, 214], [46, 188], [212, 516]], uso: (M, i) => {
+        if (i === 0) embosca("vale", [["goblin", 2, 330, 250]], 1);
+        if (i === 1) embosca("vale", [["goblin", 1, 130, 200], ["goblin_arq", 1, 150, 180]], 2);
+        if (i === 2) embosca("vale", [["javali", 1, 310, 545]], 2);
+      } },
+      { t: "falar", npc: "tibo", txt: "Leve as caixas para Tibo", fala: [["tibo", "", "O queijo! Inteiro!"], ["guerreiro", "sorriso", "Era mesmo queijo."], ["tibo", "", "Eu não minto sobre queijo. Escute: o chefe deles é grande, de coroa torta, e se chama Gorbak. Fechou a estrada de Valdoro com uma barricada."], ["guerreiro", "serio", "Onde ele dorme?"], ["tibo", "", "Do outro lado da ponte de pedra, com uns vinte em volta. Sozinho, capitão, você vira troco."], ["tibo", "", "Leve estas poções e arrume companhia. O próximo frasco eu cobro."]] }
+    ],
+    premio: { xp: 60, ouro: 30, coisas: [["pocao", 3]] }
+  },
+  {
+    id: "v1",
+    antes: "m3",
+    nome: "A cachoeira sabe nomes",
+    tipo: "principal",
+    auto: 1,
+    pre: "m2",
+    nv: 2,
+    resumo: "Nina ouviu a água chamar por ela. O velho Osmar foi conferir e não voltou para o mingau.",
+    etapas: [
+      { t: "falar", npc: "nina", muda: { osmar: 0 }, txt: "Nina não quer chegar perto do rio. Fale com ela", fala: [["nina", "", "A cachoeira falou o meu nome."], ["guerreiro", "serio", "Cachoeira faz barulho, Nina."], ["nina", "", "Barulho faz “chuá”. Ela fez “Nina, vem cá”."], ["ilva", "", "Ela não pregou o olho. E o velho Osmar foi tirar satisfação com o rio antes de o sol nascer."], ["guerreiro", "serio", "E voltou?"], ["ilva", "", "Não veio para o mingau. Em quarenta anos, o Osmar nunca faltou a um mingau."], ["nina", "", "Se a água chamar você, não responde. É falta de educação dela."]] },
+      { t: "rastro", z: "vale", muda: { osmar: 0 }, txt: "Siga as pegadas do velho Osmar", cor: "#2f5f86", brilho: "#9fe0ff", de: [560, 425], pts: [
+        [492, 318, "O cajado do Osmar, fincado no chão. Ele não larga isso nem para dormir."],
+        [600, 262, [["guerreiro", "serio", "Pés descalços. Molhados."], ["guerreiro", "susto", "E estas não entram no rio. Elas saem dele."]]],
+        [556, 118, "Um cachimbo no capim. Ainda está quente."],
+        [664, 30, [["voz", "", "Osmar… vem ver… vem…"], ["guerreiro", "susto", "Isso veio da água."]]]
+      ] },
+      { t: "cena", z: "vale", x: 752, y: 44, r: 1.7, muda: { osmar: ["vale", 806, 46, -1] }, figs: [{ quem: "sombra", x: 846, y: 34, solto: 1, vira: -1, alfa: 0.8 }, { quem: "sombra", x: 770, y: 24, solto: 1, alfa: 0.8 }], txt: "Suba até o alto da cachoeira", fn: async (M, c) => {
+        const p = c.ponto(806, 24);
+        c.foco(p.x, p.y, 1.15);
+        await c.espera(0.5);
+        await c.fala([["voz", "", "Osmar. Sou eu, o Juvenal. Desce, a água está boa."], ["osmar", "", "O Juvenal morreu faz trinta anos."], ["voz", "", "Desce, meu irmão."], ["osmar", "", "E nunca falou bonito desse jeito. Capitão, o senhor me faz o favor de bater nisso?"]]);
+      } },
+      { t: "matar", z: "vale", n: 3, muda: { osmar: ["vale", 806, 46, -1] }, cria: [{ t: "sombra", x: 770, y: 30, n: 2, nv: 1 }, { t: "sombra", x: 846, y: 34, n: 1, nv: 1 }], txt: "Acabe com as sombras que cercam Osmar" },
+      { t: "falar", npc: "osmar", muda: { osmar: ["vale", 806, 46, -1] }, txt: "Fale com Osmar", fala: [["osmar", "", "Obrigado. Eu já estava quase sendo educado com elas."], ["guerreiro", "serio", "O que era aquilo?"], ["osmar", "", "Sombra. Sempre teve, por baixo de tudo. Mas não tinha boca. Enquanto a Aurora brilhava, nome de gente não caía no chão."], ["osmar", "", "Agora cai. Elas pegam primeiro a voz. O nome, depois."], ["guerreiro", "serio", "Como se luta com uma coisa que sabe o seu nome?"], ["osmar", "", "Com alguém do lado que também saiba. Ninguém some enquanto tem gente chamando."], ["osmar", "", "As pedras azuis seguravam a noite aqui no vale. A minha calou. Me leve até ela. Eu ando devagar, mas escuto bem."]] },
+      { t: "escolta", z: "vale", quem: "osmar", com: ["osmar"], x: 590, y: 424, r: 1.3, txt: "Leve Osmar de volta à pedra das runas", papo: [[0.05, "osmar", "Quarenta anos descendo este caminho. Ele encolheu."], [0.2, "guerreiro", "O senhor tem medo delas?"], [0.3, "osmar", "Tenho. Mas tenho mais medo de ficar bem-educado."], [0.72, "osmar", "Escute. A pedra está tossindo."]], embosca: [[0.5, [["sombra", 2, 1]], "Lá vêm. Acham que velho é surdo!"]], ao: (M) => M.cena((c) => c.fala([["osmar", "", "Cada luz canta uma nota só. Pise nelas na ordem em que a pedra cantar."], ["guerreiro", "serio", "E se eu errar?"], ["osmar", "", "Ela canta de novo. Pedra tem tempo."]])) },
+      { t: "notas", z: "vale", x: 578, y: 446, raio: 2.6, pts: [[508, 430], [546, 472], [612, 472], [650, 430]], seq: [[0, 2], [1, 3, 0], [3, 1, 2, 0]], txt: "Pise nas luzes na ordem em que a pedra cantar", ao: async (M) => {
+        const S = J.S, z = J.mundo.atual, m = z.m(594, 385);
+        if (!S.pedras.includes("vale")) S.pedras.push("vale");
+        J.fx.coluna(m.x, m.y, "#7fd8ff", 1.5, 1.6);
+        J.fx.onda(m.x, m.y, "#7fd8ff", 3.4, 1);
+        toca("portal");
+        J.jogo.descansa();
+        await M.cena((c) => c.fala([["osmar", "", "Escutou? Ela disse o meu nome. Baixinho, mas disse."], ["guerreiro", "sorriso", "E o meu?"], ["osmar", "", "Disse que é curto. Disse que economiza tempo."], ["osmar", "", "Encoste nela quando precisar. Ela cura. E conhece as irmãs: um dia encurta o seu caminho."]]));
+        J.ui.aviso("Pedra das runas desperta: ela cura o grupo e leva a outras pedras.", "#9fe4ff");
+      } }
+    ],
+    premio: { xp: 60, ouro: 20, coisas: [["pocao", 1]] }
+  },
+  {
+    id: "v2",
+    antes: "m3",
+    nome: "A panela da Dona Cota",
+    tipo: "principal",
+    auto: 1,
+    pre: "v1",
+    nv: 2,
+    resumo: "Alguém rouba o guisado do acampamento há três noites. Hoje levaram a panela.",
+    etapas: [
+      { t: "falar", npc: "cota", txt: "Dona Cota está aos gritos perto da fogueira", fala: [["cota", "", "Capitão! Você enfrenta monstro ou só carrega espada?"], ["guerreiro", "serio", "Depende do monstro."], ["cota", "", "Três noites eu faço guisado para onze. Três noites some um prato. Eu contei as bocas, contei os pratos, contei até os dentes do Tibo."], ["guerreiro", "serio", "E hoje?"], ["cota", "", "Hoje levaram a PANELA."], ["guerreiro", "susto", "A panela inteira?"], ["cota", "", "Nove quilos de ferro. Era da minha mãe. Quem leva uma panela dessas não está com fome, capitão. Está com planos."], ["cota", "", "Pingou caldo pelo caminho. Siga o cheiro. É alecrim."]] },
+      { t: "rastro", z: "vale", txt: "Siga o rastro de caldo", cor: "#8a4312", brilho: "#ffb45a", tam: 0.72, de: [640, 640], pts: [
+        [452, 604, "Uma colher de pau mordida. Por dentes pequenos."],
+        [318, 520, "Um bilhete escrito com cenoura: “DISCULPA. ESTAVA BOM.”"],
+        [196, 452, [["guerreiro", "susto", "O trigo está roncando."]]]
+      ] },
+      {
+        t: "persegue",
+        z: "vale",
+        quem: "nhoque",
+        nome: "Ladrão de panela",
+        larga: "#c9742a",
+        txt: "Pegue o ladrão de panela",
+        raio: 2.2,
+        min: 0.7,
+        grito: "Nhoque não está aqui!",
+        escapa: ["Nhoque é trigo! Nhoque é trigo!", "Perna curta, mas são duas!", "A panela pesa, mas a culpa pesa mais!", "Quase! Homem de lata é lento!"],
+        via: [[232, 408], [330, 370], [180, 330], [62, 338], [172, 300], [270, 336], [330, 262], [205, 214], [40, 168], [235, 196], [372, 190], [440, 120], [500, 56], [566, 150], [566, 262], [486, 320], [470, 430], [400, 520], [262, 520], [120, 470], [250, 512], [420, 540], [455, 604], [500, 640], [652, 640]],
+        pega: async (M, c, v) => {
+          const g = J.npcs.find((n) => n.id === "cota"), perto2 = g && Math.hypot(g.x - v.x, g.y - v.y) < 1.6;
+          if (perto2) {
+            c.balao("cota", "AHÁ!", 1.6);
+            toca("golpe_martelo");
+            c.treme(0.08);
+            await v.a.estica?.(1.4, 0.6, 0.4);
+            await c.espera(0.5);
+          }
+          await c.fala([["nhoque", "", "Nhoque devolve! Nhoque IA devolver! Nhoque só queria ver se cabia na cabeça!"], ["guerreiro", "serio", "Coube."], ["nhoque", "", "Coube…"], ["guerreiro", "serio", "Você é do bando do Gorbak."], ["nhoque", "", "Era! Nhoque era cozinheiro. Gorbak provou, disse que faltava sal e jogou Nhoque no rio. Com a colher junto."], ["nhoque", "", "Aí veio o cheiro do guisado. Nhoque nunca tinha comido coisa feita com vontade."], ["guerreiro", "sorriso", "Vai ter que dizer isso a ela."], ["nhoque", "", "Ela tem colher maior que a de Nhoque."], ["guerreiro", "sorriso", "Tem."]]);
+        }
+      },
+      { t: "falar", npc: "cota", com: ["nhoque"], txt: "Leve Nhoque até Dona Cota", fala: [["cota", "", "Então é você."], ["nhoque", "", "É Nhoque."], ["cota", "", "Quem mandou pôr alecrim no meu caldo?"], ["nhoque", "", "…Faltava."], ["cota", "", "…"], ["cota", "", "Faltava mesmo."], { op: [["Ele fica. Eu respondo por ele.", () => {
+        J.S.sinais.v2_fiador = 1;
+        return [["nhoque", "", "O homem de lata responde por Nhoque!"], ["cota", "", "Pois responda lavando a louça, capitão."]];
+      }], ["A panela é sua, Dona Cota. A decisão também.", () => {
+        J.S.sinais.v2_cota = 1;
+        return [["cota", "", "Gostei. Ele fica. Mas lava, descasca e não morde colher."], ["nhoque", "", "Nem a de pau?"], ["cota", "", "Principalmente a de pau."]];
+      }]] }, ["cota", "", "Só que falta carne, por culpa de um certo goblin. Tem javali no trigo de baixo. O maior se chama Bisteca."], ["guerreiro", "serio", "Vocês dão nome aos javalis?"], ["cota", "", "Só aos que eu pretendo conhecer melhor."], ["cota", "", "E não me espete o bicho. Javali se amassa. De cima para baixo, feito massa de pão."]] },
+      { t: "matar", z: "vale", n: 3, com: ["nhoque"], ini: () => J.ui.dica?.("golpe_b"), cria: [{ t: "javali", x: 330, y: 650, n: 2, nv: 2 }, { t: "javali", x: 230, y: 700, n: 1, nv: 3, elite: 1, nome: "Bisteca" }], txt: "Cace Bisteca com a ajuda de Nhoque" },
+      { t: "falar", npc: "cota", com: ["nhoque"], txt: "Leve a carne a Dona Cota", fala: [["nhoque", "", "Nhoque bateu nele com a colher! Ele olhou para Nhoque com respeito!"], ["cota", "", "Senta, capitão. Herói de barriga vazia escuta mal."], ["cota", "", "Onze pratos. E uma tigela, que ladrão não ganha prato. Ainda."], ["nhoque", "", "Nhoque tem uma TIGELA."]] }
+    ],
+    premio: { xp: 70, ouro: 15, coisas: [["carne", 2], ["pocao", 1]] }
+  },
+  {
+    id: "v3",
+    antes: "m3",
+    nome: "Onze pratos",
+    tipo: "principal",
+    auto: 1,
+    pre: "v2",
+    nv: 3,
+    resumo: "Anoiteceu. Dona Cota serviu onze pratos e dez voltaram vazios.",
+    etapas: [
+      { t: "falar", npc: "ilva", hora: 0.93, muda: { nina: 0 }, txt: "Anoiteceu, e um prato sobrou cheio. Fale com Ilva", fala: [["ilva", "", "Onze pratos servidos. Dez voltaram vazios."], ["guerreiro", "serio", "De quem é esse?"], ["ilva", "", "Da Nina."], ["cota", "", "Ela disse que a avó estava chamando lá fora. Eu achei que era brincadeira."], ["guerreiro", "susto", "A avó dela…"], ["ilva", "", "Morreu na noite em que a Aurora caiu. Eu ajudei a enterrar, Auren."], ["osmar", "", "Primeiro a voz. Depois o nome."], ["ilva", "", "Eu vou com você. Eu acho rastro até em pedra."]] },
+      { t: "rastro", z: "vale", hora: 0.93, com: ["ilva"], quemAcha: "ilva", muda: { nina: 0 }, txt: "Siga os desenhos de giz com Ilva", cor: "#f0e2bd", brilho: "#ffe9b0", tam: 0.6, de: [742, 606], pts: [
+        [892, 588, "Giz. Ela veio desenhando pelo caminho."],
+        [1062, 588, "Um cavalo sem patas. É dela, sim."],
+        [1244, 452, [["ilva", "", "Ela parou aqui. São dois pares de pés."], ["guerreiro", "serio", "Dois?"], ["ilva", "", "Só um é de criança. O outro não amassou a grama."]]],
+        [1120, 292, "Um homem magro com uma vara comprida. Quem é esse?"],
+        [1002, 246, [["voz", "", "Nina… aqui dentro está claro. Vem, minha flor."], ["ilva", "", "A velha não dizia “minha flor”. Dizia “minha peste”."], ["guerreiro", "bravo", "Corre."]]]
+      ] },
+      { t: "cena", z: "vale", hora: 0.93, com: ["ilva"], x: 986, y: 222, r: 1.5, muda: { nina: 0 }, figs: [{ quem: "nina", x: 972, y: 206, vira: -1 }, { quem: "sombra", x: 938, y: 186, solto: 1, eco: 0.8, cor: "#cdbfe8", tam: 0.8 }], txt: "Alcance Nina antes que ela entre na água", fn: async (M, c) => {
+        const p = c.ponto(960, 196);
+        c.foco(p.x, p.y - 0.3, 1.25);
+        await c.fala([["nina", "", "Vovó, está escuro aí dentro."], ["voz", "", "É porque você ainda está de olho aberto."], ["guerreiro", "bravo", "Nina!"], ["nina", "", "Ela sabe o meu nome, Auren."]]);
+        const r = await c.escolhe("guerreiro", "O que Auren diz?", [["Como se chama o cavalo sem patas?", 1], ["A sua avó chamava você de peste.", 2], ["Eu também sei o seu nome. Nina.", 3]]);
+        J.S.sinais.v3_fala = r;
+        await c.fala([[["nina", "", "…Trovão. Ele se chama Trovão."], ["guerreiro", "sorriso", "E ele vai entrar nessa água com você?"], ["nina", "", "Não pode. Ele não tem pata."]], [["nina", "", "…Minha peste. Ela dizia isso rindo."], ["ilva", "", "E essa aí, já riu uma vez?"], ["nina", "", "…Não."]], [["nina", "", "Você chama diferente."], ["guerreiro", "serio", "Diferente como?"], ["nina", "", "Como quem quer que eu volte."]]][r - 1]);
+        await c.fala([["voz", "", "Nina. NINA. N…"], ["nina", "", "Você não é ela. Ela nunca precisou gritar."]]);
+        const s = c.acha("sombra");
+        if (s) {
+          toca("sombra");
+          c.treme(0.08);
+          await s.some("fumo");
+        }
+        await c.anda("nina", 1030, 226, 2.4);
+      } },
+      { t: "matar", z: "vale", hora: 0.93, n: 4, com: ["ilva"], muda: { nina: 0 }, figs: [{ quem: "nina", x: 1030, y: 226, vira: -1 }], cria: [{ t: "sombra", x: 985, y: 262, n: 3, nv: 2 }, { t: "sombra", x: 1080, y: 270, n: 1, nv: 3, elite: 1, nome: "A que chamava" }], txt: "Proteja Nina das sombras" },
+      { t: "escolta", z: "vale", hora: 0.93, quem: "nina", com: ["nina", "ilva"], x: 700, y: 566, r: 1.4, txt: "Leve Nina de volta à fogueira", papo: [[0.03, "nina", "A vovó contava de um homem que acendia as ruas."], [0.13, "nina", "Toda noite ele subia a escada. Toda noite."], [0.22, "ilva", "E como ele se chamava?"], [0.3, "nina", "Ela sabia. Eu esqueci de perguntar."], [0.5, "nina", "Eu só fico com medo quando paro de falar."], [0.57, "guerreiro", "Então não pare."], [0.64, "nina", "Você sabia que caracol tem dente?"], [0.8, "ilva", "Agora ela não para mais."], [0.88, "nina", "Catorze mil dentes."]], embosca: [[0.38, [["lobo_c", 2, 3]], "Auren! Tem olho no mato!"], [0.7, [["sombra", 2, 2]], "Elas vieram atrás!"]] },
+      { t: "falar", npc: "ilva", hora: 0.93, muda: { nina: ["vale", 742, 596, -1] }, txt: "Fale com Ilva", fala: [["cota", "", "Esquentei três vezes. Come."], ["nina", "", "Tem cenoura."], ["cota", "", "Tem cenoura."], ["nina", "", "…A sombra não falou nada de cenoura."], ["ilva", "", "Elas não querem a gente morta, Auren. Querem a gente sem ninguém que chame de volta."], ["guerreiro", "serio", "Então ninguém anda sozinho. Nem para buscar água."], ["nhoque", "", "Nhoque chama a menina. Nhoque tem voz feia. Sombra nenhuma imita."], ["ilva", "", "Onze pratos. Todos vazios. Vá dormir, capitão."]] }
+    ],
+    premio: { xp: 85, ouro: 20, coisas: [["essencia", 1], ["pocao", 2]] }
+  },
+  {
+    id: "v4",
+    antes: "m3",
+    nome: "A noite do trigo",
+    tipo: "principal",
+    auto: 1,
+    pre: "v3",
+    nv: 3,
+    resumo: "O trigo está na carroça. Gorbak quer a carroça, e fogo no que sobrar.",
+    etapas: [
+      { t: "falar", npc: "nhoque", hora: 0.42, figs: [CARROCA], muda: { nhoque: ["vale", 492, 596, 1], tibo: ["vale", 520, 480, -1] }, txt: "Nhoque se escondeu perto da carroça de trigo", fala: [["nhoque", "", "Nhoque não está aqui."], ["guerreiro", "serio", "Eu estou vendo você, Nhoque."], ["nhoque", "", "Hoje é dia de cobrança. Gorbak manda buscar o trigo. TODO o trigo. E fogo no que sobrar."], ["ilva", "", "Quantos vêm?"], ["nhoque", "", "Nhoque só sabe contar até panela."], ["tibo", "", "Isso é muito ou é pouco?"], ["nhoque", "", "É muito."], ["ilva", "", "Temos até anoitecer. Tibo, as suas rodas."], ["tibo", "", "As minhas rodas o quê?"]] },
+      { t: "usar", z: "vale", hora: 0.72, figs: [CARROCA], pecas: { depois: () => [BARRICADA] }, muda: { nhoque: ["vale", 492, 596, 1], tibo: ["vale", 520, 480, -1] }, txt: "Monte as barricadas antes de anoitecer", rotulo: "Montar a barricada", som: "golpe_martelo", dur: 1, pts: BARRICADAS, uso: (M, i, s, c) => {
+        J.fx.poeira(c.x, c.y, 14);
+        M.balao(J.npcs.find((n) => n.id === ["tibo", "nhoque", "ilva"][i]) || J.heroi, ["Minhas rodas! Minhas lindas rodas!", "Nhoque amarrou bem. Nhoque amarra porco.", "Aguenta até o meu cunhado."][i], 2.8);
+      } },
+      {
+        t: "defende",
+        z: "vale",
+        hora: 0.92,
+        musica: "elite",
+        figs: poeBarricadas,
+        muda: { tibo: 0, osmar: 0, nina: ["vale", 790, 596, -1] },
+        com: [{ id: "ilva", modo: "fica", x: 530, y: 612 }, { id: "cota", modo: "fica", x: 420, y: 560 }, { id: "nhoque", modo: "fica", x: 498, y: 596 }, { id: "tibo", modo: "fica", x: 548, y: 470 }, { id: "osmar", modo: "fica", x: 512, y: 470 }],
+        txt: "Defenda a carroça de trigo com o acampamento",
+        titulo: "Defenda o trigo",
+        rotulo: "Esperar a noite",
+        alvo: { arte: "carroca", nome: "Carroça de trigo", x: 470, y: 566, hp: 3.4, def: 1.2 },
+        x: 470,
+        y: 612,
+        comeca: (M) => M.cena(async (c) => {
+          const p = c.ponto(470, 540);
+          c.foco(p.x, p.y, 1);
+          await c.fala([["cota", "", "Quem encostar no trigo apanha de colher."], ["tibo", "", "Eu tenho três frascos e nenhuma coragem."], ["ilva", "", "Joga os três. Coragem não é obrigatória."]]);
+        }),
+        antes: (M, i) => {
+          if (i === 1) M.balao(J.aliados.find((a2) => a2.id === "nhoque"), "Pelo norte! Nhoque conhece esse assobio!", 2.4);
+          if (i === 2) {
+            toca("trompa");
+            M.balao(J.aliados.find((a2) => a2.id === "ilva"), "De todos os lados! Fechem a roda!", 2.6);
+          }
+        },
+        ondas: [[{ t: "goblin", n: 3, nv: 2, x: 250, y: 545, corre: 1 }, { t: "goblin_arq", n: 1, nv: 2, x: 330, y: 500, corre: 1 }], [{ t: "goblin", n: 3, nv: 2, x: 470, y: 330, corre: 1 }, { t: "goblin_arq", n: 2, nv: 2, x: 430, y: 300, corre: 1 }], [{ t: "goblin", n: 2, nv: 3, x: 250, y: 545, corre: 1 }, { t: "javali", n: 2, nv: 2, x: 470, y: 330, corre: 1, depois: 2 }, { t: "goblin", n: 2, nv: 3, x: 640, y: 420, corre: 1, depois: 2 }]],
+        ao: (M) => M.cena(async (c) => {
+          fogos.poe(J.mundo.atual, FOGO);
+          const p = c.ponto(320, 400);
+          c.foco(p.x, p.y, 1);
+          toca("fogo");
+          await c.espera(1.1);
+          await c.fala([["nina", "", "Está pegando fogo! O trigo do meio!"], ["guerreiro", "bravo", "Casacos na água! Comigo!"]]);
+        })
+      },
+      {
+        t: "corre",
+        z: "vale",
+        hora: 0.92,
+        musica: "elite",
+        ja: 1,
+        usa: 1,
+        tempo: 52,
+        nome: "O fogo se espalha",
+        txt: "Apague o fogo no trigal",
+        rotulo: "Abafar o fogo",
+        cor: "#ff8a3a",
+        som: "fumaca",
+        raio: 1.1,
+        perdeu: "O vento virou e o fogo voltou. De novo!",
+        figs: [CARROCA, ...poeBarricadas],
+        com: ["ilva"],
+        pts: FOGO,
+        comeca: () => fogos.poe(J.mundo.atual, FOGO),
+        uso: (M, i, s, m) => {
+          fogos.apaga(i);
+          J.fx.fumo(m.x, m.y - 0.3, "#8a8a92", { n: 7, tam: 0.9, dur: 1.2 });
+        },
+        falhou: () => fogos.tira(),
+        ao: () => fogos.tira()
+      },
+      { t: "matar", z: "vale", hora: 0.92, musica: "elite", n: 4, com: ["ilva", "cota"], figs: [CARROCA, ...poeBarricadas], cria: [{ t: "goblin", x: 392, y: 250, n: 1, nv: 4, elite: 1, nome: "Rasga-Saco, o Contador" }, { t: "goblin", x: 330, y: 240, n: 1, nv: 3 }, { t: "goblin_arq", x: 400, y: 200, n: 2, nv: 2 }], txt: "Derrube Rasga-Saco, o Contador", ini: (M) => {
+        M.cena(async (c) => {
+          const p = c.ponto(392, 240);
+          c.foco(p.x, p.y, 1.1);
+          await c.fala([["goblin", "", "QUEM APAGOU? Fogo sem recibo é fogo de graça!"], ["cota", "", "Vem aqui buscar o recibo, vem."]]);
+        });
+      } },
+      { t: "falar", npc: "ilva", hora: 0.3, figs: [CARROCA], txt: "Amanheceu. Fale com Ilva", fala: [["ilva", "", "Perdemos um canto do trigal. Um canto. Eu já estava pronta para perder tudo."], ["tibo", "", "Perdemos também catorze rodas. Ninguém perguntou, mas eu digo."], ["cota", "", "E o goblin bateu em outro goblin com a MINHA panela."], ["nhoque", "", "Por justa causa."], ["nhoque", "", "Mas Rasga-Saco falou coisa feia antes de cair. Falou que as gaiolas estão cheias."], ["guerreiro", "serio", "Que gaiolas?"], ["nhoque", "", "As de gente."]] }
+    ],
+    premio: { xp: 110, ouro: 45, coisas: [["pocao", 2], ["carne", 1]], sorte: 0.2 }
+  },
+  {
+    id: "v5",
+    antes: "m3",
+    nome: "O caminho que Nhoque odeia",
+    tipo: "principal",
+    auto: 1,
+    pre: "v4",
+    nv: 4,
+    resumo: "Atrás da cachoeira tem uma gruta. Na gruta, Gorbak guarda o que cobrou: moeda, queijo e gente.",
+    etapas: [
+      { t: "falar", npc: "nhoque", txt: "Pergunte a Nhoque sobre as gaiolas", fala: [["nhoque", "", "Atrás da água tem buraco. No buraco, Gorbak guarda o que pegou. Moeda, queijo, gente."], ["ilva", "", "Passaram três viajantes por aqui antes de fecharem a estrada. Nenhum chegou a lugar nenhum."], ["guerreiro", "serio", "Você conhece o caminho."], ["nhoque", "", "Nhoque odeia o caminho."], ["guerreiro", "serio", "Mas conhece."], ["nhoque", "", "Nhoque odeia PORQUE conhece."]] },
+      { t: "lugar", z: "gruta", com: ["nhoque"], txt: "Entre com Nhoque na gruta atrás da cachoeira" },
+      { t: "cena", z: "gruta", com: ["nhoque"], figs: [...gaiola(0), ...gaiola(1), ...gaiola(2)], txt: "Siga Nhoque", fn: async (M, c) => {
+        await c.fala([["nhoque", "", "Bem-vindo à casa velha de Nhoque. Cuidado com o degrau. Cuidado com os goblins. Cuidado com o cogumelo."], ["guerreiro", "serio", "Que cogumelo?"], ["nhoque", "", "Nhoque e o cogumelo não estão se falando."], ["nhoque", "", "São três gaiolas e três carcereiros. Quinze, Sete e Quarenta."], ["guerreiro", "serio", "Isso são nomes?"], ["nhoque", "", "São números. Aqui só Gorbak tem nome."]]);
+      } },
+      { t: "matar", z: "gruta", n: 1, elite: 1, com: ["nhoque"], figs: [...gaiola(0), ...gaiola(1), ...gaiola(2)], cria: [{ t: "goblin", x: 316, y: 446, n: 1, nv: 4, elite: 1, nome: "Quinze" }], txt: "Cruze a ponte da esquerda e derrube Quinze, o primeiro carcereiro", uso: (M) => nh(M, "Quinze devia três batatas a Nhoque. Está pago.") },
+      abreGaiola(0, [["tonho", "", "Tonho, mineiro. Eu ia para Brasafunda. Disseram que era pedágio de um dia."], ["tonho", "", "Que dia é hoje?"], ["guerreiro", "serio", "O senhor não vai gostar de saber."], ["nhoque", "", "A próxima chave está com Sete. Sete dormia em cima de Nhoque. Sete BABA."]], { txt: "Abra a primeira gaiola" }),
+      { t: "matar", z: "gruta", n: 1, elite: 1, com: ["nhoque"], figs: [...gaiola(1), ...gaiola(2)], cria: [{ t: "goblin_arq", x: 700, y: 250, n: 1, nv: 4, elite: 1, nome: "Sete" }, { t: "goblin_arq", x: 760, y: 262, n: 1, nv: 3 }], txt: "Suba a ponte até o armazém e derrube Sete", uso: (M) => nh(M, "Dorme agora, Sete. No chão. Sem Nhoque embaixo.") },
+      abreGaiola(1, [["zemare", "", "Zé Maré. Eu só queria vender peixe longe do mar. Agora o peixe fui eu."], ["nhoque", "", "Nhoque trazia sopa para ele!"], ["zemare", "", "Trazia. Era boa. Não contem para ele."], ["nhoque", "", "Nhoque OUVIU."], ["zemare", "", "Cuidado com o grandão da outra ponte. Ele não bate. Ele espreme."], ["nhoque", "", "Quarenta não é mau! Quarenta é PRIMO!"]], { txt: "Abra a segunda gaiola" }),
+      { t: "cena", z: "gruta", com: ["nhoque"], x: 934, y: 356, r: 1.6, figs: [{ quem: "quarenta", x: 1004, y: 376, vira: -1 }, ...gaiola(2)], txt: "Atravesse a ponte da direita. Quarenta guarda a última chave", fn: async (M, c) => {
+        const p = c.ponto(976, 366), q = c.acha("quarenta");
+        c.foco(p.x, p.y - 0.4, 1.25);
+        await c.fala([["quarenta", "", "Ninguém passa. Quarenta espreme."], ["nhoque", "", "Primo! Sou eu! O Trinta e Dois!"], ["quarenta", "", "Trinta e Dois morreu no rio."], ["nhoque", "", "Nhoque BOIA!"], ["quarenta", "", "…Primo?"]]);
+        const r = await c.escolhe("guerreiro", "O que Auren faz?", [["Baixar a espada e deixar Nhoque falar", "sopa"], ["Dar três segundos para ele sair", "luta"]]);
+        J.S.sinais.quarenta = r;
+        if (r === "luta") return void await c.fala([["guerreiro", "bravo", "Você tem até três."], ["quarenta", "", "Um. Dois."], ["quarenta", "", "…O que vem depois do dois?"], ["nhoque", "", "Primo, não! Três é RUIM!"]]);
+        await c.fala([["nhoque", "", "Primo, lá fora tem prato. Tem ONZE pratos. Com guisado dentro."], ["quarenta", "", "Dentro do prato?"], ["nhoque", "", "DENTRO!"], ["quarenta", "", "Quarenta sempre comeu no chão."], ["quarenta", "", "A chave caiu. Quarenta não viu. Quarenta é muito burro, todo mundo sabe."], ["guerreiro", "sorriso", "Todo mundo está enganado."]]);
+        if (q) {
+          await c.anda("quarenta", 1012, 452, 1.7);
+          await q.some("leve");
+        }
+      } },
+      { t: "matar", se: (S) => S.sinais.quarenta === "luta", z: "gruta", n: 1, elite: 1, com: ["nhoque"], figs: gaiola(2), cria: [{ t: "goblin", x: 1004, y: 376, n: 1, nv: 5, elite: 1, nome: "Quarenta" }], txt: "Vença Quarenta", uso: (M) => nh(M, "Quarenta vai acordar com dor de cabeça. Quarenta vive com dor de cabeça.", 3.4) },
+      abreGaiola(2, [["lino", "", "Cabo Lino, guarda de Valdoro! Eu levava uma carta da prefeita para o posto do norte."], ["lino", "", "Os goblins não quiseram a minha bolsa. Só a carta."], ["guerreiro", "serio", "Goblin não sabe ler."], ["lino", "", "Não, senhor. Mas o homem de máscara que veio buscar sabia."], ["lino", "", "E ele ainda está aqui. Escute."]], { txt: "Abra a última gaiola" }),
+      { t: "cena", z: "gruta", com: ["nhoque"], x: 1016, y: 392, r: 1.7, figs: [{ quem: "raspador", x: 1060, y: 372, solto: 1, vira: 1 }], txt: "Alguém está raspando a pedra, junto do tesouro", fn: async (M, c) => {
+        const v = c.acha("raspador"), p = c.ponto(1050, 380);
+        c.foco(p.x, p.y - 0.4, 1.25);
+        toca("golpe_adaga", { forca: 0.4 });
+        await c.fala([["raspador", "", "Só mais uma linha."], ["guerreiro", "bravo", "Afaste-se da parede."]]);
+        if (v) v.a.vira = -1;
+        await c.fala([["raspador", "", "Capitão Auren. Que letra bonita tem o seu nome."], ["guerreiro", "serio", "Quem é você?"], ["raspador", "", "Ninguém. Dá um trabalho enorme, mas o resultado compensa."], ["raspador", "", "Não se preocupe. O senhor ainda não está na lista."], ["raspador", "", "Ah, e o cogumelo lá de baixo pediu um pouco de tinta. Eu dei. Tenho pena de quem não sabe o que é."]]);
+        if (v) await v.some("fumo");
+        await c.espera(0.4);
+        await c.fala([["narra", "", "Na pedra, uma frase antiga: “Por aqui passou, com a luz nas costas”. Embaixo havia um nome. Agora há pó."], ["nhoque", "", "Aquele pagava Gorbak. Em prata. Gorbak mordia as moedas e chorava de alegria."]]);
+      } },
+      { t: "usar", z: "gruta", com: ["nhoque"], txt: "Procure o livro do Cobrador no armazém", rotulo: "Abrir o livro", som: "pagina", gesto: 0, dur: 0.3, raio: 1.3, pts: [[742, 236]], uso: async (M) => {
+        await M.cena((c) => c.fala([["narra", "", "O livro de contas de Gorbak só tem desenhos: botas, moedas, queijos com olhos tristes."], ["narra", "", "Menos na última página. Ali alguém escreveu com letra perfeita: “Pago adiantado. Ninguém entra e ninguém sai de Valdoro até a última página.”"], ["guerreiro", "serio", "Última página de quê?"], ["narra", "", "No canto, um selo de cera azul. Uma pena de escrever."], ["nhoque", "", "Homem de lata… o chão está mexendo."]]));
+      } },
+      { t: "chefe", z: "gruta", q: "morchela", com: ["nhoque"], x: 704, y: 588, nv: 4, raio: 4, surge: 1, txt: "O cogumelo acordou no salão da saída", fase: sopa, fala: [["nhoque", "", "Ah, não. A sopa."], ["guerreiro", "serio", "Que sopa?"], ["nhoque", "", "Nhoque jogava a sobra naquele canto. Todo dia. Dois anos."], ["guerreiro", "susto", "Naquele cogumelo?"], ["nhoque", "", "Ele era PEQUENO!"]] },
+      { t: "falar", npc: "ilva", com: ["nhoque"], txt: "Volte ao acampamento e mostre o livro a Ilva", fala: [["ilva", "", "Cera azul. Isso não é coisa de goblin. Isso é cera de Valdoro, e da cara."], ["guerreiro", "serio", "Alguém de dentro pagou para fechar a cidade."], ["ilva", "", "E roubou uma carta que pedia ajuda. Gorbak é só a porta, capitão. Tem alguém segurando a maçaneta."], ["nhoque", "", "Nhoque está ENSOPADO de cogumelo."], ["cota", "", "Não se mexe. Eu busco a panela."]] }
+    ],
+    premio: { xp: 140, ouro: 60, coisas: [["pocao", 2], ["erva", 3]], equip: [["anel_runas", 2]] }
+  },
+  {
+    id: "m3",
+    velho: (S, c) => {
+      const s = S.miss.m3;
+      if (c < 2 && s?.e > 1) {
+        s.e++;
+        S.sinais.golpe_c = 1;
+      }
+    },
+    nome: "O Cobrador",
+    tipo: "principal",
+    auto: 1,
+    pre: "v5",
+    nv: 5,
+    resumo: "Gorbak cobra pedágio de quem passa, de quem respira e de quem trabalha para ele.",
+    etapas: [
+      { t: "ir", z: "vale", x: 1052, y: 338, r: 1.3, txt: "Atravesse a ponte de pedra" },
+      { t: "falar", npc: "n_brynja", txt: "Fale com a mulher dos machados", fala: [["barbara", "serio", "Se veio cobrar pedágio, aviso: estou de mau humor e com dois machados."], ["guerreiro", "serio", "Vim acabar com quem cobra."], ["barbara", "riso", "Ah. Então entre na fila."], ["guerreiro", "serio", "Que fila?"], ["barbara", "sorriso", "Brynja. Aquele saco de pulgas me contratou para guardar a ponte. Trabalhei uma semana. Na hora de pagar, disse que o pedágio também valia para mim."], ["guerreiro", "sorriso", "E você ficou."], ["barbara", "furia", "Fiquei esperando ele dormir. Ou alguém como você aparecer. Tanto faz."]], ao: async (M) => {
+        await M.recruta("barbara", 3);
+        await rel.espera(1.2);
+        await M.cena((c) => c.fala([["barbara", "serio", "Antes, me mostra como você bate."], ["guerreiro", "serio", "Assim."], ["barbara", "riso", "Vai, volta. Vai, volta. Parece porta."], ["guerreiro", "serio", "A espada é pesada."], ["barbara", "sorriso", "Então usa o peso. Vem de baixo e joga o infeliz para o alto. No ar, ninguém tem pé para correr."]]));
+      } },
+      { t: "fazer", q: "golpe", id: "c", n: 3, txt: () => document.body.classList.contains("toque") ? "Treine com Brynja: dois toques rápidos para cima e a espada" : "Treine com Brynja: W duas vezes e J", ini: () => {
+        J.S.sinais.golpe_c = 1;
+        J.ui.dica?.("golpe_c");
+      }, ao: (M) => M.cena((c) => c.fala([["barbara", "riso", "ISSO! Agora o segredo: quando você jogar um para cima, sai de baixo."], ["guerreiro", "serio", "Por quê?"], ["barbara", "furia", "Porque eu desço em cima dele."]])) },
+      { t: "matar", z: "vale", n: 5, cria: [{ t: "goblin", x: 1175, y: 232, n: 3, nv: 3 }, { t: "goblin_arq", x: 1235, y: 205, n: 2, nv: 3 }], txt: "Abra caminho até o acampamento de Gorbak", ini: () => J.ui.dica?.("troca") },
+      { t: "chefe", z: "vale", q: "gorbak", x: 1216, y: 176, nv: 5, raio: 3.4, txt: "Derrube Gorbak, o Cobrador", fase: cobranca, fala: (S) => [["gorbak", "", "Quem pisa, paga! Quem respira, paga! Quem me olha assim, paga dobrado!"], ["barbara", "furia", "Você me deve oito pratas e uma bota."], ["gorbak", "", "Cobrador não deve! Cobrador COBRA!"], ...S.feitas.includes("v5") && S.sinais.viu_v5 ? [["guerreiro", "serio", "E o homem de máscara, quanto pagou?"], ["gorbak", "", "Muito! E não gritou! Gorbak não gosta de freguês que não grita!"]] : []] },
+      { t: "falar", npc: "ilva", txt: "Conte a Ilva que a estrada está livre", fala: [["ilva", "", "A barricada caiu. Eles correram tanto que largaram os sapatos."], ["guerreiro", "serio", "A estrada de Valdoro está aberta."], ["ilva", "", "E vai continuar aberta amanhã. Hoje ninguém viaja. Hoje a Cota abriu o último barril."], ["barbara", "sorriso", "Oito pratas, Auren. Agora a dívida é sua. Mas aceito em guisado."]] }
+    ],
+    premio: { xp: 150, ouro: 60, coisas: [["pocao", 2]], equip: [["amuleto_leao", 2]] }
+  },
+  {
+    id: "v6",
+    antes: "m4",
+    nome: "Fogueira para doze",
+    tipo: "principal",
+    auto: 1,
+    pre: "m3",
+    nv: 5,
+    resumo: "Uma noite sem goblin, com barril aberto. Amanhã, Valdoro.",
+    etapas: [
+      { t: "falar", npc: "cota", hora: 0.86, muda: { osmar: ["vale", 620, 570, 1], tibo: ["vale", 800, 610, -1] }, txt: "Dona Cota está chamando todo mundo", fala: (S) => [["cota", "", "Senta todo mundo. Isto não é um pedido."], ["barbara", "sorriso", "Eu gosto dela."], ["nhoque", "", "Nhoque fez a entrada! É pão com pão!"], ...S.sinais.quarenta === "sopa" ? [["cota", "", "E tem um goblin enorme atrás da carroça, fingindo que é pedra."], ["nhoque", "", "Que pedra bonita."], ["cota", "", "…Leva um prato para a pedra."]] : []] },
+      { t: "cena", z: "vale", hora: 0.92, muda: { osmar: ["vale", 620, 570, 1], tibo: ["vale", 800, 610, -1] }, txt: "Sente perto do fogo", fn: async (M, c) => M.acampa(c, {
+        x: 678,
+        y: 590,
+        semFogo: 1,
+        raio: 1.55,
+        gente: ["ilva", "nina", "osmar", "tibo", "cota", "nhoque"],
+        quantas: 4,
+        abre: [["narra", "", "O fogo estala. Pela primeira vez em semanas, ninguém olha para o mato."], ["tibo", "", "Um brinde à minha última roda."], ["nina", "", "Ela era a mais bonita."], ["tibo", "", "Era, Nina. Era."]],
+        conversas: [
+          { de: "barbara", t: "Brynja, por que dois machados?", f: [["barbara", "riso", "Porque três eu deixo cair."], ["guerreiro", "serio", "Falando sério."], ["barbara", "serio", "Um é meu. O outro eu carrego para devolver."], ["guerreiro", "serio", "A quem?"], ["barbara", "serio", "A alguém que mora longe e nunca pediu de volta. É o pior tipo de dívida, Auren. A que ninguém cobra."]] },
+          { de: "ilva", t: "Ilva, o seu marido era da guarda.", f: [["ilva", "", "Do portão. Na noite da queda ele me empurrou para fora e voltou para dentro."], ["guerreiro", "serio", "Fui eu que dei a ordem de segurar o portão."], ["ilva", "", "Eu sei quem você é desde a primeira noite, capitão."], ["guerreiro", "susto", "E me deu o casaco do seu irmão."], ["ilva", "", "Fazia frio."], ["ilva", "", "Ele reclamava do sal. De tudo que eu cozinhava. Eu punha mais, de birra."], ["ilva", "", "Agora eu acerto o sal e ninguém reclama. É horrível."]] },
+          { de: "nhoque", t: "Nhoque, quem te deu esse nome?", f: [["nhoque", "", "Gorbak não dá nome. Gorbak dá número. Nhoque era o Trinta e Dois."], ["guerreiro", "serio", "E o nome?"], ["nhoque", "", "Um dia sobrou batata. O Trinta e Dois amassou, enrolou, cozinhou. Ficou BOM. Primeira coisa boa que ele fez."], ["nhoque", "", "Aí ele guardou o nome da coisa boa para ele. Ninguém deu. Nhoque pegou."], ["guerreiro", "sorriso", "É um bom nome."], ["nhoque", "", "É. É macio por dentro."]] },
+          { de: "osmar", t: "Osmar, por que o senhor vive sozinho?", f: [["osmar", "", "Porque as pedras me deixam terminar a frase."], ["osmar", "", "Eu já fui da cidade, sabia? Copista do Arquivo. Trinta anos copiando nome de gente."], ["guerreiro", "serio", "E por que saiu?"], ["osmar", "", "Um dia me mandaram copiar um livro e pular uma linha. Eu perguntei qual era o motivo. No dia seguinte, a minha cadeira tinha outro dono."], ["osmar", "", "Pedra não pula linha, capitão."]] },
+          { de: "tibo", t: "Tibo, qual foi a venda mais estranha da sua vida?", f: [["tibo", "", "Não estou pronto para falar do queijo."], ["guerreiro", "serio", "Outra."], ["tibo", "", "Raspadeiras. Dessas de limpar pergaminho. Um freguês calado, de luva, levou as trinta que eu tinha. Pagou em prata e não pechinchou."], ["tibo", "", "Quem não pechincha está escondendo alguma coisa. E quem precisa de trinta raspadeiras?"], ["guerreiro", "serio", "Quem tem muita coisa para apagar."]] },
+          { de: "nina", t: "Nina, como continua a história do homem da lâmpada?", f: [["nina", "", "Ele acende uma rua, e a rua fica contente. Aí acende a outra."], ["guerreiro", "sorriso", "E depois?"], ["nina", "", "Depois vem uma noite muito grande. Grande de verdade. E ele tem uma ideia."], ["guerreiro", "serio", "Que ideia?"], ["nina", "", "Aí eu durmo."], ["nina", "", "A vovó dizia que o fim era a melhor parte. Eu achava que ia ter mais noites."]] }
+        ],
+        fecha: [["cota", "", "Doze pratos."], ["nhoque", "", "Nhoque tem tigela."], ["cota", "", "Nhoque tem prato. A tigela é da menina, para o cavalo dela beber."], ["nhoque", "", "…Entrou fumaça no olho de Nhoque."], ["narra", "", "Naquela noite, nada chamou ninguém no escuro. E, se chamou, tinha gente demais respondendo."]],
+        manha: 0.3
+      }) },
+      { t: "falar", npc: "ilva", txt: "Amanheceu. Despeça-se de Ilva", fala: [["ilva", "", "Fique com isto. É um passe. Abre o portão pequeno de Valdoro."], ["guerreiro", "serio", "Era dele."], ["ilva", "", "Era. A estrada é para o oeste, capitão. Vá enquanto tem luz."], ["nina", "", "Se encontrar o homem da lâmpada, pergunta o nome dele."], ["guerreiro", "sorriso", "Pergunto."], ["barbara", "sorriso", "Uma cidade fechada, um freguês de máscara e uma dívida de oito pratas. Já saí de casa por menos."]] }
+    ],
+    premio: { xp: 80, ouro: 30, coisas: [["pocao", 2], ["elixir", 1]] }
+  }
+];
+var CONVERSAS1 = {
+  cota: [{ se: "!v2", f: [["cota", "", "Guisado sai quando sai. Quem tem pressa come cru."]] }, { se: ["v2", "!v5"], f: [["cota", "", "O goblin corta cebola chorando. Eu disse que passa. Ele disse que não é a cebola."]] }, { se: "v5", f: [["cota", "", "Sopa de cogumelo. Muita. Vai ter até a primavera."]] }, { se: "m3", f: [["cota", "", "Leve um pão. Não discuta comigo, eu tenho uma colher."]] }],
+  nhoque: [{ f: [["nhoque", "", "Nhoque está de guarda. Do guisado."]] }, { se: "!v5", f: [["nhoque", "", "A mulher grande disse que Nhoque descasca bem. Nhoque não dormiu de alegria."]] }, { se: "v5", f: [["nhoque", "", "Cogumelo grande tem gosto de arrependimento. Com alho, melhora."]] }, { se: "v6", f: [["nhoque", "", "Este é o prato de Nhoque. Olha. É redondo."]] }],
+  lino: [{ f: [["lino", "", "A carta era para a capitã Berta, no posto do norte. Se o senhor passar por lá, diga que eu tentei."]] }, { f: [["lino", "", "Trinta e dois dias numa gaiola, capitão. O goblin da panela contava piada. Não eram boas. Ajudaram."]] }],
+  tonho: [{ f: [["tonho", "", "A montanha de Brasafunda está com febre. Os anões dizem que é normal. Anão diz isso até caindo."]] }],
+  zemare: [{ f: [["zemare", "", "O mar andou devolvendo gente que não era para devolver. Por isso eu vim vender peixe no trigo."]] }]
+};
+
+// src/dados/historia.js
+var NPCS = {
+  // Vale do Trigo
+  ilva: { nome: "Ilva", papel: "Caçadora", z: "vale", x: 612, y: 592, arte: "cacadora", tam: 1, cor: "#c98a4a" },
+  nina: { nome: "Nina", papel: "Desenhista de seis anos", z: "vale", x: 742, y: 596, arte: "menina", tam: 0.62, cor: "#ff9ab0", vira: -1, se: nao("m4") },
+  osmar: { nome: "Velho Osmar", papel: "Eremita", z: "vale", x: 548, y: 392, arte: "eremita", tam: 0.98, cor: "#b8a47a" },
+  tibo: { nome: "Tibo", papel: "Mercador", z: "vale", x: 462, y: 128, arte: "tibo", tam: 0.9, cor: "#ffc04a", se: nao("m3") },
+  n_brynja: { nome: "Brynja", papel: "Mercenária", heroi: "barbara", z: "vale", x: 1118, y: 330, arte: "barbara", tam: 1, cor: "#ff6a4a", vira: -1, se: (S, M) => M.feita("m2") && !S.herois.barbara },
+  // Valdoro
+  elenor: { nome: "Prefeita Elenor", papel: "Prefeita de Valdoro", z: "cidade", x: 540, y: 232, arte: "prefeita", tam: 1, cor: "#6a9ae0" },
+  zaira: { nome: "Zaíra", papel: "Vidente", z: "cidade", x: 640, y: 520, arte: "vidente", tam: 0.96, cor: "#b47cff" },
+  marta: { nome: "Marta Brasa", papel: "Ferreira", z: "cidade", x: 306, y: 398, arte: "ferreira", tam: 1.02, cor: "#ff8a3c", servico: "forja" },
+  olavo: { nome: "Olavo", papel: "Taverneiro", z: "cidade", x: 470, y: 684, arte: "taverneiro", tam: 1, cor: "#e0a860", servico: "taverna" },
+  rolf: { nome: "Sargento Rolf", papel: "Mural de caçadas", z: "cidade", x: 985, y: 330, arte: "guarda", tam: 1, cor: "#8ab0e0", servico: "mural" },
+  tibo2: { nome: "Tibo", papel: "Mercador", de: "tibo", z: "cidade", x: 812, y: 318, arte: "tibo", tam: 0.9, cor: "#ffc04a", servico: "loja", se: f("m3") },
+  nina2: { nome: "Nina", papel: "Desenhista de seis anos", de: "nina", z: "cidade", x: 700, y: 575, arte: "menina", tam: 0.62, cor: "#ff9ab0", se: f("m4") },
+  n_vesper: { nome: "Vesper", papel: "Preso, oficialmente", heroi: "elfo", z: "cidade", x: 1092, y: 600, arte: "elfo", tam: 1, cor: "#b47cff", vira: -1, se: (S, M) => M.feita("praca") && !S.herois.elfo },
+  semnome: { get nome() {
+    return J.S?.feitas.includes("h_elfo") ? "Teodoro" : "Guarda sem nome";
+  }, papel: "Guarda do portão", z: "cidade", x: 1060, y: 322, arte: "guarda", tam: 1, cor: "#8ab0e0", vira: -1, se: f("m4") },
+  edran: { nome: "Edran", papel: "Acendedor de lampiões", z: "cidade", x: 560, y: 706, arte: "edran", tam: 1, cor: "#ffd76a", se: f("final_todos") },
+  // Lumevivo
+  n_morga: { nome: "Morga", papel: "Guardiã dos mortos", heroi: "orc", z: "floresta", x: 470, y: 612, arte: "orc", tam: 1.02, cor: "#5dfcb0", vira: -1, se: sem("orc") },
+  suspiro: { nome: "Suspiro", papel: "Espírito sem túmulo", z: "floresta", x: 236, y: 372, arte: "fantasma", anim: "flutua", tam: 0.8, cor: "#bfffe6", fala: "Eu tinha um chapéu. Disso eu lembro." },
+  // Costa do Farol
+  iris: { nome: "Íris", papel: "Faroleira", z: "costa", x: 948, y: 392, arte: "faroleira", tam: 1, cor: "#5cc4e0" },
+  damiao: { nome: "Damião", papel: "Pescador", z: "costa", x: 690, y: 566, arte: "pescador", tam: 1, cor: "#7ab8c8" },
+  // Ruínas de Eldrath
+  cassiano: { nome: "Cassiano", papel: "Arauto, morto em serviço", z: "ruinas", x: 392, y: 532, arte: "fantasma", anim: "flutua", tam: 0.95, cor: "#ffe0a0" },
+  // Brasafunda
+  n_durgan: { nome: "Durgan", papel: "Mestre da forja", heroi: "anao", z: "vulcao", x: 702, y: 452, arte: "anao", tam: 1, cor: "#43d9ff", se: sem("anao") },
+  grum: { nome: "Grum", papel: "Mineiro", z: "vulcao", x: 1128, y: 634, arte: "mineiro", tam: 0.84, cor: "#e0a05a", vira: -1 },
+  // Nevasca
+  n_skaldur: { nome: "Skaldur", papel: "Guardião do portão", heroi: "gelo", z: "gelo", x: 788, y: 312, arte: "gelo", tam: 1, cor: "#8fe3ff", vira: -1, se: sem("gelo") },
+  estatua: { nome: "Estátua do Norte", papel: "Pedra, com opiniões", z: "gelo", x: 566, y: 338, arte: "vigia", invis: 1, tam: 1, cor: "#cfd6e6", fala: "…" }
+};
+Object.assign(NPCS, NPCS1);
+for (const k in NPCS) NPCS[k].id = k;
+var PRINCIPAL = [
+  ...CAP1,
+  {
+    id: "m4",
+    nome: "A cidade do leão",
+    cap: "Capítulo 2 · A cidade sem aurora",
+    tipo: "principal",
+    auto: 1,
+    pre: "v6",
+    nv: 4,
+    resumo: "Valdoro está de pé, mas à noite alguma coisa anda pelos telhados e recolhe nomes.",
+    etapas: [
+      { t: "lugar", z: "cidade", txt: "Siga a estrada do oeste até Valdoro" },
+      { t: "falar", npc: "elenor", txt: "Suba a escadaria e fale com a prefeita", fala: [["elenor", "", "Capitão Auren. Eu já tinha mandado gravar seu nome na pedra."], ["guerreiro", "serio", "Pode apagar, prefeita."], ["elenor", "", "Com prazer. Cobram por letra."], ["elenor", "", "A Aurora ficou trezentos anos em cima daquela torre. Ninguém encostou nela. Ela simplesmente se partiu."], ["guerreiro", "serio", "Nada se parte sozinho."], ["elenor", "", "A vidente disse o mesmo. Ela está perto das barracas e não conversa com quem chega de mãos limpas. As suas servem."]] },
+      { t: "falar", npc: "zaira", txt: "Procure Zaíra, a vidente, perto das barracas", fala: [["zaira", "", "Você cheira a estrada. Ótimo. Quem fica parado já foi ouvido."], ["guerreiro", "serio", "Ouvido por quem?"], ["zaira", "", "Pelo que mora onde a luz não chega. A Aurora segurava uma porta. Agora a porta tem cinco frestas."], ["zaira", "", "Cinco pedaços, cinco lugares. Em cada um, alguém que já foi bom e está virando outra coisa."], ["barbara", "serio", "Ela fala sempre assim ou é para cobrar mais?"], ["zaira", "", "Silêncio. A fonte parou."], ["guerreiro", "bravo", "Todos para dentro! Agora!"]] },
+      { t: "matar", z: "cidade", n: 5, nv: 4, cria: [{ t: "sombra", x: 880, y: 602, n: 2, nv: 3 }, { t: "sombra", x: 985, y: 430, n: 2, nv: 3 }, { t: "sombra", x: 640, y: 430, n: 1, nv: 4 }], txt: "Defenda a praça das sombras", ao: (M) => M.sinalPoe("praca") },
+      { t: "falar", npc: "n_vesper", txt: "Alguém assistiu a tudo, perto da torre do sul", fala: [["elfo", "calmo", "Nada mal. Você abre a guarda do lado esquerdo, mas nada mal."], ["guerreiro", "bravo", "Estava assistindo?"], ["elfo", "sorriso", "Contando. Cinco sombras no chão, uma no telhado. A do telhado não luta. Ela escolhe."], ["guerreiro", "serio", "Quem é você?"], ["elfo", "calmo", "Vesper. Oficialmente, preso. A cela ficou sem guarda e achei grosseiro esperar."], ["barbara", "riso", "Gostei dele."], ["elfo", "serio", "A do telhado é o Carrasco. Ele corta a luz de uma pessoa e ela esquece o próprio nome. Fez isso com o guarda que me trazia comida."], ["elfo", "serio", "Era um bom homem. Vamos logo."]], ao: (M) => M.recruta("elfo", 5) },
+      { t: "chefe", z: "cidade", q: "carrasco", x: 806, y: 622, nv: 5, raio: 4.2, surge: 1, txt: "Enfrente o Carrasco na praça", fala: [["carrasco", "", "Nome."], ["guerreiro", "serio", "Auren, capitão de Valdoro."], ["carrasco", "", "Eu não perguntei. Eu recolho."]] },
+      { t: "falar", npc: "elenor", txt: "Volte até a prefeita", fala: [["elenor", "", "Primeira noite em quatro que as crianças dormiram."], ["elenor", "", "Mandei abrir os portões. A floresta, a costa, as ruínas, a forja e o gelo: a vidente marcou os cinco no seu mapa. A ordem é sua, capitão."], ["elfo", "sorriso", "Comece por Lumevivo. As árvores de lá falam. Costumam falar a verdade, o que é um problema."], ["barbara", "serio", "Tem taverna em algum desses cinco?"], ["elenor", "", "Tem a do Olavo, aqui. Ele serve quem volta."]] }
+    ],
+    premio: { xp: 280, ouro: 120, coisas: [["minerio", 3], ["pocao", 2]], equip: [["placa", 3]] },
+    fim: () => {
+      J.ui.dica?.("mapa");
+    }
+  },
+  {
+    id: "f1",
+    nome: "A árvore que sussurra",
+    cap: "Lumevivo · A floresta que escuta",
+    tipo: "principal",
+    auto: 1,
+    pre: "m4",
+    nv: 6,
+    resumo: "Um pedaço da Aurora caiu na copa da Raiz-Mãe. Ela parou de cantar.",
+    etapas: [
+      { t: "lugar", z: "floresta", txt: "Chegue a Lumevivo, ao norte do Vale" },
+      { t: "falar", npc: "n_morga", txt: "Fale com a xamã junto ao altar", fala: [["orc", "serio", "Pise devagar. Tem gente dormindo aí embaixo."], ["guerreiro", "susto", "Enterrados?"], ["orc", "serio", "Plantados. Aqui os mortos viram raiz. Eu sou Morga, guardiã deles. Ultimamente, babá."], ["orc", "bravo", "Caiu uma luz na copa da Raiz-Mãe. Desde então ela não canta. Ela morde."], ["?barbara", "riso", "Já namorei assim."], ["orc", "serio", "Três altares acalmam a árvore. A sombra sujou os três. Limpem, e eu consigo falar com ela."]] },
+      { t: "usar", z: "floresta", txt: "Limpe os três altares", rotulo: "Limpar o altar", cor: "#5dfcb0", som: "espirito", dur: 1, pts: [[372, 628], [1110, 342], [760, 268]], uso: (M, i) => embosca("floresta", [[["lobo", 2, 300, 660], ["cogumelo", 2, 470, 650]], [["aranha", 2, 1060, 370], ["totem", 1, 1180, 350]], [["fantasma", 3, 700, 330]]][i], 6) },
+      { t: "falar", npc: "n_morga", txt: "Volte até Morga", fala: [["orc", "sorriso", "Ela parou de ranger. Escutaram?"], ["orc", "serio", "Os três altares disseram a mesma coisa, e eu não gostei. Disseram um nome. Quando tentei repetir, minha boca ficou vazia."], ["guerreiro", "serio", "Que nome?"], ["orc", "serio", "É esse o problema, capitão."], ["orc", "bravo", "Vou com vocês. Alguém tem que pedir licença antes de bater nela."]], ao: (M) => M.recruta("orc", 6) },
+      { t: "chefe", z: "floresta", q: "raizmae", x: 585, y: 405, nv: 8, raio: 4, txt: "Enfrente a Raiz-Mãe ao pé da grande árvore", fala: [["raizmae", "", "Quem… acendeu… e não… ficou…"], ["orc", "serio", "Mãe, sou eu, a Morga. Você me ensinou a andar sem fazer barulho."], ["raizmae", "", "Ninguém… fica…"], ["orc", "furia", "Então vai ser do outro jeito."]] },
+      { t: "usar", z: "floresta", txt: "Pegue o pedaço da Aurora no oco da árvore", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", pts: [[505, 392]], ao: lembranca("E", ["Pedi à árvore uma luz que não queimasse.", "Ela perguntou o que eu daria em troca. Eu só tinha um nome."], [["orc", "serio", "Era um homem. Trazia uma vara comprida e cheirava a óleo."], ["orc", "serio", "Não era rei, Auren. Rei não pede por favor para árvore."]]) }
+    ],
+    premio: { xp: 430, ouro: 180, equip: [["manto", 3], ["o_ossos", 3]] }
+  },
+  {
+    id: "k1",
+    nome: "O farol apagado",
+    cap: "Costa do Farol · O mar não devolve tudo",
+    tipo: "principal",
+    auto: 1,
+    pre: "m4",
+    nv: 9,
+    resumo: "A luz do farol gira, mas nenhum barco volta. Quem voltou foi quem não devia.",
+    etapas: [
+      { t: "lugar", z: "costa", txt: "Chegue à Costa do Farol, a oeste de Lumevivo" },
+      { t: "falar", npc: "iris", txt: "Fale com a faroleira", fala: [["iris", "", "Se for cobrança, o farol fechou. Se for naufrágio, entre na fila."], ["guerreiro", "serio", "A luz está acesa lá em cima."], ["iris", "", "Acesa, não. Presa. Caiu uma coisa do céu dentro da lanterna. Ela gira, gira, e nenhum barco volta. Quem voltou foi o Capitão."], ["guerreiro", "serio", "Que capitão?"], ["iris", "", "Maré-Morta. Afundou há trezentos anos. Passeia na minha praia toda noite."], ["iris", "", "Três lanternas guiam os afogados de volta para o fundo. Estão sem chama. Acendam as três e ele vem reclamar pessoalmente."]] },
+      { t: "usar", z: "costa", txt: "Acenda as três lanternas da costa", rotulo: "Acender a lanterna", cor: "#ffc66a", som: "fogo", dur: 0.8, pts: [[158, 440], [1140, 702], [392, 398]], uso: (M, i) => embosca("costa", [[["afogado", 3, 260, 540]], [["caranguejo", 2, 1080, 690], ["afogado", 1, 1200, 720]], [["afogado", 2, 330, 370], ["caranguejo", 1, 300, 330]]][i], 9) },
+      { t: "chefe", z: "costa", q: "capitao", x: 500, y: 478, nv: 11, raio: 4.2, surge: 1, txt: "Espere o Capitão Maré-Morta na praia", fala: [["capitao", "", "QUEM ACENDEU AS MINHAS LUZES?"], ["guerreiro", "serio", "A praia é dos vivos, capitão."], ["capitao", "", "Ele prometeu! Ele disse: enquanto houver luz, eu te encontro. Trezentos anos, rapaz. Cadê ele?"], ["?elfo", "serio", "Ele quem?"], ["capitao", "", "EU NÃO LEMBRO!"]] },
+      { t: "usar", z: "costa", txt: "Suba até o farol e solte a luz", rotulo: "Soltar a luz do farol", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[782, 236]], ao: lembranca("D", ["Levei a chama no barco dele. Eu tinha medo de água. Ele ria.", "Quando o farol acendeu, ele gritou meu nome para o mar inteiro. O mar guardou. Ele, não."], [["guerreiro", "serio", "Eram amigos."], ["?orc", "serio", "Ainda são. O capitão desceu mais leve."]]) },
+      { t: "falar", npc: "iris", txt: "Conte a Íris", fala: [["iris", "", "Ouviu? Sino de barco. Fazia dias que eu não ouvia."], ["iris", "", "Minha avó jurava que quem acendeu este farol pela primeira vez não foi rei nenhum. Foi um funcionário."], ["guerreiro", "susto", "Funcionário?"], ["iris", "", "Da iluminação das ruas. Veja se pode."]] }
+    ],
+    premio: { xp: 760, ouro: 260, coisas: [["perola", 2]], equip: [["i_pingentes", 3]], sorte: 0.3 }
+  },
+  {
+    id: "r1",
+    nome: "O coliseu dos esquecidos",
+    cap: "Ruínas de Eldrath · Quem lutou aqui ainda luta",
+    tipo: "principal",
+    auto: 1,
+    pre: "m4",
+    nv: 11,
+    resumo: "Há um arauto sem público, uma arena sem dono e um campeão que ninguém enterrou.",
+    etapas: [
+      { t: "lugar", z: "ruinas", txt: "Chegue às Ruínas de Eldrath, a leste do Vale" },
+      { t: "falar", npc: "cassiano", txt: "Fale com o arauto na escada da arena", fala: [["cassiano", "", "Senhoras e senhores! Depois de três séculos sem público… público!"], ["?barbara", "sorriso", "Um fantasma animado. Que alívio."], ["cassiano", "", "Cassiano, arauto do Coliseu de Eldrath. Morto em serviço, ainda sem substituto."], ["guerreiro", "serio", "Procuramos um pedaço da Aurora."], ["cassiano", "", "Está com o campeão. Caiu no meio da arena e ele engoliu. Para falar com o campeão, vençam três rodadas. Regras da casa."], ["guerreiro", "bravo", "E se a gente simplesmente entrar?"], ["cassiano", "", "Aí são três rodadas e eu fico chateado."]] },
+      { t: "ondas", z: "ruinas", x: 455, y: 380, txt: "Vença as três rodadas da arena", titulo: "Rodada", rotulo: "Entrar na arena", ondas: [[{ t: "esqueleto", n: 3, nv: 10 }], [{ t: "esqueleto", n: 2, nv: 10 }, { t: "esq_arq", n: 2, nv: 10 }], [{ t: "escudo", n: 1, nv: 11 }, { t: "laminas", n: 2, nv: 11 }, { t: "esq_arq", n: 1, nv: 11 }]] },
+      { t: "falar", npc: "cassiano", txt: "Fale com Cassiano", fala: [["cassiano", "", "Que noite! Que plateia! Que… ah. Sou só eu."], ["cassiano", "", "Antes que entrem de novo: o leão não era fera. Era homem. O melhor que pisou nessa pedra."], ["cassiano", "", "O rei mandou que ele matasse um prisioneiro. Um sujeito magro, de mãos sujas de óleo. O campeão largou a espada. Disse que não luta contra quem acende a luz dos outros."], ["guerreiro", "bravo", "E o rei?"], ["cassiano", "", "Mandou fechar a arena. Com o campeão dentro."]] },
+      { t: "chefe", z: "ruinas", q: "leao", x: 455, y: 372, nv: 13, raio: 3.8, surge: 1, txt: "Enfrente o Leão de Eldrath na arena", fala: [["leao", "", "NÃO. LUTO. CONTRA. ELE."], ["guerreiro", "serio", "Nós também não. Descanse, campeão."]] },
+      { t: "usar", z: "ruinas", txt: "Pegue o pedaço da Aurora no centro da arena", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", pts: [[455, 380]], ao: lembranca("R", ["O rei queria a luz com o nome dele. Eu disse que podia ficar com o nome.", "Só um homem naquela arena achou que isso era errado."], [["guerreiro", "susto", "A estátua da praça. O rei Leôncio, que acendeu a Aurora."], ["?elfo", "mau", "Bela estátua. Pena que é mentira."]]) }
+    ],
+    premio: { xp: 1e3, ouro: 320, equip: [["anel_runas", 4]], sorte: 0.35 }
+  },
+  {
+    id: "l1",
+    nome: "A forja que não dorme",
+    cap: "Brasafunda · A forja que nunca dorme",
+    tipo: "principal",
+    auto: 1,
+    pre: "m4",
+    nv: 14,
+    resumo: "Os anões fizeram um coração de ferro para aquecer a montanha. Agora ele tem asas.",
+    etapas: [
+      { t: "lugar", z: "vulcao", txt: "Desça até Brasafunda, a leste das Ruínas" },
+      { t: "falar", npc: "n_durgan", txt: "Fale com o anão perto da grande bigorna", fala: [["anao", "grito", "Não encosta na bigorna! Nem na corrente! Nem… quem são vocês?"], ["guerreiro", "serio", "Auren, de Valdoro."], ["anao", "serio", "Durgan, mestre desta forja. Do que sobrou dela. Os outros subiram quando o chão começou a respirar."], ["guerreiro", "susto", "Respirar?"], ["anao", "serio", "Meu bisavô fez um coração de ferro para aquecer a montanha. Chamou de Vharok. Caiu uma luz lá dentro e agora o coração tem asas."], ["?barbara", "riso", "Anões."], ["anao", "bravo", "Três válvulas. Fechando as três, a pressão cai e ele sobe para reclamar. Aí a gente conversa com martelo."]] },
+      { t: "usar", z: "vulcao", txt: "Feche as três válvulas", rotulo: "Fechar a válvula", cor: "#ff8a3c", som: "golpe_martelo", dur: 0.9, pts: [[176, 332], [334, 532], [1186, 204]], uso: (M, i) => embosca("vulcao", [[["drone", 3, 120, 360]], [["salamandra", 3, 260, 590]], [["magma", 1, 1080, 230], ["drone", 2, 1e3, 210]]][i], 13) },
+      { t: "falar", npc: "n_durgan", txt: "Volte até Durgan", fala: [["anao", "susto", "Escutaram o silêncio? Faz trinta anos que eu não escutava."], ["anao", "medo", "Agora ele vem. Eu vou na frente. Quem constrói, conserta."], ["guerreiro", "sorriso", "Vamos juntos."]], ao: (M) => M.recruta("anao", 14) },
+      { t: "chefe", z: "vulcao", q: "dragao", x: 852, y: 428, nv: 16, raio: 4.2, surge: 1, txt: "Enfrente Vharok, a Fornalha Viva", fala: [["dragao", "", "FIZERAM-ME PARA AQUECER. DEPOIS NINGUÉM DESCEU."], ["anao", "serio", "Eu desci. Todo dia. Você não me ouvia por causa do barulho."], ["dragao", "", "ENTÃO GRITE."]] },
+      { t: "usar", z: "vulcao", txt: "Pegue o pedaço da Aurora junto à bigorna", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[770, 440]], ao: lembranca("A", ["Sete dias de martelo para fazer a lanterna.", "No contrato, onde vai o preço, os anões escreveram: um nome, pago à vista."], [["anao", "serio", "Está no arquivo da forja. Cliente: acendedor de lampiões, Valdoro. Nome do cliente…"], ["anao", "susto", "Raspado. Quem raspa contrato de anão?"]]) }
+    ],
+    premio: { xp: 1450, ouro: 420, coisas: [["minerio", 6], ["nucleo", 2]], sorte: 0.4 }
+  },
+  {
+    id: "g1",
+    nome: "O portão que não abre",
+    cap: "Nevasca · O portão esqueceu de abrir",
+    tipo: "principal",
+    auto: 1,
+    pre: "m4",
+    nv: 17,
+    resumo: "Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.",
+    etapas: [
+      { t: "lugar", z: "gelo", txt: "Chegue a Nevasca, a leste de Lumevivo" },
+      { t: "falar", npc: "n_skaldur", txt: "Fale com o guardião do portão", fala: [["gelo", "serio", "Alto. Ninguém passa."], ["guerreiro", "serio", "Por ordem de quem?"], ["gelo", "serio", "…"], ["gelo", "susto", "Um momento."], ["?elfo", "sorriso", "Ele não sabe."], ["gelo", "bravo", "Sei. Só faz tempo."], ["gelo", "serio", "Skaldur. Guardo este portão. Do outro lado dormia o rei Hrimgar. Caiu uma luz, o gelo rachou e ele acordou com fome."], ["gelo", "serio", "Quatro braseiros mantêm o frio do lado de lá. O fogo deles virou só cor. Façam queimar de verdade."]] },
+      { t: "usar", z: "gelo", txt: "Alimente os quatro braseiros", rotulo: "Alimentar o braseiro", cor: "#ff9a4a", som: "fogo", dur: 0.8, pts: [[440, 438], [566, 492], [736, 284], [884, 328]], uso: (M, i) => embosca("gelo", [[["lobo_g", 3, 340, 470]], [["cristal", 3, 640, 520]], [["lobo_g", 2, 660, 320], ["cristal", 1, 700, 250]], [["yeti", 1, 820, 370]]][i], 16) },
+      { t: "falar", npc: "n_skaldur", txt: "Volte até Skaldur", fala: [["gelo", "riso", "Quente. Eu tinha esquecido quente."], ["gelo", "susto", "Lembrei de uma coisa. Quem deu a ordem não era general. Era um homem de avental. Ele pediu por favor."], ["gelo", "serio", "“Feche por fora”, ele disse. “Se eu voltar, não me deixe entrar.”"], ["guerreiro", "serio", "Quem pede para ficar do lado de fora?"], ["gelo", "bravo", "Quem tem medo do que vai virar. Abram espaço. Hrimgar vem vindo."]], ao: (M) => M.recruta("gelo", 17) },
+      { t: "chefe", z: "gelo", q: "tita", x: 640, y: 405, nv: 19, raio: 4.2, surge: 1, txt: "Enfrente Hrimgar, Rei do Degelo", fala: [["tita", "", "GUARDA. ABRA O PORTÃO."], ["gelo", "serio", "Não."], ["tita", "", "TREZENTOS ANOS E É SÓ ISSO QUE VOCÊ SABE DIZER."], ["gelo", "riso", "Fiquei bom nisso."]] },
+      { t: "usar", z: "gelo", txt: "Pegue o pedaço da Aurora no portão", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[846, 246]], ao: lembranca("N", ["Pedi que fechassem o portão atrás de mim. Se eu esquecesse quem sou, que ninguém me deixasse voltar.", "Fazia frio. O guarda me deu metade do pão dele."], [["gelo", "serio", "Era um pão ruim. Ele agradeceu assim mesmo."]]) }
+    ],
+    premio: { xp: 1950, ouro: 520, coisas: [["gelo", 3], ["elixir", 1]], sorte: 0.45 }
+  },
+  {
+    id: "x0",
+    nome: "Um nome em cinco letras",
+    cap: "Capítulo final · O coração do Vazio",
+    tipo: "principal",
+    auto: 1,
+    pre: ["f1", "k1", "r1", "l1", "g1"],
+    nv: 19,
+    resumo: "Os cinco pedaços estão juntos. Falta saber de quem era a luz.",
+    etapas: [
+      { t: "falar", npc: "elenor", txt: "Leve os cinco pedaços à prefeita", fala: [["elenor", "", "Cinco pedaços. Vocês conseguiram."], ["guerreiro", "serio", "Falta uma coisa. Quem acendeu a Aurora não foi o rei Leôncio."], ["elenor", "", "Cuidado, capitão. Tem uma estátua lá embaixo que discorda."], ["guerreiro", "serio", "Foi um acendedor de lampiões. Ele deu o próprio nome em troca da luz. Enquanto alguém lembrasse dele, a luz ficava."], ["elenor", "", "E naquela noite…"], ["guerreiro", "serio", "Morreu a última pessoa que lembrava."], ["elenor", "", "Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu."]] },
+      { t: "falar", npc: "nina2", txt: "Fale com Nina, na praça", fala: [["nina2", "", "Minha avó contava a história do homem da lâmpada toda noite. Eu dormia antes do fim."], ["guerreiro", "serio", "Ela dizia o nome dele?"], ["nina2", "", "Dizia, bem no fim. Eu nunca cheguei acordada no fim."], ["nina2", "", "Mas eu desenhei! Ela me ajudou a escrever em cima."], ["narra", "", "No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E."], ["nina2", "", "Se vocês acharem ele, entregam? É dele."]], ao: () => J.jogo.ganhaCoisa("desenho", 1) },
+      { t: "falar", npc: "zaira", txt: "Pergunte a Zaíra o caminho", fala: [["zaira", "", "O Vazio não é um monstro, capitão. É o buraco onde ficava alguém."], ["zaira", "", "Ele vai perguntar quem é. Todo esquecido pergunta. Junte as letras antes de ir."], ["?anao", "serio", "No contrato, a primeira letra era a mais funda. Um E, com certeza."], ["zaira", "", "O caminho sai da costa. Depois do píer, pela estrada que ninguém usa."]] }
+    ],
+    premio: { xp: 1200, ouro: 400, coisas: [["elixir", 2], ["fenix", 2], ["pocao", 4]] }
+  },
+  {
+    id: "x1",
+    nome: "O coração do Vazio",
+    tipo: "principal",
+    auto: 1,
+    pre: "x0",
+    nv: 21,
+    resumo: "No lugar onde a Aurora nasceu, alguém espera que digam o nome dele.",
+    etapas: [
+      { t: "lugar", z: "cristais", txt: "Siga a estrada além do píer, na Costa do Farol" },
+      { t: "matar", z: "cristais", n: 6, cria: [{ t: "sombra", x: 820, y: 500, n: 3, nv: 20 }, { t: "golem_c", x: 640, y: 520, n: 1, nv: 20 }, { t: "laminas", x: 520, y: 510, n: 2, nv: 20 }], txt: "Abra caminho até o círculo de pedra" },
+      { t: "usar", z: "cristais", txt: "Coloque os cinco pedaços no círculo", rotulo: "Colocar o pedaço", cor: "#ffd76a", som: "cristal", dur: 0.5, raio: 0.8, pts: [[624, 352], [722, 352], [624, 408], [722, 408], [672, 380]], uso: (M, i, s) => {
+        if (s.n === 3) embosca("cristais", [["sombra", 3, 680, 430]], 20);
+      } },
+      { t: "chefe", z: "cristais", q: "vazio", x: 672, y: 372, nv: 23, raio: 6, surge: 1, txt: "Enfrente O Sem-Aurora", fala: [["vazio", "", "Cinco luzes. E nenhuma é minha."], ["guerreiro", "serio", "Todas são."], ["vazio", "", "Eu segurei a porta trezentos anos. Quem acendeu? O rei. Quem guardou? O rei. De quem é a estátua?"], ["vazio", "", "Se ninguém sabe quem eu sou, posso ser qualquer coisa. Escolhi ser grande."]], ao: finalDoVazio }
+    ],
+    premio: { xp: 3600, ouro: 1500, equip: [["grimorio_aurora", 5]] },
+    fim: (M) => M.sinalPoe("fim")
+  },
+  {
+    id: "z1",
+    nome: "A primeira noite clara",
+    cap: "Epílogo",
+    tipo: "principal",
+    auto: 1,
+    pre: "x1",
+    nv: 20,
+    resumo: "Valdoro quer comemorar. Uma menina quer saber se entregaram o desenho.",
+    etapas: [
+      { t: "falar", npc: "nina2", txt: "Conte a Nina", fala: (S) => S.sinais.final_todos ? [["nina2", "", "Vocês entregaram?"], ["guerreiro", "sorriso", "Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo."], ["nina2", "", "Ele está aqui! Está acendendo a lâmpada da taverna! A vara é comprida mesmo!"], ["nina2", "", "Vou desenhar de novo. Agora eu sei o fim."]] : [["nina2", "", "Vocês entregaram?"], ["guerreiro", "sorriso", "Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo."], ["nina2", "", "E ele foi embora?"], ["guerreiro", "serio", "Não. Olhe para cima."], ["nina2", "", "Oi, Edran! Está bonito daqui!"]] },
+      { t: "falar", npc: "elenor", txt: "Fale com a prefeita", fala: [["elenor", "", "Tiraram o rei do pedestal hoje de manhã. Pesava mais do que merecia."], ["guerreiro", "sorriso", "Quem vai no lugar?"], ["elenor", "", "Um homem magro com uma vara. O escultor reclamou que é fino demais. Eu disse que se vire."], ["elenor", "", "As sombras não acabaram, capitão. Ficaram frestas em cada terra. Quando cansar da festa, elas esperam por você."]] }
+    ],
+    premio: { xp: 1500, ouro: 800, coisas: [["elixir", 3], ["fenix", 3]] }
+  }
+];
+async function finalDoVazio(M) {
+  await M.cena(async (c) => {
+    J.musCena = "triste";
+    J.jogo.musica();
+    const z = J.mundo.atual, p = z.m(672, 372);
+    c.foco(p.x, p.y - 0.6, 1.2);
+    await c.fala([["vazio", "", "Ainda… de pé."], ["vazio", "", "Digam, então. Quem sou eu?"]]);
+    let r = 0;
+    while (r !== 1) {
+      r = await J.ui.escolhe({ d: { nome: "O Sem-Aurora" }, id: "vazio" }, "As letras que você encontrou: E, D, R, A, N", [["Leôncio", 2], ["Nadre", 3], ["Edran", 1], ["Arden", 4]]);
+      if (r !== 1) {
+        J.mundo.treme(0.1);
+        await c.fala([[["vazio", "", "Não. Esse era o rei."], ["vazio", "", "Não. Mas chegou perto de doer."], ["vazio", "", "Tentem de novo. Eu também errei muitas vezes."]][r - 2], ["guerreiro", "serio", "A primeira letra é a que a árvore guardou."]]);
+      }
+    }
+    await c.fala([["guerreiro", "serio", "Edran."], ["vazio", "", "…"], ["vazio", "", "De novo."], ["guerreiro", "sorriso", "Edran. Acendedor de lampiões de Valdoro."], ["narra", "", "A sombra afina. Sobram um avental, duas mãos sujas de óleo e um rosto que ninguém via há trezentos anos."], ["guerreiro", "sorriso", "Uma menina mandou isto."], ["narra", "", "Ele abre o papel e demora."], ["edran", "", "Ela me deu cabelo demais."], ["?gelo", "serio", "Eu lembro de você. O pão era ruim."], ["?gelo", "riso", "Desculpe o pão."], ["edran", "", "Foi o melhor pão da minha vida."], ["edran", "", "A porta ainda está aberta. Alguém tem que ser a luz."]]);
+    const q = await J.ui.escolhe({ d: { nome: "Edran" }, id: "edran" }, "O que acontece com a luz?", [["Volte para o céu. Desta vez, com o seu nome.", "luz"], ["Ninguém segura isso sozinho. Vamos dividir.", "todos"]]);
+    delete J.S.sinais.final_luz;
+    delete J.S.sinais.final_todos;
+    M.sinalPoe("final_" + q);
+    J.S.coisas.estilhaco = 0;
+    J.S.coisas.desenho = 0;
+    await c.fala(q === "luz" ? [["edran", "", "Com o meu nome. É só isso que muda, e é tudo."], ["?barbara", "serio", "Não tenho nada no olho. É poeira."], ["narra", "", "Ele sobe sem pressa, como quem conhece a escada. Lá em cima, a Aurora acende."]] : [["edran", "", "Dividir?"], ["guerreiro", "sorriso", "Um pedaço em cada terra. E cada rua acende a própria lâmpada."], ["?anao", "joinha", "Eu faço as lanternas. Desta vez, sem cobrar nome."], ["edran", "", "Então eu posso… voltar para casa?"], ["narra", "", "Cinco riscos cruzam o céu, agora de volta. Nas ruas de Valdoro, uma por uma, as janelas acendem."]]);
+    await J.ui.final?.(q);
+    J.musCena = null;
+  });
+  J.mundo.hora = 0.3;
+}
+var PESSOAL = [
+  {
+    id: "h_elfo",
+    nome: "Uma cela vazia",
+    heroi: "elfo",
+    tipo: "lado",
+    auto: 1,
+    pre: "m4",
+    nv: 6,
+    resumo: "O guarda que levava comida a Vesper perdeu o nome para o Carrasco. Vesper quer devolver.",
+    etapas: [
+      { t: "falar", npc: "semnome", txt: "Fale com o guarda sem nome, no portão de Valdoro", fala: [["semnome", "", "Bom dia. Eu guardo… o portão. Acho."], ["elfo", "serio", "Você me trazia sopa. Reclamava do sal toda vez."], ["semnome", "", "Desculpe. Eu devia saber quem você é?"], ["elfo", "calmo", "Não. Mas eu devia saber quem você é, e nunca perguntei."], ["elfo", "serio", "Um nome deixa rastro. Alguém nesta cidade escreveu o dele em algum lugar."]] },
+      { t: "usar", z: "cidade", txt: "Procure rastros do nome pela cidade", rotulo: "Procurar", som: "pagina", gesto: 0, dur: 0.3, pts: [[420, 704, "Ver a conta da taverna"], [262, 402, "Ver a gravação no capacete"], [1216, 640, "Ler o bilhete na guarita"]], uso: async (M, i) => {
+        await M.cena((c) => c.fala([[["narra", "", "A conta da taverna: “T., três canecas, paga na sexta”. Sexta de qual ano, ninguém sabe."]], [["narra", "", "Dentro do capacete que veio para conserto, riscado com prego: “Teo”. O resto a ferrugem comeu."]], [["narra", "", "“Teodoro, leve sopa para o preso. E não reclame do sal na frente dele. Beijo, mãe.”"], ["elfo", "susto", "Teodoro."]]][i]));
+      } },
+      { t: "juntar", q: "essencia", n: 4, txt: "Junte essência espectral em Lumevivo", x: 560, y: 690, z: "floresta" },
+      { t: "falar", npc: "semnome", leva: [["essencia", 4]], txt: "Devolva o nome ao guarda", fala: [["elfo", "serio", "Fique quieto. Isto vai arder."], ["elfo", "calmo", "Teodoro."], ["semnome", "", "…"], ["semnome", "", "Você fugiu da cela."], ["elfo", "sorriso", "Fugi."], ["semnome", "", "A sopa estava salgada?"], ["elfo", "sorriso", "Sempre."]] }
+    ],
+    premio: { xp: 420, ouro: 150, equip: [["laminas_sombra", 5]] }
+  },
+  {
+    id: "h_guerreiro",
+    nome: "Os dez da muralha",
+    heroi: "guerreiro",
+    tipo: "lado",
+    auto: 1,
+    pre: (S) => quantos(S) >= 1,
+    nv: 9,
+    resumo: "Dez guardas seguraram o portão na noite da queda. Auren nunca disse os nomes em voz alta.",
+    etapas: [
+      { t: "falar", npc: "rolf", txt: "Peça a lista a Rolf", fala: [["rolf", "", "A lista, capitão. Dez nomes. Não mexi em nada."], ["guerreiro", "serio", "Eu dei a ordem de segurar."], ["rolf", "", "E eles seguraram. Onze pessoas passaram por aquele portão e estão vivas."], ["rolf", "", "Na guarda, a gente acende uma tocha por nome. Ninguém teve coragem de começar sem o senhor."]] },
+      { t: "usar", z: "cidade", txt: "Acenda as tochas da escadaria", rotulo: "Dizer dois nomes", cor: "#ffc04a", som: "fogo", dur: 0.9, pts: [[330, 142, "Dizer: Bento e Alda"], [400, 116, "Dizer: Ivo e Raquel"], [470, 200, "Dizer: Tomás e Lia"], [560, 176, "Dizer: Caio e Marlene"], [600, 214, "Dizer: Otto e Samuel"]] },
+      { t: "matar", z: "ruinas", n: 1, cria: [{ t: "escudo", x: 1210, y: 250, n: 1, nv: 12, elite: 1, nome: "Escudo do Portão" }], txt: "Recupere o escudo da guarda, tomado pelas sombras, nas Ruínas" },
+      { t: "falar", npc: "rolf", txt: "Volte até Rolf", fala: [["rolf", "", "O senhor trouxe o escudo."], ["guerreiro", "serio", "Ponha na parede. Com os dez nomes embaixo. Nenhum rei em cima."], ["rolf", "", "Os rapazes juntaram dinheiro, capitão. Mandaram refazer a sua espada com o aço do portão velho."], ["guerreiro", "susto", "…"], ["rolf", "", "Pode dizer “obrigado”. Eu não conto para ninguém."]] }
+    ],
+    premio: { xp: 900, ouro: 200, equip: [["espada_leao", 5]] }
+  },
+  {
+    id: "h_orc",
+    nome: "A voz que falta",
+    heroi: "orc",
+    tipo: "lado",
+    auto: 1,
+    pre: "f1",
+    nv: 10,
+    resumo: "Toda noite Morga canta com sete vozes. Há dias só respondem seis.",
+    etapas: [
+      { t: "usar", z: "floresta", txt: "Escute os mortos nos altares", rotulo: "Escutar", cor: "#5dfcb0", som: "espirito", dur: 1, pts: [[372, 628], [1110, 342]], uso: async (M, i) => {
+        await M.cena((c) => c.fala([[["orc", "serio", "Uma, duas, três, quatro, cinco, seis."], ["orc", "susto", "Falta a da minha avó."]], [["orc", "serio", "Eles dizem que ela foi até o mar. Queria ver se era verdade que é salgado."]]][i]));
+      } },
+      { t: "matar", z: "costa", n: 1, elite: 1, cria: [{ t: "fantasma", x: 1010, y: 262, n: 1, nv: 11, elite: 1, nome: "Eco preso na maré" }, { t: "afogado", x: 1050, y: 250, n: 2, nv: 10 }], txt: "Liberte a voz presa na praia do leste, na Costa" },
+      { t: "usar", z: "costa", txt: "Fale com a avó de Morga", rotulo: "Chamar", cor: "#5dfcb0", som: "espirito", gesto: 0, pts: [[1010, 262]], uso: async (M) => {
+        await M.cena((c) => c.fala([["voz", "", "É salgado mesmo, menina."], ["orc", "susto", "Vó."], ["voz", "", "Fiquei para ver o sol se pôr na água e me perdi. Velho é assim."], ["orc", "sorriso", "A gente volta devagar."], ["voz", "", "Leve meu bastão. Bata em quem merece."]]));
+      } }
+    ],
+    premio: { xp: 900, ouro: 180, equip: [["totem_ancestral", 5]] }
+  },
+  {
+    id: "h_anao",
+    nome: "Máquinas com saudade",
+    heroi: "anao",
+    tipo: "lado",
+    auto: 1,
+    pre: "l1",
+    nv: 15,
+    resumo: "Os drones de Durgan não enlouqueceram. Estão procurando o dono.",
+    etapas: [
+      { t: "usar", z: "vulcao", txt: "Chame os drones perdidos pelo assobio", rotulo: "Assobiar", cor: "#43d9ff", som: "raio", gesto: 0, dur: 0.4, pts: [[108, 352], [1030, 640], [560, 720]], uso: async (M, i) => {
+        await M.cena((c) => c.fala([[["anao", "serio", "Parafusinho? Sou eu."], ["narra", "", "Um drone velho pousa na mão dele e desliga, ronronando."]], [["anao", "serio", "Este é o Doze. Tem medo do escuro. Quem é que faz uma máquina com medo do escuro?"], ["?elfo", "sorriso", "Alguém com medo do escuro."]], [["anao", "susto", "Falta a primeira. A que eu fiz com sete anos."]]][i]));
+      } },
+      { t: "matar", z: "vulcao", n: 1, cria: [{ t: "bigorna", x: 1070, y: 190, n: 1, nv: 16, elite: 1, nome: "Primeira Obra" }], txt: "Acalme a Primeira Obra na forja de cima" },
+      { t: "usar", z: "vulcao", txt: "Conserte a Primeira Obra", rotulo: "Consertar", cor: "#43d9ff", som: "golpe_martelo", dur: 1, pts: [[1070, 206]], uso: async (M) => {
+        await M.cena((c) => c.fala([["anao", "serio", "Tem uma coisa gravada embaixo. “Para o papai não ficar sozinho na forja.”"], ["anao", "medo", "Eu escrevi torto."], ["guerreiro", "sorriso", "Dá para ler."], ["anao", "serio", "Dá. Bom. Chega. Tenho óleo no olho."]]));
+      } }
+    ],
+    premio: { xp: 1300, ouro: 300, equip: [["martelo_runas", 5]] }
+  },
+  {
+    id: "h_barbara",
+    nome: "Carta do norte",
+    heroi: "barbara",
+    tipo: "lado",
+    auto: 1,
+    pre: (S) => quantos(S) >= 2 && !!S.herois.barbara,
+    nv: 17,
+    resumo: "Chegou uma carta para Brynja na taverna. Ela disse que não sabe ler. Ela sabe.",
+    etapas: [
+      { t: "falar", npc: "olavo", txt: "Fale com Olavo sobre a carta de Brynja", fala: [["olavo", "", "Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca."], ["barbara", "serio", "É da minha irmã. Sigrid."], ["guerreiro", "serio", "O que diz?"], ["barbara", "serio", "Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos."], ["barbara", "medo", "Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia."]] },
+      { t: "usar", z: "gelo", txt: "Siga as estacas do clã em Nevasca", rotulo: "Ler a marca", som: "pagina", gesto: 0, dur: 0.3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => {
+        await M.cena((c) => c.fala([[["barbara", "serio", "Marca de caça. “Um só. Grande. Come de noite.”"]], [["barbara", "serio", "“Levou três.” A letra é dela. Sempre fez o S ao contrário."]], [["barbara", "susto", "“Se eu não voltar, o machado é da Bryn.”"], ["barbara", "furia", "Volta, sim."]]][i]));
+      } },
+      { t: "matar", z: "gelo", n: 1, elite: 1, cria: [{ t: "yeti", x: 1130, y: 660, n: 1, nv: 18, elite: 1, nome: "Come-Clã" }, { t: "lobo_g", x: 1200, y: 690, n: 2, nv: 17 }], txt: "Derrube o Come-Clã" },
+      { t: "usar", z: "gelo", txt: "Procure Sigrid atrás da neve caída", rotulo: "Cavar", som: "gelo", dur: 0.8, pts: [[1190, 715]], uso: async (M) => {
+        await M.cena((c) => c.fala([["voz", "", "Você demorou dez anos."], ["barbara", "susto", "Sigrid. Você está… inteira?"], ["voz", "", "Quebrei a perna e a paciência. O bicho achou que eu era pedra."], ["barbara", "riso", "Eu também sempre achei."], ["voz", "", "O clã é seu, se quiser."], ["barbara", "sorriso", "Quero nada. Mas o jantar eu aceito."], ["voz", "", "Então leve o machado. Para lembrar de vir."]]));
+      } }
+    ],
+    premio: { xp: 1500, ouro: 300, equip: [["machado_selvagem", 5]] }
+  },
+  {
+    id: "h_gelo",
+    nome: "Metade do pão",
+    heroi: "gelo",
+    tipo: "lado",
+    auto: 1,
+    pre: "g1",
+    nv: 17,
+    resumo: "Skaldur quer refazer um pão ruim de trezentos anos atrás.",
+    etapas: [
+      { t: "falar", npc: "olavo", txt: "Peça a Olavo um pão ruim", fala: [["gelo", "serio", "Quero um pão ruim."], ["olavo", "", "Aqui só tem pão bom."], ["gelo", "serio", "Duro. Escuro. Com gosto de saco."], ["olavo", "", "O senhor está me ofendendo e eu nem sei como."], ["?barbara", "riso", "Faz o que ele quer, Olavo. É por saudade."], ["olavo", "", "Então tragam trigo do Vale. Do velho, que passou da hora."]] },
+      { t: "usar", z: "vale", txt: "Colha trigo velho no Vale", rotulo: "Colher trigo", som: "item", gesto: 0, dur: 0.4, pts: [[236, 332], [150, 520], [452, 470]] },
+      { t: "falar", npc: "olavo", txt: "Leve o trigo a Olavo", fala: [["olavo", "", "Pronto. Trinta anos de profissão e nunca fiz uma coisa tão feia."], ["gelo", "riso", "Perfeito."], ["olavo", "", "Não conte para ninguém que saiu daqui."]] },
+      { t: "usar", z: "gelo", txt: "Volte ao portão de Nevasca", rotulo: "Deixar metade do pão", cor: "#ffc66a", som: "item", raio: 1.3, pts: [[846, 250]], uso: async (M) => {
+        await M.cena((c) => c.fala((S) => [["gelo", "serio", "Metade é dele. Eu dividia ao meio e ele me devolvia a parte maior. Achava que eu não via."], ["guerreiro", "serio", "Você lembrou."], ["gelo", "serio", "Lembrei. Depois de trezentos anos, meu trabalho era esse, e não o portão."], ...S.herois.orc ? [["orc", "sorriso", "Os mortos aqui estão rindo. Dizem que o pão é horrível."], ["gelo", "riso", "É."]] : [["guerreiro", "sorriso", "E o gosto?"], ["gelo", "riso", "Horrível. Igualzinho."]]]));
+      } }
+    ],
+    premio: { xp: 1500, ouro: 260, equip: [["i_machado", 5]] }
+  }
+];
+var LADO = [
+  { id: "v_desenhos", nome: "Desenhos ao vento", tipo: "lado", de: "nina", pre: "m1", nv: 1, resumo: "O vento levou os desenhos de Nina pelo Vale.", oferta: [["nina", "", "Você é alto. Consegue pegar coisa em cima de pedra?"], ["guerreiro", "sorriso", "Depende da pedra."], ["nina", "", "O vento levou meus desenhos. São quatro. Não pode olhar."]], etapas: [
+    { t: "usar", z: "vale", txt: "Encontre os desenhos de Nina", rotulo: "Pegar o desenho", som: "pagina", gesto: 0, dur: 0.2, pts: [[438, 48], [70, 604], [930, 318], [560, 690]] },
+    { t: "falar", npc: "nina", txt: "Devolva os desenhos a Nina", fala: [["nina", "", "Você olhou."], ["guerreiro", "susto", "Um pouco. Quem é o homem da vara comprida?"], ["nina", "", "É o homem da lâmpada. Minha avó conhecia. Quer dizer, a avó da avó da avó dela conhecia."], ["nina", "", "Ela contava toda noite. Agora não conta mais. Ela morreu quando a luz caiu."], ["guerreiro", "serio", "Sinto muito, Nina."], ["nina", "", "Eu lembro quase tudo. Só durmo antes do fim."]] }
+  ], premio: { xp: 65, ouro: 15, coisas: [["elixir", 1]] } },
+  { id: "v_presas", nome: "Presas para o inverno", tipo: "lado", de: "ilva", pre: "m1", nv: 2, resumo: "Ilva precisa de presas de javali para prender as tendas no chão congelado.", oferta: [["ilva", "", "O chão vai congelar antes da hora. Estaca de madeira quebra. Presa de javali, não."]], etapas: [
+    { t: "juntar", q: "presa", n: 3, z: "vale", x: 470, y: 470, txt: "Consiga presas de javali" },
+    { t: "falar", npc: "ilva", leva: [["presa", 3]], txt: "Leve as presas a Ilva", fala: [["ilva", "", "Boas. Esta aqui ainda está brava."], ["ilva", "", "Fique com o arco de treino… não, você ia se machucar. Fique com isto."]] }
+  ], premio: { xp: 80, ouro: 40, sorte: 0.3 } },
+  { id: "v_pedras", nome: "Pedras que escutam", tipo: "lado", de: "osmar", pre: "m1", nv: 1, resumo: "Osmar diz que as pedras de runa se conhecem e gostam de visita.", oferta: [["osmar", "", "Está vendo esta pedra? Ela tem sete irmãs, uma em cada terra. Conversam entre si."], ["guerreiro", "serio", "Conversam sobre o quê?"], ["osmar", "", "Sobre quem passa. Encoste a mão nela. Se ela gostar de você, encurta o caminho."]], etapas: [
+    { t: "fazer", q: "pedra", id: "vale", z: "vale", x: 594, y: 398, txt: "Toque na pedra das runas do Vale", conta: (S) => S.pedras.includes("vale") ? 1 : 0 },
+    { t: "falar", npc: "osmar", txt: "Fale com Osmar", fala: [["osmar", "", "Gostou. Costuma demorar mais."], ["osmar", "", "Desperte as outras quando passar por elas. Aí você viaja de uma para a outra num piscar. E elas curam, também. Só não agradeça alto, que ficam convencidas."]] }
+  ], premio: { xp: 50, coisas: [["pergaminho", 1]] } },
+  { id: "v_lascas", nome: "Pó de aurora", tipo: "lado", de: "osmar", pre: "v_pedras", nv: 3, resumo: "Quando a Aurora quebrou, sobraram lascas pequenas por toda parte. Quarenta, pelas contas de Osmar.", oferta: [["osmar", "", "Os cinco pedaços grandes todo mundo viu cair. As lascas, só eu contei. Quarenta. Cinco em cada terra."], ["osmar", "", "Junte. Elas grudam em quem carrega e deixam a pessoa mais forte. A cada cinco, você sente."]], etapas: [
+    { t: "fazer", q: "lasca", n: 10, txt: "Encontre lascas da Aurora pelo mundo", conta: (S) => S.lascas.length },
+    { t: "falar", npc: "osmar", txt: "Mostre as lascas a Osmar", fala: [["osmar", "", "Dez. Você brilha um pouco no escuro, sabia?"], ["osmar", "", "Continue. Quem junta as quarenta não precisa mais de lamparina."]] }
+  ], premio: { xp: 300, ouro: 120, equip: [["i_runa", 4]] } },
+  { id: "c_porao", nome: "Barulho no porão", tipo: "lado", de: "olavo", pre: "m4", nv: 5, resumo: "Alguma coisa está comendo o estoque da taverna. Várias alguma coisas.", oferta: [["olavo", "", "Capitão, o senhor tem medo de rato?"], ["guerreiro", "serio", "Não."], ["olavo", "", "Ótimo. Eu tenho. Saíram do porão e estão lá fora, nos barris."]], etapas: [
+    { t: "matar", z: "cidade", n: 7, cria: [{ t: "rato", x: 96, y: 610, n: 4, nv: 5 }, { t: "rato", x: 150, y: 690, n: 3, nv: 5 }], txt: "Espante os ratos dos barris, a oeste da taverna" },
+    { t: "falar", npc: "olavo", txt: "Avise Olavo", fala: [["olavo", "", "Sete? Eu tinha contado quatro. Vou subir o preço da cerveja."], ["olavo", "", "Para vocês, a cama e a sopa ficam por conta da casa. Para sempre, ou até eu esquecer."]] }
+  ], premio: { xp: 190, ouro: 90, coisas: [["pocao", 3]] } },
+  { id: "c_ensopado", nome: "Ensopado de guerra", tipo: "lado", de: "olavo", pre: "c_porao", nv: 6, resumo: "Há mais refugiados do que comida. Olavo tem panela, falta carne.", oferta: [["olavo", "", "Tenho uma panela onde cabe um boi. O que eu não tenho é o boi."]], etapas: [{ t: "juntar", q: "carne", n: 4, z: "vale", x: 260, y: 560, txt: "Consiga carne de caça" }, { t: "falar", npc: "olavo", leva: [["carne", 4]], txt: "Leve a carne a Olavo", fala: [["olavo", "", "Hoje ninguém dorme com fome. Amanhã a gente vê."], ["?barbara", "riso", "Repete a segunda parte quando servir."]] }], premio: { xp: 260, ouro: 60, coisas: [["elixir", 2]] } },
+  { id: "c_aco", nome: "Aço que preste", tipo: "lado", de: "marta", pre: "m4", nv: 5, resumo: "Marta forja qualquer coisa, menos do nada.", oferta: [["marta", "", "Guerra acabando com o estoque e me mandam consertar dobradiça."], ["marta", "", "Traga minério de verdade e eu te mostro o que esta bigorna sabe fazer."]], etapas: [{ t: "juntar", q: "minerio", n: 5, onde: ["cidade", 985, 330], txt: "Junte minério: baús, caçadas de Rolf ou a mina de Brasafunda" }, { t: "falar", npc: "marta", leva: [["minerio", 5]], txt: "Leve o minério a Marta", fala: [["marta", "", "Isto canta quando bate. Escute."], ["marta", "", "Fiz ontem à noite, sonhando acordada. Fique com ela. Quando quiser melhorar o que carrega, a forja está acesa."]] }], premio: { xp: 240, ouro: 40, coisas: [["minerio", 2]], sorte: 0.55 } },
+  { id: "c_seda", nome: "Fio que não arrebenta", tipo: "lado", de: "marta", pre: "c_aco", nv: 7, resumo: "Para costurar couro em aço, só seda de aranha de Lumevivo.", oferta: [["marta", "", "Sabe o que segura uma armadura? A costura. Linha comum arrebenta no segundo susto."]], etapas: [{ t: "juntar", q: "seda", n: 4, z: "floresta", x: 720, y: 330, txt: "Consiga seda de Lumevivo" }, { t: "falar", npc: "marta", leva: [["seda", 4]], txt: "Leve a seda a Marta", fala: [["marta", "", "Quatro novelos. Você tirou isso da aranha ou pediu?"], ["?elfo", "calmo", "Pediu com faca."]] }], premio: { xp: 480, ouro: 130, equip: [["couro", 4]] } },
+  { id: "c_estatua", nome: "Um rei de pedra", tipo: "lado", de: "elenor", pre: "r1", nv: 11, resumo: "Se o rei Leôncio não acendeu a Aurora, a cidade merece saber antes de limpar a estátua de novo.", oferta: (S, M) => [["elenor", "", M.feita("x1") ? "Agora que o nome voltou, quero saber o que mais esta cidade escondeu." : "O arauto de Eldrath contou uma história. Se for verdade, a cidade paga há trezentos anos pela limpeza da estátua errada."], ["elenor", "", "Leia as placas em volta da fonte. As de baixo, que ninguém lê."]], etapas: [
+    { t: "usar", z: "cidade", txt: "Leia as placas em volta da fonte", rotulo: "Ler a placa", som: "pagina", gesto: 0, dur: 0.3, pts: [[700, 540], [905, 540], [806, 330]], uso: async (M, i) => {
+      await M.cena((c) => c.fala([[["narra", "", "“Leôncio, o Grande, que com as próprias mãos acendeu a Aurora.”"], ["?elfo", "sorriso", "Com as próprias mãos. Alguém protestou muito."]], [["narra", "", "Embaixo do limo: “Despesas da obra: óleo, 9 moedas. Pavio, 2. Acendedor, 0. Abriu mão.”"], ["guerreiro", "serio", "Abriu mão."]], [["narra", "", "A terceira placa foi raspada. Sobrou a marca de cinco letras."]]][i]));
+    } },
+    { t: "falar", npc: "elenor", txt: "Conte à prefeita", fala: (S, M) => [["elenor", "", "“Abriu mão.” Três séculos de discurso e a verdade estava na nota fiscal."], ["elenor", "", M.feita("x1") ? "A placa nova vai ter o nome dele. E a conta do óleo embaixo, para ninguém esquecer." : "Não vou derrubar nada ainda. Primeiro descubra o nome. Depois a gente troca a placa."]] }
+  ], premio: { xp: 700, ouro: 260 } },
+  { id: "f_suspiro", nome: "O espírito sem túmulo", tipo: "lado", de: "suspiro", pre: "m4", nv: 6, resumo: "Suspiro esqueceu onde foi enterrado. Lembra do chapéu.", oferta: [["suspiro", "", "Com licença. Vocês viram um túmulo? Mais ou menos do meu tamanho."], ["guerreiro", "susto", "O seu?"], ["suspiro", "", "Espero que sim. Ficar no de outro é falta de educação."], ["suspiro", "", "Tinha umas colunas. E um chapéu."]], etapas: [
+    { t: "usar", z: "floresta", txt: "Procure o túmulo entre as colunas do norte", rotulo: "Afastar o musgo", cor: "#bfffe6", som: "pagina", dur: 0.6, pts: [[872, 300]], uso: async (M) => {
+      embosca("floresta", [["fantasma", 2, 840, 330]], 6);
+    } },
+    { t: "falar", npc: "suspiro", txt: "Conte a Suspiro", fala: (S) => [["guerreiro", "sorriso", "Achamos. Ao lado das colunas. Tem um chapéu de pedra em cima."], ["suspiro", "", "De pedra? Que luxo."], S.herois.orc ? ["orc", "serio", "Pode ir. A cama está feita."] : ["guerreiro", "serio", "Pode ir descansar."], ["suspiro", "", "Vou. Daqui a pouco. Está um fim de tarde bonito."]] }
+  ], premio: { xp: 260, ouro: 80, coisas: [["essencia", 3]], equip: [["o_orbe", 3]] } },
+  { id: "k_barco", nome: "O Teimoso", tipo: "lado", de: "damiao", pre: "m4", nv: 8, resumo: "O barco de Damião se desfez na tempestade. Ele quer consertar a mesma tábua pela nona vez.", oferta: [["damiao", "", "O nome do barco é Teimoso. O mar já quebrou oito vezes."], ["guerreiro", "serio", "E o senhor consertou oito."], ["damiao", "", "Nove, se vocês acharem as tábuas. A maré espalhou."]], etapas: [
+    { t: "usar", z: "costa", txt: "Junte as tábuas do Teimoso", rotulo: "Pegar a tábua", som: "golpe_martelo", gesto: 0, dur: 0.3, pts: [[716, 640], [600, 440], [1010, 262]], uso: (M, i) => {
+      if (i === 1) embosca("costa", [["caranguejo", 2, 560, 460]], 8);
+    } },
+    { t: "falar", npc: "damiao", txt: "Leve as tábuas a Damião", fala: (S) => [["damiao", "", "Estas são as mesmas da última vez. Olhe a marca do prego."], S.herois.anao ? ["anao", "serio", "Prego torto. Eu podia…"] : ["guerreiro", "serio", "O prego está torto. Dá para…"], ["damiao", "", "Não. Torto segura melhor."]] }
+  ], premio: { xp: 520, ouro: 160, coisas: [["perola", 1]] } },
+  { id: "k_perolas", nome: "Um pedido em pérolas", tipo: "lado", de: "damiao", pre: ["k_barco", "k1"], nv: 10, resumo: "Damião quer pedir Íris em casamento. Faz onze anos que ele treina.", oferta: [["damiao", "", "Com o farol de volta, eu vou falar com a Íris. Sobre… casamento."], ["?barbara", "riso", "FINALMENTE."], ["damiao", "", "Preciso de quatro pérolas. Não ria tão alto."]], etapas: [{ t: "juntar", q: "perola", n: 4, z: "costa", x: 600, y: 415, txt: "Consiga pérolas do Farol" }, { t: "falar", npc: "damiao", leva: [["perola", 4]], txt: "Leve as pérolas a Damião", fala: [["damiao", "", "Ficou bonito. Agora falta a coragem."], ["guerreiro", "sorriso", "O senhor enfrenta o mar todo dia."], ["damiao", "", "O mar não responde."]] }, { t: "falar", npc: "iris", txt: "Dê um empurrão: fale com Íris", fala: [["iris", "", "O Damião mandou vocês, não mandou?"], ["guerreiro", "susto", "Nós…"], ["iris", "", "Faz onze anos que eu deixo a janela aberta para ele falar. Diga que sim. Diga que eu disse sim antes da pergunta."]] }], premio: { xp: 800, ouro: 220, equip: [["i_pingentes", 4]] } },
+  { id: "r_nomes", nome: "Nomes na pedra", tipo: "lado", de: "cassiano", pre: "m4", nv: 10, resumo: "As estátuas de Eldrath tinham placas. Cassiano quer anunciar os nomes direito.", oferta: [["cassiano", "", "Cinco estátuas, cinco lendas, e eu esqueci como se pronunciam. Um arauto! Que vergonha."], ["cassiano", "", "Leiam as placas para mim. Devagar. Eu anoto."]], etapas: [
+    { t: "usar", z: "ruinas", txt: "Leia as placas das estátuas", rotulo: "Ler o nome", som: "pagina", gesto: 0, dur: 0.3, pts: [[166, 344], [440, 216], [700, 316], [752, 362], [140, 560]], uso: async (M, i) => {
+      await M.cena((c) => c.fala([[["narra", "", "“Ravena, que venceu com uma colher.”"]], [["narra", "", "“Dito e Feito, irmãos. Um falava, o outro fazia.”"]], [["narra", "", "“Hugo, o Educado. Pedia desculpas antes.”"]], [["narra", "", "“Aqui ficaria Bram, campeão. O rei mandou não escrever o motivo.”"], ["guerreiro", "serio", M.feita("r1") ? "Bram. É o leão." : "Nem o motivo deixaram."]], [["narra", "", "“Pensador anônimo. Perdeu todas, mas com argumentos.”"]]][i]));
+    } },
+    { t: "falar", npc: "cassiano", txt: "Conte os nomes a Cassiano", fala: [["cassiano", "", "Ravena! Dito e Feito! Hugo! O Pensador! E… Bram."], ["cassiano", "", "Esse eu não esqueci. Esse me mandaram esquecer."], ["cassiano", "", "Pois a partir de hoje eu anuncio todo dia. BRAM, CAMPEÃO DE ELDRATH! Está bom assim?"], ["guerreiro", "sorriso", "Está ótimo."]] }
+  ], premio: { xp: 760, ouro: 200, coisas: [["pergaminho", 2]] } },
+  { id: "r_po", nome: "Campeões do pó", tipo: "lado", de: "cassiano", pre: "r1", nv: 14, resumo: "A noite de gala do coliseu: quatro rodadas, nenhuma com piedade.", oferta: [["cassiano", "", "A arena está vazia e eu estou inspirado. Quatro rodadas. Prêmio de verdade. O escudo do bastião, que ninguém nunca levou."]], etapas: [{ t: "ondas", z: "ruinas", x: 455, y: 380, txt: "Vença as quatro rodadas de gala", titulo: "Rodada", rotulo: "Começar a noite de gala", ondas: [[{ t: "esqueleto", n: 4, nv: 13 }, { t: "esq_arq", n: 1, nv: 13 }], [{ t: "laminas", n: 4, nv: 14 }], [{ t: "escudo", n: 2, nv: 14 }, { t: "grimorio", n: 2, nv: 14 }], [{ t: "escudo", n: 1, nv: 15, elite: 1, nome: "Muralha de Eldrath" }, { t: "esq_arq", n: 3, nv: 14 }]] }, { t: "falar", npc: "cassiano", txt: "Receba o prêmio de Cassiano", fala: [["cassiano", "", "Eles não têm mãos para aplaudir. Mas eu ouvi."]] }], premio: { xp: 1300, ouro: 400, equip: [["escudo_bastiao", 5]] } },
+  { id: "l_vagao", nome: "Vagão perdido", tipo: "lado", de: "grum", pre: "m4", nv: 13, resumo: "Um vagão descarrilou cheio de minério. As salamandras acharam confortável.", oferta: [["grum", "", "Descarrilou. De novo. Diz o Durgan que é o trilho. Eu digo que é o Durgan."], ["grum", "", "As caixas caíram por aí e as salamandras fizeram ninho. Eu até ia, mas tenho barba. Barba pega fogo."]], etapas: [{ t: "usar", z: "vulcao", txt: "Recolha as caixas de minério", rotulo: "Pegar a caixa", som: "bau", gesto: 0, dur: 0.3, pts: [[1010, 700], [1250, 560], [980, 560]], uso: (M, i) => embosca("vulcao", [["salamandra", 2, [1060, 1200, 1040][i], [660, 600, 600][i]]], 13) }, { t: "falar", npc: "grum", txt: "Leve as caixas a Grum", fala: [["grum", "", "Todas! E a minha marmita! Já nem lembrava."], ["grum", "", "Fique com o minério. A marmita eu quero."]] }], premio: { xp: 950, ouro: 180, coisas: [["minerio", 6], ["nucleo", 2]] } },
+  { id: "g_estatua", nome: "A estátua com frio", tipo: "lado", de: "estatua", pre: "m4", nv: 16, resumo: "A estátua do norte diz que está com frio. É de pedra. Mesmo assim.", oferta: [["estatua", "", "…"], ["estatua", "", "Psiu."], ["guerreiro", "susto", "Alguém falou?"], ["estatua", "", "Aqui em cima. Trezentos anos de vento no pescoço. Vocês não teriam um cachecol?"]], etapas: [{ t: "juntar", q: "pele", n: 5, z: "gelo", x: 180, y: 610, txt: "Consiga peles grossas" }, { t: "falar", npc: "estatua", leva: [["pele", 5]], txt: "Leve as peles à estátua", fala: [["?anao", "medo", "Quem sobe?"], ["?elfo", "sorriso", "Eu subo."], ["narra", "", "Vinte minutos e uma escada depois…"], ["estatua", "", "Ah."], ["estatua", "", "Agora sim. Agora podem passar mais trezentos."]] }], premio: { xp: 1200, ouro: 260, equip: [["i_runa", 4]] } },
+  { id: "x_restos", nome: "O que sobrou dos outros", tipo: "lado", auto: 1, pre: (S) => S.visitados.includes("cristais"), nv: 20, resumo: "Quem veio antes de vocês deixou armas, e as armas continuam lutando.", etapas: [{ t: "matar", q: ["laminas", "grimorio", "sombra"], z: "cristais", n: 12, x: 330, y: 600, txt: "Dê descanso às armas possuídas e às sombras do Vazio" }], premio: { xp: 1800, ouro: 350, sorte: 0.6 } }
+];
+var P = (id, art, nome, t2, z, x, y, nv, texto, ouro) => ({ id: "p_" + id, nome, tipo: "procurado", de: "mural", pre: z === "cristais" ? "x0" : "m4", nv, resumo: texto, etapas: [{ t: "matar", z, n: 1, cria: [{ t: t2, x, y, n: 1, nv, elite: 1, nome }], txt: `Derrube ${art}${nome}` }], premio: { xp: Math.round(60 + nv * nv * 3.2), ouro, sorte: 0.5 } });
+var PROCURADOS = [
+  P("presas", "o ", "Velho Três-Presas", "javali", "vale", 300, 566, 6, "Já foi dado como morto quatro vezes. Ninguém contou para ele.", 90),
+  P("rato", "o ", "Rato-Rei", "rato", "cidade", 110, 640, 7, "Usa uma tampinha como coroa e exige respeito.", 100),
+  P("viuva", "a ", "Viúva Azul", "aranha", "floresta", 1150, 590, 9, "Tece um retrato de cada um que comeu. Os retratos são bons.", 150),
+  P("rede", "o ", "Ceifa-Rede", "caranguejo", "costa", 1060, 240, 11, "Todos os pescadores da vila têm uma cicatriz com a letra dele.", 190),
+  P("decano", "o ", "Decano Sem-Mão", "esqueleto", "ruinas", 1235, 290, 13, "Dava aula de esgrima. Continua dando.", 230),
+  P("fumega", "", "Dona Fumega", "salamandra", "vulcao", 430, 706, 16, "Mora num forno e reclama da corrente de ar.", 290),
+  P("neve", "o ", "Avô Neve", "yeti", "gelo", 200, 600, 19, "Os outros yetis saem da frente. Isso diz bastante.", 360),
+  P("roxo", "o ", "Olho Roxo", "golem_c", "cristais", 440, 140, 22, "Um golem que aprendeu a olhar para trás.", 450)
+];
+var C = (t2, n, z, nv, nome, txt) => ({ id: "cc_" + t2, nome, tipo: "caca", de: "mural", repete: 1, pre: (S) => S.feitas.includes("m4") && S.visitados.includes(z), nv, resumo: "", lugar: z, etapas: [{ t: "matar", q: t2, z, n, txt: "Derrote " + txt }], premio: { xp: Math.round((30 + nv * nv * 2.1) * (n / 6 + 0.4)), ouro: 25 + nv * 11, coisas: [["minerio", 1 + (nv / 8 | 0)]] } });
+var CACADAS = [C("goblin", 6, "vale", 4, "Seis goblins a menos no Vale", "goblins saqueadores no Vale do Trigo"), C("lobo_c", 6, "vale", 5, "Lobos cinzentos na estrada", "lobos cinzentos no Vale do Trigo"), C("cogumelo", 6, "floresta", 6, "Lume-chapéus fora de controle", "lume-chapéus em Lumevivo"), C("aranha", 5, "floresta", 8, "Teias no caminho", "aranhas tecelãs em Lumevivo"), C("caranguejo", 5, "costa", 9, "Couraças na areia", "caranguejos-couraça na Costa do Farol"), C("afogado", 6, "costa", 10, "Marujos que não desceram", "marujos afogados na Costa do Farol"), C("esqueleto", 7, "ruinas", 11, "Legião de osso", "legionários de osso nas Ruínas de Eldrath"), C("laminas", 4, "ruinas", 12, "Aço sem dono", "lâminas possuídas nas Ruínas de Eldrath"), C("salamandra", 6, "vulcao", 14, "Salamandras na forja", "salamandras em Brasafunda"), C("magma", 3, "vulcao", 15, "Pedra que anda", "elementais de magma em Brasafunda"), C("lobo_g", 6, "gelo", 17, "Uivo branco", "lobos de geada em Nevasca"), C("yeti", 3, "gelo", 18, "Passos grandes na neve", "yetis em Nevasca"), C("geodo", 5, "cristais", 20, "Geodos vivos", "geodos vivos no Coração do Vazio"), C("golem_c", 3, "cristais", 22, "Golens de cristal", "golens de cristal no Coração do Vazio")];
+var F2 = (z, cap, x, y, L2, chefe) => ({ id: "fresta_" + z, nome: "Fresta do Vazio", tipo: "fresta", auto: 1, repete: 1, oculta: 1, pre: (S) => S.feitas.includes(cap) && (S.sinais["frT_" + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: "Uma rachadura escura. O que sai dela é sempre mais forte que você.", etapas: [{ t: "ondas", z, x, y, txt: "Feche a fresta", titulo: "Fresta", rotulo: "Entrar na fresta", fenda: 1, ondas: [L2.map(([t2, n]) => ({ t: t2, n, nv: 0 })), [{ t: "sombra", n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: "Guardião da fresta" }, { t: L2[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: (M) => {
+  J.S.sinais["frT_" + z] = J.S.tempo + 1500;
+  J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1;
+} });
+var FRESTAS = [F2("vale", "m4", 1190, 420, [["lobo_c", 3], ["goblin_arq", 2]], "javali"), F2("floresta", "f1", 1160, 560, [["aranha", 2], ["cogumelo", 3]], "aranha"), F2("costa", "k1", 640, 430, [["caranguejo", 2], ["afogado", 2]], "caranguejo"), F2("ruinas", "r1", 1220, 260, [["esqueleto", 3], ["esq_arq", 2]], "escudo"), F2("vulcao", "l1", 1060, 640, [["salamandra", 3], ["drone", 2]], "magma"), F2("gelo", "g1", 200, 600, [["lobo_g", 3], ["cristal", 2]], "yeti"), F2("cristais", "x1", 330, 600, [["geodo", 3], ["laminas", 2]], "golem_c")];
+var MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+var TRANCAS = {
+  cidade: { abre: "v6", txt: (S) => S.chefes.includes("gorbak") ? "A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir." : "A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa." },
+  floresta: { abre: "m4", txt: "A trilha para Lumevivo some na névoa. Primeiro, Valdoro." },
+  ruinas: { abre: "m4", txt: "A estrada de Eldrath está escura demais. Primeiro, Valdoro." },
+  gruta: { abre: (S, M) => M.feita("v5") || !!S.miss.v5, txt: "Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder." },
+  arquivo: { abre: "m4", txt: "O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha." },
+  trono: { abre: (S) => quantos(S) >= 3, txt: "A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave." },
+  cristais: { abre: "x0", txt: "O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa." }
+};
+var CONVERSAS = {
+  ...CONVERSAS1,
+  ilva: [{ se: "!m3", f: [["ilva", "", "Lobo avisa antes de morder. Olhe para o chão: onde o mato mexe, não fique."]] }, { se: "!m4", f: [["ilva", "", "Coma alguma coisa. Herói com fome é só um sujeito com espada."]] }, { se: "m4", f: [["ilva", "", "Metade do acampamento já voltou para casa. A outra metade gostou do meu guisado."]] }, { se: "m4", f: [["ilva", "", "Se for para Lumevivo, não assobie. Lá, alguém sempre assobia de volta."]] }, { se: "fim", f: [["ilva", "", "Faz três noites que eu não acordo antes do sol. Não sei se gosto."]] }],
+  nina: [{ f: [["nina", "", "Eu sei desenhar cavalo. Não sei desenhar pata. Então ele fica atrás do mato."]] }, { f: [["nina", "", "Você dorme de armadura?"], ["guerreiro", "sorriso", "Só quando preciso."], ["nina", "", "Deve ser ruim de virar."]] }],
+  nina2: [{ f: [["nina2", "", "Os leões da fonte têm nome. Aquele é o Bigode. Aquele também."]] }, { f: [["nina2", "", "Desenhei você. O cabelo ficou bom, a cara não."]] }, { se: "fim", f: [["nina2", "", "Sabia que agora eu fico acordada até o fim da história?"]] }],
+  osmar: [{ f: [["osmar", "", "Uma vez eu fiquei quieto por dois anos. Ninguém reparou. Foi ótimo."]] }, { f: [["osmar", "", "As pedras dizem que você anda pesado. Eu acho que é a armadura. Elas acham que é outra coisa."]] }, { se: "fim", f: [["osmar", "", "Edran. As pedras repetem isso o dia inteiro. Estão insuportáveis de felizes."]] }],
+  tibo: [{ f: [["tibo", "", "Eu vendo de tudo, menos conselho. Conselho eu dou, e ninguém quer."]] }],
+  tibo2: [{ f: [["tibo2", "", "Pode olhar, pode tocar, pode comprar. Nessa ordem, de preferência."]] }, { f: [["tibo2", "", "Estoque novo! Parte dele até é meu."]] }, { f: [["tibo2", "", "O queijo acabou. Não quero falar sobre isso."]] }],
+  elenor: [{ f: [["elenor", "", "Governar é escolher qual telhado conserta primeiro. O meu está por último, e chove na minha cama."]] }, { se: "m4", f: [["elenor", "", "Cinco terras, capitão. Se cansar, volte. A cidade espera mal, mas espera."]] }, { se: "fim", f: [["elenor", "", "O escultor perguntou se o acendedor sorria. Eu disse para perguntar à Nina."]] }],
+  zaira: [{ f: [["zaira", "", "As cartas dizem que você vai encontrar o que procura. Dizem isso para todo mundo. É por isso que eu olho as mãos."]] }, { se: "m4", f: [["zaira", "", "Leve quem discorda de você. A sombra só entende de gente que concorda."]] }, { se: "fim", f: [["zaira", "", "Aposentei a bola de cristal. Virou peso de porta."]] }],
+  marta: [{ f: [["marta", "", "Aço bom não brilha. Aço bom pesa do lado certo."]] }, { f: [["marta", "", "Bateu, amassou, volta aqui. É assim que eu sei que está vivo."]] }],
+  olavo: [{ f: [["olavo", "", "A sopa é a mesma há onze anos. Literalmente. Eu só vou completando."]] }, { se: "m4", f: [["olavo", "", "Quem dorme aqui acorda inteiro. Quem não paga, também, mas mais tarde."]] }],
+  rolf: [{ se: "m4", f: [["rolf", "", "O mural está cheio, capitão. Escolha um bicho e traga menos dele."]] }, { se: "!m4", f: [["rolf", "", "Mantenha a espada solta. Eles vêm pelos telhados."]] }],
+  semnome: [{ se: "!h_elfo", f: [["semnome", "", "Bom dia. Já nos conhecemos? Eu ia dizer meu nome, mas ele saiu."]] }, { se: "h_elfo", f: [["semnome", "", "Teodoro, ao seu dispor! Desculpe. É que eu gosto de dizer."]] }],
+  edran: [{ f: [["edran", "", "Aumentaram a cidade. Antes eu acendia quarenta lampiões. Agora são duzentos e doze. Contei."]] }, { f: [["edran", "", "O rei nem era má pessoa. Só tinha medo do escuro e vergonha de dizer."]] }, { f: [["edran", "", "Uma senhora me chamou pelo nome hoje. Para reclamar da fumaça. Foi maravilhoso."]] }],
+  suspiro: [{ f: [["suspiro", "", "Eu tinha um chapéu. Disso eu lembro."]] }, { se: "f_suspiro", f: [["suspiro", "", "Já vou deitar. Só mais este vaga-lume."]] }],
+  iris: [{ se: "!k1", f: [["iris", "", "São cento e quarenta e dois degraus. O joelho reclama a partir do noventa."]] }, { se: "k1", f: [["iris", "", "Três barcos esta semana. Um deles só queria saber se era verdade."]] }, { se: "k_perolas", f: [["iris", "", "Ele fez o pedido. Demorou tanto que o jantar esfriou. Eu disse sim de novo."]] }],
+  damiao: [{ f: [["damiao", "", "Peixe não morde isca, morde esperança. A isca é só o recado."]] }, { se: "k_barco", f: [["damiao", "", "O Teimoso flutua! Entra um pouco de água, mas a gente conversa com ela."]] }],
+  cassiano: [{ f: [["cassiano", "", "E do lado esquerdo… ninguém! E do lado direito… também!"]] }, { se: "r1", f: [["cassiano", "", "Ele descansou. Pela primeira vez ouvi a arena em silêncio e não achei triste."]] }],
+  grum: [{ f: [["grum", "", "A mina é simples: se cai, corre. Se brilha, também."]] }, { se: "l1", f: [["grum", "", "O chão parou de respirar. Agora sou eu que ronco."]] }],
+  estatua: [{ se: "!g_estatua", f: [["estatua", "", "Está ventando do lado que eu não gosto."]] }, { se: "g_estatua", f: [["estatua", "", "O outro, do lado de lá da ponte, está com inveja. Que bom."]] }],
+  n_brynja: [{ f: [["barbara", "serio", "Fale logo, que eu cobro por hora."]] }],
+  n_vesper: [{ f: [["elfo", "calmo", "Eu não estava aqui. Você também não."]] }],
+  n_morga: [{ f: [["orc", "serio", "Os altares primeiro. Conversa, depois."]] }],
+  n_durgan: [{ f: [["anao", "serio", "Três válvulas. Não é tão difícil contar até três."]] }],
+  n_skaldur: [{ f: [["gelo", "serio", "Quatro braseiros. Eu contei. Tive tempo."]] }]
+};
+
+// src/jogo.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+init_gl();
 
 // src/fx.js
 init_define_ATORES();
@@ -1567,7 +4478,7 @@ init_gl();
 init_carga();
 var V2 = `in vec2 a;uniform vec4 C;uniform vec2 P,S,O;uniform float rot,chao,Hz;out vec2 v,q;
 void main(){v=a;vec2 l=(a-.5)*S;float s=sin(rot),k=cos(rot);l=mat2(k,s,-s,k)*l;l.y*=mix(1.,.62,chao);vec2 m=P+l;q=(m-O)*Hz;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);}`;
-var F2 = `in vec2 v,q;uniform sampler2D m,bm;uniform vec2 tam;uniform float tipo,k,g,s,t,chao,alfa,pe;uniform vec3 c;uniform vec4 uvr;out vec4 o;${RUIDO}
+var F3 = `in vec2 v,q;uniform sampler2D m,bm;uniform vec2 tam;uniform float tipo,k,g,s,t,chao,alfa,pe;uniform vec3 c;uniform vec4 uvr;out vec4 o;${RUIDO}
 float hx(vec2 p){vec2 h=vec2(p.x*8.+p.y*4.6,p.y*9.2);vec2 f=abs(fract(h)-.5);return smoothstep(.42,.5,max(f.x,f.y));}
 void main(){
   vec2 p=(v-.5)*2.;float r=length(p),an=atan(-p.y,p.x);vec3 f=vec3(0.);float al=0.;int T=int(tipo+.5);
@@ -1623,7 +4534,7 @@ var Fx = class {
   constructor(mundo) {
     this.M = mundo;
     this.l = [];
-    this.P = prog(V2, F2, "fx");
+    this.P = prog(V2, F3, "fx");
     this.pp = prog(VP, FP, "particulas");
     this.pn = prog(VN, FN, "numeros");
     this.pb = prog(VB, FB, "barras");
@@ -1879,7 +4790,7 @@ var Fx = class {
     const c = this.M.cam, z = this.M.atual;
     for (const q of l) {
       mistura("normal");
-      poe(this.P, { C: c.C, P: [q.x, q.y], S: [q.w, q.h], O: [z.ox, z.oy], Hz: z.H, rot: q.rot || 0, chao: q.chao ? 1 : 0, tipo: q.tipo, k: q.k, g: q.g ?? 1, s: q.s || 0, t: this.M.t, c: q.cor, m: q.m || G.branca, bm: z.bm, tam: [LARG, ALT], alfa: q.alfa ?? 1, uvr: q.uvr || U1, pe: q.pe ? (q.pe - z.oy) * z.H : 0 });
+      poe(this.P, { C: c.C, P: [q.x, q.y], S: [q.w, q.h], O: [z.ox, z.oy], Hz: z.H, rot: q.rot || 0, chao: q.chao ? 1 : 0, tipo: q.tipo, k: q.k, g: q.g ?? 1, s: q.s || 0, t: this.M.t, c: q.cor, m: q.m || G2.branca, bm: z.bm, tam: [LARG, ALT], alfa: q.alfa ?? 1, uvr: q.uvr || U1, pe: q.pe ? (q.pe - z.oy) * z.H : 0 });
       desenha();
     }
   }
@@ -1899,7 +4810,7 @@ var Fx = class {
     this.lb.poe(x, y, w, h, c[0], c[1], c[2], a2);
   }
   pintaTela() {
-    const T2 = [G.w / G.dpr, G.h / G.dpr];
+    const T2 = [G2.w / G2.dpr, G2.h / G2.dpr];
     mistura("normal");
     if (this.lb.n) {
       poe(this.pb, { T: T2 });
@@ -3846,154 +6757,6 @@ init_define_ICONES();
 init_define_TAM();
 init_define_ZONAS();
 
-// src/dados/herois.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var ELEM = {
-  aco: { nome: "Aço", cor: "#e8e4d8" },
-  fogo: { nome: "Fogo", cor: "#ff9a3c" },
-  gelo: { nome: "Gelo", cor: "#7fd8ff" },
-  sombra: { nome: "Sombra", cor: "#b47cff" },
-  espirito: { nome: "Espírito", cor: "#5dfcb0" },
-  raio: { nome: "Runa", cor: "#43d9ff" }
-};
-var ORDEM = ["guerreiro", "barbara", "elfo", "orc", "anao", "gelo"];
-var G2 = (m, o = {}) => ({ m, alc: 1.15, ab: 1.15, t: 0.11, f: 0.3, avanca: 0.22, ...o });
-var HEROIS = {
-  guerreiro: {
-    nome: "Auren",
-    titulo: "Guerreiro da Aurora",
-    cor: "#ffc04a",
-    elem: "aco",
-    alto: 1,
-    papel: "Defesa e lâmina",
-    frase: "Capitão de Valdoro. Segura a linha quando todos recuam.",
-    base: { hp: 128, atq: 16, mag: 13, def: 14, crit: 0.07, vel: 2.35 },
-    cresce: { hp: 13, atq: 2, mag: 1.6, def: 1.5 },
-    icone: "g_espada",
-    som: "golpe_espada",
-    golpes: [G2(1), G2(1.05), G2(1.7, { t: 0.17, f: 0.46, ab: 1.7, alc: 1.35, avanca: 0.35, forte: 1 })],
-    habs: [
-      { id: "investida", nome: "Investida do Bastião", icone: "escudo_bastiao", cd: 7, desc: "Avança com o ombro à frente, atordoa quem estiver no caminho e ganha uma barreira." },
-      { id: "orbe_fogo", nome: "Orbe de Fogo", icone: "orbe_fogo", cd: 6, desc: "Explode em chamas e deixa queimando.", nv: 3 },
-      { id: "muralha", nome: "Muralha do Leão", icone: "amuleto_leao", cd: 17, desc: "O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.", nv: 6 }
-    ],
-    supremo: { id: "carga_leao", nome: "Carga do Leão", icone: "fx_investida", desc: "O leão da Aurora atravessa o campo e protege o grupo." },
-    talentos: [["Juba de ferro", "+8% de vida", { hpP: 0.08 }], ["Lâmina acesa", "O terceiro golpe queima (+25% por nível)", { queimaForte: 0.25 }], ["Bastião", "Barreiras 20% maiores", { escudoP: 0.2 }], ["Orbes gêmeos", "Orbe de Fogo 25% mais forte", { h_orbe_fogo: 0.25 }], ["Aparo perfeito", "Esquivar no último instante reflete dano (+60%)", { aparo: 0.6 }], ["Coração do leão", "+5% de ataque e defesa", { atqP: 0.05, defP: 0.05 }]]
-  },
-  barbara: {
-    nome: "Brynja",
-    titulo: "Fúria do Norte",
-    cor: "#ff6a4a",
-    elem: "aco",
-    alto: 0.98,
-    papel: "Dano bruto",
-    frase: "Mercenária sem dono. Cobra caro, ri alto e bate primeiro.",
-    base: { hp: 116, atq: 19, mag: 7, def: 10, crit: 0.12, vel: 2.5 },
-    cresce: { hp: 11.5, atq: 2.5, mag: 0.8, def: 1.1 },
-    icone: "b_machado",
-    som: "golpe_machado",
-    golpes: [G2(0.95, { ab: 1.4 }), G2(0.95, { ab: 1.4 }), G2(1.9, { t: 0.2, f: 0.5, ab: 2.2, alc: 1.45, forte: 1 })],
-    habs: [
-      { id: "quebra_cranio", nome: "Quebra-Crânio", icone: "b_martelo", cd: 7, desc: "Salta e esmaga: dano em área e atordoa." },
-      { id: "rugido", nome: "Rugido da Fera", icone: "b_machadao", cd: 13, desc: "Empurra os inimigos, recupera 10% da vida e bate 30% mais forte por 7 segundos.", nv: 3 },
-      { id: "trompa", nome: "Trompa de Guerra", icone: "b_trompa", cd: 20, desc: "O grupo causa 25% a mais de dano e corre mais por 8 segundos.", nv: 6 }
-    ],
-    supremo: { id: "turbilhao", nome: "Turbilhão Berserk", icone: "fx_turbilhao", desc: "Gira sem parar. Dá para andar enquanto gira." },
-    talentos: [["Pele de urso", "+7% de vida e +2 de defesa", { hpP: 0.07, def: 2 }], ["Fio cruel", "+4% de crítico", { crit: 0.04 }], ["Ossos quebrados", "Quebra-Crânio 25% mais forte", { h_quebra_cranio: 0.25 }], ["Fúria crescente", "Até +12% de dano com pouca vida", { furia: 0.12 }], ["Sede de sangue", "Rouba 2% do dano como vida", { vampiro: 0.02 }], ["Turbilhão longo", "O Turbilhão dura 0,6 s a mais", { giroMais: 0.6 }]]
-  },
-  elfo: {
-    nome: "Vesper",
-    titulo: "Lâmina Sombria",
-    cor: "#b47cff",
-    elem: "sombra",
-    alto: 1,
-    papel: "Críticos e sombra",
-    frase: "Ladrão, espião, talvez aliado. Nunca diz tudo o que sabe.",
-    base: { hp: 92, atq: 17, mag: 13, def: 8, crit: 0.2, vel: 2.75 },
-    cresce: { hp: 9, atq: 2.3, mag: 1.4, def: 0.9 },
-    icone: "e_adagas",
-    som: "golpe_adaga",
-    golpes: [G2(0.62, { t: 0.07, f: 0.2 }), G2(0.62, { t: 0.07, f: 0.2 }), G2(0.62, { t: 0.07, f: 0.2 }), G2(1.45, { t: 0.12, f: 0.36, ab: 1.6, avanca: 0.6, forte: 1 })],
-    habs: [
-      { id: "facas", nome: "Leque de Facas", icone: "e_facas", cd: 5, desc: "Cinco facas em leque que fazem sangrar." },
-      { id: "fumaca", nome: "Bomba de Fumaça", icone: "e_fumaca", cd: 12, desc: "Vesper some por 3 segundos. O próximo golpe é crítico garantido.", nv: 3 },
-      { id: "danca", nome: "Dança da Morte", icone: "laminas_sombra", cd: 13, desc: "Salta de inimigo em inimigo cortando até cinco vezes.", nv: 6 }
-    ],
-    supremo: { id: "salto", nome: "Salto Sombrio", icone: "fx_salto", desc: "Atravessa a sombra do alvo três vezes. Se derrotar, a barra volta pela metade." },
-    talentos: [["Passo leve", "+4% de velocidade e esquiva mais longa", { velP: 0.04, esqP: 0.1 }], ["Veneno de runa", "Golpes têm 12% de chance de envenenar", { veneno: 0.12 }], ["Críticos letais", "Críticos causam 12% a mais", { critDano: 0.12 }], ["Facas extras", "Leque de Facas 25% mais forte", { h_facas: 0.25 }], ["Execução", "+15% de dano em alvos com pouca vida", { executa: 0.15 }], ["Névoa larga", "A fumaça dura 0,8 s a mais", { fumacaMais: 0.8 }]]
-  },
-  orc: {
-    nome: "Morga",
-    titulo: "Voz dos Ancestrais",
-    cor: "#5dfcb0",
-    elem: "espirito",
-    alto: 1.02,
-    papel: "Cura e espíritos",
-    frase: "Xamã de Lumevivo. Conversa com os mortos e eles respondem.",
-    base: { hp: 108, atq: 12, mag: 17, def: 11, crit: 0.06, vel: 2.3 },
-    cresce: { hp: 11, atq: 1.4, mag: 2.3, def: 1.2 },
-    icone: "o_martelo",
-    som: "espirito",
-    magico: 1,
-    golpes: [G2(0.85, { tiro: "esp", t: 0.13, f: 0.34, alc: 5 }), G2(0.85, { tiro: "esp", t: 0.13, f: 0.34, alc: 5 }), G2(1.5, { tiro: "esp", t: 0.2, f: 0.5, alc: 5, forte: 1 })],
-    habs: [
-      { id: "lobo_esp", nome: "Lobo Espiritual", icone: "fx_totem", cd: 6, desc: "O lobo ancestral corre em linha e atravessa tudo." },
-      { id: "totem_vida", nome: "Totem da Vida", icone: "o_totem", cd: 15, desc: "Um totem cura quem ficar perto por 6 segundos.", nv: 3 },
-      { id: "lamento", nome: "Chamado dos Mortos", icone: "o_orbe", cd: 13, desc: "Espíritos caçam os inimigos e derrubam a defesa deles.", nv: 6 }
-    ],
-    supremo: { id: "furia_anc", nome: "Fúria Ancestral", icone: "fx_totem", desc: "A matilha inteira responde: fere todos, cura e levanta o grupo." },
-    talentos: [["Raiz funda", "Curas 12% mais fortes", { curaP: 0.12 }], ["Osso afiado", "+5% de magia", { magP: 0.05 }], ["Alcateia", "Lobo Espiritual 25% mais forte", { h_lobo_esp: 0.25 }], ["Vigília", "O grupo recupera 0,4% da vida por segundo", { regenG: 4e-3 }], ["Dívida dos mortos", "Rouba 3% do dano como vida", { vampiro: 0.03 }], ["Totem largo", "O totem dura 1 s a mais", { totemMais: 1 }]]
-  },
-  anao: {
-    nome: "Durgan",
-    titulo: "Engenheiro Rúnico",
-    cor: "#43d9ff",
-    elem: "raio",
-    alto: 0.8,
-    papel: "Barreiras e runas",
-    frase: "Mestre de Brasafunda. Conversa com máquinas porque elas escutam.",
-    base: { hp: 122, atq: 16, mag: 15, def: 15, crit: 0.07, vel: 2.15 },
-    cresce: { hp: 12, atq: 1.9, mag: 2, def: 1.6 },
-    icone: "a_martelo",
-    som: "golpe_martelo",
-    golpes: [G2(1.1, { t: 0.15, f: 0.38 }), G2(1.8, { t: 0.22, f: 0.55, ab: 2.4, alc: 1.35, forte: 1 })],
-    habs: [
-      { id: "cadeia", nome: "Choque em Cadeia", icone: "martelo_runas", cd: 8, desc: "O raio salta por até cinco inimigos e trava cada um." },
-      { id: "drone", nome: "Drone Sentinela", icone: "a_drone", cd: 16, desc: "Um drone segue Durgan e atira por 10 segundos.", nv: 3 },
-      { id: "baluarte", nome: "Baluarte Rúnico", icone: "a_escudo", cd: 16, desc: "Barreira rúnica em todo o grupo.", nv: 6 }
-    ],
-    supremo: { id: "runaforja", nome: "Esmagar da Runaforja", icone: "fx_runas", desc: "O chão se abre em runas e atordoa todos em volta." },
-    talentos: [["Rebites extras", "Barreiras 15% maiores", { escudoP: 0.15 }], ["Caldeira quente", "+5% de ataque", { atqP: 0.05 }], ["Circuito aberto", "Choque em Cadeia 25% mais forte", { h_cadeia: 0.25 }], ["Drone gêmeo", "O drone atira 20% mais rápido", { droneP: 0.2 }], ["Placa reativa", "Devolve 15% do dano recebido", { espinhos: 0.15 }], ["Martelo calibrado", "+10% de dano em fraquezas", { fraqP: 0.1 }]]
-  },
-  gelo: {
-    nome: "Skaldur",
-    titulo: "Guardião do Degelo",
-    cor: "#8fe3ff",
-    elem: "gelo",
-    alto: 0.82,
-    papel: "Controle e proteção",
-    frase: "Guarda o portão há tanto tempo que esqueceu quem mandou.",
-    base: { hp: 138, atq: 17, mag: 14, def: 16, crit: 0.06, vel: 2.1 },
-    cresce: { hp: 14, atq: 2.1, mag: 1.8, def: 1.7 },
-    icone: "i_martelo",
-    som: "golpe_martelo",
-    golpes: [G2(1.15, { t: 0.16, f: 0.4 }), G2(1.95, { t: 0.24, f: 0.58, ab: 2.2, alc: 1.45, forte: 1 })],
-    habs: [
-      { id: "fenda", nome: "Fenda Congelante", icone: "i_cristais", cd: 8, desc: "Uma linha de gelo rasga o chão e congela." },
-      { id: "geleira", nome: "Escudo de Geleira", icone: "i_escudo", cd: 14, desc: "Barreira de gelo no grupo. Quem encosta em Skaldur fica lento.", nv: 3 },
-      { id: "vortice", nome: "Vórtice Rúnico", icone: "i_runa", cd: 14, desc: "Nevasca no lugar do alvo por 4 segundos.", nv: 6 }
-    ],
-    supremo: { id: "era_gelo", nome: "Era do Gelo", icone: "i_cristais", desc: "O mundo para. Tudo em volta congela." },
-    talentos: [["Sangue frio", "+8% de vida", { hpP: 0.08 }], ["Gelo antigo", "+12% de dano em alvos lentos ou congelados", { predador: 0.12 }], ["Fenda profunda", "Fenda Congelante 25% mais forte", { h_fenda: 0.25 }], ["Vigia eterno", "O grupo sofre 3% menos dano", { aura: 0.03 }], ["Geleira viva", "O Escudo de Geleira também cura 5%", { geleiraCura: 0.05 }], ["Avalanche", "O golpe forte ganha 15% de alcance", { alcForte: 0.15 }]]
-  }
-};
-var PODER = { investida: 1.9, orbe_fogo: 2.3, carga_leao: 6.2, quebra_cranio: 2.7, turbilhao: 0.95, facas: 0.85, danca: 1.5, salto: 3.2, lobo_esp: 2.5, lamento: 1.35, furia_anc: 4.6, cadeia: 1.7, drone: 0.42, runaforja: 5.6, fenda: 2.2, vortice: 0.5, era_gelo: 4.8 };
-var xpPara = (n) => Math.round(42 + 24 * Math.pow(n, 1.62));
-var NIVEL_MAX = 40;
-
 // src/dados/itens.js
 var itens_exports = {};
 __export(itens_exports, {
@@ -4086,8 +6849,8 @@ var SUFIXO = { crit: "Certeiro", critDano: "Cruel", hpP: "do Urso", atqP: "da F�
 var SUFIXO_G = { f: { crit: "Certeira", vampiro: "Sedenta", cdP: "Ligeira" }, fp: { crit: "Certeiras", critDano: "Cruéis", vampiro: "Sedentas", cdP: "Ligeiras" } };
 var r2 = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k;
 var F_RARO = [0, 1, 1.2, 1.45, 1.75, 2.1];
-var seq = 1;
-var novoId = () => Date.now().toString(36) + (seq++).toString(36);
+var seq2 = 1;
+var novoId = () => Date.now().toString(36) + (seq2++).toString(36);
 function gera(base, nv, raro, sorteia = Math.random) {
   const b = BASES2[base];
   raro = b.unico ? 5 : raro;
@@ -4156,510 +6919,6 @@ var COISAS = {
   pergaminho: { n: "Pergaminho de treino", d: "Dá 120 de experiência a todo o grupo.", uso: 1, preco: 90 }
 };
 var nomeDe = (k) => COISAS[k]?.n || BASES2[k]?.n || k;
-
-// src/combate.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-init_gl();
-var YV = 0.74;
-var seq2 = 1;
-var Vivo = class {
-  constructor() {
-    this.uid = seq2++;
-    this.x = 0;
-    this.y = 0;
-    this.r = 0.28;
-    this.ang = 0;
-    this.ef = {};
-    this.escudo = 0;
-    this.escT = 0;
-    this.invul = 0;
-    this.tk = 0;
-    this.ocupado = null;
-    this.kx = 0;
-    this.ky = 0;
-    this.zona = null;
-    this.hp = 1;
-    this.st = { hp: 1, atq: 1, mag: 1, def: 1, crit: 0.05, critDano: 0, vel: 2 };
-  }
-  tem(n) {
-    return this.ef[n] && this.ef[n].t > 0;
-  }
-  get parado() {
-    return this.tem("atordoar") || this.tem("congelar");
-  }
-  poeXY(x, y) {
-    this.x = x;
-    this.y = y;
-    if (this.a) {
-      this.a.x = x;
-      this.a.y = y;
-    }
-  }
-};
-var doGrupo = (k) => {
-  let s = 0;
-  for (const h of J.grupo) if (!h.caido) s += h.st[k] || 0;
-  return s;
-};
-var distE = (a2, b) => Math.hypot(a2.x - b.x, (a2.y - b.y) / YV);
-var angE = (a2, b) => Math.atan2((b.y - a2.y) / YV, b.x - a2.x);
-function move(v, dx, dy, livre = 0) {
-  const z = v.zona, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (z.un * 2.5)));
-  dx /= n;
-  dy /= n;
-  let andou = 0;
-  for (let i = 0; i < n; i++) {
-    const x = v.x, y = v.y;
-    if (livre || z.livre(x + dx, y + dy)) {
-      v.x += dx;
-      v.y += dy;
-      andou = 1;
-      continue;
-    }
-    if (!z.livre(x, y)) {
-      const p = z.p(x, y), q = z.perto(p.x, p.y), m = z.m(q.x, q.y);
-      v.x = m.x;
-      v.y = m.y;
-      continue;
-    }
-    if (Math.abs(dx) > 1e-5 && z.livre(x + dx, y)) {
-      v.x += dx;
-      andou = 1;
-      continue;
-    }
-    if (Math.abs(dy) > 1e-5 && z.livre(x, y + dy)) {
-      v.y += dy;
-      andou = 1;
-      continue;
-    }
-    const L2 = Math.hypot(dx, dy), a2 = Math.atan2(dy, dx);
-    let ok = 0;
-    for (const g of [0.5, -0.5, 0.95, -0.95, 1.25, -1.25]) {
-      const nx = Math.cos(a2 + g) * L2 * 0.8, ny = Math.sin(a2 + g) * L2 * 0.8;
-      if (z.livre(x + nx, y + ny)) {
-        v.x += nx;
-        v.y += ny;
-        ok = andou = 1;
-        break;
-      }
-    }
-    if (!ok) break;
-  }
-  return andou;
-}
-function visao(z, x0, y0, x1, y1) {
-  const a2 = z.p(x0, y0), b = z.p(x1, y1), n = Math.ceil(Math.hypot(b.x - a2.x, b.y - a2.y) / GRADE);
-  for (let i = 1; i < n; i++) if (!z.livreP(a2.x + (b.x - a2.x) * i / n, a2.y + (b.y - a2.y) * i / n)) return false;
-  return true;
-}
-var campo = { d: new Int16Array(GX * GY), f: new Int32Array(GX * GY), z: null, t: -9 };
-function atualizaCampo(z, x, y) {
-  if (campo.z === z && J.t - campo.t < 0.3) return;
-  campo.z = z;
-  campo.t = J.t;
-  const { d, f: f2 } = campo;
-  d.fill(-1);
-  const p = z.p(x, y), i0 = lim(p.x / GRADE | 0, 0, GX - 1), j0 = lim(p.y / GRADE | 0, 0, GY - 1);
-  let a2 = 0, b = 0;
-  f2[b++] = j0 * GX + i0;
-  d[j0 * GX + i0] = 0;
-  while (a2 < b) {
-    const k = f2[a2++], i = k % GX, v = d[k] + 1;
-    if (v > 340) break;
-    if (i > 0 && d[k - 1] < 0 && z.g[k - 1]) {
-      d[k - 1] = v;
-      f2[b++] = k - 1;
-    }
-    if (i < GX - 1 && d[k + 1] < 0 && z.g[k + 1]) {
-      d[k + 1] = v;
-      f2[b++] = k + 1;
-    }
-    if (k >= GX && d[k - GX] < 0 && z.g[k - GX]) {
-      d[k - GX] = v;
-      f2[b++] = k - GX;
-    }
-    if (k < GX * GY - GX && d[k + GX] < 0 && z.g[k + GX]) {
-      d[k + GX] = v;
-      f2[b++] = k + GX;
-    }
-  }
-}
-function rumo(z, x, y) {
-  const p = z.p(x, y), i = p.x / GRADE | 0, j = p.y / GRADE | 0;
-  let m = 1e9, bx = 0, by = 0;
-  const c = campo.d[j * GX + i];
-  if (campo.z !== z) return null;
-  for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) {
-    const a2 = i + r, b = j + q;
-    if (a2 < 0 || b < 0 || a2 >= GX || b >= GY) continue;
-    const v = campo.d[b * GX + a2];
-    if (v < 0) continue;
-    const s = v + Math.hypot(q, r) * 0.3;
-    if (s < m) {
-      m = s;
-      bx = r;
-      by = q;
-    }
-  }
-  if (m > 9e8 || c >= 0 && c <= 1) return null;
-  const l = Math.hypot(bx, by) || 1;
-  return { x: bx / l, y: by / l, d: c };
-}
-var COR_EF = { queimar: "#ff8a3a", veneno: "#8be05a", sangrar: "#ff4a5a", regen: "#6dffa8" };
-function poeEfeito(v, nome, dur, val = 0, de = null) {
-  if (v.caido || v.morto) return;
-  if (v.chefe && (nome === "congelar" || nome === "atordoar")) {
-    if ((v.imune || 0) > J.t) {
-      J.fx.numero(["Imune"], v.x, v.y - v.a.alto, "#cfd6e6", 0.55);
-      return;
-    }
-    dur *= 0.5;
-    v.imune = J.t + 7;
-  }
-  if (v.time === 0 && (nome === "lento" || nome === "veneno" || nome === "queimar" || nome === "congelar") && J.t < (J.efeitosGrupo.antidoto || 0)) return;
-  const e2 = v.ef[nome];
-  if (e2 && e2.t > 0) {
-    e2.t = Math.max(e2.t, dur);
-    e2.v = Math.max(e2.v, val);
-    e2.de = de || e2.de;
-  } else v.ef[nome] = { t: dur, v: val, ac: 0, de };
-  if (nome === "congelar" || nome === "atordoar") {
-    v.tk++;
-    v.ocupado = null;
-    v.prep = null;
-    if (v.a) {
-      v.a.pose = null;
-      v.a.rot = 0;
-      v.a.incl = 0;
-    }
-    v.aviso?.();
-  }
-}
-function passaEfeitos(v, dt) {
-  const ef = v.ef;
-  for (const n in ef) {
-    if (v.ef !== ef) break;
-    const e2 = ef[n];
-    if (e2.t <= 0) continue;
-    e2.t -= dt;
-    if (n === "queimar" || n === "veneno" || n === "sangrar") {
-      e2.ac += dt;
-      if (e2.ac >= 0.5) {
-        e2.ac -= 0.5;
-        perde(v, Math.max(1, e2.v * 0.5), e2.de, COR_EF[n], 0.62, 1);
-      }
-    } else if (n === "regen") {
-      e2.ac += dt;
-      if (e2.ac >= 0.5) {
-        e2.ac -= 0.5;
-        cura(v, v.st.hp * e2.v * 0.5, 1);
-      }
-    }
-  }
-  if (v.escudo > 0 && (v.escT -= dt) <= 0) v.escudo = 0;
-  if (v.invul > 0) v.invul -= dt;
-  const a2 = v.a;
-  if (a2) {
-    a2.gelo = segue(a2.gelo, v.tem("congelar") ? 1 : v.tem("lento") ? 0.28 : 0, 10, dt);
-    a2.brasa = segue(a2.brasa, v.tem("queimar") ? 1 : 0, 8, dt);
-    a2.toxi = segue(a2.toxi, v.tem("veneno") ? 1 : 0, 8, dt);
-  }
-}
-function poeEscudo(v, q, dur) {
-  if (v.caido) return;
-  v.escudo = Math.max(v.escudo, Math.round(q));
-  v.escT = Math.max(v.escT, dur);
-  J.fx.efeito("cupula", v.x, v.y - v.a.alto * 0.5, v.a.alto * 1.5, v.a.alto * 1.5, "#8fd0ff", 0.7, { ao: (f2, k) => {
-    f2.k = Math.sin(k * 3.14);
-    f2.x = v.x;
-    f2.y = v.y - v.a.alto * 0.5;
-  } });
-}
-function cura(v, q, quieto = 0) {
-  if (v.caido || v.morto || q <= 0) return;
-  const a2 = v.hp;
-  v.hp = Math.min(v.st.hp, v.hp + q);
-  if (!quieto && v.hp - a2 >= 1) {
-    J.fx.numero("+" + Math.round(q), v.x, v.y - v.a.alto, "#7dff9a", 0.8);
-    J.fx.sobe(v.x, v.y, "#7dff9a", 8, 0.3);
-  }
-}
-function perde(v, d, de, c, tam, mudo) {
-  if (v.morto || v.caido) return;
-  d = Math.round(d);
-  v.hp -= d;
-  J.fx.numero(d, v.x, v.y - v.a.alto * 0.9, c, tam);
-  if (v.hp <= 0) {
-    v.hp = 0;
-    v.cai(de);
-  }
-}
-var somElem = { fogo: "fogo", gelo: "gelo", raio: "raio", sombra: "sombra", espirito: "espirito" };
-function fere(de, em3, m, o = {}) {
-  if (!em3 || em3.morto || em3.caido || em3.intocavel) return 0;
-  if (em3.invul > 0) {
-    em3.esquivou?.(de, o);
-    return 0;
-  }
-  const D = de.st, S = em3.st, el2 = o.elem || de.elem || "aco";
-  let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem("forca") ? de.ef.forca.v : 0));
-  const df = S.def * (em3.tem("exposto") ? 0.65 : 1);
-  d *= 100 / (100 + df * 2.1);
-  if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2);
-  if (D.executa && em3.hp < em3.st.hp * 0.35) d *= 1 + D.executa;
-  if (D.predador && (em3.tem("lento") || em3.tem("congelar"))) d *= 1 + D.predador;
-  const cr = o.certo || Math.random() < D.crit;
-  if (cr) d *= 1.6 + (D.critDano || 0);
-  let fr = 0;
-  if (em3.fraco?.includes(el2)) {
-    fr = 1;
-    d *= 1.4 * (1 + (D.fraqP || 0));
-  } else if (em3.resiste?.includes(el2)) {
-    fr = -1;
-    d *= 0.6;
-  }
-  if (em3.tem("protecao")) d *= 1 - em3.ef.protecao.v;
-  if (em3.time === 0) d *= 1 - doGrupo("aura");
-  if (em3.atordoadoMais && em3.parado) d *= 1.25;
-  if (em3.noAr) {
-    d *= 1.2;
-    if (em3.leve && em3.vz < 2.2 && (em3.jg = (em3.jg || 0) + 1) < 7) em3.vz = 2.4 - em3.jg * 0.3;
-  }
-  if (de.time === 0 && de !== J.heroi) d *= 0.62;
-  if (em3.time === 0 && em3 !== J.heroi) d *= 0.45;
-  if (em3.time === 0) d *= J.dific || 1;
-  d = Math.max(1, Math.round(d * sorte(0.93, 1.07)));
-  let abs = 0;
-  if (em3.escudo > 0) {
-    abs = Math.min(em3.escudo, d);
-    em3.escudo -= abs;
-    d -= abs;
-    if (em3.escudo <= 0) {
-      J.fx.faiscas(em3.x, em3.y - em3.a.alto * 0.5, "#8fd0ff", 16, 1, { tp: 7 });
-      toca("bloqueio", { pan: pan(em3.x) });
-    }
-  }
-  em3.hp -= d;
-  const px = em3.x, py = em3.y - (em3.a.voa + em3.a.alto * 0.5), a2 = o.ang ?? angE(de, em3), ce = ELEM[el2]?.cor || "#fff", her = em3.time === 0;
-  if (d > 0) J.fx.numero(d, px, em3.y - em3.a.voa - em3.a.alto * 0.95, her ? "#ff6a5a" : cr ? "#ffd24a" : fr > 0 ? "#ffb07a" : "#ffffff", (cr ? 1.35 : 1) * (o.forte ? 1.15 : 0.95) * (her && em3 !== J.heroi ? 0.65 : 1));
-  else if (abs) J.fx.numero(abs, px, em3.y - em3.a.voa - em3.a.alto, "#9fd4ff", 0.7);
-  if (cr && !her) J.fx.numero(["Crítico"], px, em3.y - em3.a.voa - em3.a.alto * 1.2, "#ffd24a", 0.55);
-  if (fr > 0 && !her && Math.random() < 0.5) J.fx.numero(["Fraqueza"], px, em3.y - em3.a.voa - em3.a.alto * 0.6, ce, 0.5);
-  else if (fr < 0 && !her && Math.random() < 0.3) J.fx.numero(["Resistiu"], px, em3.y - em3.a.voa - em3.a.alto * 0.6, "#a8b0c0", 0.5);
-  J.fx.impacto(px, py, ce, o.forte || cr ? 0.95 : 0.62);
-  J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a2, ab: 0.8, tp: 1, tam: 0.03, g: 2 });
-  em3.a.lampeja(her ? "#ff5a4a" : "#ffffff", 0.8, 0.14);
-  toca(cr ? "critico" : o.forte ? "impacto_pesado" : "impacto", { pan: pan(em3.x), forca: de === J.heroi || em3 === J.heroi ? 0.9 : 0.4 });
-  if (o.som !== 0 && somElem[el2] && (o.forte || Math.random() < 0.3)) toca(somElem[el2], { pan: pan(em3.x), forca: 0.5 });
-  const kb = (o.kb ?? (o.forte ? 0.5 : 0.16)) * (em3.peso ? 1 / em3.peso : 1) * (em3.chefe ? 0.12 : 1);
-  if (kb && !em3.fixo) {
-    em3.kx += Math.cos(a2) * kb * 7;
-    em3.ky += Math.sin(a2) * kb * 7 * YV;
-  }
-  if (de === J.heroi || em3 === J.heroi) {
-    rel.congela(o.forte || cr ? 0.055 : 0.022);
-    J.mundo.treme(o.forte || cr ? 0.05 : her ? 0.045 : 0.016);
-    if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25);
-  }
-  if (o.ef) {
-    const [n, t2, k] = o.ef;
-    poeEfeito(em3, n, t2, n === "queimar" || n === "veneno" || n === "sangrar" ? (o.mag ? D.mag : D.atq) * (k || 0.12) : k || 0, de);
-  }
-  if (D.vampiro && de.time === 0) cura(de, d * D.vampiro, 1);
-  if (S.espinhos && !o.volta && her) {
-    perde(de, d * S.espinhos + 1, em3, "#ffd0a0", 0.6);
-  }
-  if (de.time === 0) {
-    de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi ? 1 : 0.6)));
-  }
-  if (her) em3.sup = Math.min(100, (em3.sup || 0) + 2.2 * (1 + (S.supP || 0)));
-  em3.apanhou?.(de, d, o);
-  if (em3.hp <= 0) {
-    em3.hp = 0;
-    em3.cai(de, o);
-  }
-  return d;
-}
-function arco(de, ang, alc, ab, m, o = {}) {
-  let n = 0;
-  for (const v of alvosDe(de)) {
-    const d = distE(de, v) - v.r;
-    if (d > alc) continue;
-    let da = Math.abs((angE(de, v) - ang + 9.4248) % 6.2832 - 3.1416);
-    if (d > 0.35 && da > ab / 1 + 0.1) continue;
-    if (fere(de, v, m, o)) n++;
-  }
-  return n;
-}
-function area(de, x, y, r, m, o = {}) {
-  let n = 0;
-  const p = { x, y };
-  for (const v of alvosDe(de)) if (distE(p, v) - v.r * 0.8 <= r) {
-    if (fere(de, v, m, { ang: angE(p, v), ...o })) n++;
-  }
-  return n;
-}
-var alvosDe = (v) => v.time === 0 ? J.inimigos.filter((e2) => !e2.morto && !e2.escondido) : presas();
-function maisPerto(de, raio, lista = alvosDe(de), f2) {
-  let m = null, md = raio;
-  for (const v of lista) {
-    if (f2 && !f2(v)) continue;
-    const d = distE(de, v) - v.r;
-    if (d < md) {
-      md = d;
-      m = v;
-    }
-  }
-  return m;
-}
-var TIROS = {
-  esp: { cor: "#5dfcb0", tam: 0.42, vel: 6.4 },
-  fogo: { cor: "#ff8a2a", tam: 0.5, vel: 5, rastro: 1, expl: 0.8 },
-  gelo: { cor: "#7fd8ff", tam: 0.42, vel: 5.2, rastro: 1 },
-  roxo: { cor: "#b46cff", tam: 0.46, vel: 4.6, rastro: 1 },
-  runa: { cor: "#43d9ff", tam: 0.34, vel: 6.5 },
-  flecha: { cor: "#e8dcc0", tam: 0.5, vel: 7.5, flecha: 1 },
-  teia: { cor: "#dfe8ea", tam: 0.42, vel: 4.6 },
-  pedra: { cor: "#b9b0a4", tam: 0.5, vel: 4.6, pedra: 1 },
-  faca: { cor: "#c9a0ff", tam: 0.42, vel: 9, flecha: 1 },
-  raiz: { cor: "#5dff9a", tam: 0.4, vel: 5 },
-  esporo: { cor: "#cfe86a", tam: 0.46, vel: 3.9, rastro: 1 }
-};
-function atira(de, tipo, ang, m, o = {}) {
-  const T2 = TIROS[tipo];
-  const h = o.h ?? de.a.voa + de.a.alto * 0.45;
-  const p = { de, T: T2, tipo, x: de.x + Math.cos(ang) * 0.3, y: de.y + Math.sin(ang) * 0.3 * YV, h, ang, vel: o.vel || T2.vel, m, o, vida: o.vida || 1.5, r: o.r || 0.22, t: 0, bateu: /* @__PURE__ */ new Set(), time: de.time };
-  J.proj.push(p);
-  return p;
-}
-function passaProj(dt) {
-  for (let i = J.proj.length - 1; i >= 0; i--) {
-    const p = J.proj[i];
-    p.t += dt;
-    const al = p.o.segue;
-    if (al && !al.morto && !al.caido) {
-      const w = angE(p, al);
-      let d = (w - p.ang + 9.4248) % 6.2832 - 3.1416;
-      p.ang += lim(d, -dt * 7, dt * 7);
-    }
-    p.x += Math.cos(p.ang) * p.vel * dt;
-    p.y += Math.sin(p.ang) * p.vel * dt * YV;
-    const c = cor(p.T.cor);
-    J.mundo.luz(p.x, p.y - p.h, 1.1, c, 0.55);
-    if (p.T.rastro || p.tipo === "esp") J.fx.par({ x: p.x, y: p.y - p.h, vx: sorte(-0.2, 0.2), vy: sorte(-0.3, 0.1), tam: sorte(0.05, 0.1), c, a: 0.7, dur: 0.35 });
-    let fim = p.t > p.vida || p.t > 0.08 && !p.o.atravessaMuro && !p.de.zona.livre(p.x, p.y) && muroAlto(p);
-    for (const v of p.time === 0 ? J.inimigos : presas()) {
-      if (v.morto || v.escondido || p.bateu.has(v) || distE(p, v) > v.r + p.r) continue;
-      p.bateu.add(v);
-      if (p.T.expl || p.o.expl) {
-        fim = 1;
-        break;
-      }
-      fere(p.de, v, p.m, { ang: p.ang, ...p.o });
-      if (!p.o.atravessa) {
-        fim = 1;
-        break;
-      }
-    }
-    if (fim) {
-      J.proj.splice(i, 1);
-      const e2 = p.o.expl || p.T.expl;
-      if (e2) {
-        J.fx.onda(p.x, p.y, p.T.cor, e2 * 1.1, 0.4);
-        J.fx.impacto(p.x, p.y - 0.3, p.T.cor, e2 * 1.2, 0.3);
-        J.fx.faiscas(p.x, p.y - 0.2, p.T.cor, 18, 1.3);
-        toca("explosao", { pan: pan(p.x), forca: 0.55 });
-        area(p.de, p.x, p.y, e2, p.m, p.o);
-      } else J.fx.faiscas(p.x, p.y - p.h, p.T.cor, 7, 0.7);
-      p.o.aoFim?.(p);
-    }
-  }
-}
-function muroAlto(p) {
-  const z = p.de.zona, q = z.p(p.x, p.y);
-  return q.x < 0 || q.y < 0 || q.x > LARG || q.y > ALT;
-}
-function areaTempo(o) {
-  J.areas.push({ t: 0, ac: 0, cada: 0.5, ...o });
-}
-function passaAreas(dt) {
-  for (let i = J.areas.length - 1; i >= 0; i--) {
-    const a2 = J.areas[i];
-    a2.t += dt;
-    a2.ac += dt;
-    while (a2.ac >= a2.cada && a2.t <= a2.dur + 0.01) {
-      a2.ac -= a2.cada;
-      a2.fn(a2);
-    }
-    a2.quadro?.(a2, dt);
-    if (a2.t >= a2.dur) {
-      J.areas.splice(i, 1);
-      a2.fim?.(a2);
-    }
-  }
-}
-function lanca(v, f2 = 1) {
-  if (v.morto || v.caido || v.fixo) return;
-  const pes = v.chefe ? 0.34 : v.peso > 1.8 ? 0.55 : 1;
-  v.vz = 5.3 * Math.sqrt(pes) * f2;
-  v.noAr = 1;
-  v.jg = 0;
-  v.leve = pes > 0.5;
-  if (v.leve) poeEfeito(v, "atordoar", 0.5);
-  v.a.incl = 0;
-  toca("erro_golpe", { forca: 0.5, tom: 0.7, pan: pan(v.x) });
-}
-function derruba(v) {
-  if (v.noAr) v.vz = -16;
-}
-function voo(v, dt) {
-  const a2 = v.a;
-  v.vz -= 12.5 * dt;
-  a2.alt = Math.max(0, a2.alt + v.vz * dt);
-  if (v.leve) {
-    a2.rot = lim((a2.rot || 0) - dt * 1.7, -1.1, 0);
-    if (!v.chefe) v.ef.atordoar = { t: Math.max(v.ef.atordoar?.t || 0, 0.12), v: 0, ac: 0 };
-  }
-  if (a2.alt <= 0 && v.vz < 0) {
-    const f2 = -v.vz;
-    v.noAr = 0;
-    v.vz = 0;
-    a2.alt = 0;
-    if (v.leve) {
-      rel.anima(0.25, (k) => a2.rot = -1 * (1 - k) * (v.morto ? 0 : 1));
-      a2.estica?.(1.2, 0.8, 0.22);
-    }
-    J.fx.poeira(v.x, v.y, f2 > 9 ? 14 : 7, v.zona?.l.poeira);
-    if (f2 > 9) {
-      J.mundo.treme(0.06);
-      toca("impacto_pesado", { forca: 0.6, pan: pan(v.x) });
-    }
-  }
-}
-function passaCorpo(v, dt) {
-  if (v.noAr) voo(v, dt);
-  if (Math.abs(v.kx) + Math.abs(v.ky) > 0.02) {
-    move(v, v.kx * dt, v.ky * dt);
-    const f2 = Math.exp(-dt * 9);
-    v.kx *= f2;
-    v.ky *= f2;
-  }
-}
-function separa(L2) {
-  for (let i = 0; i < L2.length; i++) for (let j = i + 1; j < L2.length; j++) {
-    const a2 = L2[i], b = L2[j];
-    if (a2.morto || b.morto || a2.caido || b.caido || a2.atravessa || b.atravessa) continue;
-    const dx = b.x - a2.x, dy = (b.y - a2.y) / YV, d = Math.hypot(dx, dy) || 0.01, m = (a2.r + b.r) * (a2.time === b.time ? 0.95 : 0.72) - d;
-    if (m <= 0) continue;
-    const ux = dx / d, uy = dy / d * YV, fa = a2.fixo ? 0 : b.fixo ? 1 : (b.peso || 1) / ((a2.peso || 1) + (b.peso || 1));
-    const ka = a2 === J.heroi && b.time === 0 ? 0 : fa, kb = b === J.heroi && a2.time === 0 ? 0 : 1 - fa;
-    if (ka) move(a2, -ux * m * ka * 0.5, -uy * m * ka * 0.5);
-    if (kb && !b.fixo) move(b, ux * m * kb * 0.5, uy * m * kb * 0.5);
-  }
-}
 
 // src/heroi.js
 init_gl();
@@ -5643,7 +7902,7 @@ var Heroi = class extends Vivo {
       return;
     }
     if (this.ocupado) return;
-    const i = J.grupo.indexOf(this), k = J.grupo.filter((h) => h !== L2 && !h.caido).indexOf(this) + 1, q = J.trilha[Math.max(0, J.trilha.length - 1 - Math.round(k * 6.2))];
+    const i = J.grupo.indexOf(this), k = J.grupo.filter((h) => h !== L2 && !h.caido).indexOf(this) + 1, q = atras(k * 0.62);
     if (!q) return;
     let qx = q.x, qy = q.y;
     if (!L2.vv && Math.hypot(qx - L2.x, (qy - L2.y) * 1.35) < 0.55) for (const m of k === 1 ? [-1, 1] : [1, -1]) {
@@ -5671,7 +7930,7 @@ var Heroi = class extends Vivo {
   }
   salta(L2) {
     J.fx.fumo(this.x, this.y - 0.4, "#5a5f70", { n: 3, tam: 0.5, dur: 0.6 });
-    const p = J.trilha[Math.max(0, J.trilha.length - 8)] || L2;
+    const p = atras(0.8) || L2;
     this.zona = L2.zona;
     this.poeXY(p.x, p.y);
   }
@@ -6784,7 +9043,7 @@ var INIMIGOS = {
     tam: 1.95,
     anim: "mola",
     cor: "#3fe0c5",
-    hp: 900,
+    hp: 2300,
     atq: 26,
     def: 7,
     vel: 1.25,
@@ -6806,7 +9065,7 @@ var INIMIGOS = {
     tam: 1.35,
     anim: "agil",
     cor: "#8fd05a",
-    hp: 1500,
+    hp: 2800,
     atq: 34,
     def: 9,
     vel: 1.7,
@@ -6815,7 +9074,7 @@ var INIMIGOS = {
     ouro: [60, 80],
     fraco: ["fogo"],
     som: "golpe_espada",
-    ataques: [a("bate", { prep: 0.55, m: 1.2, r: 1.5 }), a("bote", { alc: 4, prep: 0.75, m: 1.5, r: 3.8, cd: 4 }), a("onda", { alc: 1.8, prep: 0.9, r: 2, m: 1.3, cd: 6 }), a("invoca", { alc: 8, prep: 1, cd: 14, t: "goblin", n: 2, fase: 2 })]
+    ataques: [a("bate", { prep: 0.55, m: 1.2, r: 1.5 }), a("bote", { alc: 4, prep: 0.75, m: 1.5, r: 3.8, cd: 4 }), a("onda", { alc: 1.8, prep: 0.9, r: 2, m: 1.3, cd: 6 }), a("tiro", { alc: 6, prep: 0.8, n: 5, m: 0.7, cd: 5.5, proj: "moeda", fase: 2 }), a("invoca", { alc: 8, prep: 1, cd: 14, t: "goblin", n: 2, fase: 2 })]
   },
   carrasco: {
     nome: "O Carrasco Sem Rosto",
@@ -7825,2190 +10084,6 @@ init_define_ICONES();
 init_define_TAM();
 init_define_ZONAS();
 
-// src/dados/historia.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-
-// src/dados/ajudas.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var sem = (id) => (S) => !S.herois[id];
-var f = (id) => (S, M) => M.feita(id);
-var nao = (id) => (S, M) => !M.feita(id);
-var embosca = (z, L2, nv) => {
-  if (J.mundo.atual.id !== z) return;
-  const Z = J.mundo.atual;
-  for (const [t2, n, x, y] of L2) for (const v of J.jogo.criaGrupo(Z, { t: t2, x, y, n, nv }, "emb", { desperto: 1 })) {
-    v.a.alfa = 0;
-    rel.anima(0.45, (k) => v.a.alfa = k);
-    J.fx.fumo(v.x, v.y - 0.4, v.cor || "#6a4a9a", { n: 3, tam: 0.7, dur: 0.7 });
-    v.surge = 0.5;
-    rel.espera(0.55).then(() => v.acorda(1));
-  }
-};
-var lembranca = (letra, L2, depois) => async (M) => {
-  if (!M.feita("letra_" + letra)) J.jogo.ganhaCoisa("estilhaco", 1, 1);
-  M.sinalPoe("letra_" + letra);
-  await M.cena(async (c) => {
-    J.musCena = "triste";
-    J.jogo.musica();
-    await J.ui.memoria?.(letra, L2);
-    if (depois) await c.fala(depois);
-    J.musCena = null;
-  });
-  J.ui.estilhaco?.(letra);
-  J.jogo.musica();
-};
-var quantos = (S) => ["f1", "k1", "r1", "l1", "g1"].filter((k) => S.feitas.includes(k)).length;
-var fogos = { L: [], poe(z, pts, t2 = 0.55) {
-  this.tira();
-  for (const [x, y] of pts) {
-    const f2 = [x, y, t2];
-    this.L.push({ z, f: f2 });
-    z.fogos.push(f2);
-  }
-}, apaga(i) {
-  const q = this.L[i];
-  if (!q || q.ok) return;
-  q.ok = 1;
-  const k = q.z.fogos.indexOf(q.f);
-  if (k >= 0) q.z.fogos.splice(k, 1);
-}, tira() {
-  this.L.forEach((q, i) => this.apaga(i));
-  this.L = [];
-} };
-
-// src/dados/cap1.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var FOGO = [[292, 398], [352, 372], [262, 366], [330, 432], [392, 408], [232, 412]];
-var BARRICADAS = [[352, 536], [438, 482], [392, 604]];
-var BARRICADA = { quem: "barricada", objeto: 1, solto: 1, tam: 0.72 };
-var CARROCA = { quem: "carroca", objeto: 1, solto: 1, x: 470, y: 566 };
-var poeBarricadas = BARRICADAS.map(([x, y]) => ({ ...BARRICADA, x, y }));
-var sopa = (M, v, fs) => {
-  const n = J.aliados.find((q) => q.id === "nhoque" && !q.caido);
-  if (!n || v.morto) return;
-  M.balao(n, fs < 3 ? "Nhoque tem sopa! Come, bicho! Come!" : "Última tigela! É a que tem carne!", 2.4);
-  n.a.estica?.(1.2, 0.85, 0.3);
-  toca("flecha");
-  const x0 = n.x, y0 = n.y - n.a.alto * 0.7, x1 = v.x, y1 = v.y - v.a.alto * 0.5, o = J.fx.add({ tipo: 18, x: x0, y: y0, w: 0.34, h: 0.34, cor: "#e8a24a", k: 1 });
-  rel.anima(0.65, (k) => {
-    o.x = x0 + (x1 - x0) * k;
-    o.y = y0 + (y1 - y0) * k - Math.sin(k * 3.1416) * 1.3;
-  }, E.lin).then(() => {
-    J.fx.tira(o);
-    if (v.morto) return;
-    J.fx.faiscas(x1, y1, "#e8a24a", 26, 1.4);
-    J.fx.fumo(x1, y1, "#e8b87a", { n: 5, tam: 0.8, dur: 0.9 });
-    toca("bau");
-    v.imune = 0;
-    poeEfeito(v, "atordoar", 7);
-    poeEfeito(v, "exposto", 4);
-    v.a.estica?.(1.25, 0.8, 0.5);
-    rel.espera(0.5).then(() => M.balao(J.aliados.find((q) => q.id === "nhoque"), "Ele está comendo! AGORA!", 2));
-  });
-};
-var NPCS1 = {
-  cota: { nome: "Dona Cota", papel: "Cozinheira do acampamento", z: "vale", x: 672, y: 664, arte: "cota", tam: 1.06, cor: "#e07a5a" },
-  nhoque: { nome: "Nhoque", papel: "Goblin que cozinha", z: "vale", x: 640, y: 706, arte: "nhoque", tam: 0.72, cor: "#8fd05a", se: f("v2") },
-  lino: { nome: "Cabo Lino", papel: "Mensageiro sem carta", z: "vale", x: 470, y: 612, arte: "guarda", tam: 1, cor: "#8ab0e0", se: (S, M) => M.feita("v5") && !M.feita("m4") },
-  tonho: { nome: "Tonho", papel: "Mineiro a caminho", z: "vale", x: 905, y: 590, arte: "mineiro", tam: 0.84, cor: "#e0a05a", vira: -1, se: (S, M) => M.feita("v5") && !M.feita("m4") },
-  zemare: { nome: "Zé Maré", papel: "Pescador perdido", z: "vale", x: 880, y: 520, arte: "pescador", tam: 1, cor: "#7ab8c8", se: (S, M) => M.feita("v5") && !M.feita("m4") }
-};
-var CAP1 = [
-  {
-    id: "m1",
-    nome: "Três noites sem aurora",
-    cap: "Capítulo 1 · A estrada partida",
-    tipo: "principal",
-    auto: 1,
-    nv: 1,
-    resumo: "Auren acorda num acampamento de fugitivos. A Aurora, a luz que guardava Valdoro, se partiu.",
-    etapas: [
-      { t: "falar", npc: "ilva", txt: "Fale com Ilva, perto da fogueira", fala: [
-        ["ilva", "", "Devagar, capitão. Você dormiu duas noites inteiras."],
-        ["guerreiro", "susto", "Duas noites? E Valdoro?"],
-        ["ilva", "", "Portões fechados. Quem conseguiu sair está aqui, em volta desta fogueira. Somos onze."],
-        ["guerreiro", "serio", "A Aurora…"],
-        ["ilva", "", "Apagou no céu e caiu em pedaços. Eu contei cinco riscos, cada um para um lado. Desde então a noite anda mais comprida."],
-        ["ilva", "", "Os goblins também perceberam. Estão no trigo, lá em cima. Se levarem a colheita, ninguém aqui passa do inverno."],
-        ["guerreiro", "bravo", "Onde?"],
-        ["ilva", "", "Suba a estrada até a cerca. E volte inteiro. Espada, a gente só tem a sua."]
-      ] },
-      { t: "matar", z: "vale", q: "goblin", n: 3, cria: [{ t: "goblin", x: 345, y: 262, n: 3, nv: 1 }], txt: "Expulse os goblins do trigal", ini: () => J.ui.dica?.("luta") },
-      { t: "falar", npc: "ilva", txt: "Volte até Ilva", fala: [["ilva", "", "Três a menos. Você luta como quem pede desculpa para a espada."], ["guerreiro", "sorriso", "Ela é mais velha que eu."], ["ilva", "", "Tome este casaco. Era do meu irmão. Couro não para tudo, mas para o frio."], ["ilva", "", "Tem um mercador sentado na estrada do norte, abraçado numa roda. Veja se ele ainda tem alguma coisa para vender."]] }
-    ],
-    premio: { xp: 45, ouro: 25, equip: [["couro", 2]] },
-    fim: () => J.ui.dica?.("mochila")
-  },
-  {
-    id: "m2",
-    nome: "A carroça de Tibo",
-    tipo: "principal",
-    auto: 1,
-    pre: "m1",
-    nv: 2,
-    resumo: "Um mercador perdeu três caixas na estrada. Uma delas ele prefere não comentar.",
-    etapas: [
-      { t: "falar", npc: "tibo", txt: "Encontre o mercador na estrada do norte", fala: [["tibo", "", "Já levaram tudo! A roda também, se quiser."], ["guerreiro", "serio", "Sou da guarda de Valdoro."], ["tibo", "", "Então chegou atrasado com muita elegância."], ["tibo", "", "Três caixas, capitão. Poções, ferro, e uma terceira. Goblin não sabe abrir tranca, então larga pelo caminho."], ["guerreiro", "serio", "O que tem na terceira?"], ["tibo", "", "Queijo."]] },
-      { t: "usar", z: "vale", txt: "Recupere as caixas de Tibo", rotulo: "Pegar a caixa", som: "bau", gesto: 0, dur: 0.2, pts: [[250, 214], [46, 188], [212, 516]], uso: (M, i) => {
-        if (i === 0) embosca("vale", [["goblin", 2, 330, 250]], 1);
-        if (i === 1) embosca("vale", [["goblin", 1, 130, 200], ["goblin_arq", 1, 150, 180]], 2);
-        if (i === 2) embosca("vale", [["javali", 1, 310, 545]], 2);
-      } },
-      { t: "falar", npc: "tibo", txt: "Leve as caixas para Tibo", fala: [["tibo", "", "O queijo! Inteiro!"], ["guerreiro", "sorriso", "Era mesmo queijo."], ["tibo", "", "Eu não minto sobre queijo. Escute: o chefe deles é grande, de coroa torta, e se chama Gorbak. Fechou a estrada de Valdoro com uma barricada."], ["guerreiro", "serio", "Onde ele dorme?"], ["tibo", "", "Do outro lado da ponte de pedra, com uns vinte em volta. Sozinho, capitão, você vira troco."], ["tibo", "", "Leve estas poções e arrume companhia. O próximo frasco eu cobro."]] }
-    ],
-    premio: { xp: 60, ouro: 30, coisas: [["pocao", 3]] }
-  },
-  {
-    id: "v1",
-    antes: "m3",
-    nome: "A cachoeira sabe nomes",
-    tipo: "principal",
-    auto: 1,
-    pre: "m2",
-    nv: 2,
-    resumo: "Nina ouviu a água chamar por ela. O velho Osmar foi conferir e não voltou para o mingau.",
-    etapas: [
-      { t: "falar", npc: "nina", muda: { osmar: 0 }, txt: "Nina não quer chegar perto do rio. Fale com ela", fala: [["nina", "", "A cachoeira falou o meu nome."], ["guerreiro", "serio", "Cachoeira faz barulho, Nina."], ["nina", "", "Barulho faz “chuá”. Ela fez “Nina, vem cá”."], ["ilva", "", "Ela não pregou o olho. E o velho Osmar foi tirar satisfação com o rio antes de o sol nascer."], ["guerreiro", "serio", "E voltou?"], ["ilva", "", "Não veio para o mingau. Em quarenta anos, o Osmar nunca faltou a um mingau."], ["nina", "", "Se a água chamar você, não responde. É falta de educação dela."]] },
-      { t: "rastro", z: "vale", muda: { osmar: 0 }, txt: "Siga as pegadas do velho Osmar", cor: "#2f5f86", brilho: "#9fe0ff", de: [560, 425], pts: [
-        [492, 318, "O cajado do Osmar, fincado no chão. Ele não larga isso nem para dormir."],
-        [600, 262, [["guerreiro", "serio", "Pés descalços. Molhados."], ["guerreiro", "susto", "E estas não entram no rio. Elas saem dele."]]],
-        [556, 118, "Um cachimbo no capim. Ainda está quente."],
-        [664, 30, [["voz", "", "Osmar… vem ver… vem…"], ["guerreiro", "susto", "Isso veio da água."]]]
-      ] },
-      { t: "cena", z: "vale", x: 752, y: 44, r: 1.7, muda: { osmar: ["vale", 806, 46, -1] }, figs: [{ quem: "sombra", x: 846, y: 34, solto: 1, vira: -1, alfa: 0.8 }, { quem: "sombra", x: 770, y: 24, solto: 1, alfa: 0.8 }], txt: "Suba até o alto da cachoeira", fn: async (M, c) => {
-        const p = c.ponto(806, 24);
-        c.foco(p.x, p.y, 1.15);
-        await c.espera(0.5);
-        await c.fala([["voz", "", "Osmar. Sou eu, o Juvenal. Desce, a água está boa."], ["osmar", "", "O Juvenal morreu faz trinta anos."], ["voz", "", "Desce, meu irmão."], ["osmar", "", "E nunca falou bonito desse jeito. Capitão, o senhor me faz o favor de bater nisso?"]]);
-      } },
-      { t: "matar", z: "vale", n: 3, muda: { osmar: ["vale", 806, 46, -1] }, cria: [{ t: "sombra", x: 770, y: 30, n: 2, nv: 1 }, { t: "sombra", x: 846, y: 34, n: 1, nv: 1 }], txt: "Acabe com as sombras que cercam Osmar" },
-      { t: "falar", npc: "osmar", muda: { osmar: ["vale", 806, 46, -1] }, txt: "Fale com Osmar", fala: [["osmar", "", "Obrigado. Eu já estava quase sendo educado com elas."], ["guerreiro", "serio", "O que era aquilo?"], ["osmar", "", "Sombra. Sempre teve, por baixo de tudo. Mas não tinha boca. Enquanto a Aurora brilhava, nome de gente não caía no chão."], ["osmar", "", "Agora cai. Elas pegam primeiro a voz. O nome, depois."], ["guerreiro", "serio", "Como se luta com uma coisa que sabe o seu nome?"], ["osmar", "", "Com alguém do lado que também saiba. Ninguém some enquanto tem gente chamando."], ["osmar", "", "As pedras azuis seguravam a noite aqui no vale. A minha calou. Me leve até ela. Eu ando devagar, mas escuto bem."]] },
-      { t: "escolta", z: "vale", quem: "osmar", com: ["osmar"], x: 590, y: 424, r: 1.3, txt: "Leve Osmar de volta à pedra das runas", papo: [[0.05, "osmar", "Quarenta anos descendo este caminho. Ele encolheu."], [0.2, "guerreiro", "O senhor tem medo delas?"], [0.3, "osmar", "Tenho. Mas tenho mais medo de ficar bem-educado."], [0.72, "osmar", "Escute. A pedra está tossindo."]], embosca: [[0.5, [["sombra", 2, 1]], "Lá vêm. Acham que velho é surdo!"]], ao: (M) => M.cena((c) => c.fala([["osmar", "", "Cada luz canta uma nota só. Pise nelas na ordem em que a pedra cantar."], ["guerreiro", "serio", "E se eu errar?"], ["osmar", "", "Ela canta de novo. Pedra tem tempo."]])) },
-      { t: "notas", z: "vale", x: 578, y: 446, raio: 2.6, pts: [[508, 430], [546, 472], [612, 472], [650, 430]], seq: [[0, 2], [1, 3, 0], [3, 1, 2, 0]], txt: "Pise nas luzes na ordem em que a pedra cantar", ao: async (M) => {
-        const S = J.S, z = J.mundo.atual, m = z.m(594, 385);
-        if (!S.pedras.includes("vale")) S.pedras.push("vale");
-        J.fx.coluna(m.x, m.y, "#7fd8ff", 1.5, 1.6);
-        J.fx.onda(m.x, m.y, "#7fd8ff", 3.4, 1);
-        toca("portal");
-        J.jogo.descansa();
-        await M.cena((c) => c.fala([["osmar", "", "Escutou? Ela disse o meu nome. Baixinho, mas disse."], ["guerreiro", "sorriso", "E o meu?"], ["osmar", "", "Disse que é curto. Disse que economiza tempo."], ["osmar", "", "Encoste nela quando precisar. Ela cura. E conhece as irmãs: um dia encurta o seu caminho."]]));
-        J.ui.aviso("Pedra das runas desperta: ela cura o grupo e leva a outras pedras.", "#9fe4ff");
-      } }
-    ],
-    premio: { xp: 60, ouro: 20, coisas: [["pocao", 1]] }
-  },
-  {
-    id: "v2",
-    antes: "m3",
-    nome: "A panela da Dona Cota",
-    tipo: "principal",
-    auto: 1,
-    pre: "v1",
-    nv: 2,
-    resumo: "Alguém rouba o guisado do acampamento há três noites. Hoje levaram a panela.",
-    etapas: [
-      { t: "falar", npc: "cota", txt: "Dona Cota está aos gritos perto da fogueira", fala: [["cota", "", "Capitão! Você enfrenta monstro ou só carrega espada?"], ["guerreiro", "serio", "Depende do monstro."], ["cota", "", "Três noites eu faço guisado para onze. Três noites some um prato. Eu contei as bocas, contei os pratos, contei até os dentes do Tibo."], ["guerreiro", "serio", "E hoje?"], ["cota", "", "Hoje levaram a PANELA."], ["guerreiro", "susto", "A panela inteira?"], ["cota", "", "Nove quilos de ferro. Era da minha mãe. Quem leva uma panela dessas não está com fome, capitão. Está com planos."], ["cota", "", "Pingou caldo pelo caminho. Siga o cheiro. É alecrim."]] },
-      { t: "rastro", z: "vale", txt: "Siga o rastro de caldo", cor: "#8a4312", brilho: "#ffb45a", tam: 0.72, de: [640, 640], pts: [
-        [452, 604, "Uma colher de pau mordida. Por dentes pequenos."],
-        [318, 520, "Um bilhete escrito com cenoura: “DISCULPA. ESTAVA BOM.”"],
-        [196, 452, [["guerreiro", "susto", "O trigo está roncando."]]]
-      ] },
-      {
-        t: "persegue",
-        z: "vale",
-        quem: "nhoque",
-        nome: "Ladrão de panela",
-        larga: "#c9742a",
-        txt: "Pegue o ladrão de panela",
-        raio: 2.2,
-        min: 0.7,
-        grito: "Nhoque não está aqui!",
-        escapa: ["Nhoque é trigo! Nhoque é trigo!", "Perna curta, mas são duas!", "A panela pesa, mas a culpa pesa mais!", "Quase! Homem de lata é lento!"],
-        via: [[232, 408], [330, 370], [180, 330], [62, 338], [172, 300], [270, 336], [330, 262], [205, 214], [40, 168], [235, 196], [372, 190], [440, 120], [500, 56], [566, 150], [566, 262], [486, 320], [470, 430], [400, 520], [262, 520], [120, 470], [250, 512], [420, 540], [455, 604], [500, 640], [652, 640]],
-        pega: async (M, c, v) => {
-          const g = J.npcs.find((n) => n.id === "cota"), perto2 = g && Math.hypot(g.x - v.x, g.y - v.y) < 1.6;
-          if (perto2) {
-            c.balao("cota", "AHÁ!", 1.6);
-            toca("golpe_martelo");
-            c.treme(0.08);
-            await v.a.estica?.(1.4, 0.6, 0.4);
-            await c.espera(0.5);
-          }
-          await c.fala([["nhoque", "", "Nhoque devolve! Nhoque IA devolver! Nhoque só queria ver se cabia na cabeça!"], ["guerreiro", "serio", "Coube."], ["nhoque", "", "Coube…"], ["guerreiro", "serio", "Você é do bando do Gorbak."], ["nhoque", "", "Era! Nhoque era cozinheiro. Gorbak provou, disse que faltava sal e jogou Nhoque no rio. Com a colher junto."], ["nhoque", "", "Aí veio o cheiro do guisado. Nhoque nunca tinha comido coisa feita com vontade."], ["guerreiro", "sorriso", "Vai ter que dizer isso a ela."], ["nhoque", "", "Ela tem colher maior que a de Nhoque."], ["guerreiro", "sorriso", "Tem."]]);
-        }
-      },
-      { t: "falar", npc: "cota", com: ["nhoque"], txt: "Leve Nhoque até Dona Cota", fala: [["cota", "", "Então é você."], ["nhoque", "", "É Nhoque."], ["cota", "", "Quem mandou pôr alecrim no meu caldo?"], ["nhoque", "", "…Faltava."], ["cota", "", "…"], ["cota", "", "Faltava mesmo."], { op: [["Ele fica. Eu respondo por ele.", () => {
-        J.S.sinais.v2_fiador = 1;
-        return [["nhoque", "", "O homem de lata responde por Nhoque!"], ["cota", "", "Pois responda lavando a louça, capitão."]];
-      }], ["A panela é sua, Dona Cota. A decisão também.", () => {
-        J.S.sinais.v2_cota = 1;
-        return [["cota", "", "Gostei. Ele fica. Mas lava, descasca e não morde colher."], ["nhoque", "", "Nem a de pau?"], ["cota", "", "Principalmente a de pau."]];
-      }]] }, ["cota", "", "Só que falta carne, por culpa de um certo goblin. Tem javali no trigo de baixo. O maior se chama Bisteca."], ["guerreiro", "serio", "Vocês dão nome aos javalis?"], ["cota", "", "Só aos que eu pretendo conhecer melhor."], ["cota", "", "E não me espete o bicho. Javali se amassa. De cima para baixo, feito massa de pão."]] },
-      { t: "matar", z: "vale", n: 3, com: ["nhoque"], ini: () => J.ui.dica?.("golpe_b"), cria: [{ t: "javali", x: 330, y: 650, n: 2, nv: 2 }, { t: "javali", x: 230, y: 700, n: 1, nv: 3, elite: 1, nome: "Bisteca" }], txt: "Cace Bisteca com a ajuda de Nhoque" },
-      { t: "falar", npc: "cota", com: ["nhoque"], txt: "Leve a carne a Dona Cota", fala: [["nhoque", "", "Nhoque bateu nele com a colher! Ele olhou para Nhoque com respeito!"], ["cota", "", "Senta, capitão. Herói de barriga vazia escuta mal."], ["cota", "", "Onze pratos. E uma tigela, que ladrão não ganha prato. Ainda."], ["nhoque", "", "Nhoque tem uma TIGELA."]] }
-    ],
-    premio: { xp: 70, ouro: 15, coisas: [["carne", 2], ["pocao", 1]] }
-  },
-  {
-    id: "v3",
-    antes: "m3",
-    nome: "Onze pratos",
-    tipo: "principal",
-    auto: 1,
-    pre: "v2",
-    nv: 3,
-    resumo: "Anoiteceu. Dona Cota serviu onze pratos e dez voltaram vazios.",
-    etapas: [
-      { t: "falar", npc: "ilva", hora: 0.93, muda: { nina: 0 }, txt: "Anoiteceu, e um prato sobrou cheio. Fale com Ilva", fala: [["ilva", "", "Onze pratos servidos. Dez voltaram vazios."], ["guerreiro", "serio", "De quem é esse?"], ["ilva", "", "Da Nina."], ["cota", "", "Ela disse que a avó estava chamando lá fora. Eu achei que era brincadeira."], ["guerreiro", "susto", "A avó dela…"], ["ilva", "", "Morreu na noite em que a Aurora caiu. Eu ajudei a enterrar, Auren."], ["osmar", "", "Primeiro a voz. Depois o nome."], ["ilva", "", "Eu vou com você. Eu acho rastro até em pedra."]] },
-      { t: "rastro", z: "vale", hora: 0.93, com: ["ilva"], quemAcha: "ilva", muda: { nina: 0 }, txt: "Siga os desenhos de giz com Ilva", cor: "#f0e2bd", brilho: "#ffe9b0", tam: 0.6, de: [742, 606], pts: [
-        [892, 588, "Giz. Ela veio desenhando pelo caminho."],
-        [1062, 588, "Um cavalo sem patas. É dela, sim."],
-        [1244, 452, [["ilva", "", "Ela parou aqui. São dois pares de pés."], ["guerreiro", "serio", "Dois?"], ["ilva", "", "Só um é de criança. O outro não amassou a grama."]]],
-        [1120, 292, "Um homem magro com uma vara comprida. Quem é esse?"],
-        [1002, 246, [["voz", "", "Nina… aqui dentro está claro. Vem, minha flor."], ["ilva", "", "A velha não dizia “minha flor”. Dizia “minha peste”."], ["guerreiro", "bravo", "Corre."]]]
-      ] },
-      { t: "cena", z: "vale", hora: 0.93, com: ["ilva"], x: 986, y: 222, r: 1.5, muda: { nina: 0 }, figs: [{ quem: "nina", x: 972, y: 206, vira: -1 }, { quem: "sombra", x: 938, y: 186, solto: 1, eco: 0.8, cor: "#cdbfe8", tam: 0.8 }], txt: "Alcance Nina antes que ela entre na água", fn: async (M, c) => {
-        const p = c.ponto(960, 196);
-        c.foco(p.x, p.y - 0.3, 1.25);
-        await c.fala([["nina", "", "Vovó, está escuro aí dentro."], ["voz", "", "É porque você ainda está de olho aberto."], ["guerreiro", "bravo", "Nina!"], ["nina", "", "Ela sabe o meu nome, Auren."]]);
-        const r = await c.escolhe("guerreiro", "O que Auren diz?", [["Como se chama o cavalo sem patas?", 1], ["A sua avó chamava você de peste.", 2], ["Eu também sei o seu nome. Nina.", 3]]);
-        J.S.sinais.v3_fala = r;
-        await c.fala([[["nina", "", "…Trovão. Ele se chama Trovão."], ["guerreiro", "sorriso", "E ele vai entrar nessa água com você?"], ["nina", "", "Não pode. Ele não tem pata."]], [["nina", "", "…Minha peste. Ela dizia isso rindo."], ["ilva", "", "E essa aí, já riu uma vez?"], ["nina", "", "…Não."]], [["nina", "", "Você chama diferente."], ["guerreiro", "serio", "Diferente como?"], ["nina", "", "Como quem quer que eu volte."]]][r - 1]);
-        await c.fala([["voz", "", "Nina. NINA. N…"], ["nina", "", "Você não é ela. Ela nunca precisou gritar."]]);
-        const s = c.acha("sombra");
-        if (s) {
-          toca("sombra");
-          c.treme(0.08);
-          await s.some("fumo");
-        }
-        await c.anda("nina", 1030, 226, 2.4);
-      } },
-      { t: "matar", z: "vale", hora: 0.93, n: 4, com: ["ilva"], muda: { nina: 0 }, figs: [{ quem: "nina", x: 1030, y: 226, vira: -1 }], cria: [{ t: "sombra", x: 985, y: 262, n: 3, nv: 2 }, { t: "sombra", x: 1080, y: 270, n: 1, nv: 3, elite: 1, nome: "A que chamava" }], txt: "Proteja Nina das sombras" },
-      { t: "escolta", z: "vale", hora: 0.93, quem: "nina", com: ["nina", "ilva"], x: 700, y: 566, r: 1.4, txt: "Leve Nina de volta à fogueira", papo: [[0.03, "nina", "A vovó contava de um homem que acendia as ruas."], [0.13, "nina", "Toda noite ele subia a escada. Toda noite."], [0.22, "ilva", "E como ele se chamava?"], [0.3, "nina", "Ela sabia. Eu esqueci de perguntar."], [0.5, "nina", "Eu só fico com medo quando paro de falar."], [0.57, "guerreiro", "Então não pare."], [0.64, "nina", "Você sabia que caracol tem dente?"], [0.8, "ilva", "Agora ela não para mais."], [0.88, "nina", "Catorze mil dentes."]], embosca: [[0.38, [["lobo_c", 2, 3]], "Auren! Tem olho no mato!"], [0.7, [["sombra", 2, 2]], "Elas vieram atrás!"]] },
-      { t: "falar", npc: "ilva", hora: 0.93, muda: { nina: ["vale", 742, 596, -1] }, txt: "Fale com Ilva", fala: [["cota", "", "Esquentei três vezes. Come."], ["nina", "", "Tem cenoura."], ["cota", "", "Tem cenoura."], ["nina", "", "…A sombra não falou nada de cenoura."], ["ilva", "", "Elas não querem a gente morta, Auren. Querem a gente sem ninguém que chame de volta."], ["guerreiro", "serio", "Então ninguém anda sozinho. Nem para buscar água."], ["nhoque", "", "Nhoque chama a menina. Nhoque tem voz feia. Sombra nenhuma imita."], ["ilva", "", "Onze pratos. Todos vazios. Vá dormir, capitão."]] }
-    ],
-    premio: { xp: 85, ouro: 20, coisas: [["essencia", 1], ["pocao", 2]] }
-  },
-  {
-    id: "v4",
-    antes: "m3",
-    nome: "A noite do trigo",
-    tipo: "principal",
-    auto: 1,
-    pre: "v3",
-    nv: 3,
-    resumo: "O trigo está na carroça. Gorbak quer a carroça, e fogo no que sobrar.",
-    etapas: [
-      { t: "falar", npc: "nhoque", hora: 0.42, figs: [CARROCA], muda: { nhoque: ["vale", 492, 596, 1], tibo: ["vale", 520, 480, -1] }, txt: "Nhoque se escondeu perto da carroça de trigo", fala: [["nhoque", "", "Nhoque não está aqui."], ["guerreiro", "serio", "Eu estou vendo você, Nhoque."], ["nhoque", "", "Hoje é dia de cobrança. Gorbak manda buscar o trigo. TODO o trigo. E fogo no que sobrar."], ["ilva", "", "Quantos vêm?"], ["nhoque", "", "Nhoque só sabe contar até panela."], ["tibo", "", "Isso é muito ou é pouco?"], ["nhoque", "", "É muito."], ["ilva", "", "Temos até anoitecer. Tibo, as suas rodas."], ["tibo", "", "As minhas rodas o quê?"]] },
-      { t: "usar", z: "vale", hora: 0.72, figs: [CARROCA], pecas: { depois: () => [BARRICADA] }, muda: { nhoque: ["vale", 492, 596, 1], tibo: ["vale", 520, 480, -1] }, txt: "Monte as barricadas antes de anoitecer", rotulo: "Montar a barricada", som: "golpe_martelo", dur: 1, pts: BARRICADAS, uso: (M, i, s, c) => {
-        J.fx.poeira(c.x, c.y, 14);
-        M.balao(J.npcs.find((n) => n.id === ["tibo", "nhoque", "ilva"][i]) || J.heroi, ["Minhas rodas! Minhas lindas rodas!", "Nhoque amarrou bem. Nhoque amarra porco.", "Aguenta até o meu cunhado."][i], 2.8);
-      } },
-      {
-        t: "defende",
-        z: "vale",
-        hora: 0.92,
-        musica: "elite",
-        figs: poeBarricadas,
-        muda: { tibo: 0, osmar: 0, nina: ["vale", 790, 596, -1] },
-        com: [{ id: "ilva", modo: "fica", x: 530, y: 612 }, { id: "cota", modo: "fica", x: 420, y: 560 }, { id: "nhoque", modo: "fica", x: 498, y: 596 }, { id: "tibo", modo: "fica", x: 548, y: 470 }, { id: "osmar", modo: "fica", x: 512, y: 470 }],
-        txt: "Defenda a carroça de trigo com o acampamento",
-        titulo: "Defenda o trigo",
-        rotulo: "Esperar a noite",
-        alvo: { arte: "carroca", nome: "Carroça de trigo", x: 470, y: 566, hp: 3.4, def: 1.2 },
-        x: 470,
-        y: 612,
-        comeca: (M) => M.cena(async (c) => {
-          const p = c.ponto(470, 540);
-          c.foco(p.x, p.y, 1);
-          await c.fala([["cota", "", "Quem encostar no trigo apanha de colher."], ["tibo", "", "Eu tenho três frascos e nenhuma coragem."], ["ilva", "", "Joga os três. Coragem não é obrigatória."]]);
-        }),
-        antes: (M, i) => {
-          if (i === 1) M.balao(J.aliados.find((a2) => a2.id === "nhoque"), "Pelo norte! Nhoque conhece esse assobio!", 2.4);
-          if (i === 2) {
-            toca("trompa");
-            M.balao(J.aliados.find((a2) => a2.id === "ilva"), "De todos os lados! Fechem a roda!", 2.6);
-          }
-        },
-        ondas: [[{ t: "goblin", n: 3, nv: 2, x: 250, y: 545, corre: 1 }, { t: "goblin_arq", n: 1, nv: 2, x: 330, y: 500, corre: 1 }], [{ t: "goblin", n: 3, nv: 2, x: 470, y: 330, corre: 1 }, { t: "goblin_arq", n: 2, nv: 2, x: 430, y: 300, corre: 1 }], [{ t: "goblin", n: 2, nv: 3, x: 250, y: 545, corre: 1 }, { t: "javali", n: 2, nv: 2, x: 470, y: 330, corre: 1, depois: 2 }, { t: "goblin", n: 2, nv: 3, x: 640, y: 420, corre: 1, depois: 2 }]],
-        ao: (M) => M.cena(async (c) => {
-          fogos.poe(J.mundo.atual, FOGO);
-          const p = c.ponto(320, 400);
-          c.foco(p.x, p.y, 1);
-          toca("fogo");
-          await c.espera(1.1);
-          await c.fala([["nina", "", "Está pegando fogo! O trigo do meio!"], ["guerreiro", "bravo", "Casacos na água! Comigo!"]]);
-        })
-      },
-      {
-        t: "corre",
-        z: "vale",
-        hora: 0.92,
-        musica: "elite",
-        ja: 1,
-        usa: 1,
-        tempo: 52,
-        nome: "O fogo se espalha",
-        txt: "Apague o fogo no trigal",
-        rotulo: "Abafar o fogo",
-        cor: "#ff8a3a",
-        som: "fumaca",
-        raio: 1.1,
-        perdeu: "O vento virou e o fogo voltou. De novo!",
-        figs: [CARROCA, ...poeBarricadas],
-        com: ["ilva"],
-        pts: FOGO,
-        comeca: () => fogos.poe(J.mundo.atual, FOGO),
-        uso: (M, i, s, m) => {
-          fogos.apaga(i);
-          J.fx.fumo(m.x, m.y - 0.3, "#8a8a92", { n: 7, tam: 0.9, dur: 1.2 });
-        },
-        falhou: () => fogos.tira(),
-        ao: () => fogos.tira()
-      },
-      { t: "matar", z: "vale", hora: 0.92, musica: "elite", n: 4, com: ["ilva", "cota"], figs: [CARROCA, ...poeBarricadas], cria: [{ t: "goblin", x: 392, y: 250, n: 1, nv: 4, elite: 1, nome: "Rasga-Saco, o Contador" }, { t: "goblin", x: 330, y: 240, n: 1, nv: 3 }, { t: "goblin_arq", x: 400, y: 200, n: 2, nv: 2 }], txt: "Derrube Rasga-Saco, o Contador", ini: (M) => {
-        M.cena(async (c) => {
-          const p = c.ponto(392, 240);
-          c.foco(p.x, p.y, 1.1);
-          await c.fala([["goblin", "", "QUEM APAGOU? Fogo sem recibo é fogo de graça!"], ["cota", "", "Vem aqui buscar o recibo, vem."]]);
-        });
-      } },
-      { t: "falar", npc: "ilva", hora: 0.3, figs: [CARROCA], txt: "Amanheceu. Fale com Ilva", fala: [["ilva", "", "Perdemos um canto do trigal. Um canto. Eu já estava pronta para perder tudo."], ["tibo", "", "Perdemos também catorze rodas. Ninguém perguntou, mas eu digo."], ["cota", "", "E o goblin bateu em outro goblin com a MINHA panela."], ["nhoque", "", "Por justa causa."], ["nhoque", "", "Mas Rasga-Saco falou coisa feia antes de cair. Falou que as gaiolas estão cheias."], ["guerreiro", "serio", "Que gaiolas?"], ["nhoque", "", "As de gente."]] }
-    ],
-    premio: { xp: 110, ouro: 45, coisas: [["pocao", 2], ["carne", 1]], sorte: 0.2 }
-  },
-  {
-    id: "v5",
-    antes: "m3",
-    nome: "O caminho que Nhoque odeia",
-    tipo: "principal",
-    auto: 1,
-    pre: "v4",
-    nv: 4,
-    resumo: "Atrás da cachoeira tem uma gruta. Na gruta, Gorbak guarda o que cobrou: moeda, queijo e gente.",
-    etapas: [
-      { t: "falar", npc: "nhoque", txt: "Pergunte a Nhoque sobre as gaiolas", fala: [["nhoque", "", "Atrás da água tem buraco. No buraco, Gorbak guarda o que pegou. Moeda, queijo, gente."], ["ilva", "", "Passaram três viajantes por aqui antes de fecharem a estrada. Nenhum chegou a lugar nenhum."], ["guerreiro", "serio", "Você conhece o caminho."], ["nhoque", "", "Nhoque odeia o caminho."], ["guerreiro", "serio", "Mas conhece."], ["nhoque", "", "Nhoque odeia PORQUE conhece."]] },
-      { t: "lugar", z: "gruta", com: ["nhoque"], txt: "Entre com Nhoque na gruta atrás da cachoeira" },
-      { t: "cena", z: "gruta", com: ["nhoque"], txt: "Siga Nhoque", fn: async (M, c) => {
-        await c.fala([["nhoque", "", "Bem-vindo à casa velha de Nhoque. Cuidado com o degrau. Cuidado com os goblins. Cuidado com o cogumelo."], ["guerreiro", "serio", "Que cogumelo?"], ["nhoque", "", "Nhoque e o cogumelo não estão se falando."], ["nhoque", "", "As gaiolas são três. Uma perto da barraca, uma no armazém, uma onde a moeda dorme."]]);
-      } },
-      { t: "usar", z: "gruta", com: ["nhoque"], txt: "Abra as três gaiolas", rotulo: "Abrir a gaiola", som: "bau", dur: 0.9, raio: 1.2, pts: [[338, 410], [560, 296], [952, 352]], pecas: { antes: (i, [x, y]) => [{ quem: ["tonho", "zemare", "lino"][i], x, y: y - 3, ate: 1 }, { quem: "gaiola", objeto: 1, tam: 1.15 }] }, uso: async (M, i) => {
-        await M.cena((c) => c.fala([
-          [["tonho", "", "Tonho, mineiro. Eu ia para Brasafunda. Disseram que era pedágio de um dia."], ["tonho", "", "Que dia é hoje?"], ["guerreiro", "serio", "O senhor não vai gostar de saber."]],
-          [["zemare", "", "Zé Maré. Eu só queria vender peixe longe do mar. Agora o peixe fui eu."], ["nhoque", "", "Nhoque trazia sopa para ele!"], ["zemare", "", "Trazia. Era boa. Não contem para ele."], ["nhoque", "", "Nhoque OUVIU."]],
-          [["lino", "", "Cabo Lino, guarda de Valdoro! Eu levava uma carta da prefeita para o posto do norte."], ["lino", "", "Os goblins não quiseram a minha bolsa. Só a carta."], ["guerreiro", "serio", "Goblin não sabe ler."], ["lino", "", "Não, senhor. Mas o homem de máscara que veio buscar sabia."]]
-        ][i]));
-      } },
-      { t: "cena", z: "gruta", com: ["nhoque"], x: 1016, y: 392, r: 1.7, figs: [{ quem: "raspador", x: 1060, y: 372, solto: 1, vira: 1 }], txt: "Alguém está raspando a pedra, junto do tesouro", fn: async (M, c) => {
-        const v = c.acha("raspador"), p = c.ponto(1050, 380);
-        c.foco(p.x, p.y - 0.4, 1.25);
-        toca("golpe_adaga", { forca: 0.4 });
-        await c.fala([["raspador", "", "Só mais uma linha."], ["guerreiro", "bravo", "Afaste-se da parede."]]);
-        if (v) v.a.vira = -1;
-        await c.fala([["raspador", "", "Capitão Auren. Que letra bonita tem o seu nome."], ["guerreiro", "serio", "Quem é você?"], ["raspador", "", "Ninguém. Dá um trabalho enorme, mas o resultado compensa."], ["raspador", "", "Não se preocupe. O senhor ainda não está na lista."]]);
-        if (v) await v.some("fumo");
-        await c.espera(0.4);
-        await c.fala([["narra", "", "Na pedra, uma frase antiga: “Por aqui passou, com a luz nas costas”. Embaixo havia um nome. Agora há pó."], ["nhoque", "", "Aquele pagava Gorbak. Em prata. Gorbak mordia as moedas e chorava de alegria."]]);
-      } },
-      { t: "usar", z: "gruta", com: ["nhoque"], txt: "Procure o livro do Cobrador no armazém", rotulo: "Abrir o livro", som: "pagina", gesto: 0, dur: 0.3, raio: 1.3, pts: [[742, 236]], uso: async (M) => {
-        await M.cena((c) => c.fala([["narra", "", "O livro de contas de Gorbak só tem desenhos: botas, moedas, queijos com olhos tristes."], ["narra", "", "Menos na última página. Ali alguém escreveu com letra perfeita: “Pago adiantado. Ninguém entra e ninguém sai de Valdoro até a última página.”"], ["guerreiro", "serio", "Última página de quê?"], ["narra", "", "No canto, um selo de cera azul. Uma pena de escrever."], ["nhoque", "", "Homem de lata… o chão está mexendo."]]));
-      } },
-      { t: "chefe", z: "gruta", q: "morchela", com: ["nhoque"], x: 704, y: 588, nv: 4, raio: 4, surge: 1, txt: "O cogumelo acordou no salão da saída", fase: sopa, fala: [["nhoque", "", "Ah, não. A sopa."], ["guerreiro", "serio", "Que sopa?"], ["nhoque", "", "Nhoque jogava a sobra naquele canto. Todo dia. Dois anos."], ["guerreiro", "susto", "Naquele cogumelo?"], ["nhoque", "", "Ele era PEQUENO!"]] },
-      { t: "falar", npc: "ilva", com: ["nhoque"], txt: "Volte ao acampamento e mostre o livro a Ilva", fala: [["ilva", "", "Cera azul. Isso não é coisa de goblin. Isso é cera de Valdoro, e da cara."], ["guerreiro", "serio", "Alguém de dentro pagou para fechar a cidade."], ["ilva", "", "E roubou uma carta que pedia ajuda. Gorbak é só a porta, capitão. Tem alguém segurando a maçaneta."], ["nhoque", "", "Nhoque está ENSOPADO de cogumelo."], ["cota", "", "Não se mexe. Eu busco a panela."]] }
-    ],
-    premio: { xp: 140, ouro: 60, coisas: [["pocao", 2], ["erva", 3]], equip: [["anel_runas", 2]] }
-  },
-  {
-    id: "m3",
-    velho: (S, c) => {
-      const s = S.miss.m3;
-      if (c < 2 && s?.e > 1) {
-        s.e++;
-        S.sinais.golpe_c = 1;
-      }
-    },
-    nome: "O Cobrador",
-    tipo: "principal",
-    auto: 1,
-    pre: "v5",
-    nv: 5,
-    resumo: "Gorbak cobra pedágio de quem passa, de quem respira e de quem trabalha para ele.",
-    etapas: [
-      { t: "ir", z: "vale", x: 1052, y: 338, r: 1.3, txt: "Atravesse a ponte de pedra" },
-      { t: "falar", npc: "n_brynja", txt: "Fale com a mulher dos machados", fala: [["barbara", "serio", "Se veio cobrar pedágio, aviso: estou de mau humor e com dois machados."], ["guerreiro", "serio", "Vim acabar com quem cobra."], ["barbara", "riso", "Ah. Então entre na fila."], ["guerreiro", "serio", "Que fila?"], ["barbara", "sorriso", "Brynja. Aquele saco de pulgas me contratou para guardar a ponte. Trabalhei uma semana. Na hora de pagar, disse que o pedágio também valia para mim."], ["guerreiro", "sorriso", "E você ficou."], ["barbara", "furia", "Fiquei esperando ele dormir. Ou alguém como você aparecer. Tanto faz."]], ao: async (M) => {
-        await M.recruta("barbara", 3);
-        await rel.espera(1.2);
-        await M.cena((c) => c.fala([["barbara", "serio", "Antes, me mostra como você bate."], ["guerreiro", "serio", "Assim."], ["barbara", "riso", "Vai, volta. Vai, volta. Parece porta."], ["guerreiro", "serio", "A espada é pesada."], ["barbara", "sorriso", "Então usa o peso. Vem de baixo e joga o infeliz para o alto. No ar, ninguém tem pé para correr."]]));
-      } },
-      { t: "fazer", q: "golpe", id: "c", n: 3, txt: () => J.ent?.toque ?? document.body.classList.contains("toque") ? "Treine com Brynja: dois toques rápidos para cima e a espada" : "Treine com Brynja: W duas vezes e J", ini: () => {
-        J.S.sinais.golpe_c = 1;
-        J.ui.dica?.("golpe_c");
-      }, ao: (M) => M.cena((c) => c.fala([["barbara", "riso", "ISSO! Agora o segredo: quando você jogar um para cima, sai de baixo."], ["guerreiro", "serio", "Por quê?"], ["barbara", "furia", "Porque eu desço em cima dele."]])) },
-      { t: "matar", z: "vale", n: 5, cria: [{ t: "goblin", x: 1175, y: 232, n: 3, nv: 3 }, { t: "goblin_arq", x: 1235, y: 205, n: 2, nv: 3 }], txt: "Abra caminho até o acampamento de Gorbak", ini: () => J.ui.dica?.("troca") },
-      { t: "chefe", z: "vale", q: "gorbak", x: 1216, y: 176, nv: 5, raio: 3.4, txt: "Derrube Gorbak, o Cobrador", fala: (S) => [["gorbak", "", "Quem pisa, paga! Quem respira, paga! Quem me olha assim, paga dobrado!"], ["barbara", "furia", "Você me deve oito pratas e uma bota."], ["gorbak", "", "Cobrador não deve! Cobrador COBRA!"], ...S.feitas.includes("v5") && S.sinais.viu_v5 ? [["guerreiro", "serio", "E o homem de máscara, quanto pagou?"], ["gorbak", "", "Muito! E não gritou! Gorbak não gosta de freguês que não grita!"]] : []] },
-      { t: "falar", npc: "ilva", txt: "Conte a Ilva que a estrada está livre", fala: [["ilva", "", "A barricada caiu. Eles correram tanto que largaram os sapatos."], ["guerreiro", "serio", "A estrada de Valdoro está aberta."], ["ilva", "", "E vai continuar aberta amanhã. Hoje ninguém viaja. Hoje a Cota abriu o último barril."], ["barbara", "sorriso", "Oito pratas, Auren. Agora a dívida é sua. Mas aceito em guisado."]] }
-    ],
-    premio: { xp: 150, ouro: 60, coisas: [["pocao", 2]], equip: [["amuleto_leao", 2]] }
-  },
-  {
-    id: "v6",
-    antes: "m4",
-    nome: "Fogueira para doze",
-    tipo: "principal",
-    auto: 1,
-    pre: "m3",
-    nv: 5,
-    resumo: "Uma noite sem goblin, com barril aberto. Amanhã, Valdoro.",
-    etapas: [
-      { t: "falar", npc: "cota", hora: 0.86, muda: { osmar: ["vale", 620, 570, 1], tibo: ["vale", 800, 610, -1] }, txt: "Dona Cota está chamando todo mundo", fala: [["cota", "", "Senta todo mundo. Isto não é um pedido."], ["barbara", "sorriso", "Eu gosto dela."], ["nhoque", "", "Nhoque fez a entrada! É pão com pão!"]] },
-      { t: "cena", z: "vale", hora: 0.92, muda: { osmar: ["vale", 620, 570, 1], tibo: ["vale", 800, 610, -1] }, txt: "Sente perto do fogo", fn: async (M, c) => M.acampa(c, {
-        x: 678,
-        y: 590,
-        semFogo: 1,
-        raio: 1.55,
-        gente: ["ilva", "nina", "osmar", "tibo", "cota", "nhoque"],
-        quantas: 4,
-        abre: [["narra", "", "O fogo estala. Pela primeira vez em semanas, ninguém olha para o mato."], ["tibo", "", "Um brinde à minha última roda."], ["nina", "", "Ela era a mais bonita."], ["tibo", "", "Era, Nina. Era."]],
-        conversas: [
-          { de: "barbara", t: "Brynja, por que dois machados?", f: [["barbara", "riso", "Porque três eu deixo cair."], ["guerreiro", "serio", "Falando sério."], ["barbara", "serio", "Um é meu. O outro eu carrego para devolver."], ["guerreiro", "serio", "A quem?"], ["barbara", "serio", "A alguém que mora longe e nunca pediu de volta. É o pior tipo de dívida, Auren. A que ninguém cobra."]] },
-          { de: "ilva", t: "Ilva, o seu marido era da guarda.", f: [["ilva", "", "Do portão. Na noite da queda ele me empurrou para fora e voltou para dentro."], ["guerreiro", "serio", "Fui eu que dei a ordem de segurar o portão."], ["ilva", "", "Eu sei quem você é desde a primeira noite, capitão."], ["guerreiro", "susto", "E me deu o casaco do seu irmão."], ["ilva", "", "Fazia frio."], ["ilva", "", "Ele reclamava do sal. De tudo que eu cozinhava. Eu punha mais, de birra."], ["ilva", "", "Agora eu acerto o sal e ninguém reclama. É horrível."]] },
-          { de: "nhoque", t: "Nhoque, quem te deu esse nome?", f: [["nhoque", "", "Gorbak não dá nome. Gorbak dá número. Nhoque era o Trinta e Dois."], ["guerreiro", "serio", "E o nome?"], ["nhoque", "", "Um dia sobrou batata. O Trinta e Dois amassou, enrolou, cozinhou. Ficou BOM. Primeira coisa boa que ele fez."], ["nhoque", "", "Aí ele guardou o nome da coisa boa para ele. Ninguém deu. Nhoque pegou."], ["guerreiro", "sorriso", "É um bom nome."], ["nhoque", "", "É. É macio por dentro."]] },
-          { de: "osmar", t: "Osmar, por que o senhor vive sozinho?", f: [["osmar", "", "Porque as pedras me deixam terminar a frase."], ["osmar", "", "Eu já fui da cidade, sabia? Copista do Arquivo. Trinta anos copiando nome de gente."], ["guerreiro", "serio", "E por que saiu?"], ["osmar", "", "Um dia me mandaram copiar um livro e pular uma linha. Eu perguntei qual era o motivo. No dia seguinte, a minha cadeira tinha outro dono."], ["osmar", "", "Pedra não pula linha, capitão."]] },
-          { de: "tibo", t: "Tibo, qual foi a venda mais estranha da sua vida?", f: [["tibo", "", "Não estou pronto para falar do queijo."], ["guerreiro", "serio", "Outra."], ["tibo", "", "Raspadeiras. Dessas de limpar pergaminho. Um freguês calado, de luva, levou as trinta que eu tinha. Pagou em prata e não pechinchou."], ["tibo", "", "Quem não pechincha está escondendo alguma coisa. E quem precisa de trinta raspadeiras?"], ["guerreiro", "serio", "Quem tem muita coisa para apagar."]] },
-          { de: "nina", t: "Nina, como continua a história do homem da lâmpada?", f: [["nina", "", "Ele acende uma rua, e a rua fica contente. Aí acende a outra."], ["guerreiro", "sorriso", "E depois?"], ["nina", "", "Depois vem uma noite muito grande. Grande de verdade. E ele tem uma ideia."], ["guerreiro", "serio", "Que ideia?"], ["nina", "", "Aí eu durmo."], ["nina", "", "A vovó dizia que o fim era a melhor parte. Eu achava que ia ter mais noites."]] }
-        ],
-        fecha: [["cota", "", "Doze pratos."], ["nhoque", "", "Nhoque tem tigela."], ["cota", "", "Nhoque tem prato. A tigela é da menina, para o cavalo dela beber."], ["nhoque", "", "…Entrou fumaça no olho de Nhoque."], ["narra", "", "Naquela noite, nada chamou ninguém no escuro. E, se chamou, tinha gente demais respondendo."]],
-        manha: 0.3
-      }) },
-      { t: "falar", npc: "ilva", txt: "Amanheceu. Despeça-se de Ilva", fala: [["ilva", "", "Fique com isto. É um passe. Abre o portão pequeno de Valdoro."], ["guerreiro", "serio", "Era dele."], ["ilva", "", "Era. A estrada é para o oeste, capitão. Vá enquanto tem luz."], ["nina", "", "Se encontrar o homem da lâmpada, pergunta o nome dele."], ["guerreiro", "sorriso", "Pergunto."], ["barbara", "sorriso", "Uma cidade fechada, um freguês de máscara e uma dívida de oito pratas. Já saí de casa por menos."]] }
-    ],
-    premio: { xp: 80, ouro: 30, coisas: [["pocao", 2], ["elixir", 1]] }
-  }
-];
-var CONVERSAS1 = {
-  cota: [{ se: "!v2", f: [["cota", "", "Guisado sai quando sai. Quem tem pressa come cru."]] }, { se: ["v2", "!v5"], f: [["cota", "", "O goblin corta cebola chorando. Eu disse que passa. Ele disse que não é a cebola."]] }, { se: "v5", f: [["cota", "", "Sopa de cogumelo. Muita. Vai ter até a primavera."]] }, { se: "m3", f: [["cota", "", "Leve um pão. Não discuta comigo, eu tenho uma colher."]] }],
-  nhoque: [{ f: [["nhoque", "", "Nhoque está de guarda. Do guisado."]] }, { se: "!v5", f: [["nhoque", "", "A mulher grande disse que Nhoque descasca bem. Nhoque não dormiu de alegria."]] }, { se: "v5", f: [["nhoque", "", "Cogumelo grande tem gosto de arrependimento. Com alho, melhora."]] }, { se: "v6", f: [["nhoque", "", "Este é o prato de Nhoque. Olha. É redondo."]] }],
-  lino: [{ f: [["lino", "", "A carta era para a capitã Berta, no posto do norte. Se o senhor passar por lá, diga que eu tentei."]] }, { f: [["lino", "", "Trinta e dois dias numa gaiola, capitão. O goblin da panela contava piada. Não eram boas. Ajudaram."]] }],
-  tonho: [{ f: [["tonho", "", "A montanha de Brasafunda está com febre. Os anões dizem que é normal. Anão diz isso até caindo."]] }],
-  zemare: [{ f: [["zemare", "", "O mar andou devolvendo gente que não era para devolver. Por isso eu vim vender peixe no trigo."]] }]
-};
-
-// src/dados/historia.js
-var NPCS = {
-  // Vale do Trigo
-  ilva: { nome: "Ilva", papel: "Caçadora", z: "vale", x: 612, y: 592, arte: "cacadora", tam: 1, cor: "#c98a4a" },
-  nina: { nome: "Nina", papel: "Desenhista de seis anos", z: "vale", x: 742, y: 596, arte: "menina", tam: 0.62, cor: "#ff9ab0", vira: -1, se: nao("m4") },
-  osmar: { nome: "Velho Osmar", papel: "Eremita", z: "vale", x: 548, y: 392, arte: "eremita", tam: 0.98, cor: "#b8a47a" },
-  tibo: { nome: "Tibo", papel: "Mercador", z: "vale", x: 462, y: 128, arte: "tibo", tam: 0.9, cor: "#ffc04a", se: nao("m3") },
-  n_brynja: { nome: "Brynja", papel: "Mercenária", heroi: "barbara", z: "vale", x: 1118, y: 330, arte: "barbara", tam: 1, cor: "#ff6a4a", vira: -1, se: (S, M) => M.feita("m2") && !S.herois.barbara },
-  // Valdoro
-  elenor: { nome: "Prefeita Elenor", papel: "Prefeita de Valdoro", z: "cidade", x: 540, y: 232, arte: "prefeita", tam: 1, cor: "#6a9ae0" },
-  zaira: { nome: "Zaíra", papel: "Vidente", z: "cidade", x: 640, y: 520, arte: "vidente", tam: 0.96, cor: "#b47cff" },
-  marta: { nome: "Marta Brasa", papel: "Ferreira", z: "cidade", x: 306, y: 398, arte: "ferreira", tam: 1.02, cor: "#ff8a3c", servico: "forja" },
-  olavo: { nome: "Olavo", papel: "Taverneiro", z: "cidade", x: 470, y: 684, arte: "taverneiro", tam: 1, cor: "#e0a860", servico: "taverna" },
-  rolf: { nome: "Sargento Rolf", papel: "Mural de caçadas", z: "cidade", x: 985, y: 330, arte: "guarda", tam: 1, cor: "#8ab0e0", servico: "mural" },
-  tibo2: { nome: "Tibo", papel: "Mercador", de: "tibo", z: "cidade", x: 812, y: 318, arte: "tibo", tam: 0.9, cor: "#ffc04a", servico: "loja", se: f("m3") },
-  nina2: { nome: "Nina", papel: "Desenhista de seis anos", de: "nina", z: "cidade", x: 700, y: 575, arte: "menina", tam: 0.62, cor: "#ff9ab0", se: f("m4") },
-  n_vesper: { nome: "Vesper", papel: "Preso, oficialmente", heroi: "elfo", z: "cidade", x: 1092, y: 600, arte: "elfo", tam: 1, cor: "#b47cff", vira: -1, se: (S, M) => M.feita("praca") && !S.herois.elfo },
-  semnome: { get nome() {
-    return J.S?.feitas.includes("h_elfo") ? "Teodoro" : "Guarda sem nome";
-  }, papel: "Guarda do portão", z: "cidade", x: 1060, y: 322, arte: "guarda", tam: 1, cor: "#8ab0e0", vira: -1, se: f("m4") },
-  edran: { nome: "Edran", papel: "Acendedor de lampiões", z: "cidade", x: 560, y: 706, arte: "edran", tam: 1, cor: "#ffd76a", se: f("final_todos") },
-  // Lumevivo
-  n_morga: { nome: "Morga", papel: "Guardiã dos mortos", heroi: "orc", z: "floresta", x: 470, y: 612, arte: "orc", tam: 1.02, cor: "#5dfcb0", vira: -1, se: sem("orc") },
-  suspiro: { nome: "Suspiro", papel: "Espírito sem túmulo", z: "floresta", x: 236, y: 372, arte: "fantasma", anim: "flutua", tam: 0.8, cor: "#bfffe6", fala: "Eu tinha um chapéu. Disso eu lembro." },
-  // Costa do Farol
-  iris: { nome: "Íris", papel: "Faroleira", z: "costa", x: 948, y: 392, arte: "faroleira", tam: 1, cor: "#5cc4e0" },
-  damiao: { nome: "Damião", papel: "Pescador", z: "costa", x: 690, y: 566, arte: "pescador", tam: 1, cor: "#7ab8c8" },
-  // Ruínas de Eldrath
-  cassiano: { nome: "Cassiano", papel: "Arauto, morto em serviço", z: "ruinas", x: 392, y: 532, arte: "fantasma", anim: "flutua", tam: 0.95, cor: "#ffe0a0" },
-  // Brasafunda
-  n_durgan: { nome: "Durgan", papel: "Mestre da forja", heroi: "anao", z: "vulcao", x: 702, y: 452, arte: "anao", tam: 1, cor: "#43d9ff", se: sem("anao") },
-  grum: { nome: "Grum", papel: "Mineiro", z: "vulcao", x: 1128, y: 634, arte: "mineiro", tam: 0.84, cor: "#e0a05a", vira: -1 },
-  // Nevasca
-  n_skaldur: { nome: "Skaldur", papel: "Guardião do portão", heroi: "gelo", z: "gelo", x: 788, y: 312, arte: "gelo", tam: 1, cor: "#8fe3ff", vira: -1, se: sem("gelo") },
-  estatua: { nome: "Estátua do Norte", papel: "Pedra, com opiniões", z: "gelo", x: 566, y: 338, arte: "vigia", invis: 1, tam: 1, cor: "#cfd6e6", fala: "…" }
-};
-Object.assign(NPCS, NPCS1);
-for (const k in NPCS) NPCS[k].id = k;
-var PRINCIPAL = [
-  ...CAP1,
-  {
-    id: "m4",
-    nome: "A cidade do leão",
-    cap: "Capítulo 2 · A cidade sem aurora",
-    tipo: "principal",
-    auto: 1,
-    pre: "v6",
-    nv: 4,
-    resumo: "Valdoro está de pé, mas à noite alguma coisa anda pelos telhados e recolhe nomes.",
-    etapas: [
-      { t: "lugar", z: "cidade", txt: "Siga a estrada do oeste até Valdoro" },
-      { t: "falar", npc: "elenor", txt: "Suba a escadaria e fale com a prefeita", fala: [["elenor", "", "Capitão Auren. Eu já tinha mandado gravar seu nome na pedra."], ["guerreiro", "serio", "Pode apagar, prefeita."], ["elenor", "", "Com prazer. Cobram por letra."], ["elenor", "", "A Aurora ficou trezentos anos em cima daquela torre. Ninguém encostou nela. Ela simplesmente se partiu."], ["guerreiro", "serio", "Nada se parte sozinho."], ["elenor", "", "A vidente disse o mesmo. Ela está perto das barracas e não conversa com quem chega de mãos limpas. As suas servem."]] },
-      { t: "falar", npc: "zaira", txt: "Procure Zaíra, a vidente, perto das barracas", fala: [["zaira", "", "Você cheira a estrada. Ótimo. Quem fica parado já foi ouvido."], ["guerreiro", "serio", "Ouvido por quem?"], ["zaira", "", "Pelo que mora onde a luz não chega. A Aurora segurava uma porta. Agora a porta tem cinco frestas."], ["zaira", "", "Cinco pedaços, cinco lugares. Em cada um, alguém que já foi bom e está virando outra coisa."], ["barbara", "serio", "Ela fala sempre assim ou é para cobrar mais?"], ["zaira", "", "Silêncio. A fonte parou."], ["guerreiro", "bravo", "Todos para dentro! Agora!"]] },
-      { t: "matar", z: "cidade", n: 5, nv: 4, cria: [{ t: "sombra", x: 880, y: 602, n: 2, nv: 3 }, { t: "sombra", x: 985, y: 430, n: 2, nv: 3 }, { t: "sombra", x: 640, y: 430, n: 1, nv: 4 }], txt: "Defenda a praça das sombras", ao: (M) => M.sinalPoe("praca") },
-      { t: "falar", npc: "n_vesper", txt: "Alguém assistiu a tudo, perto da torre do sul", fala: [["elfo", "calmo", "Nada mal. Você abre a guarda do lado esquerdo, mas nada mal."], ["guerreiro", "bravo", "Estava assistindo?"], ["elfo", "sorriso", "Contando. Cinco sombras no chão, uma no telhado. A do telhado não luta. Ela escolhe."], ["guerreiro", "serio", "Quem é você?"], ["elfo", "calmo", "Vesper. Oficialmente, preso. A cela ficou sem guarda e achei grosseiro esperar."], ["barbara", "riso", "Gostei dele."], ["elfo", "serio", "A do telhado é o Carrasco. Ele corta a luz de uma pessoa e ela esquece o próprio nome. Fez isso com o guarda que me trazia comida."], ["elfo", "serio", "Era um bom homem. Vamos logo."]], ao: (M) => M.recruta("elfo", 5) },
-      { t: "chefe", z: "cidade", q: "carrasco", x: 806, y: 622, nv: 5, raio: 4.2, surge: 1, txt: "Enfrente o Carrasco na praça", fala: [["carrasco", "", "Nome."], ["guerreiro", "serio", "Auren, capitão de Valdoro."], ["carrasco", "", "Eu não perguntei. Eu recolho."]] },
-      { t: "falar", npc: "elenor", txt: "Volte até a prefeita", fala: [["elenor", "", "Primeira noite em quatro que as crianças dormiram."], ["elenor", "", "Mandei abrir os portões. A floresta, a costa, as ruínas, a forja e o gelo: a vidente marcou os cinco no seu mapa. A ordem é sua, capitão."], ["elfo", "sorriso", "Comece por Lumevivo. As árvores de lá falam. Costumam falar a verdade, o que é um problema."], ["barbara", "serio", "Tem taverna em algum desses cinco?"], ["elenor", "", "Tem a do Olavo, aqui. Ele serve quem volta."]] }
-    ],
-    premio: { xp: 280, ouro: 120, coisas: [["minerio", 3], ["pocao", 2]], equip: [["placa", 3]] },
-    fim: () => {
-      J.ui.dica?.("mapa");
-    }
-  },
-  {
-    id: "f1",
-    nome: "A árvore que sussurra",
-    cap: "Lumevivo · A floresta que escuta",
-    tipo: "principal",
-    auto: 1,
-    pre: "m4",
-    nv: 6,
-    resumo: "Um pedaço da Aurora caiu na copa da Raiz-Mãe. Ela parou de cantar.",
-    etapas: [
-      { t: "lugar", z: "floresta", txt: "Chegue a Lumevivo, ao norte do Vale" },
-      { t: "falar", npc: "n_morga", txt: "Fale com a xamã junto ao altar", fala: [["orc", "serio", "Pise devagar. Tem gente dormindo aí embaixo."], ["guerreiro", "susto", "Enterrados?"], ["orc", "serio", "Plantados. Aqui os mortos viram raiz. Eu sou Morga, guardiã deles. Ultimamente, babá."], ["orc", "bravo", "Caiu uma luz na copa da Raiz-Mãe. Desde então ela não canta. Ela morde."], ["?barbara", "riso", "Já namorei assim."], ["orc", "serio", "Três altares acalmam a árvore. A sombra sujou os três. Limpem, e eu consigo falar com ela."]] },
-      { t: "usar", z: "floresta", txt: "Limpe os três altares", rotulo: "Limpar o altar", cor: "#5dfcb0", som: "espirito", dur: 1, pts: [[372, 628], [1110, 342], [760, 268]], uso: (M, i) => embosca("floresta", [[["lobo", 2, 300, 660], ["cogumelo", 2, 470, 650]], [["aranha", 2, 1060, 370], ["totem", 1, 1180, 350]], [["fantasma", 3, 700, 330]]][i], 6) },
-      { t: "falar", npc: "n_morga", txt: "Volte até Morga", fala: [["orc", "sorriso", "Ela parou de ranger. Escutaram?"], ["orc", "serio", "Os três altares disseram a mesma coisa, e eu não gostei. Disseram um nome. Quando tentei repetir, minha boca ficou vazia."], ["guerreiro", "serio", "Que nome?"], ["orc", "serio", "É esse o problema, capitão."], ["orc", "bravo", "Vou com vocês. Alguém tem que pedir licença antes de bater nela."]], ao: (M) => M.recruta("orc", 6) },
-      { t: "chefe", z: "floresta", q: "raizmae", x: 585, y: 405, nv: 8, raio: 4, txt: "Enfrente a Raiz-Mãe ao pé da grande árvore", fala: [["raizmae", "", "Quem… acendeu… e não… ficou…"], ["orc", "serio", "Mãe, sou eu, a Morga. Você me ensinou a andar sem fazer barulho."], ["raizmae", "", "Ninguém… fica…"], ["orc", "furia", "Então vai ser do outro jeito."]] },
-      { t: "usar", z: "floresta", txt: "Pegue o pedaço da Aurora no oco da árvore", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", pts: [[505, 392]], ao: lembranca("E", ["Pedi à árvore uma luz que não queimasse.", "Ela perguntou o que eu daria em troca. Eu só tinha um nome."], [["orc", "serio", "Era um homem. Trazia uma vara comprida e cheirava a óleo."], ["orc", "serio", "Não era rei, Auren. Rei não pede por favor para árvore."]]) }
-    ],
-    premio: { xp: 430, ouro: 180, equip: [["manto", 3], ["o_ossos", 3]] }
-  },
-  {
-    id: "k1",
-    nome: "O farol apagado",
-    cap: "Costa do Farol · O mar não devolve tudo",
-    tipo: "principal",
-    auto: 1,
-    pre: "m4",
-    nv: 9,
-    resumo: "A luz do farol gira, mas nenhum barco volta. Quem voltou foi quem não devia.",
-    etapas: [
-      { t: "lugar", z: "costa", txt: "Chegue à Costa do Farol, a oeste de Lumevivo" },
-      { t: "falar", npc: "iris", txt: "Fale com a faroleira", fala: [["iris", "", "Se for cobrança, o farol fechou. Se for naufrágio, entre na fila."], ["guerreiro", "serio", "A luz está acesa lá em cima."], ["iris", "", "Acesa, não. Presa. Caiu uma coisa do céu dentro da lanterna. Ela gira, gira, e nenhum barco volta. Quem voltou foi o Capitão."], ["guerreiro", "serio", "Que capitão?"], ["iris", "", "Maré-Morta. Afundou há trezentos anos. Passeia na minha praia toda noite."], ["iris", "", "Três lanternas guiam os afogados de volta para o fundo. Estão sem chama. Acendam as três e ele vem reclamar pessoalmente."]] },
-      { t: "usar", z: "costa", txt: "Acenda as três lanternas da costa", rotulo: "Acender a lanterna", cor: "#ffc66a", som: "fogo", dur: 0.8, pts: [[158, 440], [1140, 702], [392, 398]], uso: (M, i) => embosca("costa", [[["afogado", 3, 260, 540]], [["caranguejo", 2, 1080, 690], ["afogado", 1, 1200, 720]], [["afogado", 2, 330, 370], ["caranguejo", 1, 300, 330]]][i], 9) },
-      { t: "chefe", z: "costa", q: "capitao", x: 500, y: 478, nv: 11, raio: 4.2, surge: 1, txt: "Espere o Capitão Maré-Morta na praia", fala: [["capitao", "", "QUEM ACENDEU AS MINHAS LUZES?"], ["guerreiro", "serio", "A praia é dos vivos, capitão."], ["capitao", "", "Ele prometeu! Ele disse: enquanto houver luz, eu te encontro. Trezentos anos, rapaz. Cadê ele?"], ["?elfo", "serio", "Ele quem?"], ["capitao", "", "EU NÃO LEMBRO!"]] },
-      { t: "usar", z: "costa", txt: "Suba até o farol e solte a luz", rotulo: "Soltar a luz do farol", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[782, 236]], ao: lembranca("D", ["Levei a chama no barco dele. Eu tinha medo de água. Ele ria.", "Quando o farol acendeu, ele gritou meu nome para o mar inteiro. O mar guardou. Ele, não."], [["guerreiro", "serio", "Eram amigos."], ["?orc", "serio", "Ainda são. O capitão desceu mais leve."]]) },
-      { t: "falar", npc: "iris", txt: "Conte a Íris", fala: [["iris", "", "Ouviu? Sino de barco. Fazia dias que eu não ouvia."], ["iris", "", "Minha avó jurava que quem acendeu este farol pela primeira vez não foi rei nenhum. Foi um funcionário."], ["guerreiro", "susto", "Funcionário?"], ["iris", "", "Da iluminação das ruas. Veja se pode."]] }
-    ],
-    premio: { xp: 760, ouro: 260, coisas: [["perola", 2]], equip: [["i_pingentes", 3]], sorte: 0.3 }
-  },
-  {
-    id: "r1",
-    nome: "O coliseu dos esquecidos",
-    cap: "Ruínas de Eldrath · Quem lutou aqui ainda luta",
-    tipo: "principal",
-    auto: 1,
-    pre: "m4",
-    nv: 11,
-    resumo: "Há um arauto sem público, uma arena sem dono e um campeão que ninguém enterrou.",
-    etapas: [
-      { t: "lugar", z: "ruinas", txt: "Chegue às Ruínas de Eldrath, a leste do Vale" },
-      { t: "falar", npc: "cassiano", txt: "Fale com o arauto na escada da arena", fala: [["cassiano", "", "Senhoras e senhores! Depois de três séculos sem público… público!"], ["?barbara", "sorriso", "Um fantasma animado. Que alívio."], ["cassiano", "", "Cassiano, arauto do Coliseu de Eldrath. Morto em serviço, ainda sem substituto."], ["guerreiro", "serio", "Procuramos um pedaço da Aurora."], ["cassiano", "", "Está com o campeão. Caiu no meio da arena e ele engoliu. Para falar com o campeão, vençam três rodadas. Regras da casa."], ["guerreiro", "bravo", "E se a gente simplesmente entrar?"], ["cassiano", "", "Aí são três rodadas e eu fico chateado."]] },
-      { t: "ondas", z: "ruinas", x: 455, y: 380, txt: "Vença as três rodadas da arena", titulo: "Rodada", rotulo: "Entrar na arena", ondas: [[{ t: "esqueleto", n: 3, nv: 10 }], [{ t: "esqueleto", n: 2, nv: 10 }, { t: "esq_arq", n: 2, nv: 10 }], [{ t: "escudo", n: 1, nv: 11 }, { t: "laminas", n: 2, nv: 11 }, { t: "esq_arq", n: 1, nv: 11 }]] },
-      { t: "falar", npc: "cassiano", txt: "Fale com Cassiano", fala: [["cassiano", "", "Que noite! Que plateia! Que… ah. Sou só eu."], ["cassiano", "", "Antes que entrem de novo: o leão não era fera. Era homem. O melhor que pisou nessa pedra."], ["cassiano", "", "O rei mandou que ele matasse um prisioneiro. Um sujeito magro, de mãos sujas de óleo. O campeão largou a espada. Disse que não luta contra quem acende a luz dos outros."], ["guerreiro", "bravo", "E o rei?"], ["cassiano", "", "Mandou fechar a arena. Com o campeão dentro."]] },
-      { t: "chefe", z: "ruinas", q: "leao", x: 455, y: 372, nv: 13, raio: 3.8, surge: 1, txt: "Enfrente o Leão de Eldrath na arena", fala: [["leao", "", "NÃO. LUTO. CONTRA. ELE."], ["guerreiro", "serio", "Nós também não. Descanse, campeão."]] },
-      { t: "usar", z: "ruinas", txt: "Pegue o pedaço da Aurora no centro da arena", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", pts: [[455, 380]], ao: lembranca("R", ["O rei queria a luz com o nome dele. Eu disse que podia ficar com o nome.", "Só um homem naquela arena achou que isso era errado."], [["guerreiro", "susto", "A estátua da praça. O rei Leôncio, que acendeu a Aurora."], ["?elfo", "mau", "Bela estátua. Pena que é mentira."]]) }
-    ],
-    premio: { xp: 1e3, ouro: 320, equip: [["anel_runas", 4]], sorte: 0.35 }
-  },
-  {
-    id: "l1",
-    nome: "A forja que não dorme",
-    cap: "Brasafunda · A forja que nunca dorme",
-    tipo: "principal",
-    auto: 1,
-    pre: "m4",
-    nv: 14,
-    resumo: "Os anões fizeram um coração de ferro para aquecer a montanha. Agora ele tem asas.",
-    etapas: [
-      { t: "lugar", z: "vulcao", txt: "Desça até Brasafunda, a leste das Ruínas" },
-      { t: "falar", npc: "n_durgan", txt: "Fale com o anão perto da grande bigorna", fala: [["anao", "grito", "Não encosta na bigorna! Nem na corrente! Nem… quem são vocês?"], ["guerreiro", "serio", "Auren, de Valdoro."], ["anao", "serio", "Durgan, mestre desta forja. Do que sobrou dela. Os outros subiram quando o chão começou a respirar."], ["guerreiro", "susto", "Respirar?"], ["anao", "serio", "Meu bisavô fez um coração de ferro para aquecer a montanha. Chamou de Vharok. Caiu uma luz lá dentro e agora o coração tem asas."], ["?barbara", "riso", "Anões."], ["anao", "bravo", "Três válvulas. Fechando as três, a pressão cai e ele sobe para reclamar. Aí a gente conversa com martelo."]] },
-      { t: "usar", z: "vulcao", txt: "Feche as três válvulas", rotulo: "Fechar a válvula", cor: "#ff8a3c", som: "golpe_martelo", dur: 0.9, pts: [[176, 332], [334, 532], [1186, 204]], uso: (M, i) => embosca("vulcao", [[["drone", 3, 120, 360]], [["salamandra", 3, 260, 590]], [["magma", 1, 1080, 230], ["drone", 2, 1e3, 210]]][i], 13) },
-      { t: "falar", npc: "n_durgan", txt: "Volte até Durgan", fala: [["anao", "susto", "Escutaram o silêncio? Faz trinta anos que eu não escutava."], ["anao", "medo", "Agora ele vem. Eu vou na frente. Quem constrói, conserta."], ["guerreiro", "sorriso", "Vamos juntos."]], ao: (M) => M.recruta("anao", 14) },
-      { t: "chefe", z: "vulcao", q: "dragao", x: 852, y: 428, nv: 16, raio: 4.2, surge: 1, txt: "Enfrente Vharok, a Fornalha Viva", fala: [["dragao", "", "FIZERAM-ME PARA AQUECER. DEPOIS NINGUÉM DESCEU."], ["anao", "serio", "Eu desci. Todo dia. Você não me ouvia por causa do barulho."], ["dragao", "", "ENTÃO GRITE."]] },
-      { t: "usar", z: "vulcao", txt: "Pegue o pedaço da Aurora junto à bigorna", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[770, 440]], ao: lembranca("A", ["Sete dias de martelo para fazer a lanterna.", "No contrato, onde vai o preço, os anões escreveram: um nome, pago à vista."], [["anao", "serio", "Está no arquivo da forja. Cliente: acendedor de lampiões, Valdoro. Nome do cliente…"], ["anao", "susto", "Raspado. Quem raspa contrato de anão?"]]) }
-    ],
-    premio: { xp: 1450, ouro: 420, coisas: [["minerio", 6], ["nucleo", 2]], sorte: 0.4 }
-  },
-  {
-    id: "g1",
-    nome: "O portão que não abre",
-    cap: "Nevasca · O portão esqueceu de abrir",
-    tipo: "principal",
-    auto: 1,
-    pre: "m4",
-    nv: 17,
-    resumo: "Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.",
-    etapas: [
-      { t: "lugar", z: "gelo", txt: "Chegue a Nevasca, a leste de Lumevivo" },
-      { t: "falar", npc: "n_skaldur", txt: "Fale com o guardião do portão", fala: [["gelo", "serio", "Alto. Ninguém passa."], ["guerreiro", "serio", "Por ordem de quem?"], ["gelo", "serio", "…"], ["gelo", "susto", "Um momento."], ["?elfo", "sorriso", "Ele não sabe."], ["gelo", "bravo", "Sei. Só faz tempo."], ["gelo", "serio", "Skaldur. Guardo este portão. Do outro lado dormia o rei Hrimgar. Caiu uma luz, o gelo rachou e ele acordou com fome."], ["gelo", "serio", "Quatro braseiros mantêm o frio do lado de lá. O fogo deles virou só cor. Façam queimar de verdade."]] },
-      { t: "usar", z: "gelo", txt: "Alimente os quatro braseiros", rotulo: "Alimentar o braseiro", cor: "#ff9a4a", som: "fogo", dur: 0.8, pts: [[440, 438], [566, 492], [736, 284], [884, 328]], uso: (M, i) => embosca("gelo", [[["lobo_g", 3, 340, 470]], [["cristal", 3, 640, 520]], [["lobo_g", 2, 660, 320], ["cristal", 1, 700, 250]], [["yeti", 1, 820, 370]]][i], 16) },
-      { t: "falar", npc: "n_skaldur", txt: "Volte até Skaldur", fala: [["gelo", "riso", "Quente. Eu tinha esquecido quente."], ["gelo", "susto", "Lembrei de uma coisa. Quem deu a ordem não era general. Era um homem de avental. Ele pediu por favor."], ["gelo", "serio", "“Feche por fora”, ele disse. “Se eu voltar, não me deixe entrar.”"], ["guerreiro", "serio", "Quem pede para ficar do lado de fora?"], ["gelo", "bravo", "Quem tem medo do que vai virar. Abram espaço. Hrimgar vem vindo."]], ao: (M) => M.recruta("gelo", 17) },
-      { t: "chefe", z: "gelo", q: "tita", x: 640, y: 405, nv: 19, raio: 4.2, surge: 1, txt: "Enfrente Hrimgar, Rei do Degelo", fala: [["tita", "", "GUARDA. ABRA O PORTÃO."], ["gelo", "serio", "Não."], ["tita", "", "TREZENTOS ANOS E É SÓ ISSO QUE VOCÊ SABE DIZER."], ["gelo", "riso", "Fiquei bom nisso."]] },
-      { t: "usar", z: "gelo", txt: "Pegue o pedaço da Aurora no portão", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[846, 246]], ao: lembranca("N", ["Pedi que fechassem o portão atrás de mim. Se eu esquecesse quem sou, que ninguém me deixasse voltar.", "Fazia frio. O guarda me deu metade do pão dele."], [["gelo", "serio", "Era um pão ruim. Ele agradeceu assim mesmo."]]) }
-    ],
-    premio: { xp: 1950, ouro: 520, coisas: [["gelo", 3], ["elixir", 1]], sorte: 0.45 }
-  },
-  {
-    id: "x0",
-    nome: "Um nome em cinco letras",
-    cap: "Capítulo final · O coração do Vazio",
-    tipo: "principal",
-    auto: 1,
-    pre: ["f1", "k1", "r1", "l1", "g1"],
-    nv: 19,
-    resumo: "Os cinco pedaços estão juntos. Falta saber de quem era a luz.",
-    etapas: [
-      { t: "falar", npc: "elenor", txt: "Leve os cinco pedaços à prefeita", fala: [["elenor", "", "Cinco pedaços. Vocês conseguiram."], ["guerreiro", "serio", "Falta uma coisa. Quem acendeu a Aurora não foi o rei Leôncio."], ["elenor", "", "Cuidado, capitão. Tem uma estátua lá embaixo que discorda."], ["guerreiro", "serio", "Foi um acendedor de lampiões. Ele deu o próprio nome em troca da luz. Enquanto alguém lembrasse dele, a luz ficava."], ["elenor", "", "E naquela noite…"], ["guerreiro", "serio", "Morreu a última pessoa que lembrava."], ["elenor", "", "Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu."]] },
-      { t: "falar", npc: "nina2", txt: "Fale com Nina, na praça", fala: [["nina2", "", "Minha avó contava a história do homem da lâmpada toda noite. Eu dormia antes do fim."], ["guerreiro", "serio", "Ela dizia o nome dele?"], ["nina2", "", "Dizia, bem no fim. Eu nunca cheguei acordada no fim."], ["nina2", "", "Mas eu desenhei! Ela me ajudou a escrever em cima."], ["narra", "", "No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E."], ["nina2", "", "Se vocês acharem ele, entregam? É dele."]], ao: () => J.jogo.ganhaCoisa("desenho", 1) },
-      { t: "falar", npc: "zaira", txt: "Pergunte a Zaíra o caminho", fala: [["zaira", "", "O Vazio não é um monstro, capitão. É o buraco onde ficava alguém."], ["zaira", "", "Ele vai perguntar quem é. Todo esquecido pergunta. Junte as letras antes de ir."], ["?anao", "serio", "No contrato, a primeira letra era a mais funda. Um E, com certeza."], ["zaira", "", "O caminho sai da costa. Depois do píer, pela estrada que ninguém usa."]] }
-    ],
-    premio: { xp: 1200, ouro: 400, coisas: [["elixir", 2], ["fenix", 2], ["pocao", 4]] }
-  },
-  {
-    id: "x1",
-    nome: "O coração do Vazio",
-    tipo: "principal",
-    auto: 1,
-    pre: "x0",
-    nv: 21,
-    resumo: "No lugar onde a Aurora nasceu, alguém espera que digam o nome dele.",
-    etapas: [
-      { t: "lugar", z: "cristais", txt: "Siga a estrada além do píer, na Costa do Farol" },
-      { t: "matar", z: "cristais", n: 6, cria: [{ t: "sombra", x: 820, y: 500, n: 3, nv: 20 }, { t: "golem_c", x: 640, y: 520, n: 1, nv: 20 }, { t: "laminas", x: 520, y: 510, n: 2, nv: 20 }], txt: "Abra caminho até o círculo de pedra" },
-      { t: "usar", z: "cristais", txt: "Coloque os cinco pedaços no círculo", rotulo: "Colocar o pedaço", cor: "#ffd76a", som: "cristal", dur: 0.5, raio: 0.8, pts: [[624, 352], [722, 352], [624, 408], [722, 408], [672, 380]], uso: (M, i, s) => {
-        if (s.n === 3) embosca("cristais", [["sombra", 3, 680, 430]], 20);
-      } },
-      { t: "chefe", z: "cristais", q: "vazio", x: 672, y: 372, nv: 23, raio: 6, surge: 1, txt: "Enfrente O Sem-Aurora", fala: [["vazio", "", "Cinco luzes. E nenhuma é minha."], ["guerreiro", "serio", "Todas são."], ["vazio", "", "Eu segurei a porta trezentos anos. Quem acendeu? O rei. Quem guardou? O rei. De quem é a estátua?"], ["vazio", "", "Se ninguém sabe quem eu sou, posso ser qualquer coisa. Escolhi ser grande."]], ao: finalDoVazio }
-    ],
-    premio: { xp: 3600, ouro: 1500, equip: [["grimorio_aurora", 5]] },
-    fim: (M) => M.sinalPoe("fim")
-  },
-  {
-    id: "z1",
-    nome: "A primeira noite clara",
-    cap: "Epílogo",
-    tipo: "principal",
-    auto: 1,
-    pre: "x1",
-    nv: 20,
-    resumo: "Valdoro quer comemorar. Uma menina quer saber se entregaram o desenho.",
-    etapas: [
-      { t: "falar", npc: "nina2", txt: "Conte a Nina", fala: (S) => S.sinais.final_todos ? [["nina2", "", "Vocês entregaram?"], ["guerreiro", "sorriso", "Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo."], ["nina2", "", "Ele está aqui! Está acendendo a lâmpada da taverna! A vara é comprida mesmo!"], ["nina2", "", "Vou desenhar de novo. Agora eu sei o fim."]] : [["nina2", "", "Vocês entregaram?"], ["guerreiro", "sorriso", "Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo."], ["nina2", "", "E ele foi embora?"], ["guerreiro", "serio", "Não. Olhe para cima."], ["nina2", "", "Oi, Edran! Está bonito daqui!"]] },
-      { t: "falar", npc: "elenor", txt: "Fale com a prefeita", fala: [["elenor", "", "Tiraram o rei do pedestal hoje de manhã. Pesava mais do que merecia."], ["guerreiro", "sorriso", "Quem vai no lugar?"], ["elenor", "", "Um homem magro com uma vara. O escultor reclamou que é fino demais. Eu disse que se vire."], ["elenor", "", "As sombras não acabaram, capitão. Ficaram frestas em cada terra. Quando cansar da festa, elas esperam por você."]] }
-    ],
-    premio: { xp: 1500, ouro: 800, coisas: [["elixir", 3], ["fenix", 3]] }
-  }
-];
-async function finalDoVazio(M) {
-  await M.cena(async (c) => {
-    J.musCena = "triste";
-    J.jogo.musica();
-    const z = J.mundo.atual, p = z.m(672, 372);
-    c.foco(p.x, p.y - 0.6, 1.2);
-    await c.fala([["vazio", "", "Ainda… de pé."], ["vazio", "", "Digam, então. Quem sou eu?"]]);
-    let r = 0;
-    while (r !== 1) {
-      r = await J.ui.escolhe({ d: { nome: "O Sem-Aurora" }, id: "vazio" }, "As letras que você encontrou: E, D, R, A, N", [["Leôncio", 2], ["Nadre", 3], ["Edran", 1], ["Arden", 4]]);
-      if (r !== 1) {
-        J.mundo.treme(0.1);
-        await c.fala([[["vazio", "", "Não. Esse era o rei."], ["vazio", "", "Não. Mas chegou perto de doer."], ["vazio", "", "Tentem de novo. Eu também errei muitas vezes."]][r - 2], ["guerreiro", "serio", "A primeira letra é a que a árvore guardou."]]);
-      }
-    }
-    await c.fala([["guerreiro", "serio", "Edran."], ["vazio", "", "…"], ["vazio", "", "De novo."], ["guerreiro", "sorriso", "Edran. Acendedor de lampiões de Valdoro."], ["narra", "", "A sombra afina. Sobram um avental, duas mãos sujas de óleo e um rosto que ninguém via há trezentos anos."], ["guerreiro", "sorriso", "Uma menina mandou isto."], ["narra", "", "Ele abre o papel e demora."], ["edran", "", "Ela me deu cabelo demais."], ["?gelo", "serio", "Eu lembro de você. O pão era ruim."], ["?gelo", "riso", "Desculpe o pão."], ["edran", "", "Foi o melhor pão da minha vida."], ["edran", "", "A porta ainda está aberta. Alguém tem que ser a luz."]]);
-    const q = await J.ui.escolhe({ d: { nome: "Edran" }, id: "edran" }, "O que acontece com a luz?", [["Volte para o céu. Desta vez, com o seu nome.", "luz"], ["Ninguém segura isso sozinho. Vamos dividir.", "todos"]]);
-    delete J.S.sinais.final_luz;
-    delete J.S.sinais.final_todos;
-    M.sinalPoe("final_" + q);
-    J.S.coisas.estilhaco = 0;
-    J.S.coisas.desenho = 0;
-    await c.fala(q === "luz" ? [["edran", "", "Com o meu nome. É só isso que muda, e é tudo."], ["?barbara", "serio", "Não tenho nada no olho. É poeira."], ["narra", "", "Ele sobe sem pressa, como quem conhece a escada. Lá em cima, a Aurora acende."]] : [["edran", "", "Dividir?"], ["guerreiro", "sorriso", "Um pedaço em cada terra. E cada rua acende a própria lâmpada."], ["?anao", "joinha", "Eu faço as lanternas. Desta vez, sem cobrar nome."], ["edran", "", "Então eu posso… voltar para casa?"], ["narra", "", "Cinco riscos cruzam o céu, agora de volta. Nas ruas de Valdoro, uma por uma, as janelas acendem."]]);
-    await J.ui.final?.(q);
-    J.musCena = null;
-  });
-  J.mundo.hora = 0.3;
-}
-var PESSOAL = [
-  {
-    id: "h_elfo",
-    nome: "Uma cela vazia",
-    heroi: "elfo",
-    tipo: "lado",
-    auto: 1,
-    pre: "m4",
-    nv: 6,
-    resumo: "O guarda que levava comida a Vesper perdeu o nome para o Carrasco. Vesper quer devolver.",
-    etapas: [
-      { t: "falar", npc: "semnome", txt: "Fale com o guarda sem nome, no portão de Valdoro", fala: [["semnome", "", "Bom dia. Eu guardo… o portão. Acho."], ["elfo", "serio", "Você me trazia sopa. Reclamava do sal toda vez."], ["semnome", "", "Desculpe. Eu devia saber quem você é?"], ["elfo", "calmo", "Não. Mas eu devia saber quem você é, e nunca perguntei."], ["elfo", "serio", "Um nome deixa rastro. Alguém nesta cidade escreveu o dele em algum lugar."]] },
-      { t: "usar", z: "cidade", txt: "Procure rastros do nome pela cidade", rotulo: "Procurar", som: "pagina", gesto: 0, dur: 0.3, pts: [[420, 704, "Ver a conta da taverna"], [262, 402, "Ver a gravação no capacete"], [1216, 640, "Ler o bilhete na guarita"]], uso: async (M, i) => {
-        await M.cena((c) => c.fala([[["narra", "", "A conta da taverna: “T., três canecas, paga na sexta”. Sexta de qual ano, ninguém sabe."]], [["narra", "", "Dentro do capacete que veio para conserto, riscado com prego: “Teo”. O resto a ferrugem comeu."]], [["narra", "", "“Teodoro, leve sopa para o preso. E não reclame do sal na frente dele. Beijo, mãe.”"], ["elfo", "susto", "Teodoro."]]][i]));
-      } },
-      { t: "juntar", q: "essencia", n: 4, txt: "Junte essência espectral em Lumevivo", x: 560, y: 690, z: "floresta" },
-      { t: "falar", npc: "semnome", leva: [["essencia", 4]], txt: "Devolva o nome ao guarda", fala: [["elfo", "serio", "Fique quieto. Isto vai arder."], ["elfo", "calmo", "Teodoro."], ["semnome", "", "…"], ["semnome", "", "Você fugiu da cela."], ["elfo", "sorriso", "Fugi."], ["semnome", "", "A sopa estava salgada?"], ["elfo", "sorriso", "Sempre."]] }
-    ],
-    premio: { xp: 420, ouro: 150, equip: [["laminas_sombra", 5]] }
-  },
-  {
-    id: "h_guerreiro",
-    nome: "Os dez da muralha",
-    heroi: "guerreiro",
-    tipo: "lado",
-    auto: 1,
-    pre: (S) => quantos(S) >= 1,
-    nv: 9,
-    resumo: "Dez guardas seguraram o portão na noite da queda. Auren nunca disse os nomes em voz alta.",
-    etapas: [
-      { t: "falar", npc: "rolf", txt: "Peça a lista a Rolf", fala: [["rolf", "", "A lista, capitão. Dez nomes. Não mexi em nada."], ["guerreiro", "serio", "Eu dei a ordem de segurar."], ["rolf", "", "E eles seguraram. Onze pessoas passaram por aquele portão e estão vivas."], ["rolf", "", "Na guarda, a gente acende uma tocha por nome. Ninguém teve coragem de começar sem o senhor."]] },
-      { t: "usar", z: "cidade", txt: "Acenda as tochas da escadaria", rotulo: "Dizer dois nomes", cor: "#ffc04a", som: "fogo", dur: 0.9, pts: [[330, 142, "Dizer: Bento e Alda"], [400, 116, "Dizer: Ivo e Raquel"], [470, 200, "Dizer: Tomás e Lia"], [560, 176, "Dizer: Caio e Marlene"], [600, 214, "Dizer: Otto e Samuel"]] },
-      { t: "matar", z: "ruinas", n: 1, cria: [{ t: "escudo", x: 1210, y: 250, n: 1, nv: 12, elite: 1, nome: "Escudo do Portão" }], txt: "Recupere o escudo da guarda, tomado pelas sombras, nas Ruínas" },
-      { t: "falar", npc: "rolf", txt: "Volte até Rolf", fala: [["rolf", "", "O senhor trouxe o escudo."], ["guerreiro", "serio", "Ponha na parede. Com os dez nomes embaixo. Nenhum rei em cima."], ["rolf", "", "Os rapazes juntaram dinheiro, capitão. Mandaram refazer a sua espada com o aço do portão velho."], ["guerreiro", "susto", "…"], ["rolf", "", "Pode dizer “obrigado”. Eu não conto para ninguém."]] }
-    ],
-    premio: { xp: 900, ouro: 200, equip: [["espada_leao", 5]] }
-  },
-  {
-    id: "h_orc",
-    nome: "A voz que falta",
-    heroi: "orc",
-    tipo: "lado",
-    auto: 1,
-    pre: "f1",
-    nv: 10,
-    resumo: "Toda noite Morga canta com sete vozes. Há dias só respondem seis.",
-    etapas: [
-      { t: "usar", z: "floresta", txt: "Escute os mortos nos altares", rotulo: "Escutar", cor: "#5dfcb0", som: "espirito", dur: 1, pts: [[372, 628], [1110, 342]], uso: async (M, i) => {
-        await M.cena((c) => c.fala([[["orc", "serio", "Uma, duas, três, quatro, cinco, seis."], ["orc", "susto", "Falta a da minha avó."]], [["orc", "serio", "Eles dizem que ela foi até o mar. Queria ver se era verdade que é salgado."]]][i]));
-      } },
-      { t: "matar", z: "costa", n: 1, elite: 1, cria: [{ t: "fantasma", x: 1010, y: 262, n: 1, nv: 11, elite: 1, nome: "Eco preso na maré" }, { t: "afogado", x: 1050, y: 250, n: 2, nv: 10 }], txt: "Liberte a voz presa na praia do leste, na Costa" },
-      { t: "usar", z: "costa", txt: "Fale com a avó de Morga", rotulo: "Chamar", cor: "#5dfcb0", som: "espirito", gesto: 0, pts: [[1010, 262]], uso: async (M) => {
-        await M.cena((c) => c.fala([["voz", "", "É salgado mesmo, menina."], ["orc", "susto", "Vó."], ["voz", "", "Fiquei para ver o sol se pôr na água e me perdi. Velho é assim."], ["orc", "sorriso", "A gente volta devagar."], ["voz", "", "Leve meu bastão. Bata em quem merece."]]));
-      } }
-    ],
-    premio: { xp: 900, ouro: 180, equip: [["totem_ancestral", 5]] }
-  },
-  {
-    id: "h_anao",
-    nome: "Máquinas com saudade",
-    heroi: "anao",
-    tipo: "lado",
-    auto: 1,
-    pre: "l1",
-    nv: 15,
-    resumo: "Os drones de Durgan não enlouqueceram. Estão procurando o dono.",
-    etapas: [
-      { t: "usar", z: "vulcao", txt: "Chame os drones perdidos pelo assobio", rotulo: "Assobiar", cor: "#43d9ff", som: "raio", gesto: 0, dur: 0.4, pts: [[108, 352], [1030, 640], [560, 720]], uso: async (M, i) => {
-        await M.cena((c) => c.fala([[["anao", "serio", "Parafusinho? Sou eu."], ["narra", "", "Um drone velho pousa na mão dele e desliga, ronronando."]], [["anao", "serio", "Este é o Doze. Tem medo do escuro. Quem é que faz uma máquina com medo do escuro?"], ["?elfo", "sorriso", "Alguém com medo do escuro."]], [["anao", "susto", "Falta a primeira. A que eu fiz com sete anos."]]][i]));
-      } },
-      { t: "matar", z: "vulcao", n: 1, cria: [{ t: "bigorna", x: 1070, y: 190, n: 1, nv: 16, elite: 1, nome: "Primeira Obra" }], txt: "Acalme a Primeira Obra na forja de cima" },
-      { t: "usar", z: "vulcao", txt: "Conserte a Primeira Obra", rotulo: "Consertar", cor: "#43d9ff", som: "golpe_martelo", dur: 1, pts: [[1070, 206]], uso: async (M) => {
-        await M.cena((c) => c.fala([["anao", "serio", "Tem uma coisa gravada embaixo. “Para o papai não ficar sozinho na forja.”"], ["anao", "medo", "Eu escrevi torto."], ["guerreiro", "sorriso", "Dá para ler."], ["anao", "serio", "Dá. Bom. Chega. Tenho óleo no olho."]]));
-      } }
-    ],
-    premio: { xp: 1300, ouro: 300, equip: [["martelo_runas", 5]] }
-  },
-  {
-    id: "h_barbara",
-    nome: "Carta do norte",
-    heroi: "barbara",
-    tipo: "lado",
-    auto: 1,
-    pre: (S) => quantos(S) >= 2 && !!S.herois.barbara,
-    nv: 17,
-    resumo: "Chegou uma carta para Brynja na taverna. Ela disse que não sabe ler. Ela sabe.",
-    etapas: [
-      { t: "falar", npc: "olavo", txt: "Fale com Olavo sobre a carta de Brynja", fala: [["olavo", "", "Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca."], ["barbara", "serio", "É da minha irmã. Sigrid."], ["guerreiro", "serio", "O que diz?"], ["barbara", "serio", "Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos."], ["barbara", "medo", "Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia."]] },
-      { t: "usar", z: "gelo", txt: "Siga as estacas do clã em Nevasca", rotulo: "Ler a marca", som: "pagina", gesto: 0, dur: 0.3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => {
-        await M.cena((c) => c.fala([[["barbara", "serio", "Marca de caça. “Um só. Grande. Come de noite.”"]], [["barbara", "serio", "“Levou três.” A letra é dela. Sempre fez o S ao contrário."]], [["barbara", "susto", "“Se eu não voltar, o machado é da Bryn.”"], ["barbara", "furia", "Volta, sim."]]][i]));
-      } },
-      { t: "matar", z: "gelo", n: 1, elite: 1, cria: [{ t: "yeti", x: 1130, y: 660, n: 1, nv: 18, elite: 1, nome: "Come-Clã" }, { t: "lobo_g", x: 1200, y: 690, n: 2, nv: 17 }], txt: "Derrube o Come-Clã" },
-      { t: "usar", z: "gelo", txt: "Procure Sigrid atrás da neve caída", rotulo: "Cavar", som: "gelo", dur: 0.8, pts: [[1190, 715]], uso: async (M) => {
-        await M.cena((c) => c.fala([["voz", "", "Você demorou dez anos."], ["barbara", "susto", "Sigrid. Você está… inteira?"], ["voz", "", "Quebrei a perna e a paciência. O bicho achou que eu era pedra."], ["barbara", "riso", "Eu também sempre achei."], ["voz", "", "O clã é seu, se quiser."], ["barbara", "sorriso", "Quero nada. Mas o jantar eu aceito."], ["voz", "", "Então leve o machado. Para lembrar de vir."]]));
-      } }
-    ],
-    premio: { xp: 1500, ouro: 300, equip: [["machado_selvagem", 5]] }
-  },
-  {
-    id: "h_gelo",
-    nome: "Metade do pão",
-    heroi: "gelo",
-    tipo: "lado",
-    auto: 1,
-    pre: "g1",
-    nv: 17,
-    resumo: "Skaldur quer refazer um pão ruim de trezentos anos atrás.",
-    etapas: [
-      { t: "falar", npc: "olavo", txt: "Peça a Olavo um pão ruim", fala: [["gelo", "serio", "Quero um pão ruim."], ["olavo", "", "Aqui só tem pão bom."], ["gelo", "serio", "Duro. Escuro. Com gosto de saco."], ["olavo", "", "O senhor está me ofendendo e eu nem sei como."], ["?barbara", "riso", "Faz o que ele quer, Olavo. É por saudade."], ["olavo", "", "Então tragam trigo do Vale. Do velho, que passou da hora."]] },
-      { t: "usar", z: "vale", txt: "Colha trigo velho no Vale", rotulo: "Colher trigo", som: "item", gesto: 0, dur: 0.4, pts: [[236, 332], [150, 520], [452, 470]] },
-      { t: "falar", npc: "olavo", txt: "Leve o trigo a Olavo", fala: [["olavo", "", "Pronto. Trinta anos de profissão e nunca fiz uma coisa tão feia."], ["gelo", "riso", "Perfeito."], ["olavo", "", "Não conte para ninguém que saiu daqui."]] },
-      { t: "usar", z: "gelo", txt: "Volte ao portão de Nevasca", rotulo: "Deixar metade do pão", cor: "#ffc66a", som: "item", raio: 1.3, pts: [[846, 250]], uso: async (M) => {
-        await M.cena((c) => c.fala((S) => [["gelo", "serio", "Metade é dele. Eu dividia ao meio e ele me devolvia a parte maior. Achava que eu não via."], ["guerreiro", "serio", "Você lembrou."], ["gelo", "serio", "Lembrei. Depois de trezentos anos, meu trabalho era esse, e não o portão."], ...S.herois.orc ? [["orc", "sorriso", "Os mortos aqui estão rindo. Dizem que o pão é horrível."], ["gelo", "riso", "É."]] : [["guerreiro", "sorriso", "E o gosto?"], ["gelo", "riso", "Horrível. Igualzinho."]]]));
-      } }
-    ],
-    premio: { xp: 1500, ouro: 260, equip: [["i_machado", 5]] }
-  }
-];
-var LADO = [
-  { id: "v_desenhos", nome: "Desenhos ao vento", tipo: "lado", de: "nina", pre: "m1", nv: 1, resumo: "O vento levou os desenhos de Nina pelo Vale.", oferta: [["nina", "", "Você é alto. Consegue pegar coisa em cima de pedra?"], ["guerreiro", "sorriso", "Depende da pedra."], ["nina", "", "O vento levou meus desenhos. São quatro. Não pode olhar."]], etapas: [
-    { t: "usar", z: "vale", txt: "Encontre os desenhos de Nina", rotulo: "Pegar o desenho", som: "pagina", gesto: 0, dur: 0.2, pts: [[438, 48], [70, 604], [930, 318], [560, 690]] },
-    { t: "falar", npc: "nina", txt: "Devolva os desenhos a Nina", fala: [["nina", "", "Você olhou."], ["guerreiro", "susto", "Um pouco. Quem é o homem da vara comprida?"], ["nina", "", "É o homem da lâmpada. Minha avó conhecia. Quer dizer, a avó da avó da avó dela conhecia."], ["nina", "", "Ela contava toda noite. Agora não conta mais. Ela morreu quando a luz caiu."], ["guerreiro", "serio", "Sinto muito, Nina."], ["nina", "", "Eu lembro quase tudo. Só durmo antes do fim."]] }
-  ], premio: { xp: 65, ouro: 15, coisas: [["elixir", 1]] } },
-  { id: "v_presas", nome: "Presas para o inverno", tipo: "lado", de: "ilva", pre: "m1", nv: 2, resumo: "Ilva precisa de presas de javali para prender as tendas no chão congelado.", oferta: [["ilva", "", "O chão vai congelar antes da hora. Estaca de madeira quebra. Presa de javali, não."]], etapas: [
-    { t: "juntar", q: "presa", n: 3, z: "vale", x: 470, y: 470, txt: "Consiga presas de javali" },
-    { t: "falar", npc: "ilva", leva: [["presa", 3]], txt: "Leve as presas a Ilva", fala: [["ilva", "", "Boas. Esta aqui ainda está brava."], ["ilva", "", "Fique com o arco de treino… não, você ia se machucar. Fique com isto."]] }
-  ], premio: { xp: 80, ouro: 40, sorte: 0.3 } },
-  { id: "v_pedras", nome: "Pedras que escutam", tipo: "lado", de: "osmar", pre: "m1", nv: 1, resumo: "Osmar diz que as pedras de runa se conhecem e gostam de visita.", oferta: [["osmar", "", "Está vendo esta pedra? Ela tem sete irmãs, uma em cada terra. Conversam entre si."], ["guerreiro", "serio", "Conversam sobre o quê?"], ["osmar", "", "Sobre quem passa. Encoste a mão nela. Se ela gostar de você, encurta o caminho."]], etapas: [
-    { t: "fazer", q: "pedra", id: "vale", z: "vale", x: 594, y: 398, txt: "Toque na pedra das runas do Vale", conta: (S) => S.pedras.includes("vale") ? 1 : 0 },
-    { t: "falar", npc: "osmar", txt: "Fale com Osmar", fala: [["osmar", "", "Gostou. Costuma demorar mais."], ["osmar", "", "Desperte as outras quando passar por elas. Aí você viaja de uma para a outra num piscar. E elas curam, também. Só não agradeça alto, que ficam convencidas."]] }
-  ], premio: { xp: 50, coisas: [["pergaminho", 1]] } },
-  { id: "v_lascas", nome: "Pó de aurora", tipo: "lado", de: "osmar", pre: "v_pedras", nv: 3, resumo: "Quando a Aurora quebrou, sobraram lascas pequenas por toda parte. Quarenta, pelas contas de Osmar.", oferta: [["osmar", "", "Os cinco pedaços grandes todo mundo viu cair. As lascas, só eu contei. Quarenta. Cinco em cada terra."], ["osmar", "", "Junte. Elas grudam em quem carrega e deixam a pessoa mais forte. A cada cinco, você sente."]], etapas: [
-    { t: "fazer", q: "lasca", n: 10, txt: "Encontre lascas da Aurora pelo mundo", conta: (S) => S.lascas.length },
-    { t: "falar", npc: "osmar", txt: "Mostre as lascas a Osmar", fala: [["osmar", "", "Dez. Você brilha um pouco no escuro, sabia?"], ["osmar", "", "Continue. Quem junta as quarenta não precisa mais de lamparina."]] }
-  ], premio: { xp: 300, ouro: 120, equip: [["i_runa", 4]] } },
-  { id: "c_porao", nome: "Barulho no porão", tipo: "lado", de: "olavo", pre: "m4", nv: 5, resumo: "Alguma coisa está comendo o estoque da taverna. Várias alguma coisas.", oferta: [["olavo", "", "Capitão, o senhor tem medo de rato?"], ["guerreiro", "serio", "Não."], ["olavo", "", "Ótimo. Eu tenho. Saíram do porão e estão lá fora, nos barris."]], etapas: [
-    { t: "matar", z: "cidade", n: 7, cria: [{ t: "rato", x: 96, y: 610, n: 4, nv: 5 }, { t: "rato", x: 150, y: 690, n: 3, nv: 5 }], txt: "Espante os ratos dos barris, a oeste da taverna" },
-    { t: "falar", npc: "olavo", txt: "Avise Olavo", fala: [["olavo", "", "Sete? Eu tinha contado quatro. Vou subir o preço da cerveja."], ["olavo", "", "Para vocês, a cama e a sopa ficam por conta da casa. Para sempre, ou até eu esquecer."]] }
-  ], premio: { xp: 190, ouro: 90, coisas: [["pocao", 3]] } },
-  { id: "c_ensopado", nome: "Ensopado de guerra", tipo: "lado", de: "olavo", pre: "c_porao", nv: 6, resumo: "Há mais refugiados do que comida. Olavo tem panela, falta carne.", oferta: [["olavo", "", "Tenho uma panela onde cabe um boi. O que eu não tenho é o boi."]], etapas: [{ t: "juntar", q: "carne", n: 4, z: "vale", x: 260, y: 560, txt: "Consiga carne de caça" }, { t: "falar", npc: "olavo", leva: [["carne", 4]], txt: "Leve a carne a Olavo", fala: [["olavo", "", "Hoje ninguém dorme com fome. Amanhã a gente vê."], ["?barbara", "riso", "Repete a segunda parte quando servir."]] }], premio: { xp: 260, ouro: 60, coisas: [["elixir", 2]] } },
-  { id: "c_aco", nome: "Aço que preste", tipo: "lado", de: "marta", pre: "m4", nv: 5, resumo: "Marta forja qualquer coisa, menos do nada.", oferta: [["marta", "", "Guerra acabando com o estoque e me mandam consertar dobradiça."], ["marta", "", "Traga minério de verdade e eu te mostro o que esta bigorna sabe fazer."]], etapas: [{ t: "juntar", q: "minerio", n: 5, onde: ["cidade", 985, 330], txt: "Junte minério: baús, caçadas de Rolf ou a mina de Brasafunda" }, { t: "falar", npc: "marta", leva: [["minerio", 5]], txt: "Leve o minério a Marta", fala: [["marta", "", "Isto canta quando bate. Escute."], ["marta", "", "Fiz ontem à noite, sonhando acordada. Fique com ela. Quando quiser melhorar o que carrega, a forja está acesa."]] }], premio: { xp: 240, ouro: 40, coisas: [["minerio", 2]], sorte: 0.55 } },
-  { id: "c_seda", nome: "Fio que não arrebenta", tipo: "lado", de: "marta", pre: "c_aco", nv: 7, resumo: "Para costurar couro em aço, só seda de aranha de Lumevivo.", oferta: [["marta", "", "Sabe o que segura uma armadura? A costura. Linha comum arrebenta no segundo susto."]], etapas: [{ t: "juntar", q: "seda", n: 4, z: "floresta", x: 720, y: 330, txt: "Consiga seda de Lumevivo" }, { t: "falar", npc: "marta", leva: [["seda", 4]], txt: "Leve a seda a Marta", fala: [["marta", "", "Quatro novelos. Você tirou isso da aranha ou pediu?"], ["?elfo", "calmo", "Pediu com faca."]] }], premio: { xp: 480, ouro: 130, equip: [["couro", 4]] } },
-  { id: "c_estatua", nome: "Um rei de pedra", tipo: "lado", de: "elenor", pre: "r1", nv: 11, resumo: "Se o rei Leôncio não acendeu a Aurora, a cidade merece saber antes de limpar a estátua de novo.", oferta: (S, M) => [["elenor", "", M.feita("x1") ? "Agora que o nome voltou, quero saber o que mais esta cidade escondeu." : "O arauto de Eldrath contou uma história. Se for verdade, a cidade paga há trezentos anos pela limpeza da estátua errada."], ["elenor", "", "Leia as placas em volta da fonte. As de baixo, que ninguém lê."]], etapas: [
-    { t: "usar", z: "cidade", txt: "Leia as placas em volta da fonte", rotulo: "Ler a placa", som: "pagina", gesto: 0, dur: 0.3, pts: [[700, 540], [905, 540], [806, 330]], uso: async (M, i) => {
-      await M.cena((c) => c.fala([[["narra", "", "“Leôncio, o Grande, que com as próprias mãos acendeu a Aurora.”"], ["?elfo", "sorriso", "Com as próprias mãos. Alguém protestou muito."]], [["narra", "", "Embaixo do limo: “Despesas da obra: óleo, 9 moedas. Pavio, 2. Acendedor, 0. Abriu mão.”"], ["guerreiro", "serio", "Abriu mão."]], [["narra", "", "A terceira placa foi raspada. Sobrou a marca de cinco letras."]]][i]));
-    } },
-    { t: "falar", npc: "elenor", txt: "Conte à prefeita", fala: (S, M) => [["elenor", "", "“Abriu mão.” Três séculos de discurso e a verdade estava na nota fiscal."], ["elenor", "", M.feita("x1") ? "A placa nova vai ter o nome dele. E a conta do óleo embaixo, para ninguém esquecer." : "Não vou derrubar nada ainda. Primeiro descubra o nome. Depois a gente troca a placa."]] }
-  ], premio: { xp: 700, ouro: 260 } },
-  { id: "f_suspiro", nome: "O espírito sem túmulo", tipo: "lado", de: "suspiro", pre: "m4", nv: 6, resumo: "Suspiro esqueceu onde foi enterrado. Lembra do chapéu.", oferta: [["suspiro", "", "Com licença. Vocês viram um túmulo? Mais ou menos do meu tamanho."], ["guerreiro", "susto", "O seu?"], ["suspiro", "", "Espero que sim. Ficar no de outro é falta de educação."], ["suspiro", "", "Tinha umas colunas. E um chapéu."]], etapas: [
-    { t: "usar", z: "floresta", txt: "Procure o túmulo entre as colunas do norte", rotulo: "Afastar o musgo", cor: "#bfffe6", som: "pagina", dur: 0.6, pts: [[872, 300]], uso: async (M) => {
-      embosca("floresta", [["fantasma", 2, 840, 330]], 6);
-    } },
-    { t: "falar", npc: "suspiro", txt: "Conte a Suspiro", fala: (S) => [["guerreiro", "sorriso", "Achamos. Ao lado das colunas. Tem um chapéu de pedra em cima."], ["suspiro", "", "De pedra? Que luxo."], S.herois.orc ? ["orc", "serio", "Pode ir. A cama está feita."] : ["guerreiro", "serio", "Pode ir descansar."], ["suspiro", "", "Vou. Daqui a pouco. Está um fim de tarde bonito."]] }
-  ], premio: { xp: 260, ouro: 80, coisas: [["essencia", 3]], equip: [["o_orbe", 3]] } },
-  { id: "k_barco", nome: "O Teimoso", tipo: "lado", de: "damiao", pre: "m4", nv: 8, resumo: "O barco de Damião se desfez na tempestade. Ele quer consertar a mesma tábua pela nona vez.", oferta: [["damiao", "", "O nome do barco é Teimoso. O mar já quebrou oito vezes."], ["guerreiro", "serio", "E o senhor consertou oito."], ["damiao", "", "Nove, se vocês acharem as tábuas. A maré espalhou."]], etapas: [
-    { t: "usar", z: "costa", txt: "Junte as tábuas do Teimoso", rotulo: "Pegar a tábua", som: "golpe_martelo", gesto: 0, dur: 0.3, pts: [[716, 640], [600, 440], [1010, 262]], uso: (M, i) => {
-      if (i === 1) embosca("costa", [["caranguejo", 2, 560, 460]], 8);
-    } },
-    { t: "falar", npc: "damiao", txt: "Leve as tábuas a Damião", fala: (S) => [["damiao", "", "Estas são as mesmas da última vez. Olhe a marca do prego."], S.herois.anao ? ["anao", "serio", "Prego torto. Eu podia…"] : ["guerreiro", "serio", "O prego está torto. Dá para…"], ["damiao", "", "Não. Torto segura melhor."]] }
-  ], premio: { xp: 520, ouro: 160, coisas: [["perola", 1]] } },
-  { id: "k_perolas", nome: "Um pedido em pérolas", tipo: "lado", de: "damiao", pre: ["k_barco", "k1"], nv: 10, resumo: "Damião quer pedir Íris em casamento. Faz onze anos que ele treina.", oferta: [["damiao", "", "Com o farol de volta, eu vou falar com a Íris. Sobre… casamento."], ["?barbara", "riso", "FINALMENTE."], ["damiao", "", "Preciso de quatro pérolas. Não ria tão alto."]], etapas: [{ t: "juntar", q: "perola", n: 4, z: "costa", x: 600, y: 415, txt: "Consiga pérolas do Farol" }, { t: "falar", npc: "damiao", leva: [["perola", 4]], txt: "Leve as pérolas a Damião", fala: [["damiao", "", "Ficou bonito. Agora falta a coragem."], ["guerreiro", "sorriso", "O senhor enfrenta o mar todo dia."], ["damiao", "", "O mar não responde."]] }, { t: "falar", npc: "iris", txt: "Dê um empurrão: fale com Íris", fala: [["iris", "", "O Damião mandou vocês, não mandou?"], ["guerreiro", "susto", "Nós…"], ["iris", "", "Faz onze anos que eu deixo a janela aberta para ele falar. Diga que sim. Diga que eu disse sim antes da pergunta."]] }], premio: { xp: 800, ouro: 220, equip: [["i_pingentes", 4]] } },
-  { id: "r_nomes", nome: "Nomes na pedra", tipo: "lado", de: "cassiano", pre: "m4", nv: 10, resumo: "As estátuas de Eldrath tinham placas. Cassiano quer anunciar os nomes direito.", oferta: [["cassiano", "", "Cinco estátuas, cinco lendas, e eu esqueci como se pronunciam. Um arauto! Que vergonha."], ["cassiano", "", "Leiam as placas para mim. Devagar. Eu anoto."]], etapas: [
-    { t: "usar", z: "ruinas", txt: "Leia as placas das estátuas", rotulo: "Ler o nome", som: "pagina", gesto: 0, dur: 0.3, pts: [[166, 344], [440, 216], [700, 316], [752, 362], [140, 560]], uso: async (M, i) => {
-      await M.cena((c) => c.fala([[["narra", "", "“Ravena, que venceu com uma colher.”"]], [["narra", "", "“Dito e Feito, irmãos. Um falava, o outro fazia.”"]], [["narra", "", "“Hugo, o Educado. Pedia desculpas antes.”"]], [["narra", "", "“Aqui ficaria Bram, campeão. O rei mandou não escrever o motivo.”"], ["guerreiro", "serio", M.feita("r1") ? "Bram. É o leão." : "Nem o motivo deixaram."]], [["narra", "", "“Pensador anônimo. Perdeu todas, mas com argumentos.”"]]][i]));
-    } },
-    { t: "falar", npc: "cassiano", txt: "Conte os nomes a Cassiano", fala: [["cassiano", "", "Ravena! Dito e Feito! Hugo! O Pensador! E… Bram."], ["cassiano", "", "Esse eu não esqueci. Esse me mandaram esquecer."], ["cassiano", "", "Pois a partir de hoje eu anuncio todo dia. BRAM, CAMPEÃO DE ELDRATH! Está bom assim?"], ["guerreiro", "sorriso", "Está ótimo."]] }
-  ], premio: { xp: 760, ouro: 200, coisas: [["pergaminho", 2]] } },
-  { id: "r_po", nome: "Campeões do pó", tipo: "lado", de: "cassiano", pre: "r1", nv: 14, resumo: "A noite de gala do coliseu: quatro rodadas, nenhuma com piedade.", oferta: [["cassiano", "", "A arena está vazia e eu estou inspirado. Quatro rodadas. Prêmio de verdade. O escudo do bastião, que ninguém nunca levou."]], etapas: [{ t: "ondas", z: "ruinas", x: 455, y: 380, txt: "Vença as quatro rodadas de gala", titulo: "Rodada", rotulo: "Começar a noite de gala", ondas: [[{ t: "esqueleto", n: 4, nv: 13 }, { t: "esq_arq", n: 1, nv: 13 }], [{ t: "laminas", n: 4, nv: 14 }], [{ t: "escudo", n: 2, nv: 14 }, { t: "grimorio", n: 2, nv: 14 }], [{ t: "escudo", n: 1, nv: 15, elite: 1, nome: "Muralha de Eldrath" }, { t: "esq_arq", n: 3, nv: 14 }]] }, { t: "falar", npc: "cassiano", txt: "Receba o prêmio de Cassiano", fala: [["cassiano", "", "Eles não têm mãos para aplaudir. Mas eu ouvi."]] }], premio: { xp: 1300, ouro: 400, equip: [["escudo_bastiao", 5]] } },
-  { id: "l_vagao", nome: "Vagão perdido", tipo: "lado", de: "grum", pre: "m4", nv: 13, resumo: "Um vagão descarrilou cheio de minério. As salamandras acharam confortável.", oferta: [["grum", "", "Descarrilou. De novo. Diz o Durgan que é o trilho. Eu digo que é o Durgan."], ["grum", "", "As caixas caíram por aí e as salamandras fizeram ninho. Eu até ia, mas tenho barba. Barba pega fogo."]], etapas: [{ t: "usar", z: "vulcao", txt: "Recolha as caixas de minério", rotulo: "Pegar a caixa", som: "bau", gesto: 0, dur: 0.3, pts: [[1010, 700], [1250, 560], [980, 560]], uso: (M, i) => embosca("vulcao", [["salamandra", 2, [1060, 1200, 1040][i], [660, 600, 600][i]]], 13) }, { t: "falar", npc: "grum", txt: "Leve as caixas a Grum", fala: [["grum", "", "Todas! E a minha marmita! Já nem lembrava."], ["grum", "", "Fique com o minério. A marmita eu quero."]] }], premio: { xp: 950, ouro: 180, coisas: [["minerio", 6], ["nucleo", 2]] } },
-  { id: "g_estatua", nome: "A estátua com frio", tipo: "lado", de: "estatua", pre: "m4", nv: 16, resumo: "A estátua do norte diz que está com frio. É de pedra. Mesmo assim.", oferta: [["estatua", "", "…"], ["estatua", "", "Psiu."], ["guerreiro", "susto", "Alguém falou?"], ["estatua", "", "Aqui em cima. Trezentos anos de vento no pescoço. Vocês não teriam um cachecol?"]], etapas: [{ t: "juntar", q: "pele", n: 5, z: "gelo", x: 180, y: 610, txt: "Consiga peles grossas" }, { t: "falar", npc: "estatua", leva: [["pele", 5]], txt: "Leve as peles à estátua", fala: [["?anao", "medo", "Quem sobe?"], ["?elfo", "sorriso", "Eu subo."], ["narra", "", "Vinte minutos e uma escada depois…"], ["estatua", "", "Ah."], ["estatua", "", "Agora sim. Agora podem passar mais trezentos."]] }], premio: { xp: 1200, ouro: 260, equip: [["i_runa", 4]] } },
-  { id: "x_restos", nome: "O que sobrou dos outros", tipo: "lado", auto: 1, pre: (S) => S.visitados.includes("cristais"), nv: 20, resumo: "Quem veio antes de vocês deixou armas, e as armas continuam lutando.", etapas: [{ t: "matar", q: ["laminas", "grimorio", "sombra"], z: "cristais", n: 12, x: 330, y: 600, txt: "Dê descanso às armas possuídas e às sombras do Vazio" }], premio: { xp: 1800, ouro: 350, sorte: 0.6 } }
-];
-var P = (id, art, nome, t2, z, x, y, nv, texto, ouro) => ({ id: "p_" + id, nome, tipo: "procurado", de: "mural", pre: z === "cristais" ? "x0" : "m4", nv, resumo: texto, etapas: [{ t: "matar", z, n: 1, cria: [{ t: t2, x, y, n: 1, nv, elite: 1, nome }], txt: `Derrube ${art}${nome}` }], premio: { xp: Math.round(60 + nv * nv * 3.2), ouro, sorte: 0.5 } });
-var PROCURADOS = [
-  P("presas", "o ", "Velho Três-Presas", "javali", "vale", 300, 566, 6, "Já foi dado como morto quatro vezes. Ninguém contou para ele.", 90),
-  P("rato", "o ", "Rato-Rei", "rato", "cidade", 110, 640, 7, "Usa uma tampinha como coroa e exige respeito.", 100),
-  P("viuva", "a ", "Viúva Azul", "aranha", "floresta", 1150, 590, 9, "Tece um retrato de cada um que comeu. Os retratos são bons.", 150),
-  P("rede", "o ", "Ceifa-Rede", "caranguejo", "costa", 1060, 240, 11, "Todos os pescadores da vila têm uma cicatriz com a letra dele.", 190),
-  P("decano", "o ", "Decano Sem-Mão", "esqueleto", "ruinas", 1235, 290, 13, "Dava aula de esgrima. Continua dando.", 230),
-  P("fumega", "", "Dona Fumega", "salamandra", "vulcao", 430, 706, 16, "Mora num forno e reclama da corrente de ar.", 290),
-  P("neve", "o ", "Avô Neve", "yeti", "gelo", 200, 600, 19, "Os outros yetis saem da frente. Isso diz bastante.", 360),
-  P("roxo", "o ", "Olho Roxo", "golem_c", "cristais", 440, 140, 22, "Um golem que aprendeu a olhar para trás.", 450)
-];
-var C = (t2, n, z, nv, nome, txt) => ({ id: "cc_" + t2, nome, tipo: "caca", de: "mural", repete: 1, pre: (S) => S.feitas.includes("m4") && S.visitados.includes(z), nv, resumo: "", lugar: z, etapas: [{ t: "matar", q: t2, z, n, txt: "Derrote " + txt }], premio: { xp: Math.round((30 + nv * nv * 2.1) * (n / 6 + 0.4)), ouro: 25 + nv * 11, coisas: [["minerio", 1 + (nv / 8 | 0)]] } });
-var CACADAS = [C("goblin", 6, "vale", 4, "Seis goblins a menos no Vale", "goblins saqueadores no Vale do Trigo"), C("lobo_c", 6, "vale", 5, "Lobos cinzentos na estrada", "lobos cinzentos no Vale do Trigo"), C("cogumelo", 6, "floresta", 6, "Lume-chapéus fora de controle", "lume-chapéus em Lumevivo"), C("aranha", 5, "floresta", 8, "Teias no caminho", "aranhas tecelãs em Lumevivo"), C("caranguejo", 5, "costa", 9, "Couraças na areia", "caranguejos-couraça na Costa do Farol"), C("afogado", 6, "costa", 10, "Marujos que não desceram", "marujos afogados na Costa do Farol"), C("esqueleto", 7, "ruinas", 11, "Legião de osso", "legionários de osso nas Ruínas de Eldrath"), C("laminas", 4, "ruinas", 12, "Aço sem dono", "lâminas possuídas nas Ruínas de Eldrath"), C("salamandra", 6, "vulcao", 14, "Salamandras na forja", "salamandras em Brasafunda"), C("magma", 3, "vulcao", 15, "Pedra que anda", "elementais de magma em Brasafunda"), C("lobo_g", 6, "gelo", 17, "Uivo branco", "lobos de geada em Nevasca"), C("yeti", 3, "gelo", 18, "Passos grandes na neve", "yetis em Nevasca"), C("geodo", 5, "cristais", 20, "Geodos vivos", "geodos vivos no Coração do Vazio"), C("golem_c", 3, "cristais", 22, "Golens de cristal", "golens de cristal no Coração do Vazio")];
-var F3 = (z, cap, x, y, L2, chefe) => ({ id: "fresta_" + z, nome: "Fresta do Vazio", tipo: "fresta", auto: 1, repete: 1, oculta: 1, pre: (S) => S.feitas.includes(cap) && (S.sinais["frT_" + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: "Uma rachadura escura. O que sai dela é sempre mais forte que você.", etapas: [{ t: "ondas", z, x, y, txt: "Feche a fresta", titulo: "Fresta", rotulo: "Entrar na fresta", fenda: 1, ondas: [L2.map(([t2, n]) => ({ t: t2, n, nv: 0 })), [{ t: "sombra", n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: "Guardião da fresta" }, { t: L2[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: (M) => {
-  J.S.sinais["frT_" + z] = J.S.tempo + 1500;
-  J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1;
-} });
-var FRESTAS = [F3("vale", "m4", 1190, 420, [["lobo_c", 3], ["goblin_arq", 2]], "javali"), F3("floresta", "f1", 1160, 560, [["aranha", 2], ["cogumelo", 3]], "aranha"), F3("costa", "k1", 640, 430, [["caranguejo", 2], ["afogado", 2]], "caranguejo"), F3("ruinas", "r1", 1220, 260, [["esqueleto", 3], ["esq_arq", 2]], "escudo"), F3("vulcao", "l1", 1060, 640, [["salamandra", 3], ["drone", 2]], "magma"), F3("gelo", "g1", 200, 600, [["lobo_g", 3], ["cristal", 2]], "yeti"), F3("cristais", "x1", 330, 600, [["geodo", 3], ["laminas", 2]], "golem_c")];
-var MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...PROCURADOS, ...CACADAS, ...FRESTAS];
-var TRANCAS = {
-  cidade: { abre: "v6", txt: (S) => S.chefes.includes("gorbak") ? "A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir." : "A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa." },
-  floresta: { abre: "m4", txt: "A trilha para Lumevivo some na névoa. Primeiro, Valdoro." },
-  ruinas: { abre: "m4", txt: "A estrada de Eldrath está escura demais. Primeiro, Valdoro." },
-  cristais: { abre: "x0", txt: "O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa." }
-};
-var CONVERSAS = {
-  ...CONVERSAS1,
-  ilva: [{ se: "!m3", f: [["ilva", "", "Lobo avisa antes de morder. Olhe para o chão: onde o mato mexe, não fique."]] }, { se: "!m4", f: [["ilva", "", "Coma alguma coisa. Herói com fome é só um sujeito com espada."]] }, { se: "m4", f: [["ilva", "", "Metade do acampamento já voltou para casa. A outra metade gostou do meu guisado."]] }, { se: "m4", f: [["ilva", "", "Se for para Lumevivo, não assobie. Lá, alguém sempre assobia de volta."]] }, { se: "fim", f: [["ilva", "", "Faz três noites que eu não acordo antes do sol. Não sei se gosto."]] }],
-  nina: [{ f: [["nina", "", "Eu sei desenhar cavalo. Não sei desenhar pata. Então ele fica atrás do mato."]] }, { f: [["nina", "", "Você dorme de armadura?"], ["guerreiro", "sorriso", "Só quando preciso."], ["nina", "", "Deve ser ruim de virar."]] }],
-  nina2: [{ f: [["nina2", "", "Os leões da fonte têm nome. Aquele é o Bigode. Aquele também."]] }, { f: [["nina2", "", "Desenhei você. O cabelo ficou bom, a cara não."]] }, { se: "fim", f: [["nina2", "", "Sabia que agora eu fico acordada até o fim da história?"]] }],
-  osmar: [{ f: [["osmar", "", "Uma vez eu fiquei quieto por dois anos. Ninguém reparou. Foi ótimo."]] }, { f: [["osmar", "", "As pedras dizem que você anda pesado. Eu acho que é a armadura. Elas acham que é outra coisa."]] }, { se: "fim", f: [["osmar", "", "Edran. As pedras repetem isso o dia inteiro. Estão insuportáveis de felizes."]] }],
-  tibo: [{ f: [["tibo", "", "Eu vendo de tudo, menos conselho. Conselho eu dou, e ninguém quer."]] }],
-  tibo2: [{ f: [["tibo2", "", "Pode olhar, pode tocar, pode comprar. Nessa ordem, de preferência."]] }, { f: [["tibo2", "", "Estoque novo! Parte dele até é meu."]] }, { f: [["tibo2", "", "O queijo acabou. Não quero falar sobre isso."]] }],
-  elenor: [{ f: [["elenor", "", "Governar é escolher qual telhado conserta primeiro. O meu está por último, e chove na minha cama."]] }, { se: "m4", f: [["elenor", "", "Cinco terras, capitão. Se cansar, volte. A cidade espera mal, mas espera."]] }, { se: "fim", f: [["elenor", "", "O escultor perguntou se o acendedor sorria. Eu disse para perguntar à Nina."]] }],
-  zaira: [{ f: [["zaira", "", "As cartas dizem que você vai encontrar o que procura. Dizem isso para todo mundo. É por isso que eu olho as mãos."]] }, { se: "m4", f: [["zaira", "", "Leve quem discorda de você. A sombra só entende de gente que concorda."]] }, { se: "fim", f: [["zaira", "", "Aposentei a bola de cristal. Virou peso de porta."]] }],
-  marta: [{ f: [["marta", "", "Aço bom não brilha. Aço bom pesa do lado certo."]] }, { f: [["marta", "", "Bateu, amassou, volta aqui. É assim que eu sei que está vivo."]] }],
-  olavo: [{ f: [["olavo", "", "A sopa é a mesma há onze anos. Literalmente. Eu só vou completando."]] }, { se: "m4", f: [["olavo", "", "Quem dorme aqui acorda inteiro. Quem não paga, também, mas mais tarde."]] }],
-  rolf: [{ se: "m4", f: [["rolf", "", "O mural está cheio, capitão. Escolha um bicho e traga menos dele."]] }, { se: "!m4", f: [["rolf", "", "Mantenha a espada solta. Eles vêm pelos telhados."]] }],
-  semnome: [{ se: "!h_elfo", f: [["semnome", "", "Bom dia. Já nos conhecemos? Eu ia dizer meu nome, mas ele saiu."]] }, { se: "h_elfo", f: [["semnome", "", "Teodoro, ao seu dispor! Desculpe. É que eu gosto de dizer."]] }],
-  edran: [{ f: [["edran", "", "Aumentaram a cidade. Antes eu acendia quarenta lampiões. Agora são duzentos e doze. Contei."]] }, { f: [["edran", "", "O rei nem era má pessoa. Só tinha medo do escuro e vergonha de dizer."]] }, { f: [["edran", "", "Uma senhora me chamou pelo nome hoje. Para reclamar da fumaça. Foi maravilhoso."]] }],
-  suspiro: [{ f: [["suspiro", "", "Eu tinha um chapéu. Disso eu lembro."]] }, { se: "f_suspiro", f: [["suspiro", "", "Já vou deitar. Só mais este vaga-lume."]] }],
-  iris: [{ se: "!k1", f: [["iris", "", "São cento e quarenta e dois degraus. O joelho reclama a partir do noventa."]] }, { se: "k1", f: [["iris", "", "Três barcos esta semana. Um deles só queria saber se era verdade."]] }, { se: "k_perolas", f: [["iris", "", "Ele fez o pedido. Demorou tanto que o jantar esfriou. Eu disse sim de novo."]] }],
-  damiao: [{ f: [["damiao", "", "Peixe não morde isca, morde esperança. A isca é só o recado."]] }, { se: "k_barco", f: [["damiao", "", "O Teimoso flutua! Entra um pouco de água, mas a gente conversa com ela."]] }],
-  cassiano: [{ f: [["cassiano", "", "E do lado esquerdo… ninguém! E do lado direito… também!"]] }, { se: "r1", f: [["cassiano", "", "Ele descansou. Pela primeira vez ouvi a arena em silêncio e não achei triste."]] }],
-  grum: [{ f: [["grum", "", "A mina é simples: se cai, corre. Se brilha, também."]] }, { se: "l1", f: [["grum", "", "O chão parou de respirar. Agora sou eu que ronco."]] }],
-  estatua: [{ se: "!g_estatua", f: [["estatua", "", "Está ventando do lado que eu não gosto."]] }, { se: "g_estatua", f: [["estatua", "", "O outro, do lado de lá da ponte, está com inveja. Que bom."]] }],
-  n_brynja: [{ f: [["barbara", "serio", "Fale logo, que eu cobro por hora."]] }],
-  n_vesper: [{ f: [["elfo", "calmo", "Eu não estava aqui. Você também não."]] }],
-  n_morga: [{ f: [["orc", "serio", "Os altares primeiro. Conversa, depois."]] }],
-  n_durgan: [{ f: [["anao", "serio", "Três válvulas. Não é tão difícil contar até três."]] }],
-  n_skaldur: [{ f: [["gelo", "serio", "Quatro braseiros. Eu contei. Tive tempo."]] }]
-};
-
-// src/caminho.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var fila = new Int32Array(GX * GY);
-var veio = new Int32Array(GX * GY);
-var DIR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-var ind = (p) => (p.y / GRADE | 0) * GX + (p.x / GRADE | 0);
-function reta(z, a2, b) {
-  const n = Math.ceil(Math.hypot(b.x - a2.x, b.y - a2.y) / GRADE * 1.5);
-  for (let i = 1; i < n; i++) if (!z.livreP(a2.x + (b.x - a2.x) * i / n, a2.y + (b.y - a2.y) * i / n)) return false;
-  return true;
-}
-function caminho(z, ax, ay, bx, by) {
-  const a2 = z.perto(ax, ay), b = z.perto(bx, by), ia = ind(a2), ib = ind(b);
-  if (ia === ib) return [a2, b];
-  veio.fill(-1);
-  let p = 0, q = 0;
-  fila[q++] = ib;
-  veio[ib] = ib;
-  while (p < q) {
-    const k = fila[p++];
-    if (k === ia) break;
-    const i2 = k % GX, j = k / GX | 0;
-    for (const [dx, dy] of DIR) {
-      const x = i2 + dx, y = j + dy;
-      if (x < 0 || y < 0 || x >= GX || y >= GY) continue;
-      const n = y * GX + x;
-      if (!z.g[n] || veio[n] >= 0 || dx && dy && (!z.g[j * GX + x] || !z.g[y * GX + i2])) continue;
-      veio[n] = k;
-      fila[q++] = n;
-    }
-  }
-  if (veio[ia] < 0) return null;
-  const L2 = [a2];
-  for (let k = veio[ia]; k !== ib; k = veio[k]) L2.push({ x: (k % GX + 0.5) * GRADE, y: ((k / GX | 0) + 0.5) * GRADE });
-  L2.push(b);
-  const R = [a2];
-  let i = 0;
-  while (i < L2.length - 1) {
-    let j = Math.min(L2.length - 1, i + 90);
-    while (j > i + 1 && !reta(z, L2[i], L2[j])) j -= j - i > 12 ? 4 : 1;
-    R.push(L2[j]);
-    i = j;
-  }
-  return R;
-}
-function trilha(z, P4) {
-  const R = [];
-  for (let i = 0; i < P4.length - 1; i++) {
-    const c = caminho(z, P4[i][0], P4[i][1], P4[i + 1][0], P4[i + 1][1]) || [{ x: P4[i][0], y: P4[i][1] }, { x: P4[i + 1][0], y: P4[i + 1][1] }];
-    R.push(...i ? c.slice(1) : c);
-  }
-  return R;
-}
-function mede(z, L2) {
-  let s = 0;
-  const D = [0];
-  for (let i = 1; i < L2.length; i++) {
-    s += Math.hypot(L2[i].x - L2[i - 1].x, L2[i].y - L2[i - 1].y) / z.H;
-    D.push(s);
-  }
-  return { L: L2, D, s, z };
-}
-function em(c, d) {
-  const { L: L2, D, z } = c;
-  let i = 1;
-  while (i < L2.length - 1 && D[i] < d) i++;
-  const a2 = L2[i - 1], b = L2[i], k = Math.max(0, Math.min(1, (d - D[i - 1]) / (D[i] - D[i - 1] || 1))), m = z.m(a2.x + (b.x - a2.x) * k, a2.y + (b.y - a2.y) * k);
-  m.ang = Math.atan2(b.y - a2.y, b.x - a2.x);
-  return m;
-}
-
-// src/etapas.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-
-// src/aliado.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var HEROI_ARTE = ["guerreiro", "barbara", "elfo", "orc", "anao", "gelo"];
-var nvGrupo = () => Math.max(1, ...J.grupo.map((h) => h.s.nv));
-function faz(o, zona) {
-  const h = HEROI_ARTE.includes(o.arte), a2 = new Ator(temFolha(o.arte) ? o.arte : "guerreiro", { tam: o.tam || 1, cor: o.cor || "#9fe0a8", anim: o.anim || (h ? "heroi" : "agil"), voa: o.voa });
-  a2.zona = zona;
-  a2.dir = h ? "lado" : "frente";
-  if (o.pose) a2.pose = o.pose;
-  return a2;
-}
-var Aliado = class extends Vivo {
-  constructor(o, zona) {
-    super();
-    this.o = o;
-    this.id = o.id || o.arte;
-    this.nome = o.nome || "";
-    this.time = 0;
-    this.aliado = 1;
-    this.caido = 0;
-    this.sup = 0;
-    this.zona = zona;
-    this.modo = o.modo || "segue";
-    this.objeto = !!o.objeto;
-    this.r = o.r || (o.objeto ? 0.5 : 0.28);
-    this.elem = o.elem || "aco";
-    this.d = { cor: o.cor || "#9fe0a8", nome: this.nome };
-    this.s = { nv: nvGrupo() };
-    const h = J.heroi.st, f2 = Math.max(h.atq, h.mag);
-    this.st = { ...h, vampiro: 0, espinhos: 0, regen: 0, aura: 0, regenG: 0, furia: 0, executa: 0, supP: 0, hp: Math.round(h.hp * (o.hp || 1.1)), atq: f2 * (o.forca || 0.8), mag: f2 * (o.forca || 0.8), def: h.def * (o.def || 1), vel: h.vel };
-    this.hp = this.st.hp;
-    this.a = o.objeto ? J.objs.atorObj(o.arte, { x: 0, y: 0 }, zona, { tam: o.tam || 1 }) : faz(o, zona);
-    this.fixo = this.objeto;
-    this.casa = null;
-    this.cdG = sorte(0.4, 1.2);
-    this.esp = 0;
-    this.falaT = 0;
-    if (o.objeto) this.peso = 99;
-  }
-  poe(px, py) {
-    const q = this.objeto ? { x: px, y: py } : this.zona.perto(px, py), m = this.zona.m(q.x, q.y);
-    this.poeXY(m.x, m.y);
-    this.casa = { ...m };
-    if (this.o.vira) this.a.vira = this.o.vira;
-    return this;
-  }
-  quadro(dt) {
-    this.vv = 0;
-    if (this.caido) {
-      this.caido += dt;
-      if (!J.combate && this.caido > 1.6 && !this.objeto) this.levanta(0.6);
-    } else if (!this.objeto && !this.parado && !this.ocupado && (!J.trava || this.passeia)) this.pensa(dt);
-    const a2 = this.a;
-    a2.x = this.x;
-    a2.y = this.y;
-    a2.zona = this.zona;
-    a2.quadro(dt);
-    a2.passoAnim?.(dt, this.vv);
-  }
-  anda(dx, dy, dt, f2 = 1) {
-    const v = J.heroi.st.vel * 1.16 * f2 * (this.tem("lento") ? 0.55 : 1);
-    if (Math.abs(dx) > 0.1) this.a.vira = dx > 0 ? 1 : -1;
-    if (HEROI_ARTE.includes(this.o.arte)) this.a.olha(dx, dy);
-    if (move(this, dx * v * dt, dy * v * dt * YV)) this.vv = v * Math.hypot(dx, dy);
-  }
-  irAte(x, y, dt, f2 = 1, perto2 = 0.3) {
-    const dx = x - this.x, dy = (y - this.y) / YV, d = Math.hypot(dx, dy);
-    if (d < perto2) return true;
-    this.anda(dx / d, dy / d, dt, f2 * lim(d * 1.6, 0.45, 1));
-    return false;
-  }
-  // vai até um ponto: em linha reta quando dá, pelo caminho quando há coisa no meio ou quando enroscou
-  rumoA(x, y, dt, f2 = 1, perto2 = 0.3) {
-    if (Math.hypot(x - this.x, (y - this.y) / YV) < perto2) {
-      this.cam = null;
-      this.preso = 0;
-      return true;
-    }
-    const a2 = this.x, b = this.y;
-    if (J.t > (this.viaT || 0) && visao(this.zona, a2, b, x, y)) {
-      this.cam = null;
-      this.irAte(x, y, dt, f2, perto2);
-      this.preso = Math.hypot(this.x - a2, this.y - b) < J.heroi.st.vel * 0.25 * dt ? (this.preso || 0) + dt : 0;
-      if (this.preso > 0.25) {
-        this.viaT = J.t + 1.4;
-        this.preso = 0;
-      }
-      return false;
-    }
-    if (!this.cam || J.t > this.camT) {
-      const p2 = this.zona.p(a2, b), q = this.zona.p(x, y), c = caminho(this.zona, p2.x, p2.y, q.x, q.y);
-      this.cam = c ? c.slice(1).map((k) => this.zona.m(k.x, k.y)) : [];
-      this.camT = J.t + 0.9;
-    }
-    while (this.cam.length > 1 && Math.hypot(this.cam[0].x - a2, this.cam[0].y - b) < 0.16) this.cam.shift();
-    const p = this.cam[0] || { x, y }, dx = p.x - a2, dy = (p.y - b) / YV, d = Math.hypot(dx, dy) || 1;
-    this.anda(dx / d, dy / d, dt, f2 * (this.cam.length > 1 ? 1 : lim(d * 1.6, 0.45, 1)));
-    return false;
-  }
-  pensa(dt) {
-    if (this.cdG > 0) this.cdG -= dt;
-    if (this.passeia) return this.passeio(dt);
-    const L2 = J.heroi;
-    if (!L2) return;
-    if (this.o.luta && J.combate) {
-      const raio = this.modo === "fica" ? 4.2 : 5.4;
-      let al = this.alvo;
-      if (!al || al.morto || al.escondido || Math.random() < dt * 0.4) {
-        al = null;
-        let md = 1e9;
-        for (const v of J.inimigos) {
-          if (v.morto || !v.acordado || v.escondido || distE(this.modo === "fica" ? this.casa : L2, v) > raio) continue;
-          const d2 = distE(this, v);
-          if (d2 < md) {
-            md = d2;
-            al = v;
-          }
-        }
-        this.alvo = al;
-      }
-      if (al) return this.luta(al, dt);
-    }
-    if (this.modo === "fica") {
-      if (this.casa && dist(this, this.casa) > 0.3) this.rumoA(this.casa.x, this.casa.y, dt, 0.8);
-      return;
-    }
-    if (this.modo !== "segue") return;
-    const dl = dist(this, L2);
-    if (dl > 8.5) {
-      this.falaT -= dt;
-      if (this.falaT <= 0) {
-        this.falaT = 7;
-        J.balao?.(this, escolhe(this.o.espera || ["Espere por mim!", "Calma, minhas pernas são curtas!"]));
-      }
-    }
-    if (J.combate) {
-      let p = null, md = 5;
-      for (const v of J.inimigos) if (!v.morto && v.acordado) {
-        const d2 = distE(this, v);
-        if (d2 < md) {
-          md = d2;
-          p = v;
-        }
-      }
-      if (p) {
-        const w = angE(p, L2), x = L2.x + Math.cos(w) * 1.15, y = L2.y + Math.sin(w) * 1.15 * YV;
-        this.rumoA(x, y, dt, 1, 0.35);
-        return;
-      }
-    }
-    const k = J.grupo.filter((h) => !h.caido).length + J.aliados.indexOf(this), q = J.trilha[Math.max(0, J.trilha.length - 1 - Math.round(k * 6.2))];
-    if (!q) return;
-    const d = Math.hypot(q.x - this.x, q.y - this.y);
-    if (d > 0.34 || d > 0.12 && L2.vv > 0.2) this.rumoA(q.x, q.y, dt, d > 2 ? 1.3 : lim(d * 1.5, 0.5, 1.2), 0.1);
-  }
-  // ---- anda sozinho até um ponto (cenas e guias)
-  vai(px, py, f2 = 0.8) {
-    const a2 = this.zona.p(this.x, this.y), c = caminho(this.zona, a2.x, a2.y, px, py);
-    return new Promise((ok) => {
-      this.passeia?.ok();
-      this.passeia = { c: c ? c.slice(1).map((p) => this.zona.m(p.x, p.y)) : [], f: f2, ok };
-    });
-  }
-  passeio(dt) {
-    const p = this.passeia;
-    if (!p.c.length || this.irAte(p.c[0].x, p.c[0].y, dt, p.f, p.c.length > 1 ? 0.3 : 0.12)) {
-      p.c.shift();
-      if (!p.c.length) {
-        this.passeia = null;
-        const q = this.zona;
-        this.casa = { x: this.x, y: this.y };
-        p.ok();
-      }
-    }
-  }
-  // ---- briga
-  luta(al, dt) {
-    const d = distE(this, al) - al.r, tiro = this.o.tiro, alc = tiro ? 3.8 : 0.85;
-    if (d > alc || tiro && !visao(this.zona, this.x, this.y, al.x, al.y)) return void this.rumoA(al.x, al.y, dt, 0.95, 0.2);
-    if (tiro && d < 1.5) {
-      const w = angE(al, this);
-      this.anda(Math.cos(w), Math.sin(w), dt, 0.7);
-    }
-    this.a.vira = al.x > this.x ? 1 : -1;
-    if (this.cdG <= 0) this.golpe(al);
-  }
-  async golpe(al) {
-    const tk = ++this.tk, a2 = this.a;
-    this.ocupado = "golpe";
-    this.cdG = sorte(1, 1.7) * (this.o.ritmo || 1);
-    this.ang = angE(this, al);
-    const cx = Math.cos(this.ang), cy = Math.sin(this.ang), h = HEROI_ARTE.includes(this.o.arte);
-    if (h) {
-      a2.dir = "lado";
-      a2.pose = "ga";
-    }
-    await rel.anima(0.2, (k) => {
-      a2.incl = -0.16 * k;
-      a2.rx = -cx * 0.08 * k;
-    });
-    if (tk !== this.tk || this.caido) return;
-    if (h) a2.pose = a2.tem("gb") ? "gb" : "ga";
-    if (this.o.tiro) {
-      const p = atira(this, this.o.tiro, this.ang, 0.9, { segue: al, vel: 7 });
-      p.o.elem = this.elem;
-      toca("erro_golpe", { pan: pan(this.x), forca: 0.5 });
-    } else {
-      J.fx.corte(this.x + cx * 0.35, this.y - a2.alto * 0.45 + cy * 0.3, this.ang, this.d.cor, 0.95, { vira: a2.vira, dur: 0.2 });
-      arco(this, this.ang, 1.05, 0.8, 1, { elem: this.elem, kb: 0.25 });
-      toca(this.o.som || "golpe_espada", { pan: pan(this.x), forca: 0.4 });
-    }
-    await rel.anima(0.22, (k) => {
-      const s = Math.sin(k * 3.14);
-      a2.incl = 0.2 * s;
-      a2.rx = cx * 0.24 * s;
-    }, E.lin);
-    a2.incl = a2.rx = 0;
-    if (h) a2.pose = null;
-    if (tk === this.tk) this.ocupado = null;
-    if (Math.random() < 0.12) J.balao?.(this, escolhe(this.o.grito || ["Toma!", "Por aqui não!", "Mais um!"]));
-  }
-  apanhou(de, d) {
-    this.bate = J.t;
-    this.a.empurra?.((this.x > de.x ? 1 : -1) * 0.06, 0);
-    if (this.objeto) J.fx.poeira(this.x, this.y - 0.2, 4);
-  }
-  cai() {
-    if (this.caido) return;
-    this.caido = 0.01;
-    this.tk++;
-    this.ocupado = null;
-    this.ef = {};
-    this.escudo = 0;
-    const a2 = this.a;
-    a2.claro = 0.6;
-    toca(this.objeto ? "explosao" : "morte", { forca: 0.6 });
-    J.fx.poeira(this.x, this.y, 12);
-    if (!this.objeto) rel.anima(0.45, (k) => a2.rot = -1.3 * k, E.entra);
-    this.aoCair?.(this);
-  }
-  levanta(q = 0.6) {
-    if (!this.caido) return;
-    this.caido = 0;
-    this.hp = Math.round(this.st.hp * q);
-    const a2 = this.a;
-    a2.claro = 1;
-    if (!this.objeto) rel.anima(0.4, (k) => a2.rot = -1.3 * (1 - k), E.sai);
-    this.invul = 1.4;
-    J.fx.coluna(this.x, this.y, "#9fe0a8", 0.7, 0.8);
-    toca("cura", { forca: 0.5 });
-  }
-};
-var Figurante = class {
-  constructor(arte, px, py, o = {}, zona = J.mundo.atual) {
-    this.o = o;
-    this.id = o.id || arte;
-    this.zona = zona;
-    const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y);
-    this.x = m.x;
-    this.y = m.y;
-    this.a = o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1 }) : faz({ ...o, arte }, zona);
-    this.a.x = m.x;
-    this.a.y = m.y;
-    if (o.vira) this.a.vira = o.vira;
-    if (o.alfa !== void 0) this.a.alfa = o.alfa;
-    if (o.eco) this.a.eco = o.eco;
-    if (o.claro) this.a.claro = o.claro;
-    this.vv = 0;
-    this.r = 0.28;
-    J.extras.push(this.a);
-    (J.figuras ??= []).push(this);
-  }
-  quadro(dt) {
-    this.vv = this.mv || 0;
-    const c = this.c;
-    if (c && !this.pausa) {
-      this.d = Math.min(c.s, this.d + this.vel * dt);
-      const m = em(c, this.d);
-      if (Math.abs(m.x - this.x) > 2e-3) this.a.vira = m.x > this.x ? 1 : -1;
-      if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang));
-      this.x = m.x;
-      this.y = m.y;
-      this.vv = this.vel;
-      if (this.d >= c.s) {
-        this.c = null;
-        this.ok?.();
-      }
-    }
-    const a2 = this.a;
-    a2.x = this.x;
-    a2.y = this.y;
-    a2.quadro(dt);
-    a2.passoAnim?.(dt, this.vv);
-  }
-  vai(px, py, vel = 1.9) {
-    const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }];
-    this.c = mede(this.zona, c);
-    this.d = 0;
-    this.vel = vel;
-    return new Promise((ok) => this.ok = ok);
-  }
-  olha(x) {
-    this.a.vira = x > this.x ? 1 : -1;
-    return this;
-  }
-  salta(n = 1) {
-    const a2 = this.a;
-    return rel.anima(0.34 * n, (k) => {
-      a2.alt = Math.abs(Math.sin(k * 3.1416 * n)) * 0.28;
-    }, E.lin).then(() => a2.alt = 0);
-  }
-  aparece(cor2 = "#cdbfe8") {
-    const a2 = this.a;
-    a2.alfa = 0;
-    J.fx.fumo(this.x, this.y - 0.4, cor2, { n: 5, tam: 0.8, dur: 0.8 });
-    return rel.anima(0.45, (k) => a2.alfa = k);
-  }
-  async some(modo = "fumo") {
-    const a2 = this.a;
-    if (modo === "fumo") {
-      J.fx.fumo(this.x, this.y - 0.4, this.o.fumo || "#4a4560", { n: 7, tam: 0.9, dur: 0.9 });
-      toca("fumaca", { forca: 0.5 });
-    }
-    await rel.anima(0.4, (k) => {
-      a2.alfa = 1 - k;
-      if (modo === "cinza") a2.some = k;
-    });
-    this.tira();
-  }
-  tira() {
-    const i = J.extras.indexOf(this.a);
-    if (i >= 0) J.extras.splice(i, 1);
-    const k = J.figuras.indexOf(this);
-    if (k >= 0) J.figuras.splice(k, 1);
-    this.fora = 1;
-    this.ok?.();
-  }
-};
-
-// src/balao.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var L = [];
-var caixa = null;
-function balao(v, texto, dur = 0) {
-  if (!v || !v.a || !texto) return;
-  caixa ??= document.querySelector("#baloes") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "baloes" }));
-  caixa.setAttribute("aria-live", "polite");
-  const velho = L.find((q) => q.v === v);
-  if (velho) tira(velho);
-  while (L.length > 2) tira(L[0]);
-  const e2 = document.createElement("p");
-  e2.textContent = texto;
-  e2.style.setProperty("--c", v.d?.cor || v.o?.cor || "#d8a43a");
-  caixa.append(e2);
-  const o = { v, e: e2, t: 0, dur: dur || 1.6 + texto.length * 0.055 };
-  L.push(o);
-  poe2(o);
-  return o;
-}
-function tira(o) {
-  const i = L.indexOf(o);
-  if (i >= 0) L.splice(i, 1);
-  o.e.classList.add("sai");
-  setTimeout(() => o.e.remove(), 260);
-}
-function poe2(o) {
-  const v = o.v, p = J.mundo.tela(v.x, v.y - (v.a.voa || 0) - (v.a.alto || 1) - 0.12), W = innerWidth, l = o.w ||= o.e.offsetWidth || 160, x = lim(p.x, l / 2 + 8, W - l / 2 - 8), y = lim(p.y, 74, innerHeight - 90);
-  o.e.style.transform = `translate(${(x - l / 2).toFixed(1)}px,${y.toFixed(1)}px) translateY(-100%)`;
-  o.e.style.setProperty("--s", lim(p.x - x + l / 2, 14, l - 14) + "px");
-}
-function passaBaloes(dt) {
-  for (const o of L.slice()) {
-    o.t += dt;
-    if (o.t > o.dur || J.cena || o.v.fora || o.v.morto) {
-      tira(o);
-      continue;
-    }
-    poe2(o);
-  }
-}
-function calaBaloes() {
-  for (const o of L.slice()) tira(o);
-}
-
-// src/etapas.js
-init_gl();
-
-// src/dados/gente.js
-init_define_ATORES();
-init_define_ICONES();
-init_define_TAM();
-init_define_ZONAS();
-var GENTE = {
-  // heróis (quando aparecem fora do grupo)
-  barbara: { arte: "barbara", nome: "Brynja", cor: "#ff6a4a" },
-  elfo: { arte: "elfo", nome: "Vesper", cor: "#b47cff" },
-  orc: { arte: "orc", nome: "Morga", cor: "#5dfcb0" },
-  anao: { arte: "anao", nome: "Durgan", cor: "#43d9ff" },
-  gelo: { arte: "gelo", nome: "Skaldur", cor: "#8fe3ff" },
-  guerreiro: { arte: "guerreiro", nome: "Auren", cor: "#ffc04a" },
-  // Vale
-  ilva: { npc: "ilva", arte: "cacadora", nome: "Ilva", cor: "#c98a4a", luta: 1, tiro: "flecha", forca: 0.85, hp: 1.1, espera: ["Não corra tanto, capitão.", "Estou logo atrás."], grito: ["Uma a menos!", "À esquerda!", "Boa mira essa."] },
-  nina: { npc: "nina", arte: "menina", tam: 0.62, nome: "Nina", cor: "#ff9ab0", hp: 0.9, espera: ["Espera! Minha perna é curta!", "Você anda igual cavalo!"] },
-  osmar: { npc: "osmar", arte: "eremita", tam: 0.98, nome: "Velho Osmar", cor: "#b8a47a", luta: 1, tiro: "pedra", forca: 0.6, hp: 1, espera: ["Devagar. As pedras também andam, e ninguém percebe."], grito: ["Com licença.", "As pedras mandam lembranças."] },
-  tibo: { npc: "tibo", arte: "tibo", tam: 0.9, nome: "Tibo", cor: "#ffc04a", luta: 1, tiro: "pedra", forca: 0.5, hp: 0.9, espera: ["Eu vendo rodas, não corro como uma!"], grito: ["Esse frasco era caro!", "Não aceito devolução!"] },
-  cota: { npc: "cota", arte: "cota", tam: 1.06, nome: "Dona Cota", cor: "#e07a5a", luta: 1, forca: 1.1, hp: 1.7, som: "golpe_martelo", espera: ["Menino, me espere!"], grito: ["Lave as mãos antes!", "Na minha panela, não!", "Repete se for homem!"] },
-  nhoque: { npc: "nhoque", arte: "nhoque", tam: 0.72, nome: "Nhoque", cor: "#8fd05a", luta: 1, forca: 0.55, hp: 0.9, som: "golpe_martelo", espera: ["Nhoque não é cavalo!", "Calma, a panela pesa!"], grito: ["Desculpa! Desculpa!", "Nhoque avisou!", "Isso é por nunca lavar a louça!"] },
-  tonho: { npc: "tonho", arte: "mineiro", tam: 0.84, nome: "Tonho", cor: "#e0a05a" },
-  zemare: { npc: "zemare", arte: "pescador", nome: "Zé Maré", cor: "#7ab8c8" },
-  lino: { npc: "lino", arte: "guarda", nome: "Cabo Lino", cor: "#8ab0e0" },
-  // Valdoro
-  salustro: { npc: "salustro", arte: "salustro", nome: "Mestre Salustro", cor: "#6a86c8" },
-  pulga: { npc: "pulga", arte: "pulga", tam: 0.74, nome: "Pulga", cor: "#8fc46a", luta: 1, tiro: "pedra", forca: 0.55, hp: 0.8, espera: ["Vai logo, lata velha!"], grito: ["Na testa!", "Essa foi de estilingue!"] },
-  rolf: { npc: "rolf", arte: "guarda", nome: "Sargento Rolf", cor: "#8ab0e0", luta: 1, forca: 0.9, hp: 1.5, grito: ["Formação!", "Por Valdoro!", "Escudo no alto!"] },
-  guarda: { arte: "guarda", nome: "Guarda", cor: "#8ab0e0", luta: 1, forca: 0.6, hp: 1.1, grito: ["Segurem!", "Mais um!"] },
-  marta: { npc: "marta", arte: "ferreira", tam: 1.02, nome: "Marta Brasa", cor: "#ff8a3c", luta: 1, forca: 1.1, hp: 1.5, som: "golpe_martelo", grito: ["Amassou!", "Isso não tem conserto!"] },
-  olavo: { npc: "olavo", arte: "taverneiro", nome: "Olavo", cor: "#e0a860", luta: 1, forca: 0.8, hp: 1.6, som: "golpe_martelo", grito: ["A casa está fechada!", "Conta paga!"] },
-  elenor: { npc: "elenor", arte: "prefeita", nome: "Prefeita Elenor", cor: "#6a9ae0" },
-  zaira: { npc: "zaira", arte: "vidente", tam: 0.96, nome: "Zaíra", cor: "#b47cff", luta: 1, tiro: "roxo", forca: 0.7, hp: 0.9 },
-  teodoro: { npc: "semnome", arte: "guarda", nome: "Guarda sem nome", cor: "#8ab0e0", luta: 1, forca: 0.7, hp: 1.3 },
-  // as outras terras
-  suspiro: { npc: "suspiro", arte: "fantasma", anim: "flutua", tam: 0.8, nome: "Suspiro", cor: "#bfffe6" },
-  iris: { npc: "iris", arte: "faroleira", nome: "Íris", cor: "#5cc4e0", luta: 1, tiro: "fogo", forca: 0.7, hp: 1.1 },
-  damiao: { npc: "damiao", arte: "pescador", nome: "Damião", cor: "#7ab8c8", luta: 1, forca: 0.7, hp: 1.3 },
-  cassiano: { npc: "cassiano", arte: "fantasma", anim: "flutua", tam: 0.95, nome: "Cassiano", cor: "#ffe0a0" },
-  juiza: { npc: "juiza", arte: "juiza", anim: "flutua", tam: 1.15, nome: "Juíza Honória", cor: "#9fc4ff" },
-  grum: { npc: "grum", arte: "mineiro", tam: 0.84, nome: "Grum", cor: "#e0a05a", luta: 1, forca: 0.8, hp: 1.3, som: "golpe_martelo" },
-  brunilda: { npc: "brunilda", arte: "brunilda", tam: 0.84, nome: "Brunilda", cor: "#ff9a4a", luta: 1, forca: 1, hp: 1.5, som: "golpe_martelo" },
-  berta: { npc: "berta", arte: "berta", nome: "Capitã Berta", cor: "#7fb4e8", luta: 1, forca: 1, hp: 1.6, grito: ["Firmes!", "Ninguém recua!"] },
-  edran: { arte: "edran", nome: "Edran", cor: "#ffd76a" },
-  // do outro lado
-  raspador: { arte: "raspador", nome: "Raspador", cor: "#5a7ad8", fumo: "#28304a" },
-  goblin: { arte: "goblin", tam: 0.74, nome: "Goblin", cor: "#8fd05a" },
-  sombra: { arte: "sombra", nome: "Sombra", cor: "#9a5cff" },
-  soldado: { arte: "soldado", tam: 1.1, nome: "Soldado de mármore", cor: "#ffd98a" }
-};
-
-// src/etapas.js
-var OURO = "#ffd76a";
-var viva = {};
-var abre = (id) => viva[id] || (viva[id] = { on: 1, figs: [] });
-function limpaEtapa(id) {
-  const r = viva[id];
-  if (!r) return;
-  delete viva[id];
-  r.on = 0;
-  r.fim?.();
-  for (const f2 of r.figs.slice()) if (!f2.fora) {
-    f2.tf = J.t;
-    (J.ultFig ??= {})[f2.id] = f2;
-    f2.tira?.();
-  }
-  if (r.med) J.ui.medidor(null);
-  if (r.quem) {
-    r.quem.carga = null;
-  }
-}
-var limpaTudo = () => {
-  for (const id in viva) limpaEtapa(id);
-};
-var ponto = (z, x, y) => {
-  const q = z.perto(x, y);
-  return z.m(q.x, q.y);
-};
-var med = (r, o) => {
-  r.med = 1;
-  J.ui.medidor(o);
-};
-var aliado = (id) => J.aliados.find((a2) => a2.id === id);
-var some = (v) => {
-  if (v.morto) return;
-  v.morto = true;
-  v.tk++;
-  v.ocupado = null;
-  J.fx.fumo(v.x, v.y - 0.4, "#8a8478", { n: 3, tam: 0.7, dur: 0.8 });
-  rel.anima(0.45, (k) => v.a.alfa = 1 - k).then(() => v.fim = 1);
-};
-function bando(id, L2, px, py, o = {}) {
-  const z = J.mundo.atual, V3 = [];
-  for (const [t2, n, nv, x, y, e2] of L2) for (const v of J.jogo.criaGrupo(z, { t: t2, n, nv, x: x ?? px, y: y ?? py }, "e:" + id, { missao: id, desperto: 1, elite: e2?.elite, nome: e2?.nome })) {
-    v.a.alfa = 0;
-    rel.anima(0.5, (k) => v.a.alfa = k);
-    if (o.corre) J.fx.poeira(v.x, v.y, 6);
-    else J.fx.fumo(v.x, v.y - 0.4, v.cor || "#6a4a9a", { n: 3, tam: 0.7, dur: 0.7 });
-    v.surge = 0.6;
-    v.persegue = 1;
-    if (o.quer) v.quer = o.quer;
-    rel.espera(0.6).then(() => v.acorda(1));
-    V3.push(v);
-  }
-  toca(o.som || "sombra", { forca: 0.5 });
-  return V3;
-}
-function emVolta(r = 2.6) {
-  const h = J.heroi, z = J.mundo.atual, w = Math.random() * 6.28;
-  for (let i = 0; i < 12; i++) {
-    const a2 = w + i * 0.52, x = h.x + Math.cos(a2) * r, y = h.y + Math.sin(a2) * r * YV;
-    if (z.livre(x, y) && visao(z, h.x, h.y, x, y)) return z.p(x, y);
-  }
-  return z.p(h.x, h.y);
-}
-var pertoDe = (L2, v) => {
-  let m = null, md = 1e9;
-  for (const p of L2) {
-    const d = distE(p, v);
-    if (d < md) {
-      md = d;
-      m = p;
-    }
-  }
-  return m;
-};
-var ETAPAS = {
-  // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
-  // { pts: [[x, y, texto ou falas], …], de: [x, y], cor, uso }
-  rastro: {
-    cria(M, id, st, s, r, z) {
-      const P4 = [st.de || st.pts[0], ...st.pts];
-      r.tr = st.pts.map((p, i) => mede(z, trilha(z, [P4[i], p])));
-      r.alvos = st.pts.map((p) => ponto(z, p[0], p[1]));
-      r.t0 = J.t;
-    },
-    async quadro(M, id, st, s, r) {
-      const a2 = r.alvos[s.n], h = J.heroi;
-      if (r.ocup || !a2 || J.trava || J.combate) return;
-      if (distE(a2, h) > (st.raio || 0.95)) return;
-      r.ocup = 1;
-      const t2 = st.pts[s.n][2];
-      J.fx.onda(a2.x, a2.y, st.brilho || OURO, 0.9, 0.5);
-      toca("item", { forca: 0.6 });
-      if (typeof t2 === "string") {
-        if (J.aliados[0] && st.quemAcha) balao(aliado(st.quemAcha) || h, t2, 3.4);
-        else J.ui.aviso(t2);
-      } else if (t2) await M.cena((c) => c.fala(t2));
-      await st.uso?.(M, s.n, s, a2);
-      if (!r.on) return;
-      s.n++;
-      r.t0 = J.t;
-      r.ocup = 0;
-      J.ui.rastro(1);
-      if (s.n >= st.pts.length) M.avanca(id);
-    },
-    alvo(M, id, st, s, r) {
-      const p = st.pts[s.n];
-      if (!p) return null;
-      if (J.mundo.atual?.id !== st.z || !r) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 };
-      return J.t - r.t0 < (st.espera ?? 14) ? null : { z: st.z, x: p[0], y: p[1], semAnel: 1 };
-    },
-    texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
-    chao(L2, st, s, r) {
-      const c = r.tr?.[s.n], h = J.heroi;
-      if (!c) return;
-      const C2 = cor(st.cor || "#241a3a"), passo2 = st.passo || 0.44;
-      let i = 0;
-      for (let d = 0.3; d < c.s - 0.2; d += passo2, i++) {
-        const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV);
-        if (q > 4.6) continue;
-        const w = m.ang + 1.571, l = (i % 2 ? 0.1 : -0.1) * (st.tam || 1);
-        L2.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: 0.3 * (st.tam || 1), h: 0.19 * (st.tam || 1), rot: m.ang, cor: C2, k: 0.8 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * 0.22, 0, 1), chao: 1 });
-      }
-      const a2 = r.alvos[s.n];
-      if (distE(a2, h) < 3.4) L2.push({ tipo: 15, x: a2.x, y: a2.y, w: 1.1, h: 1.1, cor: cor(st.brilho || OURO), k: 1, chao: 1, alfa: 0.55 + 0.25 * Math.sin(J.t * 3) });
-    }
-  },
-  // levar alguém em segurança: { quem, x, y, r, embosca: [[quanto do caminho, inimigos, fala], …] }   quem precisa estar em `com`
-  escolta: {
-    cria(M, id, st, s, r) {
-      r.k = 0;
-      r.tot = 0;
-      r.d = 99;
-    },
-    quadro(M, id, st, s, r, z) {
-      const h = J.heroi, a2 = aliado(st.quem);
-      if (!a2 || J.trava) return;
-      if (J.t > (r.prx || 0)) {
-        r.prx = J.t + 0.6;
-        const p = z.p(h.x, h.y), c = caminho(z, p.x, p.y, st.x, st.y);
-        r.d = c ? mede(z, c).s : 0;
-        r.tot = Math.max(r.tot, r.d);
-        r.k = 1 - r.d / (r.tot || 1);
-      }
-      if (J.combate) return;
-      (st.embosca || []).forEach(([k, L2, f2], i) => {
-        if (s.p[i] || r.k < k || J.combate) return;
-        s.p[i] = 1;
-        if (f2) balao(a2, f2, 2.6);
-        const p = emVolta(2.8);
-        bando(id, L2, p.x, p.y);
-      });
-      if (!J.combate && J.t > (r.prxFala || 0)) {
-        const i = (st.papo || []).findIndex(([k], i2) => !s.v?.[i2] && r.k >= k);
-        if (i >= 0) {
-          const [, q, t2] = st.papo[i];
-          (s.v ??= [])[i] = 1;
-          const v = q === "guerreiro" ? h : aliado(q) || J.grupo.find((g) => g.id === q);
-          if (v) {
-            const d = 1.5 + t2.length * 0.055;
-            balao(v, t2, d);
-            r.prxFala = J.t + d * 0.9;
-          }
-        }
-      }
-      const m = ponto(z, st.x, st.y);
-      if (distE(h, m) < (st.r || 1.3) && distE(a2, m) < 2.2 && !a2.caido) M.avanca(id);
-    },
-    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r })
-  },
-  // segurar um lugar: { alvo: {quem ou arte, x, y, nome, hp}, x, y, ondas: [[{t, n, nv, x, y}]], titulo, rotulo, ja }
-  defende: {
-    cria(M, id, st, s, r, z) {
-      const g = { ...GENTE[st.alvo.quem] || {}, objeto: 1, ...st.alvo };
-      r.v = new Aliado({ ...g, id: "defesa", modo: "fica", npc: null }, z);
-      r.v.poe(g.x, g.y);
-      r.v.a.alfa = g.invis ? 0 : 1;
-      if (g.invis) r.v.a.sombraF = 0;
-      J.aliados.push(r.v);
-      r.fim = () => {
-        const i = J.aliados.indexOf(r.v);
-        if (i >= 0) J.aliados.splice(i, 1);
-      };
-      if (st.ja && !r.roda) this.roda(M, id, st, s, r, z);
-    },
-    pontos(M, id, st, s, r, z) {
-      if (r.roda || st.ja) return [];
-      const m = ponto(z, st.x ?? st.alvo.x, st.y ?? st.alvo.y);
-      return [{ tipo: "ponto", x: m.x, y: m.y, raio: 1.2, anel: 1, cor: "#ff9a5a", rotulo: () => st.rotulo || "Começar a defesa", usa: () => this.roda(M, id, st, s, r, z) }];
-    },
-    async roda(M, id, st, s, r, z) {
-      if (r.roda) return;
-      r.roda = 1;
-      J.objs.refaz();
-      await st.comeca?.(M, r);
-      if (!r.on) return;
-      toca("trompa");
-      const N = st.ondas.length;
-      for (let i = s.n; i < N; ) {
-        J.ui.nomeGrande(st.titulo || "Defenda", N > 1 ? `${i + 1} de ${N}` : "");
-        await rel.espera(1.5);
-        if (!r.on) return;
-        st.antes?.(M, i, r);
-        let V3 = [];
-        r.V = V3;
-        for (const g of st.ondas[i]) {
-          if (g.depois) await rel.espera(g.depois);
-          if (!r.on || r.v.caido) break;
-          V3.push(...bando(id, [[g.t, g.n || 1, g.nv, g.x, g.y, g]], g.x, g.y, { quer: g.livre ? null : r.v, corre: g.corre, som: g.som }));
-        }
-        while (r.on && !r.v.caido && V3.some((v) => !v.morto)) await rel.espera(0.3);
-        if (!r.on) return;
-        if (r.v.caido) {
-          for (const v of V3) some(v);
-          J.ui.aviso(st.perdeu || "Não segurou. O grupo respira e tenta de novo.", "#ffb07a");
-          await rel.espera(2.2);
-          if (!r.on) return;
-          r.v.levanta(1);
-          for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * 0.4);
-          continue;
-        }
-        s.n = ++i;
-        J.ui.rastro(1);
-        toca("nivel", { forca: 0.5 });
-        r.v.hp = Math.min(r.v.st.hp, r.v.hp + r.v.st.hp * 0.35);
-        for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * 0.25);
-        J.jogo.salva();
-      }
-      M.avanca(id);
-    },
-    quadro(M, id, st, s, r) {
-      if (r.roda) med(r, { nome: st.alvo.nome || r.v.nome, k: r.v.hp / r.v.st.hp, cor: "#7fd86a" });
-    },
-    alvo: (M, id, st, s, r) => ({ z: st.z, x: st.x ?? st.alvo.x, y: st.y ?? st.alvo.y, semAnel: 1 }),
-    texto: (M, id, st, s) => st.ondas.length > 1 ? ` (${s.n}/${st.ondas.length})` : ""
-  },
-  // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }
-  corre: {
-    cria(M, id, st, s, r) {
-      r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1);
-      r.vale = 0;
-      s.n = 0;
-      s.p = [];
-      if (st.ja) r.espera = J.t + 0.8;
-    },
-    comeca(M, id, st, s, r) {
-      r.vale = 1;
-      r.resta = r.max;
-      toca("trompa", { forca: 0.6 });
-      st.comeca?.(M, r);
-      J.objs.refaz();
-      J.ui.rastro(1);
-    },
-    pontos(M, id, st, s, r, z) {
-      if (!r.vale) {
-        if (st.ja) return [];
-        const m = ponto(z, st.inicio[0], st.inicio[1]);
-        return [{ tipo: "ponto", x: m.x, y: m.y, raio: 1.1, anel: 1, cor: "#ff9a5a", rotulo: () => st.rotuloInicio || "Começar", usa: () => this.comeca(M, id, st, s, r) }];
-      }
-      if (!st.usa) return [];
-      return st.pts.map((p, i) => ({ p, i })).filter((q) => !s.p[q.i]).map(({ p, i }) => {
-        const m = ponto(z, p[0], p[1]);
-        return { tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || "Usar", usa: () => this.pega(M, id, st, s, r, i, m) };
-      });
-    },
-    pega(M, id, st, s, r, i, m) {
-      if (s.p[i] || !r.vale) return;
-      s.p[i] = 1;
-      s.n++;
-      J.fx.onda(m.x, m.y, st.cor || OURO, 1.2, 0.5);
-      toca(st.som || "item");
-      st.uso?.(M, i, s, m);
-      J.ui.rastro(1);
-      if (st.usa) J.objs.refaz();
-      if (s.n >= st.pts.length) {
-        r.vale = 0;
-        M.avanca(id);
-      }
-    },
-    quadro(M, id, st, s, r, z, dt) {
-      if (r.espera && J.t > r.espera && !J.trava) {
-        r.espera = 0;
-        this.comeca(M, id, st, s, r);
-      }
-      if (!r.vale || J.trava) return;
-      r.resta -= dt;
-      med(r, { nome: st.nome || "Tempo", k: r.resta / r.max, txt: Math.max(0, Math.ceil(r.resta)) + " s", cor: r.resta < r.max * 0.3 ? "#ff6a4a" : "#ffc66a" });
-      if (!st.usa) st.pts.forEach((p, i) => {
-        if (s.p[i] || st.ordem && i !== s.n) return;
-        const m = ponto(z, p[0], p[1]);
-        if (distE(m, J.heroi) < (st.raio || 1)) this.pega(M, id, st, s, r, i, m);
-      });
-      if (r.resta <= 0) {
-        r.vale = 0;
-        r.max *= 1.22;
-        s.n = 0;
-        s.p = [];
-        J.ui.medidor(null);
-        J.ui.aviso(st.perdeu || "O tempo acabou. Mais uma vez.", "#ffb07a");
-        toca("ui_erro");
-        st.falhou?.(M, r);
-        J.objs.refaz();
-        J.ui.rastro();
-        if (st.ja) r.espera = J.t + 3;
-      }
-    },
-    alvo(M, id, st, s, r) {
-      if (r && !r.vale && !st.ja) return { z: st.z, x: st.inicio[0], y: st.inicio[1], semAnel: 1 };
-      const L2 = st.pts.filter((p2, i) => !s.p[i]), z = J.mundo.atual;
-      if (!L2.length) return null;
-      const p = st.ordem || z?.id !== st.z ? L2[0] : L2.map((q) => [dist(z.m(q[0], q[1]), J.heroi), q]).sort((a2, b) => a2[0] - b[0])[0][1];
-      return { z: st.z, x: p[0], y: p[1], semAnel: !!st.usa, r: st.raio || 1 };
-    },
-    texto: (M, id, st, s) => st.pts.length > 1 ? ` (${s.n}/${st.pts.length})` : ""
-  },
-  // alguém foge: { quem, via: [[x, y], …], min: parte do caminho antes de dar para pegar, larga: cor da sujeira que atrasa, grito, pega }
-  persegue: {
-    cria(M, id, st, s, r, z) {
-      const g = GENTE[st.quem] || {};
-      r.c = mede(z, trilha(z, st.via));
-      r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, ...st.jeito, solto: 1 }, z);
-      r.figs.push(r.f);
-      r.d = 0;
-      r.corre = 0;
-      r.min = st.min ?? 0.55;
-      r.poca = [];
-      r.prx = 0;
-    },
-    quadro(M, id, st, s, r, z, dt) {
-      const f2 = r.f, h = J.heroi, d = distE(f2, h);
-      if (r.pegou || J.trava) return;
-      if (!r.corre) {
-        f2.olha(h.x);
-        if (d < (st.raio || 3) && !J.combate) {
-          r.corre = 1;
-          balao(f2, st.grito || "Não fui eu!", 2.4);
-          f2.salta();
-          toca("fumaca", { forca: 0.4 });
-          r.foge = J.t + 0.45;
-        }
-        return;
-      }
-      if (J.t < r.foge) return;
-      const vh = h.velAtual(), k = r.d / r.c.s;
-      let v = vh * (d < 1.7 ? 1.08 : d < 3 ? 0.97 : d < 5 ? 0.8 : 0.42);
-      if (k < r.min && d < 1 && J.t > (r.salto || 0)) {
-        r.salto = J.t + 2;
-        r.pique = J.t + 0.8;
-        balao(f2, escolhe(st.escapa || ["Quase!", "Sai, sai, sai!", "Mão boba!"]), 1.6);
-        f2.salta();
-      }
-      if (J.t < (r.pique || 0)) v = vh * 1.75;
-      if (k >= r.min) v *= 0.86;
-      r.d = Math.min(r.c.s, r.d + v * dt);
-      const m = em(r.c, r.d);
-      if (Math.abs(m.x - f2.x) > 2e-3) f2.a.vira = m.x > f2.x ? 1 : -1;
-      f2.x = m.x;
-      f2.y = m.y;
-      f2.mv = v;
-      if (Math.random() < dt * 9) J.fx.poeira(f2.x, f2.y, 1, z.l.poeira);
-      if (st.larga && J.t > r.prx && d < 5.5 && k < 0.96) {
-        r.prx = J.t + sorte(1.7, 2.8);
-        r.poca.push({ x: f2.x, y: f2.y, t: J.t });
-        toca("erro_golpe", { forca: 0.3 });
-        J.fx.faiscas(f2.x, f2.y - 0.1, st.larga, 7, 0.7, { ad: 0 });
-      }
-      for (const p of r.poca) if (!p.foi && J.t - p.t > 0.3 && distE(p, h) < 0.42 && !h.invul) {
-        p.foi = 1;
-        h.ef.lento = { t: 1, v: 0, ac: 0 };
-        J.fx.faiscas(p.x, p.y - 0.1, st.larga, 10, 0.8, { ad: 0 });
-        toca("erro_golpe");
-      }
-      r.poca = r.poca.filter((p) => !p.foi && J.t - p.t < 9);
-      med(r, { nome: st.nome || "Fugitivo", k: lim(1 - (d - 0.6) / 7, 0.02, 1), cor: d < 2 ? "#ffc66a" : "#8fb0d8" });
-      if (r.d >= r.c.s && d < 1.3 || k >= r.min && d < 0.85) this.pega(M, id, st, s, r);
-    },
-    async pega(M, id, st, s, r) {
-      r.pegou = 1;
-      J.ui.medidor(null);
-      r.med = 0;
-      const f2 = r.f;
-      f2.mv = 0;
-      toca("impacto", { forca: 0.6 });
-      J.fx.poeira(f2.x, f2.y, 10);
-      f2.a.estica?.(1.2, 0.8, 0.3);
-      if (st.pega) await M.cena(async (c) => {
-        c.foco((f2.x + J.heroi.x) / 2, f2.y - 0.4, 1.15);
-        f2.olha(J.heroi.x);
-        if (typeof st.pega === "function") await st.pega(M, c, f2);
-        else await c.fala(st.pega);
-      });
-      if (r.on) M.avanca(id);
-    },
-    alvo(M, id, st, s, r) {
-      if (!r?.f || J.mundo.atual?.id !== st.z) return { z: st.z, x: st.via[0][0], y: st.via[0][1], semAnel: 1 };
-      const p = r.f.zona.p(r.f.x, r.f.y);
-      return { z: st.z, x: p.x, y: p.y, semAnel: 1 };
-    },
-    chao(L2, st, s, r) {
-      const C2 = cor(st.larga || "#7a5a3a");
-      for (const p of r.poca || []) L2.push({ tipo: 19, x: p.x, y: p.y, w: 0.8, h: 0.62, cor: C2, k: 0.85 * lim(9 - J.t + p.t, 0, 1), g: 2, chao: 1 });
-    }
-  },
-  // tocar na ordem certa: { pts: [[x, y, rótulo]], certo: [índices], som, cor, errou, erro }
-  ordem: {
-    cria(M, id, st, s, r) {
-      r.erros = 0;
-    },
-    pontos(M, id, st, s, r, z) {
-      return st.pts.map((p, i) => ({ p, i })).filter((q) => !s.p.includes(q.i)).map(({ p, i }) => {
-        const m = ponto(z, p[0], p[1]);
-        return { tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, semSinal: 1, rotulo: () => p[2] || st.rotulo || "Tocar", usa: () => this.toca(M, id, st, s, r, i, z.m(p[0], p[1])) };
-      });
-    },
-    toca(M, id, st, s, r, i, m) {
-      if (r.ocup) return;
-      const ok = st.certo[s.n] === i, c = st.cor || OURO;
-      J.fx.onda(m.x, m.y, ok ? c : "#ff5a4a", 1.3, 0.5);
-      if (ok) {
-        s.p.push(i);
-        s.n++;
-        J.fx.coluna(m.x, m.y, c, 0.8, 1);
-        toca(st.som || "cristal", { tom: 1 + s.n * 0.12 });
-        st.uso?.(M, i, s, m);
-      } else {
-        s.n = 0;
-        s.p = [];
-        r.erros++;
-        toca("ui_erro");
-        J.mundo.treme(0.05);
-        J.ui.aviso(typeof st.errou === "function" ? st.errou(i, r.erros) : st.errou || "Não era essa. Tudo se apaga.", "#ffb07a");
-        st.erro?.(M, i, r.erros);
-      }
-      J.objs.refaz();
-      J.ui.rastro(1);
-      if (s.n >= st.certo.length) M.avanca(id);
-    },
-    alvo(M, id, st, s, r) {
-      const z = J.mundo.atual, L2 = st.pts, cx = st.x ?? L2.reduce((a2, p) => a2 + p[0], 0) / L2.length, cy = st.y ?? L2.reduce((a2, p) => a2 + p[1], 0) / L2.length;
-      if (z?.id !== st.z || !r) return { z: st.z, x: cx, y: cy, semAnel: 1 };
-      if (r.erros >= (st.ajuda || 3)) {
-        const p = L2[st.certo[s.n]];
-        return p && { z: st.z, x: p[0], y: p[1], semAnel: 1 };
-      }
-      return dist(z.m(cx, cy), J.heroi) > 7 ? { z: st.z, x: cx, y: cy, semAnel: 1 } : null;
-    },
-    texto: (M, id, st, s) => ` (${s.n}/${st.certo.length})`,
-    chao(L2, st, s, r, z) {
-      for (const i of s.p) {
-        const m = z.m(st.pts[i][0], st.pts[i][1]);
-        L2.push({ tipo: 3, x: m.x, y: m.y, w: 1.7, h: 1.7, cor: cor(st.cor || OURO), k: 0.7, g: J.t * 0.3, chao: 1, m: J.fx.runas });
-      }
-    }
-  },
-  // repetir a melodia pisando nas pedras: { x, y, pts: [[x, y]], seq: [[0, 2, 1], …], cores }
-  notas: {
-    cria(M, id, st, s, r, z) {
-      r.P = st.pts.map((p) => ({ ...z.m(p[0], p[1]), b: 0 }));
-      r.fase = "longe";
-      r.k = 0;
-      r.em = -1;
-    },
-    som(r, i, f2 = 1) {
-      r.P[i].b = 1;
-      toca("cristal", { tom: [0.75, 0.89, 1, 1.12, 1.33][i] || 1, forca: 0.8 * f2 });
-      const p = r.P[i];
-      J.fx.onda(p.x, p.y, r.cores[i], 0.8, 0.45);
-    },
-    async mostra(M, id, st, s, r) {
-      r.fase = "mostra";
-      await rel.espera(0.6);
-      for (const i of st.seq[s.n]) {
-        if (!r.on || r.fase !== "mostra") return;
-        this.som(r, i);
-        await rel.espera(st.ritmo || 0.62);
-      }
-      if (!r.on || r.fase !== "mostra") return;
-      r.fase = "vez";
-      r.k = 0;
-      r.em = r.P.findIndex((p) => distE(p, J.heroi) < 0.55);
-    },
-    quadro(M, id, st, s, r, z, dt) {
-      r.cores ??= st.cores || ["#7fe0ff", "#ffd76a", "#ff9ac0", "#9dff8a", "#c79aff"];
-      for (const p of r.P) p.b = segue(p.b, 0, 3.2, dt);
-      if (J.trava || J.combate) return;
-      const c = z.m(st.x, st.y), h = J.heroi;
-      if (distE(c, h) > (st.raio || 3.4)) {
-        r.fase = "longe";
-        return;
-      }
-      if (r.fase === "longe") return void this.mostra(M, id, st, s, r);
-      if (r.fase !== "vez") return;
-      const i = r.P.findIndex((p) => distE(p, h) < 0.5);
-      if (i === r.em) return;
-      r.em = i;
-      if (i < 0) return;
-      const L2 = st.seq[s.n];
-      this.som(r, i);
-      if (L2[r.k] === i) {
-        if (++r.k >= L2.length) {
-          s.n++;
-          r.fase = "fim";
-          J.ui.rastro(1);
-          toca("nivel", { forca: 0.5 });
-          for (const p of r.P) J.fx.coluna(p.x, p.y, "#fff0c0", 0.5, 0.8);
-          if (s.n >= st.seq.length) M.avanca(id);
-          else rel.espera(1).then(() => r.on && this.mostra(M, id, st, s, r));
-        }
-      } else {
-        r.fase = "erro";
-        r.erros = (r.erros || 0) + 1;
-        toca("ui_erro");
-        J.mundo.treme(0.04);
-        balao(h, escolhe(["Não era essa.", "De novo.", "Quase."]), 1.4);
-        st.erro?.(M, r.erros);
-        rel.espera(1).then(() => r.on && this.mostra(M, id, st, s, r));
-      }
-    },
-    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, semAnel: 1 }),
-    texto: (M, id, st, s) => ` (${s.n}/${st.seq.length})`,
-    chao(L2, st, s, r) {
-      (r.P || []).forEach((p, i) => {
-        const c = cor(r.cores?.[i] || "#7fe0ff");
-        L2.push({ tipo: 11, x: p.x, y: p.y, w: 1.9 + p.b * 0.7, h: 1.9 + p.b * 0.7, cor: c, k: 0.34 + p.b, chao: 1 }, { tipo: 3, x: p.x, y: p.y, w: 1.35, h: 1.35, cor: c, k: 0.62 + p.b * 0.9, g: J.t * 0.2 + i, chao: 1, m: J.fx.runas });
-      });
-    }
-  },
-  // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]] } }
-  carrega: {
-    cria(M, id, st, s, r, z) {
-      r.p = ponto(z, ...s.p[0] || st.de);
-      r.fogo = 1;
-      r.ult = r.p;
-    },
-    figura(st, m, z) {
-      return st.pose ? J.objs.atorObj(st.pose, m, z, { tam: st.tam || 0.6 }) : J.objs.icone(st.icone || "o_orbe", m, z, { h: st.tam || 0.5, cor: st.cor || OURO, brilha: st.chama ? 1 : 0.5, boia: 0.02 });
-    },
-    pontos(M, id, st, s, r, z) {
-      if (r.quem) {
-        const m = ponto(z, st.x, st.y);
-        return [{ tipo: "ponto", x: m.x, y: m.y, raio: st.raio || 1.1, anel: 1, cor: st.cor, rotulo: () => st.solta || "Colocar", usa: async () => {
-          const h = r.quem;
-          h.carga = null;
-          r.quem = null;
-          if (r.med) J.ui.medidor(null);
-          toca(st.som || "item");
-          J.fx.onda(m.x, m.y, st.cor || OURO, 1.3, 0.5);
-          await st.uso?.(M, m);
-          M.avanca(id);
-        } }];
-      }
-      return [{ tipo: "ponto", x: r.p.x, y: r.p.y, raio: 1, anel: 1, cor: st.cor, ic: this.figura(st, r.p, z), rotulo: () => st.rotulo || "Pegar", usa: () => {
-        const h = J.heroi;
-        r.quem = h;
-        h.carga = { larga: () => this.larga(M, id, st, s, r) };
-        r.ic = this.figura(st, h, z);
-        toca("item");
-        J.objs.refaz();
-        J.ui.rastro(1);
-        st.pegou?.(M);
-      } }];
-    },
-    larga(M, id, st, s, r, onde) {
-      const h = r.quem;
-      if (!h) return;
-      h.carga = null;
-      r.quem = null;
-      r.p = onde || { x: h.x, y: h.y };
-      const z = J.mundo.atual, p = z.p(r.p.x, r.p.y);
-      s.p[0] = [Math.round(p.x), Math.round(p.y)];
-      J.objs.refaz();
-      J.ui.rastro(1);
-    },
-    quadro(M, id, st, s, r, z, dt) {
-      const h = r.quem;
-      if (!h) return;
-      if (h.caido || h !== J.heroi) return this.larga(M, id, st, s, r);
-      r.ic.x = h.x;
-      r.ic.y = h.y + 0.01;
-      r.ic.alt = h.a.alto * 0.92;
-      if (!st.chama || J.trava) return;
-      r.fogo -= dt / st.chama.tempo;
-      for (const p of st.chama.pts) {
-        const m = z.m(p[0], p[1]);
-        if (distE(m, h) < 1.3) {
-          if (r.fogo < 0.85) {
-            toca("fogo", { forca: 0.6 });
-            J.fx.coluna(h.x, h.y, "#ffb45a", 0.5, 0.6);
-          }
-          r.fogo = 1;
-          r.ult = { x: h.x, y: h.y };
-        }
-      }
-      med(r, { nome: st.chama.nome || "Chama", k: r.fogo, cor: r.fogo < 0.3 ? "#ff6a4a" : "#ffb45a" });
-      J.mundo.luz(h.x, h.y - 0.8, 1 + 2.4 * r.fogo, [1.1, 0.7, 0.35], 0.9);
-      if (r.fogo <= 0) {
-        r.fogo = 1;
-        J.fx.fumo(h.x, h.y - 1, "#5a5a66", { n: 5, tam: 0.6, dur: 0.8 });
-        toca("fumaca");
-        J.ui.aviso(st.chama.apagou || "A chama apagou. Volte ao último fogo.", "#ffb07a");
-        J.ui.medidor(null);
-        this.larga(M, id, st, s, r, r.ult);
-      }
-    },
-    atores: (r) => r.quem && r.ic ? [r.ic] : [],
-    alvo(M, id, st, s, r) {
-      if (r?.quem) return { z: st.z, x: st.x, y: st.y, semAnel: 1 };
-      const p = s.p[0] || st.de;
-      return { z: st.z, x: p[0], y: p[1], semAnel: 1 };
-    }
-  },
-  // cena que começa quando o herói chega perto (ou na hora, sem x): { x, y, r, fn(M, c) }
-  cena: {
-    quadro(M, id, st, s, r, z) {
-      if (r.ocup || J.trava || J.combate || J.chefe) return;
-      if (st.x !== void 0 && distE(z.m(st.x, st.y), J.heroi) > (st.r || 1.5)) return;
-      r.ocup = 1;
-      M.cena((c) => st.fn(M, c, r)).then(() => {
-        if (r.on) M.avanca(id);
-      });
-    },
-    alvo: (M, id, st) => st.x === void 0 ? null : { z: st.z, x: st.x, y: st.y, r: st.r || 1.2 }
-  },
-  // passar sem ser visto, um herói só: { heroi, guardas: [{ arte, rota: [[x, y]…], alc, ab }], inicio: [x, y], x, y, r }
-  furtivo: {
-    async cria(M, id, st, s, r, z) {
-      r.sus = 0;
-      r.G = st.guardas.map((g, i) => {
-        const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f2 = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z);
-        f2.dd = c.s * (g.k ?? i * 0.37 % 1);
-        f2.c0 = c;
-        f2.g = g;
-        f2.w = 0;
-        f2.vel0 = g.vel || 0.95;
-        r.figs.push(f2);
-        return f2;
-      });
-      r.fim = () => {
-        M.junta();
-      };
-      if (st.heroi) {
-        await M.solo(st.heroi);
-        if (!r.on) return;
-      }
-      if (st.inicio && !s.p[0]) {
-        s.p[0] = 1;
-        const m = ponto(z, ...st.inicio);
-        J.heroi.poeXY(m.x, m.y);
-        J.mundo.corta(m.x, m.y - 0.4);
-      }
-      r.pronto = 1;
-    },
-    quadro(M, id, st, s, r, z, dt) {
-      if (!r.pronto) return;
-      const h = J.heroi;
-      let ve = 0;
-      for (const f2 of r.G) {
-        const c = f2.c0;
-        if (!J.trava && !f2.desconfia) {
-          f2.dd = (f2.dd + f2.vel0 * dt) % c.s;
-          f2.mv = f2.vel0;
-        } else f2.mv = 0;
-        const m = em(c, f2.dd), w = Math.atan2(Math.sin(m.ang) / YV, Math.cos(m.ang));
-        if (!f2.desconfia) {
-          f2.w += Math.atan2(Math.sin(w - f2.w), Math.cos(w - f2.w)) * Math.min(1, dt * 5);
-          f2.x = m.x;
-          f2.y = m.y;
-        } else {
-          const q = angE(f2, h);
-          f2.w += Math.atan2(Math.sin(q - f2.w), Math.cos(q - f2.w)) * Math.min(1, dt * 3);
-        }
-        if (Math.abs(Math.cos(f2.w)) > 0.1) f2.a.vira = Math.cos(f2.w) > 0 ? 1 : -1;
-        const alc = f2.g.alc || 3, d = distE(f2, h), a2 = Math.abs(Math.atan2(Math.sin(angE(f2, h) - f2.w), Math.cos(angE(f2, h) - f2.w))), on = !h.tem("furtivo") && (d < alc && a2 < (f2.g.ab || 0.5) || d < 0.75) && visao(z, f2.x, f2.y, h.x, h.y);
-        if (on) {
-          ve = Math.max(ve, 1.7 - d / alc);
-          if (!f2.desconfia) {
-            f2.desconfia = 1;
-            balao(f2, escolhe(["Hein?", "Quem está aí?", "Ouvi um passo."]), 1.3);
-            toca("ui_erro", { forca: 0.4 });
-          }
-        } else if (f2.desconfia && r.sus < 0.05) f2.desconfia = 0;
-        f2.on = on;
-      }
-      if (J.trava) return;
-      r.sus = lim(r.sus + (ve ? ve * dt * 1.05 : -dt * 0.55), 0, 1);
-      if (r.sus > 0.01) med(r, { nome: "Atenção dos guardas", k: r.sus, cor: r.sus > 0.6 ? "#ff5a4a" : "#ffc66a" });
-      else if (r.med) {
-        r.med = 0;
-        J.ui.medidor(null);
-      }
-      if (r.sus >= 1) {
-        r.sus = 0;
-        s.q = (s.q || 0) + 1;
-        this.pego(M, id, st, s, r, z);
-      } else if (distE(z.m(st.x, st.y), h) < (st.r || 1)) M.avanca(id);
-    },
-    async pego(M, id, st, s, r, z) {
-      J.trava = 1;
-      toca("trompa", { forca: 0.6 });
-      const f2 = pertoDe(r.G, J.heroi);
-      balao(f2, st.pego || "Ali! Nas estantes!", 2);
-      await rel.espera(1.1);
-      await J.ui.cortina(true);
-      if (!r.on) return;
-      const p = st.volta?.(s) || st.inicio, m = ponto(z, ...p);
-      J.heroi.poeXY(m.x, m.y);
-      J.mundo.corta(m.x, m.y - 0.4);
-      for (const g of r.G) g.desconfia = 0;
-      await J.ui.cortina(false);
-      J.trava = 0;
-      J.ui.aviso(st.perdeu || "Visto. Vesper sumiu na fumaça e voltou para a entrada.", "#c9a0ff");
-    },
-    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r || 1 }),
-    chao(L2, st, s, r) {
-      for (const f2 of r.G || []) {
-        const alc = f2.g.alc || 3;
-        L2.push({ tipo: 21, x: f2.x, y: f2.y, w: alc * 2, h: alc * 2, rot: Math.atan2(Math.sin(f2.w), Math.cos(f2.w)), g: f2.g.ab || 0.5, cor: cor(f2.on ? "#ff5a4a" : f2.desconfia ? "#ffb04a" : "#ffe9a8"), k: f2.on ? 0.75 : 0.42, chao: 1 });
-      }
-    }
-  }
-};
-
 // src/acampa.js
 init_define_ATORES();
 init_define_ICONES();
@@ -10181,6 +10256,10 @@ var missoes = {
   inicia(id) {
     const st = this.etapa(id), S = J.S, s = S.miss[id];
     if (!st) return this.conclui(id);
+    if (st.se && !st.se(S, this)) {
+      s.e++;
+      return this.inicia(id);
+    }
     s.n = 0;
     s.p = [];
     delete s.v;
@@ -10368,6 +10447,7 @@ var missoes = {
       if (!st) continue;
       if (st.t === "matar" && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t2)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) {
         s.n++;
+        st.uso?.(this, s.n, v);
         J.ui.rastro(1);
         this.confere(id);
       }
@@ -11101,7 +11181,11 @@ var objetos = {
   },
   // porta de um interior: já busca o lugar quando o herói chega perto
   porta(z, p) {
-    const q = z.perto(p.x, p.y), m = z.m(q.x, q.y), N = J.mundo.z[p.para], o = { tipo: "porta", para: p.para, x: m.x, y: m.y, raio: 1, rotulo: () => p.rotulo, usa: () => J.jogo.entra(p) };
+    const q = z.perto(p.x, p.y), m = z.m(q.x, q.y), N = J.mundo.z[p.para], o = { tipo: "porta", para: p.para, x: m.x, y: m.y, get some() {
+      return p.oculta && missoes.trancado(p);
+    }, get raio() {
+      return this.some ? 0 : 1;
+    }, rotulo: () => p.rotulo, usa: () => J.jogo.entra(p) };
     o.quadro = () => {
       if (!N.pronta && !o.indo && distE(o, J.heroi) < 5) {
         o.indo = 1;
@@ -11393,7 +11477,7 @@ var objetos = {
       L2.push({ tipo: 3, x: o.px, y: o.py, w: 2.1, h: 2.1, cor: on ? [0.4, 0.85, 1] : [0.6, 0.62, 0.66], k: on ? 0.55 + 0.2 * Math.sin(t2 * 1.7) : 0.22, g: t2 * 0.15, chao: 1, m: fx.runas });
       if (on && Math.random() < 0.12) fx.par({ x: o.px + sorte(-0.6, 0.6), y: o.py + sorte(-0.2, 0.3), vy: -sorte(0.3, 0.7), tam: sorte(0.015, 0.035), c: [0.5, 0.9, 1], dur: 1.2 });
     } else if (o.anel && o.raio) L2.push({ tipo: 15, x: o.x, y: o.y, w: 1.5, h: 1.5, cor: cor(o.cor || "#ffd76a"), k: 1, chao: 1, alfa: 0.7 + 0.3 * Math.sin(J.t * 3) });
-    for (const o of this.lista) if (o.tipo === "porta") {
+    for (const o of this.lista) if (o.tipo === "porta" && !o.some) {
       const k = 0.5 + 0.5 * Math.sin(J.t * 2.2);
       L2.push({ tipo: 11, x: o.x, y: o.y, w: 2.3, h: 2.3, cor: [1, 0.9, 0.66], k: 0.2 + 0.12 * k, chao: 1 }, { tipo: 15, x: o.x, y: o.y, w: 1.3, h: 1.3, cor: [1, 0.95, 0.82], k: 1, chao: 1, alfa: 0.38 + 0.2 * k });
     }
@@ -12973,13 +13057,13 @@ async function prepara(canvas) {
 }
 function mede2() {
   const q = J.S?.op?.qual || 0, m = q === 1 ? 1.25 : q === 2 ? 3 : Math.max(1, 2.4 - lentos * 0.45);
-  G.dpr = J.dprTeste || Math.min(devicePixelRatio || 1, m);
-  G.canvas.width = G.w = Math.max(16, Math.round(innerWidth * G.dpr));
-  G.canvas.height = G.h = Math.max(16, Math.round(innerHeight * G.dpr));
+  G2.dpr = J.dprTeste || Math.min(devicePixelRatio || 1, m);
+  G2.canvas.width = G2.w = Math.max(16, Math.round(innerWidth * G2.dpr));
+  G2.canvas.height = G2.h = Math.max(16, Math.round(innerHeight * G2.dpr));
 }
 function redimensiona() {
   mede2();
-  G.gl.viewport(0, 0, G.w, G.h);
+  G2.gl.viewport(0, 0, G2.w, G2.h);
   if (!J.mundo) return;
   J.mundo.redimensiona();
   ajustaAltura(1);
@@ -13810,5 +13894,7 @@ if (window.__leve) {
   window.J = J;
   J.itens = itens_exports;
   J.ent = ent;
+  J.viva = viva;
+  J.dados = { NPCS, MISSOES, LUGARES, PORTAS };
 }
 abre3();
