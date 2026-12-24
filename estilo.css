@@ -121,5 +121,6 @@ body.cinema::before, body.cinema::after { content: ""; position: fixed; left: 0;
 /* monitor grande: painel, conversa e menus crescem junto */
 @media (min-width: 1600px) and (min-height: 900px) { .eu, .outros, .rastro, .canto, .acoes, .usar, .chefe, .avisos p, .ganhos, .livro, #fala .cx, .faixa, .dica, .ini, .perg > div { zoom: 1.24; } }
 .det > .bt.pri { position: sticky; bottom: 0; z-index: 1; }
+.ac.preso { filter: none; opacity: 1; } .ac.preso .fg { filter: grayscale(1); opacity: .34; } .ac.preso .ct { color: #f6e8c8; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .chefe strong { display: inline-block; padding: 1px 30px 2px; background: radial-gradient(closest-side, #0b110ecc, #0b110e80 60%, transparent); }
 @media (orientation: portrait) { .toque .ganhos p { max-width: calc(100vw - 196px); } #lugar.mau { top: 37%; } .temchefe .ouro { visibility: hidden; } .toque .chefe { top: calc(var(--cima) + 158px); } }

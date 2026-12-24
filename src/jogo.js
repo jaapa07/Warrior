@@ -32,7 +32,7 @@ function mede() { const q = J.S?.op?.qual || 0, m = q === 1 ? 1.25 : q === 2 ? 3
 export function redimensiona() { mede(); G.gl.viewport(0, 0, G.w, G.h); if (!J.mundo) return; J.mundo.redimensiona(); ajustaAltura(1); ui.mede?.(); if (J.heroi && J.mundo.atual) J.mundo.corta(J.heroi.x, J.heroi.y - .4); }
 // tamanho do herói na tela: cresce em telas grandes e nunca deixa sobrar borda da pintura
 function ajustaAltura(ja) {
-  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3; M.folga.lado = t && W > H ? .2 : 0; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; J.altoPainel = em ? 218 : t ? W < 780 ? 104 : 52 : 74;
+  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3; M.folga.lado = t && W > H ? .2 : 0; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; if (c && W > H) { M.folga.cima = t ? .26 : .16; M.folga.topo = .5; } J.altoPainel = em ? 218 : t ? W < 780 ? 104 : 52 : 74;
   const b = lim(Math.min(W, H) * .205, 66, 128) * (c && W > H ? lim((H - J.altoPainel - 26) / (lim(Math.min(W, H) * .205, 66, 128) * (c.a.alto + 1.35)), .78, 1) : 1), a = z ? Math.max(b, W / z.w * 1.002, H * (em ? .86 : 1) / z.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
 }
 
