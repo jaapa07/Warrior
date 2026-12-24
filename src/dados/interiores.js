@@ -6,7 +6,7 @@ export const INTERIORES = {
     dia: [.94, .97, 1.04], escuro: .55, vazio: [.004, .004, .004], clima: { luzes: 1.5, corLuz: [[.35, .95, .95], [.5, .8, 1], [.4, 1, .8]] }, nuvem: 0, brilhoAgua: [.7, .95, 1],
     volta: [612, 700],
     inimigos: [
-      { t: 'rato', x: 690, y: 600, n: 3, nv: 3 }, { t: 'goblin', x: 350, y: 440, n: 2, nv: 4, com: 'goblin_arq' }, { t: 'goblin', x: 640, y: 270, n: 3, nv: 4 },
+      { t: 'rato', x: 860, y: 560, n: 3, nv: 3 }, { t: 'goblin', x: 350, y: 440, n: 2, nv: 4, com: 'goblin_arq' }, { t: 'goblin', x: 640, y: 270, n: 3, nv: 4 },
       { t: 'goblin_arq', x: 990, y: 380, n: 2, nv: 5, com: 'goblin' }, { t: 'aranha', x: 990, y: 592, n: 1, nv: 5 }, { t: 'goblin', x: 1110, y: 280, n: 1, nv: 5 },
     ],
     baus: [{ id: 'gr1', x: 1165, y: 298, s: 'raro' }, { id: 'gr2', x: 700, y: 392, s: 'comum' }, { id: 'gr3', x: 312, y: 352, s: 'comum' }],
@@ -14,7 +14,7 @@ export const INTERIORES = {
   },
   arquivo: {
     nome: 'Arquivo Real', sub: 'Trezentos anos de papel sob Valdoro', nivel: [4, 7], musica: 'cristais', ambiente: 'salao', cor: '#d9a45c', seguro: 1, interno: 1, pai: 'cidade',
-    dia: [.97, .95, .98], escuro: .5, vazio: [.052, .052, .06], clima: { luzes: .7, corLuz: [[1, .85, .55], [1, .92, .75]] }, nuvem: 0,
+    dia: [.96, .94, .97], escuro: .42, vazio: [.052, .052, .06], clima: { luzes: .7, corLuz: [[1, .85, .55], [1, .92, .75]] }, nuvem: 0,
     volta: [452, 680],
     inimigos: [], baus: [{ id: 'aq1', x: 246, y: 262, s: 'comum' }, { id: 'aq2', x: 1240, y: 340, s: 'raro' }, { id: 'aq3', x: 985, y: 700, s: 'comum' }], ervas: [], lascas: [],
   },
@@ -23,7 +23,7 @@ export const INTERIORES = {
     dia: [.95, 1, 1], escuro: .5, vazio: [.02, .024, .02], clima: { luzes: 2.4, folhas: .18, corLuz: [[.35, .95, .85], [.55, 1, .6], [1, .85, .5]] }, nuvem: 0, brilhoAgua: [.45, .95, .95],
     volta: [668, 600],
     inimigos: [
-      { t: 'cogumelo', x: 330, y: 585, n: 3, nv: 6 }, { t: 'aranha', x: 215, y: 400, n: 2, nv: 7 }, { t: 'fantasma', x: 760, y: 440, n: 2, nv: 7 },
+      { t: 'cogumelo', x: 330, y: 585, n: 3, nv: 6 }, { t: 'aranha', x: 215, y: 400, n: 2, nv: 7 }, { t: 'fantasma', x: 860, y: 430, n: 2, nv: 7 },
       { t: 'aranha', x: 1080, y: 520, n: 2, nv: 8 }, { t: 'fantasma', x: 1140, y: 380, n: 2, nv: 8, com: 'cogumelo' }, { t: 'totem', x: 830, y: 178, n: 1, nv: 9, com: 'lobo' },
     ],
     baus: [{ id: 'ra1', x: 262, y: 322, s: 'raro' }, { id: 'ra2', x: 772, y: 178, s: 'raro' }, { id: 'ra3', x: 880, y: 620, s: 'comum' }],
@@ -31,13 +31,13 @@ export const INTERIORES = {
   },
   navio: {
     nome: 'Navio Naufragado', sub: 'A maré entrou e não saiu mais', nivel: [9, 12], musica: 'costa', ambiente: 'mar', cor: '#4fc3cf', interno: 1, pai: 'costa',
-    dia: [.94, .99, 1.02], escuro: .5, vazio: [.05, .08, .09], clima: { luzes: 1.1, maresia: .35, corLuz: [[.4, .95, 1], [.6, 1, .9]] }, nuvem: 0, brilhoAgua: [.6, 1, 1],
+    dia: [.9, .95, .98], escuro: .3, vazio: [.05, .08, .09], clima: { luzes: 1.1, maresia: .35, corLuz: [[.4, .95, 1], [.6, 1, .9]] }, nuvem: 0, brilhoAgua: [.6, 1, 1],
     volta: [1240, 330],
     inimigos: [
       { t: 'caranguejo', x: 1080, y: 420, n: 2, nv: 9 }, { t: 'afogado', x: 640, y: 540, n: 2, nv: 10 }, { t: 'afogado', x: 220, y: 640, n: 2, nv: 11 }, { t: 'fantasma', x: 1040, y: 640, n: 2, nv: 11 }, { t: 'caranguejo', x: 980, y: 210, n: 1, nv: 11 },
     ],
-    baus: [{ id: 'na1', x: 175, y: 610, s: 'raro' }, { id: 'na2', x: 1050, y: 225, s: 'raro' }, { id: 'na3', x: 1150, y: 650, s: 'comum' }],
-    ervas: [['perola', 560, 500], ['perola', 900, 600], ['perola', 1180, 430], ['osso', 260, 660]], lascas: [],
+    baus: [{ id: 'na1', x: 112, y: 694, s: 'raro' }, { id: 'na2', x: 900, y: 216, s: 'raro' }, { id: 'na3', x: 1236, y: 560, s: 'comum' }],
+    ervas: [['perola', 560, 500], ['perola', 836, 545], ['perola', 1180, 430], ['osso', 260, 660]], lascas: [],
   },
   subsolo: {
     nome: 'Subsolo do Coliseu', sub: 'Onde esperavam os que iam lutar', nivel: [11, 14], musica: 'ruinas', ambiente: 'sombrio', cor: '#d0a35a', interno: 1, pai: 'ruinas',
