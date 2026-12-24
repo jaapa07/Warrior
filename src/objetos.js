@@ -7,6 +7,7 @@ import { cor, G } from './gl.js';
 import { distE, YV } from './combate.js';
 import { COISAS, BASES, sorteiaEquip, gera, LENDARIOS, COR_RARO, sorteiaRaro } from './dados/itens.js';
 import { LUGARES } from './dados/lugares.js';
+import { portasDe } from './dados/interiores.js';
 import { missoes, NPCS } from './missoes.js';
 
 const UI = __ICONES__;
@@ -37,8 +38,11 @@ export const objetos = {
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
     if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
+    for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
     for (const d of Object.values(NPCS)) if (d.z === z.id && (!d.se || d.se(J.S, missoes))) J.npcs.push(new Npc(d, z)); this.refaz();
   },
+  // porta de um interior: já busca o lugar quando o herói chega perto
+  porta(z, p) { const q = z.perto(p.x, p.y), m = z.m(q.x, q.y), N = J.mundo.z[p.para], o = { tipo: 'porta', para: p.para, x: m.x, y: m.y, raio: 1, rotulo: () => p.rotulo, usa: () => J.jogo.entra(p) }; o.quadro = () => { if (!N.pronta && !o.indo && distE(o, J.heroi) < 5) { o.indo = 1; N.carrega().catch(() => o.indo = 0); } }; return o; },
   // a barricada dos goblins na estrada do oeste: cai junto com Gorbak
   barreira(z) {
     if (z.id !== 'vale' || !temFolha('objetos')) return; const caiu = J.S.chefes.includes('gorbak') || missoes.feita('m3'), L = this.lista.filter(o => o.tipo === 'barreira'), R = [30, 540, 98, 690];
@@ -88,6 +92,7 @@ export const objetos = {
     for (const o of this.lista) if (o.tipo === 'lasca') J.mundo.luz(o.x, o.y - .4, 1.4, [1, .7, .35], .5); else if (o.luz) J.mundo.luz(o.x, o.y - .3, o.luz[3] || 1.4, o.luz, .6); },
   pintaChao() {
     const S = J.S, z = J.mundo.atual, fx = J.fx, L = []; if (!S) return; for (const o of this.lista) if (o.tipo === 'pedra') { const on = S.pedras.includes(z.id), t = J.t; L.push({ tipo: 3, x: o.px, y: o.py, w: 2.1, h: 2.1, cor: on ? [.4, .85, 1] : [.6, .62, .66], k: on ? .55 + .2 * Math.sin(t * 1.7) : .22, g: t * .15, chao: 1, m: fx.runas }); if (on && Math.random() < .12) fx.par({ x: o.px + sorte(-.6, .6), y: o.py + sorte(-.2, .3), vy: -sorte(.3, .7), tam: sorte(.015, .035), c: [.5, .9, 1], dur: 1.2 }); } else if (o.anel && o.raio) L.push({ tipo: 15, x: o.x, y: o.y, w: 1.5, h: 1.5, cor: cor(o.cor || '#ffd76a'), k: 1, chao: 1, alfa: .7 + .3 * Math.sin(J.t * 3) });
+    for (const o of this.lista) if (o.tipo === 'porta') { const k = .5 + .5 * Math.sin(J.t * 2.2); L.push({ tipo: 11, x: o.x, y: o.y, w: 2.3, h: 2.3, cor: [1, .9, .66], k: .2 + .12 * k, chao: 1 }, { tipo: 15, x: o.x, y: o.y, w: 1.3, h: 1.3, cor: [1, .95, .82], k: 1, chao: 1, alfa: .38 + .2 * k }); }
     const al = missoes.alvo(); if (al && al.z === z.id && !al.npc && !al.semAnel) { const m = z.m(al.x, al.y), r = al.r || .9; if (!L.some(q => q.tipo === 15 && Math.hypot(q.x - m.x, q.y - m.y) < .6)) L.push({ tipo: 15, x: m.x, y: m.y, w: r * 2, h: r * 2, cor: [1, .84, .42], k: 1, chao: 1, alfa: .5 + .25 * Math.sin(J.t * 3) }); } fx._pinta(L);
   },
   atores() { const L = []; for (const o of this.lista) if (o.ic) L.push(o.ic); for (const o of this.chao) if (o.ic && o.t >= 0) L.push(o.ic); return L; },

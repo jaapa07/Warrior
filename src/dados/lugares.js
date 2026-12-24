@@ -1,4 +1,5 @@
 // Os oito lugares: clima, música, moradores, baús, runas e quem anda por lá. Coordenadas na pintura (1344 x 756).
+import { INTERIORES, PORTAS } from './interiores.js';
 export const LUGARES = {
   vale: {
     nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'floresta', cor: '#d8b45a',
@@ -104,10 +105,12 @@ export const LIGACOES = [
   { a: { z: 'ruinas', lado: 'd', i: 150, f: 330 }, b: { z: 'vulcao', lado: 'e', i: 668, f: 752 }, cond: 'vulcao' },
 ];
 export const ORDEM_LUGARES = ['vale', 'cidade', 'floresta', 'costa', 'ruinas', 'vulcao', 'gelo', 'cristais'];
+Object.assign(LUGARES, INTERIORES);
+const PASSOS = [...LIGACOES.map(l => [l.a, l.b]), ...PORTAS.map(p => [{ z: p.z, porta: [p.x, p.y] }, { z: p.para, porta: [p.volta.x, p.volta.y] }])];
 
-// caminho entre lugares pelas passagens
+// caminho entre lugares pelas passagens e pelas portas
 export function rota(de, para) {
   if (de === para) return []; const v = { [de]: null }, f = [de];
-  while (f.length) { const z = f.shift(); for (const l of LIGACOES) for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) if (a.z === z && !(b.z in v)) { v[b.z] = { de: z, sai: a, entra: b }; if (b.z === para) { const r = []; let k = para; while (v[k]) { r.unshift(v[k]); k = v[k].de; } return r; } f.push(b.z); } }
+  while (f.length) { const z = f.shift(); for (const l of PASSOS) for (const [a, b] of [l, [l[1], l[0]]]) if (a.z === z && !(b.z in v)) { v[b.z] = { de: z, sai: a, entra: b }; if (b.z === para) { const r = []; let k = para; while (v[k]) { r.unshift(v[k]); k = v[k].de; } return r; } f.push(b.z); } }
   return null;
 }

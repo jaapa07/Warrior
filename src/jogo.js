@@ -33,7 +33,7 @@ export function redimensiona() { mede(); G.gl.viewport(0, 0, G.w, G.h); if (!J.m
 // tamanho do herói na tela: cresce em telas grandes e nunca deixa sobrar borda da pintura
 function ajustaAltura(ja) {
   const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : .1; M.folga.topo = em ? .42 : H > W ? .46 : .3; M.folga.lado = t && W > H ? .2 : 0; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; if (c && W > H) { M.folga.cima = t ? .26 : .16; M.folga.topo = .5; } J.altoPainel = em || H > W && W < 720 ? 218 : t ? W < 780 ? 104 : 52 : 74;
-  const b = lim(Math.min(W, H) * .205, 66, 128) * (c && W > H ? lim((H - J.altoPainel - 26) / (lim(Math.min(W, H) * .205, 66, 128) * (c.a.alto + 1.35)), .78, 1) : 1), a = z ? Math.max(b, W / z.w * 1.002, H * (em ? .86 : 1) / z.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
+  const b = lim(Math.min(W, H) * .205, 66, 128) * (c && W > H ? lim((H - J.altoPainel - 26) / (lim(Math.min(W, H) * .205, 66, 128) * (c.a.alto + 1.35)), .78, 1) : 1), a = z ? Math.max(b, W / z.q.w * 1.002, H * (em ? .86 : 1) / z.q.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
 }
 
 export const jogo = {
@@ -95,11 +95,14 @@ export const jogo = {
   },
   async viaja(id) { if (J.combate) { ui.aviso('Não dá para viajar no meio da luta.', '#ffb07a'); return; } const l = LUGARES[id]; ui.fechaPainel?.(); toca('portal'); J.trava = 1; for (const h of J.grupo) J.fx.coluna(h.x, h.y, '#7fd8ff', .9, .7); await rel.espera(.55, 1); await ui.cortina(true); await this.poeEm(id, l.pedra[0], l.pedra[1] + 26); for (const h of J.grupo) J.fx.coluna(h.x, h.y, '#7fd8ff', .9, .8); },
 
+  // porta de um interior: entra ou sai com o grupo todo
+  async entra(p) { const tr = p.cond && missoes.trancado(p); if (tr) { ui.aviso(tr, '#ffb07a'); toca('ui_erro'); return; } if (J.trava || J.combate || J.chefe) return; J.trava = 1; toca('passo'); toca('ui_abre', { forca: .5, tom: .8 }); try { await ui.cortina(true); await this.poeEm(p.para, p.px, p.py); } catch (e) { console.warn('porta', p.para, e.message); J.trava = 0; ui.cortina(false); ui.aviso('Não deu para abrir este lugar agora. Tente de novo.', '#ffb07a'); } },
+
   // ---- vida, queda e descanso
   descansa(tudo = 1) { for (const h of J.grupo) { if (h.caido) h.levanta(1); h.hp = h.st.hp; h.ef = {}; if (tudo) h.cd = [0, 0, 0]; } },
   async caiuTodos() {
     if (J.derrota) return; J.derrota = 1; J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
-    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou na pedra das runas. Perdeu ${per} moedas.`, '#ffb07a');
+    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
   },
   pocao(id = 'pocao') {
     const S = J.S, d = COISAS[id]; if (J.trava || J.derrota) return false; if (!(S.coisas[id] > 0)) { ui.aviso(`Sem ${d.n.toLowerCase()}.`, '#ffb07a'); toca('ui_erro'); return false; } if (id === 'pocao' && J.grupo.every(h => h.caido || h.hp >= h.st.hp)) { ui.aviso('O grupo já está com a vida cheia.'); return false; } if (id === 'fenix' && !J.grupo.some(h => h.caido)) { ui.aviso('Ninguém caiu.'); return false; } if (J.t < (J.cdPocao || 0)) return false; J.cdPocao = J.t + 1.6; S.coisas[id]--;

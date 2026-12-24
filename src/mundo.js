@@ -41,6 +41,7 @@ const CORES_LUZ = { fogo: [1.15, .62, .24], azul: [.28, .72, 1.05], roxo: [.72, 
 export class Zona {
   constructor(id) {
     this.id = id; const d = this.d = DZ[id], l = this.l = LUGARES[id]; this.H = d.H; this.un = 1 / d.H; this.ox = 0; this.oy = 0; this.w = LARG / d.H; this.h = ALT / d.H;
+    const q = l.quadro || [0, 0, LARG, ALT]; this.q = { x: q[0] / d.H, y: q[1] / d.H, w: (q[2] - q[0]) / d.H, h: (q[3] - q[1]) / d.H };   // até onde a câmera vai
     const b = Uint8Array.from(atob(d.chao), c => c.charCodeAt(0)); this.g = new Uint8Array(GX * GY); let i = 0, v = 0;
     for (let k = 0; k < b.length; k += 2) { const n = b[k] | b[k + 1] << 8; if (v) this.g.fill(1, i, i + n); i += n; v ^= 1; }  // faixas alternadas
     this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = d.fogo || []; this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 })));
@@ -103,14 +104,15 @@ export class Mundo {
         }
       }
     }
+    ids.filter(i => !feito.has(i)).forEach((i, k) => { this.z[i].ox = 400 + k * 60; this.z[i].oy = 400; });      // interiores: só se chega pela porta, ficam longe de tudo
     for (const l of LIGACOES) { for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) if (this.z[a.z] && this.z[b.z]) (this.z[a.z].sai ??= []).push({ ...a, para: b.z, la: b, cond: l.cond }); }
   }
   // ponto no meio da passagem; S: quanto as pinturas se sobrepõem
   borda(e, S) { const c = (e.i + e.f) / 2; return e.lado === 'd' ? { x: LARG - S / 2, y: c } : e.lado === 'e' ? { x: S / 2, y: c } : e.lado === 'c' ? { x: c, y: S / 2 } : { x: c, y: ALT - S / 2 }; }
   medidas() { const c = this.cam; c.esc = this.alturaHeroi * G.dpr * c.zoom; c.vw = G.w / c.esc; c.vh = G.h / c.esc; c.C = [c.x + c.tx, c.y + c.ty, 2 * c.esc / G.w, -2 * c.esc / G.h]; }
-  prende(z, x, y) { const c = this.cam, X = z.w <= c.vw ? z.ox + z.w / 2 : lim(x, z.ox + c.vw / 2, z.ox + z.w - c.vw / 2); return { x: X + lim(x - X - .06 * c.vw, 0, this.folga.lado * c.vw), y: this.prendeY(z, y) }; }   // deitado no celular a direita também cede: os botões ficam lá
+  prende(z, x, y) { const c = this.cam, q = z.q, X = q.w <= c.vw ? z.ox + q.x + q.w / 2 : lim(x, z.ox + q.x + c.vw / 2, z.ox + q.x + q.w - c.vw / 2); return { x: X + lim(x - X - .06 * c.vw, 0, this.folga.lado * c.vw), y: this.prendeY(z, y) }; }   // deitado no celular a direita também cede: os botões ficam lá
   // embaixo sobra uma faixa escura para os botões, e em cima para o painel: a câmera passa um pouco da pintura quando o herói está na beira
-  prendeY(z, y) { const c = this.cam, f = this.folga, a = z.oy + c.vh / 2, b = z.oy + z.h - c.vh / 2, Y = b < a ? a : lim(y, a, b), s = y - Y - (f.limite - .5) * c.vh, t = Y - y - (.5 - f.topo) * c.vh; return s > 0 ? Y + Math.min(s, f.baixo * c.vh) : t > 0 ? Y - Math.min(t, f.cima * c.vh) : Y; }
+  prendeY(z, y) { const c = this.cam, f = this.folga, a = z.oy + z.q.y + c.vh / 2, b = z.oy + z.q.y + z.q.h - c.vh / 2, Y = b < a ? a : lim(y, a, b), s = y - Y - (f.limite - .5) * c.vh, t = Y - y - (.5 - f.topo) * c.vh; return s > 0 ? Y + Math.min(s, f.baixo * c.vh) : t > 0 ? Y - Math.min(t, f.cima * c.vh) : Y; }
   camera(dt, alvoX, alvoY, vel = 7) {
     const c = this.cam; c.zoom = segue(c.zoom, c.alvoZoom, 3.2, dt); this.medidas(); let q = this.prende(this.atual, alvoX, alvoY);
     if (this.passagem < 1) { this.passagem = Math.min(1, this.passagem + dt / 1.05); vel = 5.2; } else if (this.viz && !this.viz.fica) { this.viz = null; }
@@ -127,7 +129,7 @@ export class Mundo {
   clima(dt) {
     const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
     const noite = (l.noite || [.42, .48, .74]).map(v => v * 1.14 + .03), dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
-    this.sol = inter || sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
+    this.sol = inter ? 1 - (l.escuro || 0) : sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
   }
   luz(x, y, r, c, f = 1) { this.luzes.push([x, y, r, c, f]); }     // luz de um golpe ou feitiço, só neste quadro
   pintaLuz() {
@@ -143,7 +145,7 @@ export class Mundo {
     for (const q of z.lad) { q.a = Math.min(1, q.a + this.dt * 2.6); const R = q.R; if (R[0] > x1 || R[0] + R[2] < x0 || R[1] > y1 || R[1] + R[3] < y0) continue; poe(this.pc, { tx: q.t, T: q.T, R, alfa: alfa * q.a }); desenha(); }
   }
   pinta() {
-    const gl = G.gl; gl.clearColor(.062, .098, .086, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('normal');
+    const gl = G.gl; gl.clearColor(...(this.atual.l.vazio || [.062, .098, .086]), 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('normal');
     if (this.viz) {      // durante a travessia: uma pintura se dissolve na outra na emenda
       const l = this.atual.vindo, B = 46, bd = { e: [B, 0, 0, 0], c: [0, B, 0, 0], d: [0, 0, B, 0], b: [0, 0, 0, B] }[l] || [0, 0, 0, 0]; this.pintaZona(this.viz, 1); this.pintaZona(this.atual, 1, bd);
     } else { const c = this.cam, z = this.atual; const ci = lim((z.oy - c.y + c.vh / 2) * z.H * .8, 0, 46), ba = lim((c.y + c.vh / 2 - z.oy - z.h) * z.H * .8, 0, 40), di = lim((c.x + c.vw / 2 - z.ox - z.w) * z.H * .8, 0, 44); this.pintaZona(z, 1, ci > 1 || ba > 1 || di > 1 ? [0, ci, di, ba] : 0); }   // a beira da pintura some no escuro
