@@ -109,7 +109,7 @@ export const jogo = {
   // ---- prêmios
   ganhaOuro(n, quieto) { n = Math.round(n * (1 + Math.max(...J.grupo.map(h => h.st.ouroP || 0)))); J.S.ouro += n; J.S.estat.ouro += n; if (!quieto) ui.ouro(n); },
   ganhaCoisa(id, n = 1, quieto) { J.S.coisas[id] = (J.S.coisas[id] || 0) + n; if (!quieto) ui.ganhou({ ic: id, nome: COISAS[id].n, n }); missoes.coletou(id, n); ui.pocoes?.(); },
-  ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
+  ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { if (it.r >= 3) missoes.espaco(); else { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
   usavel() { return objetos.maisPerto(); },
   usa() { if (J.trava || J.modo !== 'jogo') return; objetos.usa(); },
   salva() { const S = J.S; if (!S || J.modo !== 'jogo' || J.derrota) return; const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); S.pos = [Math.round(p.x), Math.round(p.y)]; S.hora = J.mundo.hora; for (const v of J.grupo) v.s.hp = v.caido ? 1 : Math.round(v.hp); salva.grava(S); salvou = J.t; },
