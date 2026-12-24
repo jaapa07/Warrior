@@ -23,7 +23,7 @@ export const LUGARES = {
   floresta: {
     nome: 'Lumevivo', sub: 'A floresta que escuta', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
     noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
-    pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [899, 616, 899, 648, 5]],
+    pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [903, 618, 903, 646, 8]],
     inimigos: [
       { t: 'cogumelo', x: 330, y: 500, n: 3, nv: 5 }, { t: 'lobo', x: 560, y: 690, n: 3, nv: 6 }, { t: 'aranha', x: 720, y: 330, n: 2, nv: 6 }, { t: 'fantasma', x: 940, y: 300, n: 2, nv: 7 },
       { t: 'aranha', x: 1140, y: 570, n: 2, nv: 8 }, { t: 'totem', x: 1180, y: 380, n: 1, nv: 8, com: 'lobo' }, { t: 'cogumelo', x: 60, y: 560, n: 2, nv: 7 }, { t: 'fantasma', x: 1250, y: 710, n: 2, nv: 8 },
@@ -35,7 +35,7 @@ export const LUGARES = {
   costa: {
     nome: 'Costa do Farol', sub: 'O mar não devolve tudo', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
     noite: [.33, .43, .74], dia: [1.02, 1.01, .98], clima: { maresia: .6, folhas: .12 }, nuvem: .2, brilhoAgua: [.9, 1, 1], fundo: [.16, .36, .48],
-    pedra: [1010, 460], volta: [960, 580], abre: [[1178, 428, 1204, 414, 8]],
+    pedra: [1010, 460], volta: [960, 580], abre: [[1178, 428, 1204, 414, 8], [1182, 431, 1224, 419, 10]],
     inimigos: [
       { t: 'caranguejo', x: 520, y: 480, n: 2, nv: 8 }, { t: 'caranguejo', x: 640, y: 430, n: 1, nv: 9 }, { t: 'afogado', x: 330, y: 370, n: 2, nv: 9 }, { t: 'afogado', x: 250, y: 575, n: 2, nv: 9 },
       { t: 'caranguejo', x: 1080, y: 215, n: 2, nv: 10 }, { t: 'afogado', x: 860, y: 285, n: 2, nv: 10 }, { t: 'lobo_c', x: 1280, y: 260, n: 3, nv: 9 },
