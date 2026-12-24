@@ -28,8 +28,9 @@ void main(){
   }
   vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;
   if(nuvem>.001){float n=vn(p*un*.32+vec2(t*.05,t*.02))*.65+vn(p*un*.9+vec2(t*.09,3.))*.35;L*=1.-nuvem*smoothstep(.46,.7,n);}
+  L/=1.+.5*max(max(L.r,max(L.g,L.b))-1.12,0.);
   c*=mix(L,max(L,vec3(1.08)),M.b*.92);c+=c*M.b*(.13+.13*sin(t*1.6+p.x*.045+p.y*.038));
-  c*=filtro;
+  c*=filtro;{float y=max(c.r,max(c.g,c.b));if(y>.94)c*=(.94+(1.-exp(-(y-.94)*3.))*.1)/y;}
   float A=alfa;vec2 q=min(p,tam-p);
   if(bd.x>0.)A*=smoothstep(0.,bd.x,p.x);if(bd.y>0.)A*=smoothstep(0.,bd.y,p.y);if(bd.z>0.)A*=smoothstep(0.,bd.z,tam.x-p.x);if(bd.w>0.)A*=smoothstep(0.,bd.w,tam.y-p.y);
   o=vec4(c*A,A);
@@ -49,6 +50,8 @@ export class Zona {
   }
   m(x, y) { return { x: this.ox + x * this.un, y: this.oy + y * this.un }; }
   p(x, y) { return { x: (x - this.ox) * this.H, y: (y - this.oy) * this.H }; }
+  // fogo que só existe numa cena: chama, luz e o jeito de apagar
+  acende(x, y, t = 1, r = 120, k = 1) { const f = [x, y, t], l = r && { x, y: y - 6, r: r * t ** .5, c: CORES_LUZ.fogo.map(v => v * k), f: 1, s: Math.random() * 9 }, sai = (L, q) => { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); }; this.fogos.push(f); if (l) this.luzes.push(l); return () => { sai(this.fogos, f); if (l) sai(this.luzes, l); }; }
   livreP(x, y) { const i = x / GRADE | 0, j = y / GRADE | 0; return x >= 0 && y >= 0 && i < GX && j < GY && this.g[j * GX + i] === 1; }
   livre(mx, my) { return this.livreP((mx - this.ox) * this.H, (my - this.oy) * this.H); }
   // ponto livre mais perto

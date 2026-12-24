@@ -27,7 +27,7 @@ void main(){
   if(c.a<.01)discard;
   float h=0.;for(int i=0;i<4;i++){vec2 d=vec2(float(i&1)-.5,float(i>>1)-.5)*.7;h+=step(pe+1.5,B(q+d));}h*=.25;
   vec3 a=c.rgb/c.a;float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lum=dot(a,vec3(.3,.59,.11));
-  vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;L=L*.8+.25;
+  vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;L=L*.8+.25;L/=1.+.42*max(max(L.r,max(L.g,L.b))-1.08,0.);
   vec3 v=textureLod(pv,vec2(q.x,min(pe,tam.y-2.))/tam,4.5).rgb;float vl=dot(v,vec3(.3,.59,.11));vec3 tinta=mix(vec3(1.),v/max(vl,.08),.13)*mix(.84,1.1,smoothstep(.12,.5,vl));
   float br=smoothstep(.62,.95,mx)*smoothstep(.35,.7,(mx-mn)/max(mx,.01));
   vec3 r=a*mix(L*tinta,max(L*tinta,vec3(1.1)),br)*claro;
@@ -35,6 +35,7 @@ void main(){
   if(gelo>.001){float g=smoothstep(.35,.7,fbm(q*.35));r=mix(r,mix(vec3(.45,.75,.95),vec3(.92,.99,1.),g)*(lum*.8+.45),gelo*.75);}
   if(brasa>.001)r+=vec3(1.,.42,.1)*brasa*(.2+.4*fbm(q*vec2(.25,.2)+vec2(0.,t*2.)))*smoothstep(1.,.1,hy);
   if(toxi>.001)r=mix(r,r*vec3(.7,1.02,.66)+vec3(.01,.07,.01),toxi*.5);
+  float mr=max(r.r,max(r.g,r.b));if(mr>.95)r*=(.95+.07*(1.-exp((.95-mr)*2.5)))/mr;
   r=mix(r,flashC,flash)*filtro;
   if(some>.001){float f=fbm(q*vec2(.3,.26))+hy*.28,k=some*1.45,e=smoothstep(k-.13,k,f);r=mix(corC*1.6+.35,r,e);c.a*=smoothstep(k-.16,k-.1,f);}
   float al=c.a*alfa;vec4 z=vec4(r*al,al);

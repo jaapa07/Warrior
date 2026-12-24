@@ -125,7 +125,7 @@ export const ui = {
   async cortina(v) { const c = $('#cortina'); c.classList.toggle('on', !!v); await new Promise(ok => setTimeout(ok, v ? 330 : 60)); },
 
   // ---- conversas
-  falando(v) { document.body.classList.toggle('falando', v); },
+  falando(v) { J.falando = v; document.body.classList.toggle('falando', v); },
   fala(L) {
     return new Promise(ok => {
       const f = $('#fala'); let i = -1, k = 0, txt = '', tm = 0, fim = 0; const fecha = () => { fim = 1; clearInterval(tm); f.hidden = true; f.innerHTML = ''; dialogo = null; this.falando(false); ok(); };

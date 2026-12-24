@@ -35,6 +35,11 @@ void main(){
   else if(T==21){float A=abs(an),d=smoothstep(g+.03,g-.06,A)*smoothstep(1.,.93,r);float b=smoothstep(.05,0.,abs(A-g))*step(r,1.);f=c*(d*(.75-.45*r)+b*.35)*k;al=d*.05*k;}
   else if(T==22){float gr=smoothstep(0.,.1,k),x=0.,b=0.;for(int j=0;j<2;j++){float J=float(j),N=j<1?6.:11.,A=(an/6.28318+.5)*N+s*.37,i=mod(floor(A),N),h=fract(sin(i*91.7+s*13.+J*31.)*437.5),e=fract(sin(i*37.1+s*7.+J*17.)*953.1),L=(j<1?.38+.6*h:.2+.4*h*h)*gr,q2=(vn(vec2(r*6.+i*5.,s+h*9.))-.5)*.3+(vn(vec2(r*19.+i*3.,s+e*7.))-.5)*.13;float d=abs((fract(A)-.5+(e-.5)*.55)*r*6.28318/N+q2*smoothstep(.02,.4,r)),w=(j<1?.036:.02)*pow(max(0.,1.-r/max(L,.001)),.7)+.002,on=step(r,L);x=max(x,smoothstep(w,w*.45,d)*on);b=max(b,smoothstep(w*3.2,0.,d)*on);}
     x=max(x,smoothstep(.13,.04,r+(vn(vec2(an*2.5,s))-.5)*.1)*.7*gr);al=x*.74*(1.-smoothstep(.55,1.,k));f=vec3(.09,.06,.045)*al+c*b*.6*(1.-smoothstep(0.,.35,k));}
+  else if(T==23){float y=1.-v.y,x=p.x+(sin(y*4.2-t*5.5+s)*.09+(vn(vec2(y*2.4-t*2.4,s))-.5)*.42)*y,e=vn(vec2(p.x*2.8+s,y*3.6-t*3.6))-.5,H=.88+.12*sin(t*3.1+s*2.);
+    float w=mix(.74,1.,smoothstep(0.,.2,y))*pow(max(0.,1.-y/H),.8)*.66,d=abs(x)/max(w,.001)+e*.7*(.2+y),z=sin(s*3.)>0.?1.:-1.,y2=y*1.7,w2=pow(max(0.,1.-y2/(.82+.18*sin(t*4.3+s))),.8)*.62;
+    d=min(d,abs((p.x-z*(.46+.12*sin(t*2.7+s)*y))*1.7)/max(w2,.001)+e*.6*(.2+y2));y2=y*2.3;w2=pow(max(0.,1.-y2/(.8+.2*sin(t*5.1-s))),.8)*.6;d=min(d,abs((p.x+z*.56)*1.9)/max(w2,.001)+e*.6*(.2+y2));
+    al=smoothstep(1.,.94,d)*smoothstep(-.01,.03,y-.09*p.x*p.x);vec3 q1=c.r>c.b?vec3(1.,.66,.15):mix(c,vec3(1.),.45),q2=c.r>c.b?vec3(1.,.92,.52):vec3(.92,.98,1.);
+    vec3 b=mix(c*vec3(.45,.24,.3),c,smoothstep(.95,.87,d));b=mix(b,q1,smoothstep(.66,.58,d+y*.3));b=mix(b,q2,smoothstep(.36,.28,d+y*.55));f=b*al;}
   f*=alfa;al*=alfa;float mxx=max(f.r,max(f.g,f.b));if(mxx+al<.004)discard;
   if(chao>.5||pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}
   o=vec4(f,al);
@@ -57,7 +62,7 @@ const FN = `in vec2 u;in vec4 c;uniform sampler2D m;out vec4 o;void main(){vec4 
 const VB = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;uniform vec2 T;out vec4 c;out vec2 v;out vec2 s;void main(){v=a;s=i1.zw;c=i2;vec2 p=i1.xy+a*i1.zw;gl_Position=vec4(p.x/T.x*2.-1.,1.-p.y/T.y*2.,0.,1.);}`;
 const FB = `in vec4 c;in vec2 v,s;out vec4 o;void main(){vec2 p=abs(v-.5)*s;float r=min(s.y*.5,3.);vec2 q=p-(s*.5-r);float d=length(max(q,0.))-r;float a=smoothstep(.6,-.6,d)*c.a;o=vec4(c.rgb*(1.08-.3*v.y)*a,a);}`;
 
-export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22 };
+export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22, labareda: 23 };
 const MAXP = 1500, U1 = [0, 0, 1, 1];
 
 export class Fx {

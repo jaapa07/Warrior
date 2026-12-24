@@ -22,6 +22,12 @@ class Icone {          // figura pequena no chão, entra na mesma ordem dos pers
   pintaSombra() { if (this.brilha) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2.4, h: this.h * 2.4, cor: this.c, k: this.brilha * this.alfa * (.75 + .25 * Math.sin(J.t * 3 + this.t)), chao: 1 }]); }
   pinta() { const b = Math.sin(J.t * 2.4 + this.t) * this.boia; J.fx._pinta([{ tipo: 14, x: this.x, y: this.y - this.h * .55 - this.alt - b, w: this.h, h: this.h, cor: this.c, m: objetos.icT, uvr: this.uv, alfa: this.alfa, g: 1, s: 0, pe: this.y }]); }
 }
+// chama em pé no chão: quem passa na frente cobre, quem passa atrás aparece por trás
+class Labareda {
+  constructor(m, h, c, luz = .3) { Object.assign(this, { x: m.x, y: m.y, h, c, luz, alto: h, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
+  pintaSombra() { if (this.luz) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2, h: this.h * 2, cor: this.c, k: this.luz * this.alfa * (.8 + .2 * Math.sin(J.t * 7 + this.s)), chao: 1 }]); }
+  pinta() { J.fx._pinta([{ tipo: 23, x: this.x, y: this.y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.y }]); }
+}
 class Npc {
   constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; }
   quadro(dt) { this.a.quadro(dt); const h = J.heroi; if (distE(this, h) < 2 && Math.abs(h.x - this.x) > .15) this.a.vira = h.x > this.x ? 1 : -1; }
@@ -32,6 +38,8 @@ class Npc {
 export const objetos = {
   lista: [], chao: [], icT: null,
   async prepara() { const t = await tex('icones.webp', { mip: true }); this.icT = t.t; },
+  // acende uma chama pintada; devolve o jeito de apagar
+  labareda(m, h = 1, c = [1, .4, .07], luz) { const l = new Labareda(m, h, c, luz); J.extras.push(l); rel.anima(.5, k => l.alfa = k); return () => { const a = l.alfa; rel.anima(.35, k => { l.alfa = a * (1 - k); l.h = h * (1 - .5 * k); }).then(() => { const i = J.extras.indexOf(l); if (i >= 0) J.extras.splice(i, 1); }); }; },
   // ---- monta o lugar
   povoa(z) {
     const S = J.S; this.z = z; this.abre(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;

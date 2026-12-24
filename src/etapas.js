@@ -40,7 +40,7 @@ export const ETAPAS = {
     alvo(M, id, st, s, r) { const p = st.pts[s.n]; if (!p) return null; if (J.mundo.atual?.id !== st.z || !r) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 }; return J.t - r.t0 < (st.espera ?? 14) ? null : { z: st.z, x: p[0], y: p[1], semAnel: 1 }; },
     texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
     chao(L, st, s, r) {
-      const c = r.tr?.[s.n], h = J.heroi; if (!c) return; const C = cor(st.cor || '#241a3a'), passo = st.passo || .44; let i = 0; for (let d = .3; d < c.s - .2; d += passo, i++) { const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV); if (q > 4.6) continue; const w = m.ang + 1.571, l = (i % 2 ? .1 : -.1) * (st.tam || 1); L.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: .3 * (st.tam || 1), h: .19 * (st.tam || 1), rot: m.ang, cor: C, k: .8 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1), chao: 1 }); }
+      const c = r.tr?.[s.n], h = J.heroi; if (!c) return; const C = cor(st.cor || '#241a3a'), passo = st.passo || .44; let i = 0; for (let d = .3; d < c.s - .2; d += passo, i++) { const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV); if (q > 4.6) continue; const w = m.ang + 1.571, l = (i % 2 ? .1 : -.1) * (st.tam || 1); L.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: .36 * (st.tam || 1), h: .23 * (st.tam || 1), rot: m.ang, cor: C, k: .8 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1), chao: 1 }); if (!(i % 4)) L.push({ tipo: 11, x: m.x, y: m.y, w: .9, h: .9, cor: cor(st.brilho || OURO), k: .2 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1) * (.7 + .3 * Math.sin(J.t * 4 - d * 2)), chao: 1 }); }
       const a = r.alvos[s.n]; if (distE(a, h) < 3.4) L.push({ tipo: 15, x: a.x, y: a.y, w: 1.1, h: 1.1, cor: cor(st.brilho || OURO), k: 1, chao: 1, alfa: .55 + .25 * Math.sin(J.t * 3) });
     },
   },
@@ -129,7 +129,7 @@ export const ETAPAS = {
       else { r.fase = 'erro'; r.erros = (r.erros || 0) + 1; toca('ui_erro'); J.mundo.treme(.04); balao(h, escolhe(['Não era essa.', 'De novo.', 'Quase.']), 1.4); st.erro?.(M, r.erros); rel.espera(1).then(() => r.on && this.mostra(M, id, st, s, r)); }
     },
     alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, semAnel: 1 }), texto: (M, id, st, s) => ` (${s.n}/${st.seq.length})`,
-    chao(L, st, s, r) { (r.P || []).forEach((p, i) => { const c = cor(r.cores?.[i] || '#7fe0ff'); L.push({ tipo: 11, x: p.x, y: p.y, w: 1.9 + p.b * .7, h: 1.9 + p.b * .7, cor: c, k: .34 + p.b, chao: 1 }, { tipo: 3, x: p.x, y: p.y, w: 1.35, h: 1.35, cor: c, k: .62 + p.b * .9, g: J.t * .2 + i, chao: 1, m: J.fx.runas }); }); },
+    chao(L, st, s, r) { (r.P || []).forEach((p, i) => { const c = cor(r.cores?.[i] || '#7fe0ff'); L.push({ tipo: 19, x: p.x, y: p.y, w: 1.22, h: .9, cor: [.03, .05, .1], k: .62, g: 2, chao: 1 }, { tipo: 11, x: p.x, y: p.y, w: 1.25 + p.b * .9, h: 1.25 + p.b * .9, cor: c, k: .3 + p.b * 1.1, chao: 1 }, { tipo: 3, x: p.x, y: p.y, w: 1.08, h: 1.08, cor: c, k: .8 + p.b * .9, g: J.t * .2 + i, chao: 1, m: J.fx.runas }); }); },
   },
 
   // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]] } }
