@@ -7,7 +7,7 @@ export const INTERIORES = {
     volta: [612, 700],
     inimigos: [
       { t: 'rato', x: 690, y: 600, n: 3, nv: 3 }, { t: 'goblin', x: 350, y: 440, n: 2, nv: 4, com: 'goblin_arq' }, { t: 'goblin', x: 640, y: 270, n: 3, nv: 4 },
-      { t: 'goblin_arq', x: 990, y: 380, n: 2, nv: 5, com: 'goblin' }, { t: 'aranha', x: 1000, y: 610, n: 1, nv: 5 }, { t: 'goblin', x: 1110, y: 280, n: 1, nv: 5 },
+      { t: 'goblin_arq', x: 990, y: 380, n: 2, nv: 5, com: 'goblin' }, { t: 'aranha', x: 990, y: 592, n: 1, nv: 5 }, { t: 'goblin', x: 1110, y: 280, n: 1, nv: 5 },
     ],
     baus: [{ id: 'gr1', x: 1165, y: 298, s: 'raro' }, { id: 'gr2', x: 700, y: 392, s: 'comum' }, { id: 'gr3', x: 312, y: 352, s: 'comum' }],
     ervas: [['erva', 520, 680], ['erva', 1010, 645], ['minerio', 400, 280], ['minerio', 1135, 418], ['erva', 380, 535]], lascas: [],
