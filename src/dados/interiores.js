@@ -64,10 +64,10 @@ export const INTERIORES = {
     dia: [.95, 1, 1.05], escuro: .45, vazio: [.09, .14, .175], clima: { neve: 1.6, luzes: .8, corLuz: [[.6, .9, 1], [.8, .95, 1]] }, nuvem: 0,
     volta: [470, 545],
     inimigos: [
-      { t: 'lobo_g', x: 560, y: 520, n: 3, nv: 17 }, { t: 'cristal', x: 330, y: 420, n: 3, nv: 18 }, { t: 'guardiao', x: 800, y: 400, n: 1, nv: 18, com: 'cristal' }, { t: 'yeti', x: 1050, y: 560, n: 1, nv: 19, com: 'lobo_g' },
+      { t: 'lobo_g', x: 700, y: 480, n: 3, nv: 17 }, { t: 'cristal', x: 250, y: 424, n: 3, nv: 18 }, { t: 'guardiao', x: 800, y: 345, n: 1, nv: 18, com: 'cristal' }, { t: 'yeti', x: 1050, y: 560, n: 1, nv: 19, com: 'lobo_g' },
     ],
     baus: [{ id: 'sa1', x: 200, y: 400, s: 'raro' }, { id: 'sa2', x: 1140, y: 420, s: 'raro' }, { id: 'sa3', x: 900, y: 690, s: 'comum' }],
-    ervas: [['gelo', 450, 380], ['gelo', 1000, 520], ['gelo', 700, 620], ['pele', 1080, 640]], lascas: [],
+    ervas: [['gelo', 450, 380], ['gelo', 1030, 560], ['gelo', 700, 620], ['pele', 1080, 640]], lascas: [],
   },
   trono: {
     nome: 'Sala do Trono', sub: 'O leão não senta mais aqui', nivel: [20, 24], musica: 'cidade', ambiente: 'salao', cor: '#e6b34a', seguro: 1, interno: 1, pai: 'cidade',
