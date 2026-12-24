@@ -249,7 +249,7 @@ const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 
 export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
-  cidade: { abre: 'm3', txt: 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
+  cidade: { abre: 'm3', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas o portão de Valdoro só abre com o passe. Fale com Ilva antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
   floresta: { abre: 'm4', txt: 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
   ruinas: { abre: 'm4', txt: 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa.' },

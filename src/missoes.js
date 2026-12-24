@@ -27,7 +27,7 @@ export const missoes = {
   podePegar(q) { return !this.ativa(q.id) && !J.S.feitas.includes(q.id) && cond(q.pre); },
   ofertas(npc) { const d = NPCS[npc]; return MISSOES.filter(q => q.de && (q.de === npc || q.de === d?.de) && this.podePegar(q)); },
   lista(tipo) { return MISSOES.filter(q => q.tipo === tipo); },
-  trancado(s) { const t = TRANCAS[s.cond]; return t && !cond(t.abre) ? t.txt : null; },
+  trancado(s) { const t = TRANCAS[s.cond]; return t && !cond(t.abre) ? typeof t.txt === 'function' ? t.txt(J.S) : t.txt : null; },
   volta() { const S = J.S, z = J.mundo.atual.id; return S.pedras.includes(z) || !S.pedras.length ? z : null; },
 
   // ---- começo, avanço e fim

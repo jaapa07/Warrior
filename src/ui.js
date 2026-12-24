@@ -30,7 +30,7 @@ const P = {
 };
 export const svg = (n, c = '') => `<svg class="sv ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
-let hud, area, dialogo = null, aberto = 0, tique = 0, setaT = 0, prev = {}, mapaImg = null, mapaZ = null, mapaC = null, faixaFila = [], faixaOn = 0;
+let hud, area, dialogo = null, aberto = 0, tique = 0, setaT = 0, prev = {}, mapaImg = null, mapaZ = null, mapaC = null, faixaFila = [], faixaOn = 0, subidas = [], subT = 0, dicasF = [];
 const TOQUE = () => document.body.classList.contains('toque');
 
 export const ui = {
@@ -94,8 +94,15 @@ export const ui = {
   async faixa(html, ms = 2600, cls = '') { faixaFila.push([html, ms, cls]); if (faixaOn) return; faixaOn = 1; while (faixaFila.length) { while ($('#lugar') || dialogo) await new Promise(ok => setTimeout(ok, 180)); const [h, m, c] = faixaFila.shift(), e = el(`<div class="faixa ${c}">${h}</div>`); $('#faixas').append(e); await new Promise(ok => setTimeout(ok, m)); e.classList.add('sai'); await new Promise(ok => setTimeout(ok, 320)); e.remove(); } faixaOn = 0; },
   missaoNova(q) { this.faixa(`${q.cap ? `<small>${esc(q.cap)}</small>` : `<small>${q.heroi ? 'História de ' + esc(HEROIS[q.heroi].nome) : q.tipo === 'caca' ? 'Caçada' : q.tipo === 'procurado' ? 'Procurado' : q.tipo === 'lado' ? 'Novo pedido' : 'Nova missão'}</small>`}<strong>${esc(q.nome)}</strong>${q.resumo ? `<p>${esc(q.resumo)}</p>` : ''}`, q.cap ? 4600 : 3000, q.cap ? 'cap' : ''); },
   missaoFeita(q) { const p = q.premio || {}, L = []; if (p.xp) L.push(`${p.xp} XP`); if (p.ouro) L.push(`${p.ouro} moedas`); this.faixa(`<small>Missão cumprida</small><strong>${esc(q.nome)}</strong>${L.length ? `<p>${L.join(' · ')}</p>` : ''}`, 2700, 'feita'); },
-  subiu(h, n) { toca('nivel'); this.faixa(`${retrato(h.id, 'joinha', 74)}<small>Nível ${h.s.nv}</small><strong>${esc(h.nome)} ficou mais forte</strong>${this._nova(h, n)}`, 2500, 'nivel'); this.grupo(); if (!J.S.vistos.includes('talento')) setTimeout(() => this.dica('talento'), 3200); },
-  _nova(h) { const t = h.d.habs.find(q => (q.nv || 1) === h.s.nv && h.s.nv > 1); return `<p>${t ? `Nova habilidade: ${esc(t.nome)}` : '1 ponto de talento'}</p>`; },
+  // níveis: junta quem subiu junto e só mostra depois da luta
+  subiu(h, n) {
+    toca('nivel'); this.grupo(); const v = subidas.find(q => q.h === h); if (v) v.n += n; else subidas.push({ h, n }); clearTimeout(subT);
+    const mostra = () => {
+      if (J.combate || J.trava) { subT = setTimeout(mostra, 500); return; } const L = subidas.splice(0); if (!L.length) return; const N = L.map(q => q.h.nome), nomes = N.length > 1 ? N.slice(0, -1).join(', ') + ' e ' + N[N.length - 1] : N[0], novas = L.map(q => this._nova(q.h, q.n, L.length > 1)).filter(Boolean).slice(0, 3).join('');
+      this.faixa(`<div class="subiram">${L.map(q => `<span>${retrato(q.h.id, 'joinha', L.length > 1 ? 60 : 74)}<b>${q.h.s.nv}</b></span>`).join('')}</div><strong>${esc(nomes)} ${N.length > 1 ? 'subiram' : 'subiu'} de nível</strong>${novas}`, 2500, 'nivel'); if (!J.S.vistos.includes('talento')) setTimeout(() => this.dica('talento'), 3200);
+    }; subT = setTimeout(mostra, 900);
+  },
+  _nova(h, n, varios) { const t = h.d.habs.find(q => (q.nv || 1) > h.s.nv - n && (q.nv || 1) <= h.s.nv && h.s.nv > 1); return t ? `<p>${varios ? esc(h.nome) + ' aprendeu' : 'Nova habilidade:'} ${esc(t.nome)}</p>` : varios ? '' : `<p>${n > 1 ? n + ' pontos' : '1 ponto'} de talento</p>`; },
   recrutou(id) { const d = HEROIS[id]; this.faixa(`${retrato(id, 'joinha', 92)}<small>${esc(d.titulo)}</small><strong>${esc(d.nome)} entrou no grupo</strong><p>${esc(d.papel)}</p>`, 3600, 'nivel'); this.grupo(); },
   estilhaco(l) { const n = 'EDRAN'.split('').map(c => `<b class="${J.S.sinais['letra_' + c] ? 'on' : ''}">${J.S.sinais['letra_' + c] ? c : '·'}</b>`).join(''); this.faixa(`<small>Pedaço da Aurora</small><strong class="letras">${n}</strong><p>Uma letra do nome que a cidade esqueceu.</p>`, 3600, 'cap'); },
   nomeLugar(z) { const l = z.l, m = J.S; this.nomeGrande(l.nome, l.seguro ? l.sub : `${l.sub}, nível ${l.nivel[0]} a ${l.nivel[1]}`); },
@@ -129,7 +136,9 @@ export const ui = {
   dica(id) {
     const S = J.S; if (!S || S.vistos.includes(id)) return; S.vistos.push(id); const t = TOQUE(), D = {
       anda: t ? 'Arraste o polegar no lado esquerdo da tela para andar.' : 'Ande com W A S D ou as setas.', luta: t ? 'Toque na espada para atacar. Quando o chão ficar vermelho, saia dele ou use a bota para esquivar.' : 'Ataque com J ou o mouse. Quando o chão ficar vermelho, esquive com Espaço.', troca: t ? 'Toque no retrato pequeno para controlar outro herói. Os dois lutam juntos.' : 'Tab troca de herói. Os dois lutam juntos.', mochila: t ? 'Você ganhou uma armadura. Abra a mochila, no canto direito, para vestir.' : 'Você ganhou uma armadura. Abra a mochila com B para vestir.', mapa: t ? 'Toque no mapa redondo para ver o mundo e viajar entre as pedras despertas.' : 'Aperte M para ver o mundo e viajar entre as pedras despertas.', talento: t ? 'Toque no seu retrato para gastar o ponto de talento.' : 'Aperte H para gastar o ponto de talento.', usar: t ? 'Chegue perto e toque no botão que aparece.' : 'Chegue perto e aperte E.' };
-    if (!D[id]) return; const e = el(`<button type="button" class="dica"><span></span><small>Entendi</small></button>`); e.firstChild.textContent = D[id]; $('#dicas').append(e); toca('ui_abre', { forca: .5 }); const f = () => { e.classList.add('sai'); setTimeout(() => e.remove(), 300); }; e.onclick = f; setTimeout(f, 12000);
+    if (!D[id]) return; const mostra = () => {   // uma de cada vez
+      const e = el(`<button type="button" class="dica"><span></span><small>Entendi</small></button>`); e.firstChild.textContent = D[id]; $('#dicas').append(e); toca('ui_abre', { forca: .5 }); let foi = 0; const f = () => { if (foi++) return; e.classList.add('sai'); setTimeout(() => { e.remove(); dicasF.shift(); dicasF[0]?.(); }, 300); }; e.onclick = f; setTimeout(f, 11000);
+    }; dicasF.push(mostra); if (dicasF.length === 1) mostra();
   },
 
   // ---- telas inteiras

@@ -25,6 +25,7 @@ export const LENDARIOS = Object.keys(BASES).filter(k => BASES[k].unico);
 export const BONUS = {
   atq: ['Ataque', 0], mag: ['Magia', 0], def: ['Defesa', 0], hp: ['Vida', 0], crit: ['Chance crítica', 1], critDano: ['Dano crítico', 1], hpP: ['Vida', 1], atqP: ['Ataque', 1], magP: ['Magia', 1], defP: ['Defesa', 1], velP: ['Velocidade', 1], vampiro: ['Roubo de vida', 1], supP: ['Carga do supremo', 1], cdP: ['Recarga mais rápida', 1], xpP: ['Experiência', 1], ouroP: ['Moedas', 1],
   escudoP: ['Barreiras', 1], curaP: ['Curas', 1], regen: ['Vida por segundo', 1], furia: ['Dano com pouca vida', 1], executa: ['Dano em feridos', 1], predador: ['Dano em lentos e congelados', 1], fraqP: ['Dano em fraquezas', 1], espinhos: ['Dano devolvido', 1],
+  h_orbe_fogo: ['Dano do Orbe de Fogo', 1], h_lobo_esp: ['Dano do Lobo Espiritual', 1], h_cadeia: ['Dano do Choque em Cadeia', 1], h_fenda: ['Dano da Fenda Congelante', 1],
 };
 const AFIXOS = [['crit', .02, .05], ['critDano', .08, .22], ['hpP', .04, .1], ['atqP', .03, .08], ['magP', .03, .08], ['defP', .04, .1], ['velP', .02, .05], ['vampiro', .01, .03], ['supP', .08, .2], ['cdP', .03, .08], ['xpP', .05, .1], ['ouroP', .08, .2]];
 const SUFIXO = { crit: 'Certeiro', critDano: 'Cruel', hpP: 'do Urso', atqP: 'da Fúria', magP: 'do Sábio', defP: 'do Muro', velP: 'do Vento', vampiro: 'Sedento', supP: 'da Aurora', cdP: 'Ligeiro', xpP: 'do Aprendiz', ouroP: 'do Mercador' };

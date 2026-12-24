@@ -34,7 +34,7 @@ void main(){
   if(eco>.001){vec3 e=mix(vec3(.05,.03,.1)+corC*.07,corC*.9,smoothstep(.08,.85,lum));e+=corC*smoothstep(.62,.9,fbm(u*vec2(26.,18.)-vec2(0.,t*.5)))*.4;r=mix(r,e,eco);}
   if(gelo>.001){float g=smoothstep(.35,.7,fbm(q*.35));r=mix(r,mix(vec3(.45,.75,.95),vec3(.92,.99,1.),g)*(lum*.8+.45),gelo*.75);}
   if(brasa>.001)r+=vec3(1.,.42,.1)*brasa*(.2+.4*fbm(q*vec2(.25,.2)+vec2(0.,t*2.)))*smoothstep(1.,.1,hy);
-  if(toxi>.001)r=mix(r,r*vec3(.6,1.05,.55)+vec3(.02,.12,.02),toxi*.7);
+  if(toxi>.001)r=mix(r,r*vec3(.7,1.02,.66)+vec3(.01,.07,.01),toxi*.5);
   r=mix(r,flashC,flash)*filtro;
   if(some>.001){float f=fbm(q*vec2(.3,.26))+hy*.28,k=some*1.45,e=smoothstep(k-.13,k,f);r=mix(corC*1.6+.35,r,e);c.a*=smoothstep(k-.16,k-.1,f);}
   float al=c.a*alfa;vec4 z=vec4(r*al,al);

@@ -39,8 +39,14 @@ export const objetos = {
     if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
     for (const d of Object.values(NPCS)) if (d.z === z.id && (!d.se || d.se(J.S, missoes))) J.npcs.push(new Npc(d, z)); this.refaz();
   },
+  // a barricada dos goblins na estrada do oeste: cai junto com Gorbak
+  barreira(z) {
+    if (z.id !== 'vale' || !temFolha('objetos')) return; const caiu = J.S.chefes.includes('gorbak') || missoes.feita('m3'), L = this.lista.filter(o => o.tipo === 'barreira'), R = [30, 540, 98, 690];
+    if (caiu) { if (!L.length) return; z.bloqueia(...R, 0); for (const o of L) { J.fx.poeira(o.x, o.y, 14); J.fx.faiscas(o.x, o.y - .4, '#caa46a', 18, 1.2, { ad: 0 }); } this.lista = this.lista.filter(o => o.tipo !== 'barreira'); return; }
+    if (L.length) return; z.bloqueia(...R); for (const [x, y] of [[54, 598], [60, 658]]) { const m = z.m(x, y); this.lista.push({ tipo: 'barreira', x: m.x + .45, y: m.y, raio: 1.1, ic: this.atorObj('barricada', m, z, { tam: .86 }), rotulo: () => 'Olhar a barricada', usa: () => { toca('ui_erro'); J.ui.aviso('A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.', '#ffb07a'); } }); }
+  },
   // pontos de missão mudam com a história
-  refaz() { const z = this.z; if (!z) return; this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), deve = d.z === z.id && (!d.se || d.se(J.S, missoes)); if (i < 0 && deve) J.npcs.push(new Npc(d, z)); else if (i >= 0 && !deve) J.npcs.splice(i, 1); } },
+  refaz() { const z = this.z; if (!z) return; this.barreira(z); this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), deve = d.z === z.id && (!d.se || d.se(J.S, missoes)); if (i < 0 && deve) J.npcs.push(new Npc(d, z)); else if (i >= 0 && !deve) J.npcs.splice(i, 1); } },
   fenda(m, z) { if (temFolha('objetos') && Ator) { const a = this.atorObj('fenda', m, z, { anim: 'flutua', tam: 1.5, cor: '#b47cff' }); return a; } return new Icone('o_orbe', m.x, m.y, z, { h: .8, cor: '#b47cff', brilha: 1, boia: .08, alt: .3 }); },
   atorObj(q, m, z, o = {}) { const a = new Ator('objetos', { tam: 1, anim: 'parado', ...o }); a.x = m.x; a.y = m.y; a.zona = z; a.pose = q; return a; },
   bau(z, b, aberto) { const q = z.perto(b.x, b.y), m = z.m(q.x, q.y), o = { tipo: 'bau', id: b.id, s: b.s, x: m.x, y: m.y, raio: .85, aberto, rotulo: () => 'Abrir o baú' }; o.ic = temFolha('objetos') ? this.atorObj(aberto ? 'bau2' : 'bau', m, z, { tam: b.s === 'comum' ? .66 : .78 }) : new Icone('escudo_bastiao', m.x, m.y, z, { h: .5 }); o.usa = () => this.abreBau(o); if (aberto) { o.raio = 0; if (o.ic.claro) o.ic.claro = .8; } return o; },

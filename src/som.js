@@ -656,6 +656,27 @@ function leito(v, o) {
 
 // base: nós contínuos; eventos: [intervaloMin, intervaloMax, desenho]
 const CENARIOS = {
+  mar: {
+    base(v) {
+      leito(v, { cor: 'marrom', f: 320, g: 0.42, lg: [0.115, 0.7], lf: [0.115, 110] });
+      leito(v, { tipo: 'bandpass', f: 900, q: 0.7, g: 0.12, lg: [0.115, 0.92], lf: [0.09, 380] });
+      leito(v, { cor: 'branco', tipo: 'highpass', f: 3800, g: 0.016, lg: [0.145, 0.95] });
+    },
+    eventos: [
+      [6, 13, v => {   // onda quebrando
+        v.ruido({ dur: sorte(1.8, 2.8), tipo: 'lowpass', f: sorte(900, 1700), q: 0.5, g: sorte(0.16, 0.28), a: sorte(0.7, 1.1) });
+        v.ruido({ em: 0.8, dur: 1.6, tipo: 'highpass', f: 3000, q: 0.5, g: 0.05, a: 0.5 }); v.rev(0.3);
+      }],
+      [7, 18, v => {   // gaivotas
+        const f = sorte(1250, 1750), n = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < n; i++) v.osc('triangle', f * sorte(0.95, 1.08), { em: i * 0.24, dur: 0.2, ate: f * 0.68, g: 0.05 * (1 - i * 0.12), a: 0.03, vib: [24, 50] });
+        v.rev(0.7);
+      }],
+      [8, 20, v => {   // madeira do píer rangendo
+        const f = sorte(85, 130); v.osc('sawtooth', f, { dur: sorte(0.35, 0.7), ate: f * sorte(0.75, 1.2), g: 0.025, a: 0.12, vib: [11, 6] }); v.rev(0.2);
+      }],
+    ],
+  },
   castelo: {
     base(v) {
       leito(v, { tipo: 'bandpass', f: 420, q: 1.1, g: 0.3, lg: [0.09, 0.6], lf: [0.063, 180] });
@@ -758,7 +779,7 @@ const CENARIOS = {
     ],
   },
 };
-const NIVEL_AMB = { castelo: 0.92, forja: 0.56, floresta: 1.11, salao: 0.84, neve: 1, sombrio: 0.55 };
+const NIVEL_AMB = { castelo: 0.92, forja: 0.56, floresta: 1.11, salao: 0.84, neve: 1, sombrio: 0.55, mar: 0.52 };
 
 // ---------------------------------------------------------------- música
 
@@ -1004,6 +1025,169 @@ const PECAS = {
       for (const [b, m, d] of x.tema) x.sec === 3 ? x.flauta(b, m, d, 0.14) : x.harpa(b, m, d, 0.33);
     },
   },
+  // ---- os oito lugares. Todos abrem com o mesmo desenho de cinco notas (5-1-3-2-1): são as cinco letras do nome.
+  vale: {
+    bpm: 100, tempos: 4,
+    harmonia: 'G D Em C G D C D  G Bm C G Am C D D  Em C G D Em C Am D  C G Am Em C D G G',
+    temas: {
+      0: ['d5:1.5 g5:0.5 b5:2', 'a5:1.5 g5:0.5 f#5:2', 'g5 e5 b4:2', 'c5:3 -', 'd5:1.5 g5:0.5 b5:2', 'a5 b5 a5 f#5', 'e5:2 g5:2', 'f#5:3 -'],
+      1: ['b5:2 d6:2', 'b5 a5 f#5:2', 'e5:1.5 g5:0.5 c6:2', 'b5:3 g5', 'a5:2 c6 b5', 'a5 g5 e5:2', 'd5 f#5 a5 c6', 'b5:0.5 a5:0.5 f#5:2 -'],
+      2: ['e5:3 g5', 'c6:2 b5 g5', 'd5:3 b4', 'f#5:2 a5:2', 'g5:3 b5', 'e6:2 d6 c6', 'b5 a5 g5 e5', 'f#5:4'],
+      3: ['e5 g5 c6 b5', 'g5:2 d5:2', 'c5 e5 a5 g5', 'e5:3 -', 'c5:1.5 e5:0.5 g5 a5', 'f#5 g5 a5 b5', 'g5:4', 'g5:2 -:2'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      [r + 12, q + 12, t + 24, q + 12, r + 24, q + 12, t + 24, q + 12].forEach((n, i) => x.harpa(i / 2 + sorte(0, 0.01), n, 0.5, i % 4 === 0 ? 0.24 : 0.14));
+      x.baixo(0, r - 12, 1.8, 0.12); x.baixo(2, q - 12, 1.7, 0.09);
+      if (x.sec > 0) { x.cordas(0, t + 12, 4, 0.07); x.cordas(0, q, 4, 0.07); }
+      for (const [b, m, d] of x.tema) (x.sec === 2 ? x.harpa : x.flauta)(b, m, d, x.sec === 2 ? 0.34 : 0.17);
+      if (x.sec === 2) for (const [b, m, d] of x.tema) x.cordas(b, m - 12, d, 0.05);
+      if (x.sec === 1 || x.sec === 3) { bateria(x, 'aro', 'x.....o...x.....', 0.16); bateria(x, 'chocalho', '..o...o...o...o.', 0.16); }
+    },
+  },
+  cidade: {
+    bpm: 112, tempos: 4,
+    harmonia: 'F C Dm Bb F C Bb C  F Am Bb F Gm Bb C C  Dm Am Bb F Gm Dm C C  Bb C F Dm Bb C F F',
+    temas: {
+      0: ['c5:0.5 f5:0.5 a5 g5 f5', 'e5:0.5 g5:0.5 c6 g5:2', 'a5:0.5 g5:0.5 f5 d5:2', 'd5:0.5 f5:0.5 bb5 a5 g5', 'c5:0.5 f5:0.5 a5 g5 f5', 'e5 g5 c6:2', 'd6:0.5 c6:0.5 bb5 a5 g5', 'g5:3 -'],
+      1: ['a5 c6 f6:2', 'e6:1.5 d6:0.5 c6:2', 'd6 bb5 f5 bb5', 'a5:3 -', 'g5 bb5 d6 c6', 'bb5:0.5 a5:0.5 g5 f5 d5', 'e5 f5 g5 a5', 'g5:2 c5:2'],
+      2: ['f5:2 a5 d6', 'c6:3 e5', 'd5 f5 bb5 d6', 'c6:2 a5:2', 'bb5:1.5 a5:0.5 g5:2', 'f5 a5 d5:2', 'e5:2 g5:2', 'c6:3 -'],
+      3: ['d6 bb5 f5:2', 'e5 g5 c6 bb5', 'a5:1.5 f5:0.5 c5:2', 'd5 f5 a5:2', 'bb5 a5 g5 f5', 'e5 d5 e5 g5', 'f5:4', '-:4'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      x.baixo(0, r - 12, 0.9, 0.13); x.baixo(2, q - 12, 0.9, 0.11);
+      for (const b of [1, 3]) { x.stac(b, t + 12, 0.25, 0.07); x.stac(b, q + 12, 0.25, 0.07); }
+      [r + 12, t + 12, q + 12, r + 24].forEach((n, i) => x.harpa(i, n + 12, 0.5, i ? 0.13 : 0.2));
+      if (x.sec === 2) { x.cordas(0, r + 12, 4, 0.07); x.cordas(0, t + 12, 4, 0.07); x.metal(0, q, 3.6, 0.05); }
+      for (const [b, m, d] of x.tema) x.sec === 2 ? x.cordas(b, m, d, 0.12) : x.flauta(b, m, d, 0.16);
+      if (x.sec === 1 || x.sec === 3) for (const [b, m, d] of x.tema) x.harpa(b, m - 12, d, 0.16);
+      bateria(x, 'chocalho', 'x.o.x.oox.o.x.oo', 0.15);
+      if (x.sec) { bateria(x, 'aro', '....x.......x...', 0.2); bateria(x, 'tom', 'x.......x.o.....', 0.15); }
+    },
+  },
+  floresta: {
+    bpm: 76, tempos: 3,
+    harmonia: 'Em D C Em Em D Am B  Em G D Am C G Am B  C D Em Em Am Em F B  C Em Am C D B Em Em',
+    temas: {
+      0: ['b4:3', 'a4:3', 'g4:2 b4', 'e4:3', '-:3', '-:3', 'c5:2 e5', 'd#5:3'],
+      1: ['b4 e5 g5', 'f#5:2 d5', 'f#5 a5 d6', 'c6:2 a5', 'g5 e5 c5', 'd5:2 b4', 'c5 e5 a5', 'f#5:3'],
+      2: ['g5:2 e5', 'f#5:2 a5', 'b5:3', 'g5:3', 'c6:2 a5', 'b5:2 g5', 'a5 f5 c5', 'd#5:3'],
+      3: ['e5 g5 c6', 'b5:3', 'a5 e5 c5', 'g5:3', 'f#5 d5 a4', 'b4 d#5 f#5', 'e5:3', 'e5:3'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      [r + 12, q + 12, t + 24, r + 24, t + 24, q + 12].forEach((n, i) => x.harpa(i / 2 + sorte(0, 0.02), n, 0.7, i ? 0.13 : 0.22));
+      x.cordas(0, r, 3, 0.09); x.cordas(0, q, 3, 0.06);
+      if (x.sec !== 0) x.coro(0, t + 12, 3, 0.07);
+      if (x.i % 2 === 0) x.sino(sorte(0.4, 2.2), q + 36, 2, 0.028);
+      for (const [b, m, d] of x.tema) x.sec === 2 ? x.coro(b, m, d, 0.11) : x.flauta(b, m, d, x.sec ? 0.18 : 0.13);
+      if (x.sec === 3) for (const [b, m, d] of x.tema) x.sino(b, m + 12, d, 0.018);
+      if (x.i % 8 === 7) x.tambor(2, 'tom', 0.12);
+    },
+  },
+  costa: {
+    bpm: 138, tempos: 3,
+    harmonia: 'D A Bm G D A G A  D C G D Bm G A A  Bm F#m G D Em Bm A A  G D C G Em A D D',
+    temas: {
+      0: ['a4 d5 f#5', 'e5:2 c#5', 'd5:2 b4', 'g4:3', 'a4 d5 f#5', 'a5:2 e5', 'g5 f#5 e5', 'e5:3'],
+      1: ['a5:2 f#5', 'g5 e5 c5', 'd5 g5 b5', 'a5:3', 'f#5 d5 b4', 'b4 d5 g5', 'f#5:1.5 e5:0.5 c#5', 'e5:3'],
+      2: ['b5:2 f#5', 'a5:2 c#5', 'd5 g5 b5', 'a5:2 f#5', 'g5 b5 e6', 'd6:2 b5', 'c#6:2 a5', 'e5:3'],
+      3: ['b5 g5 d5', 'f#5:2 a5', 'g5 e5 c5', 'd5:2 b4', 'e5 g5 b5', 'a5 g5 e5', 'd5:3', 'd5:3'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      x.baixo(0, x.i % 2 ? q - 12 : r - 12, 1, 0.13);
+      for (const b of [1, 2]) { x.harpa(b, t + 12, 0.5, 0.13); x.harpa(b, q + 12, 0.5, 0.13); }
+      x.harpa(0, r + 12, 0.8, 0.2);
+      if (x.sec >= 1) x.cordas(0, t + 12, 3, 0.05);
+      for (const [b, m, d] of x.tema) (x.sec === 2 ? x.cordas : x.flauta)(b, m, d, x.sec === 2 ? 0.12 : 0.17);
+      if (x.sec === 3) for (const [b, m, d] of x.tema) x.coro(b, m - 12, d, 0.06);
+      if (x.sec) { x.tambor(0, 'tom', 0.13); x.tambor(1, 'chocalho', 0.12); x.tambor(2, 'chocalho', 0.12); }
+    },
+  },
+  ruinas: {
+    bpm: 80, tempos: 4,
+    harmonia: 'Am Am F G Am C Dm E  Am G F E Dm Am Bb E  F G Am Am Dm Dm E E  Am F C G Dm Bb E Am',
+    temas: {
+      0: ['-:4', '-:4', '-:4', '-:4', 'e4:2 a4 c5', 'b4:3 g4', 'a4:2 f4:2', 'g#4:4'],
+      1: ['e4 a4 c5:2', 'b4:2 d5:2', 'c5:1.5 a4:0.5 f4:2', 'g#4:4', 'a4:2 d5:2', 'c5:2 e5:2', 'd5:1.5 c5:0.5 bb4:2', 'b4:4'],
+      2: ['c5:2 a4 c5', 'd5:2 b4 d5', 'e5:4', 'c5:2 a4:2', 'f5:2 d5 f5', 'a5:3 f5', 'g#5:2 e5:2', 'b4:4'],
+      3: ['e5:2 c5:2', 'f5:2 a5:2', 'g5:3 e5', 'd5:4', 'f5:2 d5:2', 'd5:2 bb4:2', 'b4:2 g#4:2', 'a4:4'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      x.cordas(0, r, 4, 0.12); x.cordas(0, q, 4, 0.08); x.baixo(0, r - 12, 3.8, 0.12);
+      if (x.sec) x.coro(0, t + 12, 4, 0.07);
+      [r + 12, q + 12, t + 24, q + 12].forEach((n, i) => x.harpa(i, n, 0.9, i ? 0.1 : 0.17));
+      for (const [b, m, d] of x.tema) x.sec === 3 ? x.flauta(b, m, d, 0.17) : x.metal(b, m, d, x.sec === 2 ? 0.14 : 0.12);
+      bateria(x, 'taiko', x.sec ? (x.i % 4 === 3 ? 'x.......x...x.x.' : 'x.......o.......') : 'x...............', 0.3);
+      if (x.sec === 2) bateria(x, 'aro', '....o.......o...', 0.2);
+      if (x.i % 8 === 0) x.sino(0, r + 24, 4, 0.05);
+    },
+  },
+  vulcao: {
+    bpm: 104, tempos: 4,
+    harmonia: 'Em Em C D Em Em F B  Em G C B Am Em F B  C D Em Em C D B B  Em D C B Am F B Em',
+    temas: {
+      0: ['-:4', '-:4', '-:4', '-:4', 'b4:2 e5:2', 'g5 f#5 e5:2', 'f5:2 c5:2', 'b4:4'],
+      1: ['b4:0.5 e5:0.5 g5 f#5 e5', 'd5:2 b4:2', 'c5:0.5 e5:0.5 g5 e5:2', 'd#5:4', 'c5:1.5 e5:0.5 a5:2', 'g5 e5 b4:2', 'a5:2 f5:2', 'f#5:4'],
+      2: ['g5:3 e5', 'a5:2 f#5:2', 'b5:3 g5', 'e5:4', 'c6:2 g5:2', 'a5:2 d5:2', 'f#5:2 b5:2', 'd#5:4'],
+      3: ['e5 g5 b5:2', 'a5 f#5 d5:2', 'g5 e5 c5:2', 'b4 d#5 f#5:2', 'a5:2 e5:2', 'f5:2 a5:2', 'b5 a5 f#5 d#5', 'e5:4'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      [0, 0, 7, 0, 12, 0, 7, 3].forEach((n, i) => x.stac(i / 2, r + (n === 3 ? t - r : n), 0.3, i % 4 ? 0.07 : 0.12));
+      x.baixo(0, r - 12, 1.9, 0.14); x.baixo(2, r - 12, 1.9, 0.12);
+      if (x.sec) { x.cordas(0, r, 4, 0.08); x.metal(0, q - 12, 3.4, 0.07); }
+      for (const [b, m, d] of x.tema) x.metal(b, m - 12, d, 0.16);
+      if (x.sec === 2) for (const [b, m, d] of x.tema) x.coro(b, m, d, 0.08);
+      bateria(x, 'bumbo', 'x.......x.x.....', 0.28);
+      bateria(x, 'bigorna', x.i % 2 ? '....x.......x.o.' : '....x.......x...', 0.13);
+      if (x.sec) bateria(x, 'chocalho', 'o.o.o.o.o.o.o.o.', 0.14);
+      if (x.i % 8 === 7) bateria(x, 'taiko', '........x.x.xxxx', 0.3);
+    },
+  },
+  gelo: {
+    bpm: 62, tempos: 4,
+    harmonia: 'Bm G D A Bm G Em F#  Bm D A Em G D Em F#  G A Bm Bm Em Bm C F#  G D Em Bm G A Bm Bm',
+    temas: {
+      0: ['f#5:2 b5:2', 'd6:2 b5:2', 'a5:3 f#5', 'e5:4', '-:4', '-:4', 'g5:2 b5:2', 'a#5:4'],
+      1: ['f#5 b5 d6:2', 'a5:2 f#5:2', 'c#6:1.5 b5:0.5 a5:2', 'g5:4', 'b5:2 d6:2', 'a5:3 f#5', 'g5:2 e5:2', 'f#5:4'],
+      2: ['d6:3 b5', 'c#6:2 e6:2', 'd6:4', 'b5:2 f#5:2', 'g5:2 b5:2', 'f#5:2 d5:2', 'e5:2 g5:2', 'f#5:4'],
+      3: ['b5:2 g5:2', 'a5:2 f#5:2', 'g5:2 e5:2', 'd5:4', 'd5:2 g5:2', 'c#5:2 e5:2', 'b4:4', '-:4'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      x.cordas(0, r, 4, 0.11); x.cordas(0, q, 4, 0.07); x.cordas(0, t + 24, 4, 0.03);
+      if (x.sec) x.coro(0, t + 12, 4, 0.08);
+      if (x.sec === 2) x.baixo(0, r - 12, 3.8, 0.12);
+      [r + 24, q + 24, t + 36, q + 24].forEach((n, i) => x.harpa(i + sorte(0, 0.03), n, 1.2, i ? 0.08 : 0.13));
+      for (const [b, m, d] of x.tema) if (x.sec === 0) x.sino(b, m, d, 0.05); else if (x.sec === 2) x.coro(b, m - 12, d, 0.12); else { x.flauta(b, m - 12, d, 0.17); x.sino(b, m, d, 0.016); }
+      if (x.i % 8 === 0) x.tambor(0, 'taiko', 0.2);
+    },
+  },
+  cristais: {
+    bpm: 66, tempos: 4,
+    harmonia: 'Cm Ab Fm G Cm Ab Db G  Cm Bdim Ab Fm Db Cm Ab G  Fm Db Cm Cm Ab Fm Db G  Cm Ab Eb G Fm Db G Cm',
+    temas: {
+      0: ['-:4', '-:4', '-:4', '-:4', 'g4:2 c5:2', 'eb5:2 d5:2', 'db5:4', 'b4:4'],
+      1: ['g5:3 eb5', 'f5:2 d5:2', 'eb5:2 c5:2', 'ab4:4', 'f5:2 db5:2', 'eb5:2 g4:2', 'c5:2 eb5:2', 'd5:4'],
+      2: ['ab5:3 f5', 'f5:2 db5:2', 'g5:4', 'eb5:4', 'c6:2 ab5:2', 'ab5:2 f5:2', 'f5:2 ab5:2', 'g5:4'],
+      3: ['g4 c5 eb5:2', 'd5 c5 ab4:2', 'g5:2 bb5:2', 'b5:4', 'ab5:2 f5:2', 'db5:2 f5:2', 'd5:2 b4:2', 'c5:4'],
+    },
+    toca(x) {
+      const [r, t, q] = x.ac;
+      x.cordas(0, r - 12, 4, 0.14); x.coro(0, r, 4, 0.09); x.coro(0, t + 12, 4, 0.07);
+      if (x.sec) x.coro(0, q + 12, 4, 0.06);
+      const L = [r + 24, t + 24, q + 24, r + 36, q + 24, t + 24];
+      for (let i = 0; i < (x.sec ? 6 : 3); i++) x.sino(i * (x.sec ? 0.66 : 1.33) + sorte(0, 0.05), L[i], 1.4, 0.02);
+      for (const [b, m, d] of x.tema) x.sec === 2 ? x.coro(b, m, d, 0.13) : x.sec === 3 ? x.harpa(b, m, d, 0.32) : x.flauta(b, m, d, 0.15);
+      if (x.sec >= 1) x.stac(0, r, 0.4, 0.09);
+      if (x.i % 4 === 0) x.tambor(0, 'taiko', 0.26);
+      if (x.sec === 2) bateria(x, 'bumbo', 'x.o.........x.o.', 0.18);
+    },
+  },
   triste: {
     bpm: 54, tempos: 4,
     harmonia: 'Dm Am Bb F Gm Dm Em A  Dm C Bb A Gm Bb Asus A  Bb F Gm Dm Bb F Eb A  Dm Bb Gm A Bb Gm A Dm',
@@ -1023,7 +1207,7 @@ const PECAS = {
     },
   },
 };
-const NIVEL_MUS = { titulo: 1.46, mapa: 1.48, batalha: 1.24, elite: 1.16, chefe: 1.06, final: 1, acampamento: 3.05, triste: 1.3 };
+const NIVEL_MUS = { titulo: 1.46, mapa: 1.48, batalha: 1.24, elite: 1.16, chefe: 1.06, final: 1, acampamento: 3.05, triste: 1.3, vale: 1.55, cidade: 1.65, floresta: 1.88, costa: 1.68, ruinas: 1.2, vulcao: 1.12, gelo: 1.82, cristais: 1.62 };
 
 export const EFEITOS = Object.freeze(Object.keys(RECEITAS));
 export const AMBIENTES = Object.freeze(Object.keys(CENARIOS));
