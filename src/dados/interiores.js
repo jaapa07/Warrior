@@ -44,7 +44,7 @@ export const INTERIORES = {
     dia: [.93, .91, .94], escuro: .5, vazio: [.004, .004, .004], clima: { brasas: .5, cinza: .5 }, nuvem: 0,
     volta: [470, 680],
     inimigos: [
-      { t: 'esqueleto', x: 420, y: 560, n: 3, nv: 11 }, { t: 'esq_arq', x: 404, y: 330, n: 2, nv: 11, com: 'esqueleto' }, { t: 'escudo', x: 770, y: 420, n: 2, nv: 12 }, { t: 'laminas', x: 1040, y: 240, n: 2, nv: 13 }, { t: 'esqueleto', x: 1110, y: 520, n: 3, nv: 13 },
+      { t: 'esqueleto', x: 250, y: 452, n: 3, nv: 11 }, { t: 'esq_arq', x: 404, y: 330, n: 2, nv: 11, com: 'esqueleto' }, { t: 'escudo', x: 770, y: 420, n: 2, nv: 12 }, { t: 'laminas', x: 1040, y: 240, n: 2, nv: 13 }, { t: 'esqueleto', x: 1110, y: 520, n: 3, nv: 13 },
     ],
     baus: [{ id: 'su1', x: 480, y: 250, s: 'raro' }, { id: 'su2', x: 1196, y: 452, s: 'raro' }, { id: 'su3', x: 776, y: 660, s: 'comum' }],
     ervas: [['osso', 366, 400], ['osso', 690, 210], ['osso', 1108, 572]], lascas: [],
@@ -52,17 +52,17 @@ export const INTERIORES = {
   minas: {
     nome: 'Minas Profundas', sub: 'Cavaram até achar o que não deviam', nivel: [14, 17], musica: 'vulcao', ambiente: 'forja', cor: '#ff9a4a', lava: 1, interno: 1, pai: 'vulcao',
     dia: [.98, .94, .94], escuro: .55, vazio: [.05, .043, .047], clima: { brasas: 1.8, cinza: 1.4 }, nuvem: 0, brilhoAgua: [1, .75, .4],
-    volta: [170, 420],
+    volta: [196, 446],
     inimigos: [
-      { t: 'drone', x: 330, y: 480, n: 2, nv: 14 }, { t: 'salamandra', x: 520, y: 620, n: 2, nv: 14 }, { t: 'magma', x: 860, y: 520, n: 2, nv: 15 }, { t: 'drone', x: 640, y: 160, n: 2, nv: 15 }, { t: 'bigorna', x: 1130, y: 570, n: 1, nv: 16, com: 'drone' },
+      { t: 'drone', x: 446, y: 484, n: 2, nv: 14 }, { t: 'salamandra', x: 520, y: 620, n: 2, nv: 14 }, { t: 'magma', x: 940, y: 490, n: 2, nv: 15 }, { t: 'drone', x: 640, y: 160, n: 2, nv: 15 }, { t: 'bigorna', x: 1010, y: 550, n: 1, nv: 16, com: 'drone' },
     ],
-    baus: [{ id: 'mi1', x: 760, y: 170, s: 'raro' }, { id: 'mi2', x: 1180, y: 560, s: 'raro' }, { id: 'mi3', x: 300, y: 600, s: 'comum' }],
-    ervas: [['minerio', 240, 460], ['minerio', 470, 500], ['nucleo', 700, 650], ['minerio', 1060, 620], ['nucleo', 620, 190]], lascas: [],
+    baus: [{ id: 'mi1', x: 760, y: 170, s: 'raro' }, { id: 'mi2', x: 1050, y: 586, s: 'raro' }, { id: 'mi3', x: 378, y: 604, s: 'comum' }],
+    ervas: [['minerio', 240, 460], ['minerio', 470, 500], ['nucleo', 700, 650], ['minerio', 1020, 592], ['nucleo', 620, 190]], lascas: [],
   },
   salao: {
     nome: 'Salão do Rei de Gelo', sub: 'O rei dormiu e o inverno ficou', nivel: [17, 20], musica: 'gelo', ambiente: 'neve', cor: '#9ce2ff', interno: 1, pai: 'gelo',
     dia: [.95, 1, 1.05], escuro: .45, vazio: [.09, .14, .175], clima: { neve: 1.6, luzes: .8, corLuz: [[.6, .9, 1], [.8, .95, 1]] }, nuvem: 0,
-    volta: [470, 660],
+    volta: [470, 545],
     inimigos: [
       { t: 'lobo_g', x: 560, y: 520, n: 3, nv: 17 }, { t: 'cristal', x: 330, y: 420, n: 3, nv: 18 }, { t: 'guardiao', x: 800, y: 400, n: 1, nv: 18, com: 'cristal' }, { t: 'yeti', x: 1050, y: 560, n: 1, nv: 19, com: 'lobo_g' },
     ],
@@ -85,7 +85,7 @@ export const PORTAS = [
   { z: 'floresta', x: 512, y: 362, para: 'raizes', px: 676, py: 590, rotulo: 'Descer pelas raízes', volta: { x: 654, y: 610, rotulo: 'Voltar pelo tronco oco' } },
   { z: 'costa', x: 1092, y: 188, para: 'navio', px: 1235, py: 335, rotulo: 'Entrar na caverna do naufrágio', volta: { x: 1285, y: 312, rotulo: 'Sair para a praia' } },
   { z: 'ruinas', x: 452, y: 652, para: 'subsolo', px: 480, py: 668, rotulo: 'Descer ao subsolo', volta: { x: 420, y: 735, rotulo: 'Subir para as ruínas' } },
-  { z: 'vulcao', x: 1318, y: 606, para: 'minas', px: 190, py: 425, rotulo: 'Seguir os trilhos da mina', volta: { x: 140, y: 398, rotulo: 'Voltar para a forja' } },
+  { z: 'vulcao', x: 1318, y: 606, para: 'minas', px: 196, py: 446, rotulo: 'Seguir os trilhos da mina', volta: { x: 140, y: 398, rotulo: 'Voltar para a forja' } },
   { z: 'gelo', x: 858, y: 222, para: 'salao', px: 470, py: 545, rotulo: 'Entrar no salão do rei', volta: { x: 424, y: 704, rotulo: 'Sair do salão' } },
 ];
 // portas vistas de um lugar, nos dois sentidos
