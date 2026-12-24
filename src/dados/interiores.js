@@ -34,7 +34,7 @@ export const INTERIORES = {
     dia: [.9, .95, .98], escuro: .3, vazio: [.05, .08, .09], clima: { luzes: 1.1, maresia: .35, corLuz: [[.4, .95, 1], [.6, 1, .9]] }, nuvem: 0, brilhoAgua: [.6, 1, 1],
     volta: [1240, 330],
     inimigos: [
-      { t: 'caranguejo', x: 1080, y: 420, n: 2, nv: 9 }, { t: 'afogado', x: 640, y: 540, n: 2, nv: 10 }, { t: 'afogado', x: 220, y: 640, n: 2, nv: 11 }, { t: 'fantasma', x: 1040, y: 640, n: 2, nv: 11 }, { t: 'caranguejo', x: 980, y: 210, n: 1, nv: 11 },
+      { t: 'caranguejo', x: 1180, y: 556, n: 2, nv: 9 }, { t: 'afogado', x: 640, y: 540, n: 2, nv: 10 }, { t: 'afogado', x: 220, y: 640, n: 2, nv: 11 }, { t: 'fantasma', x: 1040, y: 640, n: 2, nv: 11 }, { t: 'caranguejo', x: 980, y: 210, n: 1, nv: 11 },
     ],
     baus: [{ id: 'na1', x: 112, y: 694, s: 'raro' }, { id: 'na2', x: 900, y: 216, s: 'raro' }, { id: 'na3', x: 1236, y: 560, s: 'comum' }],
     ervas: [['perola', 560, 500], ['perola', 836, 545], ['perola', 1180, 430], ['osso', 260, 660]], lascas: [],
@@ -64,7 +64,7 @@ export const INTERIORES = {
     dia: [.95, 1, 1.05], escuro: .45, vazio: [.09, .14, .175], clima: { neve: 1.6, luzes: .8, corLuz: [[.6, .9, 1], [.8, .95, 1]] }, nuvem: 0,
     volta: [470, 545],
     inimigos: [
-      { t: 'lobo_g', x: 700, y: 480, n: 3, nv: 17 }, { t: 'cristal', x: 250, y: 424, n: 3, nv: 18 }, { t: 'guardiao', x: 800, y: 345, n: 1, nv: 18, com: 'cristal' }, { t: 'yeti', x: 1050, y: 560, n: 1, nv: 19, com: 'lobo_g' },
+      { t: 'lobo_g', x: 770, y: 430, n: 3, nv: 17 }, { t: 'cristal', x: 200, y: 412, n: 3, nv: 18 }, { t: 'guardiao', x: 870, y: 330, n: 1, nv: 18, com: 'cristal' }, { t: 'yeti', x: 1050, y: 560, n: 1, nv: 19, com: 'lobo_g' },
     ],
     baus: [{ id: 'sa1', x: 200, y: 400, s: 'raro' }, { id: 'sa2', x: 1140, y: 420, s: 'raro' }, { id: 'sa3', x: 900, y: 690, s: 'comum' }],
     ervas: [['gelo', 450, 380], ['gelo', 1030, 560], ['gelo', 700, 620], ['pele', 1080, 640]], lascas: [],
