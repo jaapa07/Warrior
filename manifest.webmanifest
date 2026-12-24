@@ -1,0 +1,17 @@
+{
+  "name": "Warrior: a Aurora partida",
+  "short_name": "Warrior",
+  "description": "RPG de mundo aberto pintado à mão, em português.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#14201c",
+  "theme_color": "#16241f",
+  "icons": [
+    { "src": "arte/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "arte/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "arte/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
