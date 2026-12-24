@@ -116,7 +116,7 @@ export const missoes = {
   pede(c) { return this.ativas().some(id => { const st = this.etapa(id); return st?.t === 'juntar' && st.q === c; }); },
   alvo() { const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
   // ponto no lugar atual para onde a seta deve apontar
-  seta() { const a = this.alvo(), z = J.mundo.atual; if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
+  seta() { const a = this.alvo(), z = J.mundo.atual; if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
   textoEtapa(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return ''; const T = ETAPAS[st.t]; if (T) return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (T.texto?.(this, id, st, s) || ''); const n = st.n || (st.pts || []).length || (st.ondas || []).length; return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (n > 1 && PREM.includes(st.t) ? ` (${Math.min(s.n, n)}/${n})` : '') + (id === J.S.marcada && this.falta ? '. Mais um bando já vem' : ''); },
 
   // ---- vigia o tempo todo
