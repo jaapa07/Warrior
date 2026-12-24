@@ -89,7 +89,7 @@ export class Zona {
 export class Mundo {
   constructor() {
     this.pc = prog(V_CHAO, F_CHAO, 'chao'); this.pl = prog(V_LUZ, F_LUZ, 'luz'); this.z = {}; this.cam = { x: 0, y: 0, zoom: 1, alvoZoom: 1, treme: 0, tx: 0, ty: 0 }; this.atual = null; this.viz = null; this.t = 0; this.passagem = 1; this.hora = .38; this.luzes = [];
-    this.alturaHeroi = 66; this.folga = { baixo: 0, limite: 1, cima: 0, topo: 0 }; this.lz = alvo(64, 64); this.amb = [1, 1, 1]; this.filtro = [1, 1, 1];
+    this.alturaHeroi = 66; this.folga = { baixo: 0, limite: 1, cima: 0, topo: 0, lado: 0 }; this.lz = alvo(64, 64); this.amb = [1, 1, 1]; this.filtro = [1, 1, 1];
   }
   zona(id) { if (!this.z[id]) this.z[id] = new Zona(id); return this.z[id]; }
   // posiciona os lugares uns ao lado dos outros pelas estradas
@@ -108,7 +108,7 @@ export class Mundo {
   // ponto no meio da passagem; S: quanto as pinturas se sobrepõem
   borda(e, S) { const c = (e.i + e.f) / 2; return e.lado === 'd' ? { x: LARG - S / 2, y: c } : e.lado === 'e' ? { x: S / 2, y: c } : e.lado === 'c' ? { x: c, y: S / 2 } : { x: c, y: ALT - S / 2 }; }
   medidas() { const c = this.cam; c.esc = this.alturaHeroi * G.dpr * c.zoom; c.vw = G.w / c.esc; c.vh = G.h / c.esc; c.C = [c.x + c.tx, c.y + c.ty, 2 * c.esc / G.w, -2 * c.esc / G.h]; }
-  prende(z, x, y) { const c = this.cam; return { x: z.w <= c.vw ? z.ox + z.w / 2 : lim(x, z.ox + c.vw / 2, z.ox + z.w - c.vw / 2), y: this.prendeY(z, y) }; }
+  prende(z, x, y) { const c = this.cam, X = z.w <= c.vw ? z.ox + z.w / 2 : lim(x, z.ox + c.vw / 2, z.ox + z.w - c.vw / 2); return { x: X + lim(x - X - .06 * c.vw, 0, this.folga.lado * c.vw), y: this.prendeY(z, y) }; }   // deitado no celular a direita também cede: os botões ficam lá
   // embaixo sobra uma faixa escura para os botões, e em cima para o painel: a câmera passa um pouco da pintura quando o herói está na beira
   prendeY(z, y) { const c = this.cam, f = this.folga, a = z.oy + c.vh / 2, b = z.oy + z.h - c.vh / 2, Y = b < a ? a : lim(y, a, b), s = y - Y - (f.limite - .5) * c.vh, t = Y - y - (.5 - f.topo) * c.vh; return s > 0 ? Y + Math.min(s, f.baixo * c.vh) : t > 0 ? Y - Math.min(t, f.cima * c.vh) : Y; }
   camera(dt, alvoX, alvoY, vel = 7) {
@@ -146,6 +146,6 @@ export class Mundo {
     const gl = G.gl; gl.clearColor(.062, .098, .086, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('normal');
     if (this.viz) {      // durante a travessia: uma pintura se dissolve na outra na emenda
       const l = this.atual.vindo, B = 46, bd = { e: [B, 0, 0, 0], c: [0, B, 0, 0], d: [0, 0, B, 0], b: [0, 0, 0, B] }[l] || [0, 0, 0, 0]; this.pintaZona(this.viz, 1); this.pintaZona(this.atual, 1, bd);
-    } else { const c = this.cam, z = this.atual; const ci = lim((z.oy - c.y + c.vh / 2) * z.H * .8, 0, 46), ba = lim((c.y + c.vh / 2 - z.oy - z.h) * z.H * .8, 0, 40); this.pintaZona(z, 1, ci > 1 || ba > 1 ? [0, ci, 0, ba] : 0); }   // a beira da pintura some no escuro
+    } else { const c = this.cam, z = this.atual; const ci = lim((z.oy - c.y + c.vh / 2) * z.H * .8, 0, 46), ba = lim((c.y + c.vh / 2 - z.oy - z.h) * z.H * .8, 0, 40), di = lim((c.x + c.vw / 2 - z.ox - z.w) * z.H * .8, 0, 44); this.pintaZona(z, 1, ci > 1 || ba > 1 || di > 1 ? [0, ci, di, ba] : 0); }   // a beira da pintura some no escuro
   }
 }
