@@ -1,0 +1,45 @@
+# Warrior: a Aurora partida
+
+RPG de mundo aberto pintado à mão, em português, que roda direto no navegador do celular ou do computador.
+
+Auren, último da guarda de Valdoro, anda por oito lugares para juntar os pedaços da Aurora, a luz que guardava o reino. No caminho aceita pedidos, caça monstros procurados, encontra companheiros, acha equipamento e sobe de nível.
+
+## Jogar
+
+O jogo é uma página só, sem instalação. Para abrir no seu computador:
+
+```
+python3 -m http.server 8080
+```
+
+Depois abra `http://localhost:8080`.
+
+| | Celular | Teclado |
+|---|---|---|
+| Andar | arraste no lado esquerdo | W A S D ou setas |
+| Atacar | botão da espada | J ou mouse |
+| Esquivar | botão da bota | Espaço |
+| Habilidades | três botões redondos | 1, 2, 3 |
+| Supremo | botão grande quando brilhar | R |
+| Poção | frasco | Q |
+| Falar, abrir, colher | botão que aparece perto | E |
+| Trocar de herói | retrato pequeno | Tab, Z, X, C |
+
+O progresso fica salvo no próprio aparelho. Em Ajustes há um código para levar o jogo a outro aparelho.
+
+## Como é feito
+
+- `src/`: o código, sem bibliotecas. O desenho usa WebGL2 e o som é gerado na hora.
+- `src/dados/`: história, heróis, inimigos, itens e lugares.
+- `arte/`: pinturas dos lugares em pedaços, quadros dos personagens, ícones e fontes.
+- `medidas/`: onde cada quadro começa, por onde dá para andar e o que passa na frente do herói.
+- `warrior.js`: o código já juntado, que a página usa.
+
+Para mudar algo no código e juntar de novo:
+
+```
+npm install
+npm run build
+```
+
+As pinturas e os personagens são do autor do jogo. As fontes Grenze e Grenze Gotisch têm licença SIL Open Font.

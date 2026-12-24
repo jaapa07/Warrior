@@ -1,0 +1,9 @@
+{
+  "name": "warrior",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RPG de mundo aberto pintado à mão",
+  "scripts": { "build": "node ferramentas/pacote.mjs", "start": "python3 -m http.server 8080" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

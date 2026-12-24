@@ -1,0 +1,58 @@
+// Itens: armas por herói, armaduras e relíquias com atributos sorteados, lendários fixos, materiais e consumíveis.
+export const RARO = ['', 'Comum', 'Incomum', 'Raro', 'Épico', 'Lendário'];
+export const COR_RARO = ['', '#b9b4a8', '#7bd06a', '#5ab4ff', '#c07cff', '#ffc04a'];
+// bases de equipamento: slot arma | armadura | reliquia
+export const BASES = {
+  g_espada: { n: 'Montante', slot: 'arma', de: 'guerreiro' }, b_machado: { n: 'Machado do Norte', slot: 'arma', de: 'barbara' }, b_machadao: { n: 'Machadão', slot: 'arma', de: 'barbara' },
+  e_adagas: { n: 'Adagas Curvas', slot: 'arma', de: 'elfo' }, e_facas: { n: 'Facas do Beco', slot: 'arma', de: 'elfo' }, o_martelo: { n: 'Martelo de Osso', slot: 'arma', de: 'orc' }, a_martelo: { n: 'Martelo a Vapor', slot: 'arma', de: 'anao' }, a_chave: { n: 'Chave de Mestre', slot: 'arma', de: 'anao' },
+  i_martelo: { n: 'Martelo do Portão', slot: 'arma', de: 'gelo' },
+  placa: { n: 'Peitoral de Aço', slot: 'armadura', def: 1.25, hp: .9 }, couro: { n: 'Couro Batido', slot: 'armadura', def: .85, hp: 1.1, extra: 'velP' }, manto: { n: 'Manto Tecido', slot: 'armadura', def: .65, hp: 1, extra: 'magP' },
+  anel_runas: { n: 'Anel de Runas', slot: 'reliquia' }, amuleto_leao: { n: 'Amuleto do Leão', slot: 'reliquia' }, i_pingentes: { n: 'Pingente de Degelo', slot: 'reliquia' }, o_ossos: { n: 'Talismã de Ossos', slot: 'reliquia' }, o_orbe: { n: 'Olho do Ancestral', slot: 'reliquia' }, i_runa: { n: 'Runa do Silêncio', slot: 'reliquia' },
+  // lendários: únicos, com efeito próprio
+  espada_leao: { n: 'Coração-de-Leão', slot: 'arma', de: 'guerreiro', unico: { supP: .3, h_orbe_fogo: .3 }, conta: 'A lâmina esquenta quando alguém mente perto dela.' },
+  machado_selvagem: { n: 'Machado dos Ermos', slot: 'arma', de: 'barbara', unico: { vampiro: .06, furia: .15 }, conta: 'Tem sede. Brynja diz que é charme.' },
+  laminas_sombra: { n: 'Lâminas Golpe-Sombrio', slot: 'arma', de: 'elfo', unico: { critDano: .35, executa: .2 }, conta: 'Forjadas para um rei que não acordou.' },
+  totem_ancestral: { n: 'Totem dos Ancestrais', slot: 'arma', de: 'orc', unico: { curaP: .3, h_lobo_esp: .3 }, conta: 'Se encostar o ouvido, ele reclama do tempo.' },
+  martelo_runas: { n: 'Quebra-Runas', slot: 'arma', de: 'anao', unico: { fraqP: .25, h_cadeia: .3 }, conta: 'Durgan fez, negou, e depois assinou.' },
+  i_machado: { n: 'Machado do Degelo', slot: 'arma', de: 'gelo', unico: { predador: .25, h_fenda: .3 }, conta: 'Nunca derreteu. Nem quando pediram.' },
+  escudo_bastiao: { n: 'Escudo do Bastião', slot: 'reliquia', unico: { escudoP: .4, defP: .12 }, conta: 'O leão da frente já viu a cidade cair duas vezes.' },
+  grimorio_aurora: { n: 'Grimório da Aurora', slot: 'reliquia', unico: { magP: .16, cdP: .1 }, conta: 'As páginas em branco são as mais perigosas.' },
+  bigorna_runica: { n: 'Lasca da Bigorna Rúnica', slot: 'reliquia', unico: { atqP: .14, crit: .06 }, conta: 'Pesa mais à noite.' },
+  reliquia_totem: { n: 'Relíquia do Totem', slot: 'reliquia', unico: { regen: .008, hpP: .12 }, conta: 'Alguém ainda canta dentro dela.' },
+};
+export const LENDARIOS = Object.keys(BASES).filter(k => BASES[k].unico);
+// nome dos bônus e como mostrar
+export const BONUS = {
+  atq: ['Ataque', 0], mag: ['Magia', 0], def: ['Defesa', 0], hp: ['Vida', 0], crit: ['Chance crítica', 1], critDano: ['Dano crítico', 1], hpP: ['Vida', 1], atqP: ['Ataque', 1], magP: ['Magia', 1], defP: ['Defesa', 1], velP: ['Velocidade', 1], vampiro: ['Roubo de vida', 1], supP: ['Carga do supremo', 1], cdP: ['Recarga mais rápida', 1], xpP: ['Experiência', 1], ouroP: ['Moedas', 1],
+  escudoP: ['Barreiras', 1], curaP: ['Curas', 1], regen: ['Vida por segundo', 1], furia: ['Dano com pouca vida', 1], executa: ['Dano em feridos', 1], predador: ['Dano em lentos e congelados', 1], fraqP: ['Dano em fraquezas', 1], espinhos: ['Dano devolvido', 1],
+};
+const AFIXOS = [['crit', .02, .05], ['critDano', .08, .22], ['hpP', .04, .1], ['atqP', .03, .08], ['magP', .03, .08], ['defP', .04, .1], ['velP', .02, .05], ['vampiro', .01, .03], ['supP', .08, .2], ['cdP', .03, .08], ['xpP', .05, .1], ['ouroP', .08, .2]];
+const SUFIXO = { crit: 'Certeiro', critDano: 'Cruel', hpP: 'do Urso', atqP: 'da Fúria', magP: 'do Sábio', defP: 'do Muro', velP: 'do Vento', vampiro: 'Sedento', supP: 'da Aurora', cdP: 'Ligeiro', xpP: 'do Aprendiz', ouroP: 'do Mercador' };
+const r2 = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k, F_RARO = [0, 1, 1.2, 1.45, 1.75, 2.1];
+let seq = 1;
+export const novoId = () => Date.now().toString(36) + (seq++).toString(36);
+export function gera(base, nv, raro, sorteia = Math.random) {
+  const b = BASES[base]; raro = b.unico ? 5 : raro; const pw = (4 + nv * 1.15) * F_RARO[raro], m = {}; let suf = '';
+  if (b.slot === 'arma') { const k = b.de === 'orc' ? 'mag' : 'atq'; m[k] = Math.round(pw * .82); if (b.de !== 'orc') m.mag = Math.round(pw * .3); }
+  else if (b.slot === 'armadura') { m.def = Math.max(1, Math.round(pw * .55 * b.def)); m.hp = Math.round(pw * 3.4 * b.hp); if (b.extra) m[b.extra] = r2(.02 + raro * .008); }
+  else { const q = ['atq', 'mag', 'def', 'hp'][Math.floor(sorteia() * 4)]; m[q] = Math.round(q === 'hp' ? pw * 3 : pw * (q === 'def' ? .4 : .42)); }
+  if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); suf ||= SUFIXO[k]; }
+  return { id: novoId(), b: base, r: raro, n: nv, m, p: 0, nome: b.unico || !suf ? b.n : b.n + ' ' + suf };
+}
+export function sorteiaRaro(q = 0, rnd = Math.random) { const v = rnd() - q; return v < .03 ? 4 : v < .16 ? 3 : v < .48 ? 2 : 1; }
+export function sorteiaEquip(nv, q = 0, grupo = null) {
+  const s = Math.random(), slot = s < .4 ? 'arma' : s < .72 ? 'armadura' : 'reliquia', L = Object.keys(BASES).filter(k => { const b = BASES[k]; return b.slot === slot && !b.unico && (!b.de || !grupo || grupo.includes(b.de)); });
+  return gera(L[Math.floor(Math.random() * L.length)], nv, sorteiaRaro(q));
+}
+export const valorDe = it => Math.round((8 + it.n * 4.5) * [0, 1, 1.8, 3.2, 6, 12][it.r] * (1 + it.p * .25));
+export const bonusDe = it => { const k = 1 + it.p * .1, o = {}; for (const x in it.m) o[x] = BONUS[x][1] ? r2(it.m[x] * (1 + it.p * .05)) : Math.round(it.m[x] * k + (it.p ? it.p * .5 : 0)); return o; };
+export const custoForja = it => ({ ouro: Math.round((20 + it.n * 9) * (1 + it.p * .7) * [0, .8, 1, 1.4, 2, 2.8][it.r]), minerio: 1 + Math.floor(it.p * .8 + it.n / 12), nucleo: it.p >= 5 ? it.p - 4 : 0 });
+export const FORJA_MAX = 10;
+
+// materiais, chaves e consumíveis
+export const COISAS = {
+  pocao: { n: 'Poção vermelha', d: 'Recupera 45% da vida de todo o grupo.', uso: 1, preco: 28 }, antidoto: { n: 'Antídoto de musgo', d: 'Tira veneno, fogo e gelo do grupo e protege por 10 segundos.', uso: 1, preco: 22 }, elixir: { n: 'Elixir da aurora', d: 'Enche a barra do supremo.', uso: 1, preco: 60 }, fenix: { n: 'Sangue de dragão', d: 'Levanta quem caiu com 60% da vida.', uso: 1, preco: 55 },
+  estilhaco: { n: 'Pedaço da Aurora', d: 'Quente como mão de gente. Falta o nome.', chave: 1 }, desenho: { n: 'Desenho de Nina', d: 'Um homem, uma vara, uma chama. As letras: N, A, D, R, E.', chave: 1 },
+  erva: { n: 'Erva-lume', d: 'Brilha fraco no escuro. Vira poção.', v: 5 }, presa: { n: 'Presa de javali', d: 'Serve de cunha, adorno e aviso.', v: 7 }, pele: { n: 'Pele grossa', d: 'Quente e difícil de furar.', v: 9 }, carne: { n: 'Carne de caça', d: 'O taverneiro paga bem.', v: 8 }, seda: { n: 'Seda de Lumevivo', d: 'Mais forte que corda.', v: 14 }, osso: { n: 'Osso antigo', d: 'Ainda guarda um pouco do dono.', v: 12 }, perola: { n: 'Pérola do Farol', d: 'O mar cobra por elas.', v: 26 }, minerio: { n: 'Minério de Brasafunda', d: 'A base de toda melhoria na forja.', v: 12 }, nucleo: { n: 'Núcleo de lava', d: 'Para melhorias acima de +5.', v: 34 }, gelo: { n: 'Lasca de gelo eterno', d: 'Não derrete. Nem adianta insistir.', v: 22 }, lasca_roxa: { n: 'Lasca do Vazio', d: 'Olhar demais dá sono.', v: 30 }, essencia: { n: 'Essência espectral', d: 'Um resto de voz num vidro.', v: 16 }, bolsa: { n: 'Bolsa perdida', d: 'Moedas de alguém com pressa.', v: 20 }, pergaminho: { n: 'Pergaminho de treino', d: 'Dá 120 de experiência a todo o grupo.', uso: 1, preco: 90 },
+};
+export const nomeDe = k => COISAS[k]?.n || BASES[k]?.n || k;

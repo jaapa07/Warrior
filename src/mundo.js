@@ -1,0 +1,151 @@
+// O mundo: cada lugar é uma pintura grande, cortada em ladrilhos, com água, folhas, luz e o que fica na frente do herói.
+import { G, prog, poe, desenha, mistura, textura, alvo, noAlvo, RUIDO, solta, deImagem, cor } from './gl.js';
+import { imagem, tex } from './carga.js';
+import { lim, mis, segue } from './tempo.js';
+import { LUGARES, LIGACOES } from './dados/lugares.js';
+
+export const LARG = 1344, ALT = 756, GRADE = 4, GX = LARG / GRADE, GY = ALT / GRADE, TETO = 800;
+const DZ = __ZONAS__;               // medidas de cada pintura (pasta medidas/)
+export const temArte = id => !!DZ[id];
+
+const V_CHAO = `in vec2 a;uniform vec4 R,C;uniform vec2 O;uniform float un;out vec2 p;
+void main(){p=R.xy+a*R.zw;vec2 m=O+p*un;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);}`;
+const F_CHAO = `in vec2 p;uniform sampler2D tx,mk,fl,lz;uniform vec4 T,bd;uniform vec2 tam,res;uniform float t,un,alfa,nuvem,borrao,lava,corre;uniform vec3 agC,filtro;out vec4 o;${RUIDO}
+vec3 S(vec2 q){return textureLod(tx,(q-T.xy)/T.zw,0.).rgb;}
+vec3 Sm(vec2 q){return texture(tx,(q-T.xy)/T.zw,borrao).rgb;}
+void main(){
+  vec2 uv=p/tam;vec4 M=texture(mk,uv);vec3 c;vec2 d=vec2(0.);
+  if(M.g>.03){float v=sin(t*1.1+p.x*.021+p.y*.013)*.6+sin(t*2.2+p.x*.06-p.y*.03)*.4,r=sin(t*3.1+p.x*.21+p.y*.17);d=vec2(v*1.5+r*.3,r*.24)*M.g;}
+  c=Sm(p+d);
+  if(M.r>.03){
+    vec4 f=texture(fl,uv);vec2 F=(f.rg-.5)*2.;float vel=.22+f.b*1.5;float a0=fract(t*vel),a1=fract(t*vel+.5),w=abs(a0*2.-1.);
+    float am=5.+f.b*7.;vec2 z=(vec2(vn(p*.085+vec2(t*.45,0.)),vn(p*.085+vec2(9.,-t*.4)))-.5)*(1.8-f.b);
+    vec3 A=S(p-F*(a0-.5)*am+z),B=S(p-F*(a1-.5)*am+z);vec3 g=mix(A,B,w);
+    float n=mix(vn(p*.15-F*a0*3.)*vn(p*.31+7.-F*a0*5.),vn(p*.15+40.-F*a1*3.)*vn(p*.31+17.-F*a1*5.),w);
+    g+=mix(agC*smoothstep(.34,.62,n)*.2,g*agC*smoothstep(.25,.6,n)*.85,lava);
+    c=mix(c,g,smoothstep(.03,.5,M.r));
+  }
+  vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;
+  if(nuvem>.001){float n=vn(p*un*.32+vec2(t*.05,t*.02))*.65+vn(p*un*.9+vec2(t*.09,3.))*.35;L*=1.-nuvem*smoothstep(.46,.7,n);}
+  c*=mix(L,max(L,vec3(1.08)),M.b*.92);c+=c*M.b*(.13+.13*sin(t*1.6+p.x*.045+p.y*.038));
+  c*=filtro;
+  float A=alfa;vec2 q=min(p,tam-p);
+  if(bd.x>0.)A*=smoothstep(0.,bd.x,p.x);if(bd.y>0.)A*=smoothstep(0.,bd.y,p.y);if(bd.z>0.)A*=smoothstep(0.,bd.z,tam.x-p.x);if(bd.w>0.)A*=smoothstep(0.,bd.w,tam.y-p.y);
+  o=vec4(c*A,A);
+}`;
+const V_LUZ = `in vec2 a;uniform vec4 L,C;out vec2 v;void main(){v=a*2.-1.;vec2 m=L.xy+v*L.zw;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);}`;
+const F_LUZ = `in vec2 v;uniform vec3 c;out vec4 o;void main(){float k=max(0.,1.-length(v));k=k*k*(3.-2.*k);o=vec4(c*k*.5,1.);}`;
+
+const CORES_LUZ = { fogo: [1.15, .62, .24], azul: [.28, .72, 1.05], roxo: [.72, .32, 1.05], ciano: [.35, .9, 1.05], verde: [.3, 1, .55], branco: [.9, .9, .85] };
+
+export class Zona {
+  constructor(id) {
+    this.id = id; const d = this.d = DZ[id], l = this.l = LUGARES[id]; this.H = d.H; this.un = 1 / d.H; this.ox = 0; this.oy = 0; this.w = LARG / d.H; this.h = ALT / d.H;
+    const b = Uint8Array.from(atob(d.chao), c => c.charCodeAt(0)); this.g = new Uint8Array(GX * GY); let i = 0, v = 0;
+    for (let k = 0; k < b.length; k += 2) { const n = b[k] | b[k + 1] << 8; if (v) this.g.fill(1, i, i + n); i += n; v ^= 1; }  // faixas alternadas
+    this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = d.fogo || []; this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 })));
+  }
+  m(x, y) { return { x: this.ox + x * this.un, y: this.oy + y * this.un }; }
+  p(x, y) { return { x: (x - this.ox) * this.H, y: (y - this.oy) * this.H }; }
+  livreP(x, y) { const i = x / GRADE | 0, j = y / GRADE | 0; return x >= 0 && y >= 0 && i < GX && j < GY && this.g[j * GX + i] === 1; }
+  livre(mx, my) { return this.livreP((mx - this.ox) * this.H, (my - this.oy) * this.H); }
+  // ponto livre mais perto
+  perto(x, y, r = 40) {
+    if (this.livreP(x, y)) return { x, y };
+    for (let d = 1; d < r; d++) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a / 16 * 6.283) * d * GRADE, py = y + Math.sin(a / 16 * 6.283) * d * GRADE; if (this.livreP(px, py)) return { x: px, y: py }; }
+    return { x, y };
+  }
+  async carrega() {                     // prévia + mapas: o suficiente para já andar
+    if (this._c) return this._c;
+    return this._c = (async () => {
+      const n = 'z_' + this.id; const [p, b, m, f] = await Promise.all([tex(n + '_p.webp', { mip: true }), tex(n + '_b.webp', { mip: false, linear: false }), tex(n + '_m.webp', { mip: false }), tex(n + '_f.webp', { mip: false })]);
+      this.pv = p.t; this.bm = b.t; this.mk = m.t; this.fl = f.t; this.pronta = true; return this;
+    })().catch(e => { this._c = null; throw e; });
+  }
+  // ladrilhos em alta: busca os que aparecem na tela e solta os que ficaram longe (poupa memória no celular)
+  fluxo(c, ja) {
+    this._f = (this._f || 0) + 1; if (!ja && this._f % 10) return; this.viva = 1; const nx = this.d.nx, ny = this.d.ny, tw = LARG / nx, th = ALT / ny, cx = (c.x - this.ox) * this.H, cy = (c.y - this.oy) * this.H, mx = c.vw * this.H / 2, my = c.vh * this.H / 2, quer = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = i + nx * j, q = this.mapa[k], v = Math.max(Math.abs(cx - (i + .5) * tw) - tw / 2 - mx, Math.abs(cy - (j + .5) * th) - th / 2 - my);
+      if (!q && v < 110) quer.push([v, i, j, k]); else if (q?.t && v > 420) { solta(q.t); this.lad.splice(this.lad.indexOf(q), 1); delete this.mapa[k]; }
+    }
+    quer.sort((a, b) => a[0] - b[0]); for (const [v, i, j, k] of quer) { if (this.indo >= 3) break; this._busca(i, j, k, v < 0); }
+  }
+  async _busca(i, j, k, visivel) {
+    const q = this.mapa[k] = { t: null, a: 0 }; this.indo++; const tw = LARG / this.d.nx, th = ALT / this.d.ny; try {
+      const im = await imagem(`z_${this.id}_${i}${j}.webp`); if (!this.viva || this.mapa[k] !== q) { im.close?.(); return; }
+      const s = this.d.sang, x0 = Math.max(0, i * tw - s), y0 = Math.max(0, j * th - s), x1 = Math.min(LARG, (i + 1) * tw + s), y1 = Math.min(ALT, (j + 1) * th + s);
+      q.t = deImagem(im, { mip: true }); q.R = [i * tw, j * th, tw, th]; q.T = [x0, y0, x1 - x0, y1 - y0]; im.close?.(); this.lad.push(q);
+    } catch (e) { console.warn('ladrilho', this.id, i, j, e.message); setTimeout(() => { if (this.mapa[k] === q) delete this.mapa[k]; }, 3000); } finally { this.indo--; }
+  }
+  // espera os ladrilhos da tela (no começo ou depois de viajar)
+  async primeiros(max = 7000) { const t = performance.now(); while (performance.now() - t < max && (this.indo > 0 || !this.lad.length)) await new Promise(ok => setTimeout(ok, 60)); }
+  falta(x0, y0, x1, y1) { const nx = this.d.nx, ny = this.d.ny, tw = LARG / nx, th = ALT / ny; for (let j = Math.max(0, y0 / th | 0); j < ny && j * th < y1; j++) for (let i = Math.max(0, x0 / tw | 0); i < nx && i * tw < x1; i++) { const q = this.mapa[i + nx * j]; if (!q?.t || q.a < 1) return true; } return false; }
+  esvazia() { this.viva = 0; for (const q of this.lad) solta(q.t); this.lad = []; this.mapa = {}; }
+  // abre ou fecha um pedaço do chão (portões, barreiras)
+  bloqueia(x0, y0, x1, y1, fecha = 1) { for (let j = y0 / GRADE | 0; j <= y1 / GRADE; j++) for (let i = x0 / GRADE | 0; i <= x1 / GRADE; i++) if (i >= 0 && j >= 0 && i < GX && j < GY) { const k = j * GX + i; this.g[k] = fecha ? 0 : this.fixo[k]; } }
+}
+
+export class Mundo {
+  constructor() {
+    this.pc = prog(V_CHAO, F_CHAO, 'chao'); this.pl = prog(V_LUZ, F_LUZ, 'luz'); this.z = {}; this.cam = { x: 0, y: 0, zoom: 1, alvoZoom: 1, treme: 0, tx: 0, ty: 0 }; this.atual = null; this.viz = null; this.t = 0; this.passagem = 1; this.hora = .38; this.luzes = [];
+    this.alturaHeroi = 66; this.folga = { baixo: 0, limite: 1 }; this.lz = alvo(64, 64); this.amb = [1, 1, 1]; this.filtro = [1, 1, 1];
+  }
+  zona(id) { if (!this.z[id]) this.z[id] = new Zona(id); return this.z[id]; }
+  // posiciona os lugares uns ao lado dos outros pelas estradas
+  posiciona() {
+    const ids = Object.keys(LUGARES).filter(temArte); ids.forEach(i => this.zona(i)); const feito = new Set([ids[0]]), S = 46; let mudou = 1;
+    while (mudou) {
+      mudou = 0; for (const l of LIGACOES) {
+        for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) {
+          if (!feito.has(a.z) || feito.has(b.z) || !this.z[a.z] || !this.z[b.z]) continue; const A = this.z[a.z], B = this.z[b.z], ea = this.borda(a, S), eb = this.borda(b, S);
+          const g = A.m(ea.x, ea.y); B.ox = g.x - eb.x * B.un; B.oy = g.y - eb.y * B.un; feito.add(b.z); mudou = 1;
+        }
+      }
+    }
+    for (const l of LIGACOES) { for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) if (this.z[a.z] && this.z[b.z]) (this.z[a.z].sai ??= []).push({ ...a, para: b.z, la: b, cond: l.cond }); }
+  }
+  // ponto no meio da passagem; S: quanto as pinturas se sobrepõem
+  borda(e, S) { const c = (e.i + e.f) / 2; return e.lado === 'd' ? { x: LARG - S / 2, y: c } : e.lado === 'e' ? { x: S / 2, y: c } : e.lado === 'c' ? { x: c, y: S / 2 } : { x: c, y: ALT - S / 2 }; }
+  medidas() { const c = this.cam; c.esc = this.alturaHeroi * G.dpr * c.zoom; c.vw = G.w / c.esc; c.vh = G.h / c.esc; c.C = [c.x + c.tx, c.y + c.ty, 2 * c.esc / G.w, -2 * c.esc / G.h]; }
+  prende(z, x, y) { const c = this.cam; return { x: z.w <= c.vw ? z.ox + z.w / 2 : lim(x, z.ox + c.vw / 2, z.ox + z.w - c.vw / 2), y: this.prendeY(z, y) }; }
+  // embaixo sobra uma faixa escura para os botões: a câmera desce um pouco além da pintura quando o herói está na beira
+  prendeY(z, y) { const c = this.cam, f = this.folga, a = z.oy + c.vh / 2, b = z.oy + z.h - c.vh / 2, Y = b < a ? a : lim(y, a, b), s = y - Y - (f.limite - .5) * c.vh; return s > 0 ? Y + Math.min(s, f.baixo * c.vh) : Y; }
+  camera(dt, alvoX, alvoY, vel = 7) {
+    const c = this.cam; c.zoom = segue(c.zoom, c.alvoZoom, 3.2, dt); this.medidas(); let q = this.prende(this.atual, alvoX, alvoY);
+    if (this.passagem < 1) { this.passagem = Math.min(1, this.passagem + dt / 1.05); vel = 5.2; } else if (this.viz && !this.viz.fica) { this.viz = null; }
+    c.x = segue(c.x, q.x, vel, dt); c.y = segue(c.y, q.y, vel, dt);
+    if (c.treme > .0005) { c.treme *= Math.exp(-dt * 7); const a = this.t * 61; c.tx = Math.sin(a) * c.treme; c.ty = Math.cos(a * 1.31) * c.treme; } else c.tx = c.ty = 0; this.medidas();
+  }
+  corta(alvoX, alvoY) { this.cam.zoom = this.cam.alvoZoom; this.medidas(); const q = this.prende(this.atual, alvoX, alvoY); this.cam.x = q.x; this.cam.y = q.y; this.medidas(); }
+  tela(x, y) { const c = this.cam; return { x: ((x - c.x - c.tx) * c.esc + G.w / 2) / G.dpr, y: ((y - c.y - c.ty) * c.esc + G.h / 2) / G.dpr }; }
+  daTela(x, y) { const c = this.cam; return { x: (x * G.dpr - G.w / 2) / c.esc + c.x, y: (y * G.dpr - G.h / 2) / c.esc + c.y }; }
+  treme(f) { this.cam.treme = Math.min(.16, this.cam.treme + f); }
+  redimensiona() { const w = Math.max(8, G.w >> 3), h = Math.max(8, G.h >> 3); if (this.lz.w !== w || this.lz.h !== h) { solta(this.lz.t); G.gl.deleteFramebuffer(this.lz.f); this.lz = alvo(w, h); } }
+
+  // luz do lugar conforme a hora: 0 = meia-noite, .5 = meio-dia
+  clima(dt) {
+    const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
+    const noite = l.noite || [.42, .48, .74], dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
+    this.sol = inter || sol; for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
+  }
+  luz(x, y, r, c, f = 1) { this.luzes.push([x, y, r, c, f]); }     // luz de um golpe ou feitiço, só neste quadro
+  pintaLuz() {
+    const gl = G.gl, a = this.amb; noAlvo(this.lz); gl.clearColor(a[0] * .5, a[1] * .5, a[2] * .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('soma'); poe(this.pl, { C: this.cam.C });
+    const k = 1.05 - this.sol * .72, c = this.cam, um = (x, y, r, q, f) => { if (Math.abs(x - c.x) > c.vw / 2 + r || Math.abs(y - c.y) > c.vh / 2 + r) return; poe(this.pl, { L: [x, y, r, r * .8], c: [q[0] * f, q[1] * f, q[2] * f] }); desenha(); };
+    for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
+    for (const [x, y, r, q, f] of this.luzes) um(x, y, r, q, f); this.luzes.length = 0; noAlvo(null);
+  }
+  pintaZona(z, alfa, bd) {
+    if (!z?.pronta) return; const c = this.cam, l = z.l, base = { C: c.C, O: [z.ox, z.oy], un: z.un, mk: z.mk, fl: z.fl, lz: this.lz.t, tam: [LARG, ALT], res: [G.w, G.h], t: this.t, nuvem: l.nuvem ?? .16, agC: l.brilhoAgua || [.8, .95, 1], lava: l.lava ? 1 : 0, bd: bd || [0, 0, 0, 0], filtro: this.filtro, borrao: 0 };
+    const x0 = (c.x + c.tx - c.vw / 2 - z.ox) * z.H - 4, x1 = x0 + c.vw * z.H + 8, y0 = (c.y + c.ty - c.vh / 2 - z.oy) * z.H - 4, y1 = y0 + c.vh * z.H + 8;
+    if (z.falta(x0, y0, x1, y1)) { poe(this.pc, { ...base, tx: z.pv, T: [0, 0, LARG, ALT], R: [0, 0, LARG, ALT], alfa }); desenha(); } else poe(this.pc, base);
+    for (const q of z.lad) { q.a = Math.min(1, q.a + this.dt * 2.6); const R = q.R; if (R[0] > x1 || R[0] + R[2] < x0 || R[1] > y1 || R[1] + R[3] < y0) continue; poe(this.pc, { tx: q.t, T: q.T, R, alfa: alfa * q.a }); desenha(); }
+  }
+  pinta() {
+    const gl = G.gl; gl.clearColor(.062, .098, .086, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('normal');
+    if (this.viz) {      // durante a travessia: uma pintura se dissolve na outra na emenda
+      const l = this.atual.vindo, B = 46, bd = { e: [B, 0, 0, 0], c: [0, B, 0, 0], d: [0, 0, B, 0], b: [0, 0, 0, B] }[l] || [0, 0, 0, 0]; this.pintaZona(this.viz, 1); this.pintaZona(this.atual, 1, bd);
+    } else { const c = this.cam, z = this.atual; this.pintaZona(z, 1, c.y + c.vh / 2 > z.oy + z.h + .02 ? [0, 0, 0, 30] : 0); }
+  }
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Warrior: a Aurora partida</title>
+<meta name="claude:search" content="RPG de mundo aberto pintado à mão, em português. Auren e mais cinco heróis andam por oito lugares, cumprem missões, lutam em tempo real, acham equipamento e sobem de nível para juntar os pedaços da Aurora. Joga no celular, com toque, e no computador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16241f">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela" aria-label="Mundo do jogo"></canvas>
+<div id="area"></div>
+<div id="alav"><i></i></div>
+<div id="hud" hidden></div>
+<div id="faixas" aria-live="polite"></div>
+<div id="dicas"></div>
+<div id="fala" hidden role="dialog" aria-label="Conversa"></div>
+<div id="painel" hidden role="dialog" aria-label="Menu"></div>
+<div id="titulo">
+  <img class="mapa" src="arte/mapa.webp" alt="">
+  <div class="marca"><h1>Warrior</h1><p>A Aurora partida</p></div>
+  <div class="ini" id="ini"><div class="barra" role="progressbar" aria-label="Carregando"><i></i></div><p class="est">Abrindo o mapa</p></div>
+</div>
+<div id="cortina"></div>
+<noscript><p class="semjs">Este jogo precisa de JavaScript ligado.</p></noscript>
+<script type="module" src="warrior.js"></script>
+</body>
+</html>

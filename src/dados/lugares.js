@@ -1,0 +1,113 @@
+// Os oito lugares: clima, música, moradores, baús, runas e quem anda por lá. Coordenadas na pintura (1344 x 756).
+export const LUGARES = {
+  vale: {
+    nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'floresta', cor: '#d8b45a',
+    noite: [.36, .43, .72], dia: [1.02, 1, .96], clima: { folhas: .5, vagalumes: 1.4 }, nuvem: .2, brilhoAgua: [.85, .98, 1],
+    pedra: [594, 385], volta: [600, 650],
+    inimigos: [
+      { t: 'goblin', x: 390, y: 235, n: 2, nv: 1 }, { t: 'goblin', x: 250, y: 215, n: 2, nv: 2, com: 'goblin_arq' }, { t: 'javali', x: 260, y: 560, n: 1, nv: 2 }, { t: 'javali', x: 470, y: 470, n: 1, nv: 2 },
+      { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 },
+    ],
+    baus: [{ id: 'v1', x: 640, y: 120, s: 'comum' }, { id: 'v2', x: 1310, y: 470, s: 'raro' }, { id: 'v3', x: 30, y: 215, s: 'comum' }, { id: 'v4', x: 1000, y: 135, s: 'comum' }],
+    ervas: [['erva', 320, 255], ['erva', 480, 300], ['erva', 1160, 340], ['erva', 90, 555], ['erva', 560, 120], ['erva', 1090, 640]],
+    lascas: [[30, 600], [880, 25], [1320, 250], [440, 40], [1040, 700]],
+  },
+  cidade: {
+    nome: 'Valdoro', sub: 'Cidade do leão dourado', nivel: [2, 6], musica: 'cidade', ambiente: 'castelo', cor: '#e6b34a', seguro: 1,
+    noite: [.36, .4, .68], dia: [1.02, 1, .97], clima: { folhas: .15 }, nuvem: .14,
+    pedra: [980, 470], volta: [860, 620],
+    inimigos: [], baus: [{ id: 'c1', x: 480, y: 60, s: 'comum' }, { id: 'c2', x: 1310, y: 690, s: 'comum' }, { id: 'c3', x: 30, y: 595, s: 'raro' }],
+    ervas: [], lascas: [[300, 150], [1130, 340], [660, 190], [590, 675], [330, 745]],
+  },
+  floresta: {
+    nome: 'Lumevivo', sub: 'A floresta que escuta', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
+    noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
+    pedra: [520, 470], volta: [560, 560],
+    inimigos: [
+      { t: 'cogumelo', x: 330, y: 500, n: 3, nv: 5 }, { t: 'lobo', x: 560, y: 690, n: 3, nv: 6 }, { t: 'aranha', x: 720, y: 330, n: 2, nv: 6 }, { t: 'fantasma', x: 940, y: 300, n: 2, nv: 7 },
+      { t: 'aranha', x: 1140, y: 570, n: 2, nv: 8 }, { t: 'totem', x: 1180, y: 380, n: 1, nv: 8, com: 'lobo' }, { t: 'cogumelo', x: 60, y: 560, n: 2, nv: 7 }, { t: 'fantasma', x: 1250, y: 710, n: 2, nv: 8 },
+    ],
+    baus: [{ id: 'f1', x: 1230, y: 365, s: 'raro' }, { id: 'f2', x: 30, y: 400, s: 'comum' }, { id: 'f3', x: 910, y: 300, s: 'comum' }, { id: 'f4', x: 1330, y: 730, s: 'raro' }],
+    ervas: [['erva', 300, 640], ['erva', 700, 480], ['erva', 1100, 560], ['erva', 170, 375], ['erva', 830, 720]],
+    lascas: [[60, 445], [690, 225], [1050, 280], [870, 735], [1215, 640]],
+  },
+  costa: {
+    nome: 'Costa do Farol', sub: 'O mar não devolve tudo', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
+    noite: [.33, .43, .74], dia: [1.02, 1.01, .98], clima: { maresia: .6, folhas: .12 }, nuvem: .2, brilhoAgua: [.9, 1, 1], fundo: [.16, .36, .48],
+    pedra: [1010, 460], volta: [960, 580],
+    inimigos: [
+      { t: 'caranguejo', x: 520, y: 480, n: 2, nv: 8 }, { t: 'caranguejo', x: 640, y: 430, n: 1, nv: 9 }, { t: 'afogado', x: 330, y: 370, n: 2, nv: 9 }, { t: 'afogado', x: 250, y: 575, n: 2, nv: 9 },
+      { t: 'caranguejo', x: 1080, y: 215, n: 2, nv: 10 }, { t: 'afogado', x: 860, y: 285, n: 2, nv: 10 }, { t: 'lobo_c', x: 1280, y: 260, n: 3, nv: 9 },
+    ],
+    baus: [{ id: 'k1', x: 1140, y: 190, s: 'raro' }, { id: 'k2', x: 225, y: 335, s: 'comum' }, { id: 'k3', x: 1290, y: 60, s: 'raro' }, { id: 'k4', x: 660, y: 730, s: 'comum' }],
+    ervas: [['erva', 1230, 280], ['erva', 1310, 170], ['perola', 600, 415], ['perola', 410, 540], ['perola', 1000, 265]],
+    lascas: [[420, 395], [690, 210], [1335, 20], [60, 530], [1190, 740]],
+  },
+  ruinas: {
+    nome: 'Ruínas de Eldrath', sub: 'Quem lutou aqui ainda luta', nivel: [10, 13], musica: 'ruinas', ambiente: 'sombrio', cor: '#c9b27a',
+    noite: [.34, .4, .66], dia: [1.02, 1, .95], clima: { folhas: .7, vagalumes: .8 }, nuvem: .22, brilhoAgua: [.85, .95, 1],
+    pedra: [590, 565], volta: [470, 540],
+    inimigos: [
+      { t: 'esqueleto', x: 170, y: 200, n: 3, nv: 10 }, { t: 'esq_arq', x: 560, y: 230, n: 2, nv: 10, com: 'esqueleto' }, { t: 'escudo', x: 330, y: 540, n: 2, nv: 11 }, { t: 'esqueleto', x: 700, y: 520, n: 3, nv: 11 },
+      { t: 'grimorio', x: 180, y: 620, n: 2, nv: 11 }, { t: 'laminas', x: 1010, y: 300, n: 2, nv: 12 }, { t: 'esq_arq', x: 1230, y: 300, n: 2, nv: 12, com: 'esqueleto' }, { t: 'escudo', x: 1200, y: 480, n: 2, nv: 12 },
+    ],
+    baus: [{ id: 'r1', x: 30, y: 130, s: 'comum' }, { id: 'r2', x: 1320, y: 520, s: 'raro' }, { id: 'r3', x: 440, y: 600, s: 'raro' }, { id: 'r4', x: 1190, y: 170, s: 'comum' }],
+    ervas: [['osso', 200, 400], ['osso', 620, 700], ['erva', 840, 560], ['osso', 960, 240], ['erva', 1280, 100]],
+    lascas: [[720, 130], [455, 300], [70, 600], [880, 530], [1330, 80]],
+  },
+  vulcao: {
+    nome: 'Brasafunda', sub: 'A forja que nunca dorme', nivel: [12, 16], musica: 'vulcao', ambiente: 'forja', cor: '#ff8a3c', lava: 1,
+    noite: [.62, .44, .42], dia: [1, .93, .88], clima: { brasas: 3.4, cinza: 1.6 }, nuvem: .06, brilhoAgua: [1, .75, .4], fundo: [.12, .05, .03],
+    pedra: [860, 440], volta: [800, 440],
+    inimigos: [
+      { t: 'salamandra', x: 330, y: 580, n: 2, nv: 12 }, { t: 'magma', x: 620, y: 400, n: 2, nv: 13 }, { t: 'drone', x: 700, y: 450, n: 2, nv: 13 }, { t: 'salamandra', x: 1120, y: 620, n: 3, nv: 14 },
+      { t: 'magma', x: 220, y: 350, n: 1, nv: 14, com: 'salamandra' }, { t: 'bigorna', x: 940, y: 150, n: 1, nv: 15, com: 'drone' }, { t: 'magma', x: 540, y: 710, n: 2, nv: 15 },
+    ],
+    baus: [{ id: 'l1', x: 1160, y: 210, s: 'raro' }, { id: 'l2', x: 60, y: 400, s: 'raro' }, { id: 'l3', x: 1320, y: 700, s: 'comum' }, { id: 'l4', x: 640, y: 730, s: 'raro' }],
+    ervas: [['minerio', 560, 375], ['minerio', 1100, 560], ['minerio', 280, 340], ['nucleo', 1010, 700], ['minerio', 860, 180], ['nucleo', 430, 720]],
+    lascas: [[1055, 225], [20, 700], [1000, 375], [250, 700], [1330, 600]],
+  },
+  gelo: {
+    nome: 'Nevasca', sub: 'O portão esqueceu de abrir', nivel: [15, 19], musica: 'gelo', ambiente: 'neve', cor: '#8fd8ff',
+    noite: [.42, .52, .8], dia: [.96, 1, 1.05], clima: { neve: 5 }, nuvem: .16,
+    pedra: [640, 480], volta: [560, 520],
+    inimigos: [
+      { t: 'lobo_g', x: 180, y: 610, n: 3, nv: 15 }, { t: 'yeti', x: 320, y: 560, n: 1, nv: 16 }, { t: 'cristal', x: 420, y: 520, n: 3, nv: 16 }, { t: 'lobo_g', x: 250, y: 120, n: 3, nv: 17 },
+      { t: 'guardiao', x: 700, y: 370, n: 1, nv: 17, com: 'lobo_g' }, { t: 'yeti', x: 1130, y: 640, n: 1, nv: 18, com: 'cristal' }, { t: 'vigia', x: 1290, y: 680, n: 1, nv: 18 },
+    ],
+    baus: [{ id: 'g1', x: 110, y: 50, s: 'raro' }, { id: 'g2', x: 1320, y: 735, s: 'raro' }, { id: 'g3', x: 20, y: 735, s: 'comum' }, { id: 'g4', x: 905, y: 365, s: 'comum' }],
+    ervas: [['gelo', 380, 560], ['gelo', 1060, 600], ['gelo', 90, 640], ['gelo', 330, 200], ['pele', 1180, 720]],
+    lascas: [[345, 130], [560, 500], [830, 330], [930, 740], [10, 560]],
+  },
+  cristais: {
+    nome: 'Coração do Vazio', sub: 'Aqui a aurora se partiu', nivel: [18, 24], musica: 'cristais', ambiente: 'salao', cor: '#b47cff',
+    noite: [.5, .44, .74], dia: [.92, .88, 1], clima: { luzes: 3, corLuz: [[.75, .45, 1], [.9, .6, 1], [.5, .5, 1]] }, nuvem: .1, brilhoAgua: [.9, .7, 1], fundo: [.08, .05, .12],
+    pedra: [600, 545], volta: [560, 540],
+    inimigos: [
+      { t: 'geodo', x: 1180, y: 430, n: 3, nv: 18 }, { t: 'golem_c', x: 940, y: 530, n: 1, nv: 19, com: 'geodo' }, { t: 'sombra', x: 330, y: 620, n: 3, nv: 19 }, { t: 'laminas', x: 190, y: 450, n: 3, nv: 20 },
+      { t: 'golem_c', x: 440, y: 130, n: 1, nv: 21, com: 'sombra' }, { t: 'sombra', x: 740, y: 170, n: 3, nv: 21 }, { t: 'grimorio', x: 60, y: 700, n: 2, nv: 20 },
+    ],
+    baus: [{ id: 'x1', x: 960, y: 115, s: 'raro' }, { id: 'x2', x: 160, y: 395, s: 'raro' }, { id: 'x3', x: 580, y: 680, s: 'raro' }, { id: 'x4', x: 410, y: 20, s: 'raro' }],
+    ervas: [['lasca_roxa', 1100, 400], ['lasca_roxa', 250, 480], ['lasca_roxa', 420, 260], ['lasca_roxa', 640, 200], ['lasca_roxa', 420, 715]],
+    lascas: [[1320, 350], [15, 745], [510, 230], [860, 440], [480, 690]],
+  },
+};
+
+// passagens: i e f são o trecho livre da beirada (y nas laterais, x em cima e embaixo)
+export const LIGACOES = [
+  { a: { z: 'vale', lado: 'e', i: 575, f: 606 }, b: { z: 'cidade', lado: 'd', i: 668, f: 752 }, cond: 'cidade' },
+  { a: { z: 'vale', lado: 'c', i: 380, f: 560 }, b: { z: 'floresta', lado: 'b', i: 430, f: 760 }, cond: 'floresta' },
+  { a: { z: 'vale', lado: 'd', i: 60, f: 220 }, b: { z: 'ruinas', lado: 'e', i: 92, f: 150 }, cond: 'ruinas' },
+  { a: { z: 'floresta', lado: 'e', i: 492, f: 614 }, b: { z: 'costa', lado: 'd', i: 352, f: 404 }, cond: 'costa' },
+  { a: { z: 'floresta', lado: 'd', i: 692, f: 752 }, b: { z: 'gelo', lado: 'e', i: 560, f: 740 }, cond: 'gelo' },
+  { a: { z: 'costa', lado: 'e', i: 508, f: 542 }, b: { z: 'cristais', lado: 'd', i: 338, f: 438 }, cond: 'cristais' },
+  { a: { z: 'ruinas', lado: 'd', i: 150, f: 330 }, b: { z: 'vulcao', lado: 'e', i: 668, f: 752 }, cond: 'vulcao' },
+];
+export const ORDEM_LUGARES = ['vale', 'cidade', 'floresta', 'costa', 'ruinas', 'vulcao', 'gelo', 'cristais'];
+
+// caminho entre lugares pelas passagens
+export function rota(de, para) {
+  if (de === para) return []; const v = { [de]: null }, f = [de];
+  while (f.length) { const z = f.shift(); for (const l of LIGACOES) for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) if (a.z === z && !(b.z in v)) { v[b.z] = { de: z, sai: a, entra: b }; if (b.z === para) { const r = []; let k = para; while (v[k]) { r.unshift(v[k]); k = v[k].de; } return r; } f.push(b.z); } }
+  return null;
+}
