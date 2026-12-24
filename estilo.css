@@ -107,9 +107,10 @@ body.cinema::before, body.cinema::after { content: ""; position: fixed; left: 0;
 #titulo.cod .marca p { visibility: hidden; }
 .faixando .avisos, .dicando .avisos, .lugando .avisos { top: auto; bottom: 34%; }
 /* na conversa e nas telas inteiras, o painel do jogo sai da frente */
-#hud { transition: opacity .3s; } .cheia #hud { opacity: 0; } .acoes, .usar, .ganhos, .rastro, .canto .ouro { transition: opacity .2s; } .falando .acoes, .falando .usar, .falando .ganhos { opacity: 0; pointer-events: none !important; }
+#hud { transition: opacity .3s; } .cheia #hud { opacity: 0; } .lugando .dica { opacity: 0; pointer-events: none; } .acoes, .usar, .ganhos, .rastro, .canto .ouro { transition: opacity .2s; } .falando .acoes, .falando .usar, .falando .ganhos { opacity: 0; pointer-events: none !important; }
 /* celular deitado: a barra do chefe cabe no alto, entre o herói e os atalhos, e não cobre mais o chefe */
-@media (max-height: 480px) { .chefe { left: calc(var(--esq) + 240px); right: calc(var(--dir) + 262px); top: calc(var(--cima) + 1px); width: auto; transform: none; } .chefe strong { font-size: 22px; white-space: nowrap; } .chefe div { height: 14px; margin-top: 3px; } .faixa .subiram .ret { display: block; width: 54px !important; height: 54px !important; } .det { padding: 9px 12px; gap: 7px; } }
+@media (max-height: 480px) and (min-width: 780px) { .chefe { left: calc(var(--esq) + 240px); right: calc(var(--dir) + 262px); top: calc(var(--cima) + 1px); width: auto; transform: none; } #faixas { top: calc(var(--cima) - 2px); left: calc(var(--esq) + 236px); right: calc(var(--dir) + 254px); } .faixando .rastro { opacity: 0; } .faixa { width: 100%; padding: 6px 18px 8px; background: linear-gradient(90deg, #14201c00, #14201cf0 6%, #14201cf0 94%, #14201c00); } .faixa::before { margin-bottom: 5px; } .faixa::after { margin-top: 6px; } .faixa strong { font-size: 26px; } .faixa p { font-size: 16px; line-height: 1.16; margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } }
+@media (max-height: 480px) { .chefe strong { font-size: 22px; white-space: nowrap; } .chefe div { height: 14px; margin-top: 3px; } .faixa .subiram .ret { display: block; width: 54px !important; height: 54px !important; } .det { padding: 9px 12px; gap: 7px; } }
 .cola { gap: 8px; } .cola > span { justify-self: center; padding: 3px 14px 4px; border-radius: 4px; background: #14201cd9; }
 @media (orientation: portrait) and (max-width: 719px) { #faixas { top: calc(var(--cima) + 154px); } .faixando .rastro, .faixando .canto .ouro, .lugando .rastro, .lugando .canto .ouro, .dicando .rastro { opacity: 0; } #lugar { top: calc(var(--cima) + 164px); } .avisos, .faixando .avisos, .dicando .avisos, .lugando .avisos { top: auto; bottom: calc(var(--baixo) + 270px); } .rastro { top: calc(var(--cima) + 150px); } #hud.solo .rastro { max-width: calc(100vw - 186px); } #dicas { top: calc(var(--cima) + 188px); } .final dl { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 34px !important; } }
 /* conversa em pé: o retrato fica em cima da caixa e o texto usa a largura toda */
@@ -117,5 +118,8 @@ body.cinema::before, body.cinema::after { content: ""; position: fixed; left: 0;
 @media (max-width: 719px) and (min-height: 481px) and (max-height: 720px) { .faixa { padding-block: 9px 10px; } .faixa > .ret { width: 66px !important; height: 66px !important; } .ganhos p { font-size: 16px; } }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 481px) { #faixas { top: 8%; } }
 @media (max-width: 1100px) { body:not(.toque) .ganhos { bottom: calc(var(--baixo) + 104px); } }
+/* monitor grande: painel, conversa e menus crescem junto */
+@media (min-width: 1600px) and (min-height: 900px) { .eu, .outros, .rastro, .canto, .acoes, .usar, .chefe, .avisos p, .ganhos, .livro, #fala .cx, .faixa, .dica, .ini, .perg > div { zoom: 1.24; } }
+.det > .bt.pri { position: sticky; bottom: 0; z-index: 1; }
 .chefe strong { display: inline-block; padding: 1px 30px 2px; background: radial-gradient(closest-side, #0b110ecc, #0b110e80 60%, transparent); }
 @media (orientation: portrait) { .toque .ganhos p { max-width: calc(100vw - 196px); } #lugar.mau { top: 37%; } .temchefe .ouro { visibility: hidden; } .toque .chefe { top: calc(var(--cima) + 158px); } }
