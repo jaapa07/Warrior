@@ -1,6 +1,8 @@
 // Começo: carrega, mostra o título, conta o prólogo e abre o mundo.
-import { viva } from './etapas.js';
-import { NPCS, MISSOES } from './dados/historia.js';
+import { viva, ETAPAS } from './etapas.js';
+import { NPCS, MISSOES, CONVERSAS, TRANCAS } from './dados/historia.js';
+import { INIMIGOS } from './dados/inimigos.js';
+import { GENTE } from './dados/gente.js';
 import { PORTAS } from './dados/interiores.js';
 import { J, toca } from './ctx.js';
 import { prepara, jogo } from './jogo.js';
@@ -41,5 +43,5 @@ async function entra(S) {
   I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S; if (novo) { S = salva.novoJogo(); J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) setTimeout(() => ui.dica('anda'), 4900);
 }
-if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.ent = ent; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS }; }
+if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.ent = ent; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
 abre();

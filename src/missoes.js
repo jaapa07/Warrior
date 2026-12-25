@@ -6,12 +6,13 @@ import { MISSOES, NPCS, TRANCAS, CONVERSAS } from './dados/historia.js';
 import { COISAS, BASES, LENDARIOS, gera, sorteiaEquip, valorDe } from './dados/itens.js';
 import { LUGARES, rota } from './dados/lugares.js';
 import { INIMIGOS } from './dados/inimigos.js';
-import { HEROIS } from './dados/herois.js';
+import { HEROIS, xpPara } from './dados/herois.js';
 import { novoHeroi } from './heroi.js';
 import { caminho } from './caminho.js';
 import { ETAPAS, viva, abre, limpaEtapa, limpaTudo, some, bando } from './etapas.js';
-import { Aliado, Figurante } from './aliado.js';
+import { Aliado, Figurante, Chama } from './aliado.js';
 import { balao, calaBaloes } from './balao.js';
+import { minijogo } from './jogos.js';
 import { acampa } from './acampa.js';
 import { GENTE } from './dados/gente.js';
 export { NPCS };
@@ -19,15 +20,18 @@ export const Q = Object.fromEntries(MISSOES.map(q => [q.id, q]));
 const cond = c => !c || (typeof c === 'function' ? c(J.S, missoes) : [].concat(c).every(k => k[0] === '!' ? !missoes.feita(k.slice(1)) : missoes.feita(k)));
 let ondas = null;
 // figuras de uma etapa: as fixas e as que mudam quando o ponto é usado (gaiola que abre, barricada que fica). `ate`: fica até o fim da conversa
-const figura = (g, z) => new Figurante((GENTE[g.quem] || g).arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.quem }, z);
+const figura = (g, z) => g.fogo ? new Chama(g, z) : new Figurante((GENTE[g.quem] || g).arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.quem }, z);
 function peca(r, st, i, z, feito) { const P = r.pc ??= [], fica = (P[i] || []).filter(f => { if (f.o.ate && feito) return 1; f.tira(); }), L = (feito ? st.pecas.depois : st.pecas.antes)?.(i, st.pts[i]) || []; P[i] = [...fica, ...L.map(g => { const f = figura({ x: st.pts[i][0], y: st.pts[i][1], solto: 1, ...g }, z); r.figs.push(f); if (feito) f.a.estica?.(1.25, .75, .35); return f; })]; }
 export const grupoNv = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
+// missões de ordem livre (`terra`) acompanham o grupo; `nivel` no prêmio é a parte de um nível que a missão vale
+export const nvDe = q => q.terra ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + 20)) : q.nv || 1;
+export function premioDe(q) { const p = q.premio || {}; if (!p.nivel) return p; const n = nvDe(q); return { ...p, xp: Math.round(xpPara(Math.max(n, grupoNv())) * p.nivel / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
 // quem está de pé hoje no lugar de um morador que se mudou (Nina do Vale para Valdoro)
 const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 2;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 3;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
@@ -51,10 +55,12 @@ export const missoes = {
   },
   // etapas que contam o que já se tem (as quarenta lascas, por exemplo) leem o número verdadeiro
   conta(st, s) { if (st?.conta) s.n = Math.min(st.n || 1, st.conta(J.S)); },
+  // nível de um chefe ou de um duelo: nas terras de ordem livre, `nv` é só a referência das medidas dele
+  doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
   // inimigos ou chefes que a etapa coloca no mundo
   cria(id) {
     const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;
-    if (st.t === 'chefe') { if (s.fora || s.n) return; const mais = Math.max(0, grupoNv() - (st.nv || Q[id].nv)), v = J.jogo.criaChefe(st.q, z, st.x, st.y, { nv: st.nv || Q[id].nv, missao: id, vida: (1 + .09 * mais) * (J.dific || 1) }); v.st.atq *= 1 + .05 * mais; v.st.mag *= 1 + .05 * mais; v.acordado = false; v.est = 'calmo'; v.persegue = 1; v.surge = 0; v.espera = 1; v.escondido = !!st.surge; v.atordoadoMais = 1; if (st.fase) v.falaFase = f => st.fase(this, v, f); }
+    if (st.t === 'chefe') { if (s.fora || s.n) return; const v = J.jogo.criaChefe(st.q, z, st.x, st.y, { ...this.doNivel(id, st), missao: id }); v.acordado = false; v.est = 'calmo'; v.persegue = 1; v.surge = 0; v.espera = 1; v.escondido = !!st.surge; v.atordoadoMais = 1; if (st.fase) v.falaFase = f => st.fase(this, v, f); }
     else if (st.t === 'matar' && st.cria) { for (const g of st.cria) J.jogo.criaGrupo(z, { ...g, n: g.n || 1, nv: g.nv || Q[id].nv || 1 }, 'm:' + id, { missao: id, elite: g.elite, nome: g.nome }); }
   },
   confere(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return; if (PREM.includes(st.t) && s.n >= (st.n || (st.pts || st.ondas || []).length || 1)) this.avanca(id); else if (st.t === 'sinal' && this.feita(st.q)) this.avanca(id); },
@@ -62,14 +68,17 @@ export const missoes = {
     const s = J.S.miss[id], q = Q[id]; if (!s || s.indo) return; const st = q.etapas[s.e]; s.indo = 1; try { if (st.ao) await st.ao(this, s); } catch (e) { console.error('missão', id, s.e, e); } delete s.indo; if (!J.S.miss[id]) return; limpaEtapa(id); s.e++; delete s.fora; delete s.q; if (s.e >= q.etapas.length) return this.conclui(id); toca('item', { forca: .6 }); this.inicia(id); J.jogo.salva();
   },
   conclui(id) {
-    const S = J.S, q = Q[id]; limpaEtapa(id); delete S.miss[id]; if (!q.repete) S.feitas.push(id); else S.sinais['fez_' + id] = (S.sinais['fez_' + id] || 0) + 1; let p = q.premio || {}; if (p.fresta) { const n = grupoNv(), l = Math.random() < .14; p = { xp: Math.round(60 + n * n * 3), ouro: 60 + n * 16, coisas: [['minerio', 2 + (n / 6 | 0)], [n > 11 ? 'nucleo' : 'essencia', 1]], sorte: l ? 0 : .5, nv: n }; if (l) { const d = [...J.S.grupo]; p.lenda = 1; } } if (!q.oculta || p.xp) { toca('vitoria', { forca: .7 }); J.ui.missaoFeita(q); } if (p.ouro) J.jogo.ganhaOuro(p.ouro); if (p.xp) this.xpGrupo(p.xp); for (const [c, n] of p.coisas || []) J.jogo.ganhaCoisa(c, n); for (const e of p.equip || []) { const it = typeof e === 'string' ? gera(e, p.nv || q.nv || 1, 3) : gera(e[0], p.nv || q.nv || 1, e[1]); this.espaco(); J.jogo.ganhaEquip(it); } if (p.sorte) this.espaco(), J.jogo.ganhaEquip(sorteiaEquip(Math.max(q.nv || p.nv || 1, grupoNv() - 1) + 1, p.sorte, S.grupo)); if (p.lenda) this.espaco(), J.jogo.ganhaEquip(gera(escolhe(LENDARIOS.filter(b => !BASES[b].de || S.herois[BASES[b].de])), grupoNv() + 1));
+    const S = J.S, q = Q[id]; limpaEtapa(id); delete S.miss[id]; if (!q.repete) S.feitas.push(id); else S.sinais['fez_' + id] = (S.sinais['fez_' + id] || 0) + 1; let p = premioDe(q); const nq = nvDe(q); if (p.fresta) { const n = grupoNv(), l = Math.random() < .14; p = { xp: Math.round(60 + n * n * 3), ouro: 60 + n * 16, coisas: [['minerio', 2 + (n / 6 | 0)], [n > 11 ? 'nucleo' : 'essencia', 1]], sorte: l ? 0 : .5, nv: n }; if (l) { const d = [...J.S.grupo]; p.lenda = 1; } } if (!q.oculta || p.xp) { toca('vitoria', { forca: .7 }); J.ui.missaoFeita(q, p); } if (p.ouro) J.jogo.ganhaOuro(p.ouro); if (p.xp) this.xpGrupo(p.xp); for (const [c, n] of p.coisas || []) J.jogo.ganhaCoisa(c, n); for (const e of p.equip || []) { const it = typeof e === 'string' ? gera(e, p.nv || nq, 3) : gera(e[0], p.nv || nq, e[1]); this.espaco(); J.jogo.ganhaEquip(it); } if (p.sorte) this.espaco(), J.jogo.ganhaEquip(sorteiaEquip(Math.max(nq, p.nv || 1, grupoNv() - 1) + 1, p.sorte, S.grupo)); if (p.lenda) this.espaco(), J.jogo.ganhaEquip(gera(escolhe(LENDARIOS.filter(b => !BASES[b].de || S.herois[BASES[b].de])), grupoNv() + 1));
     if (S.marcada === id) { const p = k => Q[k].tipo === 'principal' ? 0 : Q[k].oculta ? 2 : 1; S.marcada = this.ativas().sort((a, b) => p(a) - p(b))[0] || null; }   /* a história primeiro, os pedidos depois, as frestas por último */ q.fim?.(this); this.autos(); this.acerta(); J.objs?.refaz(); J.ui.rastro(); J.jogo.salva();
   },
   // mochila cheia não engole prêmio de missão: sai a peça mais fraca
   espaco() { const S = J.S, L = S.mochila; if (L.length < 90) return; let i = 0; L.forEach((q, k) => { if (valorDe(q) < valorDe(L[i])) i = k; }); const [q] = L.splice(i, 1), v = valorDe(q); J.jogo.ganhaOuro(v, 1); J.ui.aviso(`Mochila cheia: ${q.nome} virou ${v} moedas.`); },
   xpGrupo(n, quieto) { for (const id in J.S.herois) { const h = J.grupo.find(q => q.id === id); if (h) h.ganhaXp(n); else { const s = J.S.herois[id]; s.reserva = (s.reserva || 0) + n * .7; } } if (!quieto && n > 0) J.ui.xp?.(n); },
 
-  autos() { for (const n of MISSOES) if (n.auto && this.podePegar(n)) this.pega(n.id); },
+  autos() {
+    const L = MISSOES.filter(n => n.auto && this.podePegar(n)), T = L.filter(n => n.terra); for (const n of L) this.pega(n.id, T.length > 2 && n.terra);
+    if (T.length > 2) { toca('buff', { forca: .6 }); J.ui.terras(T); }   // cinco estradas de uma vez: um aviso só
+  },
 
   // ---- acontecimentos
   retoma() {
@@ -79,7 +88,9 @@ export const missoes = {
       this.cria(id); this.confere(id);
     } J.objs?.refaz(); J.ui.rastro();
   },
-  saiu() { ondas = null; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
+  // ponto de uso que uma cena ou um chefe põe no mapa por um tempo; e o que desfazer se o grupo sair dali
+  extra: [], aoSair: [], poePonto(o) { const p = { tipo: 'ponto', raio: 1.15, anel: 1, ...o }; this.extra.push(p); J.podeUsar = 1; J.objs.refaz(); J.ui.rastro(); return () => { const i = this.extra.indexOf(p); if (i < 0) return; this.extra.splice(i, 1); J.podeUsar = this.extra.length ? 1 : 0; J.objs.refaz(); J.ui.rastro(); }; },
+  saiu() { ondas = null; for (const q of this.aoSair.splice(0)) q(); this.extra.length = 0; J.podeUsar = 0; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
   entrou(z) { ondas = null; this.autos(); this.acerta(); for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'lugar' && st.z === z) this.avanca(id); else this.cria(id); } },
   matou(t, v) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) continue; if (st.t === 'matar' && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) { s.n++; st.uso?.(this, s.n, v); J.ui.rastro(1); this.confere(id); } } if (ondas && v.missao === ondas.id) ondas.vivos--; },
   caiu(v) { const id = v.missao, st = this.etapa(id); if (st?.t === 'chefe' && v.chefe) { J.S.miss[id].n = 1; rel.espera(1.9, 1).then(() => this.avanca(id)); } },
@@ -88,7 +99,7 @@ export const missoes = {
 
   // ---- pontos de uso (alavancas, braseiros, círculos…)
   pontos(z) {
-    const L = []; for (const id of this.ativas()) {
+    const L = this.extra.slice(); for (const id of this.ativas()) {
       const st = this.etapa(id), s = J.S.miss[id]; if (!st || st.z !== z.id) continue; const T = ETAPAS[st.t]; if (T?.pontos && viva[id]) L.push(...T.pontos(this, id, st, s, viva[id], z)); if (st.t === 'usar') st.pts.forEach((p, i) => { if (s.p[i]) return; const q = z.perto(p[0], p[1]), m = z.m(q.x, q.y), c = z.m(p[0], p[1]); L.push({ tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1.05, altura: st.altura, cor: st.cor, anel: 1, rotulo: () => p[2] || st.rotulo || 'Usar', usa: async () => { if (s.p[i] || s.ocup) return; s.ocup = 1; try { if (st.gesto !== 0) { J.heroi.a.pose = J.heroi.a.tem('mag') ? 'mag' : 'ga'; J.heroi.ocupado = 'usa'; await rel.espera(st.dur || .55); J.heroi.a.pose = null; J.heroi.ocupado = null; } s.p[i] = 1; s.n++; J.fx.onda(c.x, c.y, st.cor || '#ffd76a', 1.4, .6); J.fx.coluna(c.x, c.y, st.cor || '#ffd76a', .8, 1); toca(st.som || 'cristal'); const r = viva[id]; if (st.pecas && r) peca(r, st, i, z, 1); await st.uso?.(this, i, s, c); if (r?.on) for (const f of r.pc?.[i]?.filter(f => f.o.ate) || []) f.some('leve'); } finally { delete s.ocup; } J.objs.refaz(); J.ui.rastro(1); this.confere(id); } }); });
       if (st.t === 'ondas' && !(ondas && ondas.id === id)) { const q = z.perto(st.x, st.y), m = z.m(q.x, q.y); L.push({ tipo: 'ponto', x: m.x, y: m.y, raio: 1.3, anel: 1, cor: st.fenda ? '#b47cff' : '#ff9a5a', fenda: st.fenda, ic: st.fenda ? J.objs.fenda(m, z) : null, luz: st.fenda ? [.7, .4, 1, 2] : null, rotulo: () => st.rotulo || 'Começar o desafio', usa: () => this.comecaOndas(id) }); }
     } return L;
@@ -116,7 +127,7 @@ export const missoes = {
   pede(c) { return this.ativas().some(id => { const st = this.etapa(id); return st?.t === 'juntar' && st.q === c; }); },
   alvo() { const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
   // ponto no lugar atual para onde a seta deve apontar
-  seta() { const a = this.alvo(), z = J.mundo.atual; if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
+  seta() { const z = J.mundo.atual, e = this.extra[0]; if (e && z) return { x: e.x, y: e.y }; const a = this.alvo(); if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
   textoEtapa(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return ''; const T = ETAPAS[st.t]; if (T) return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (T.texto?.(this, id, st, s) || ''); const n = st.n || (st.pts || []).length || (st.ondas || []).length; return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (n > 1 && PREM.includes(st.t) ? ` (${Math.min(s.n, n)}/${n})` : '') + (id === J.S.marcada && this.falta ? '. Mais um bando já vem' : ''); },
 
   // ---- vigia o tempo todo
@@ -137,9 +148,9 @@ export const missoes = {
   // onde o morador está agora (nulo: escondido ou andando com o grupo)
   onde(d) { if (!d || J.aliados.some(a => a.o.npc === d.id) || J.figuras.some(f => f.o.indo === d.id) || this.some(d.id)) return null; const m = this.mudado(d.id); return m ? { ...d, z: m[0], x: m[1], y: m[2], vira: m[3] ?? d.vira } : !d.se || d.se(J.S, this) ? d : null; },
   acerta() {
-    const z = J.mundo.atual; if (!z || !J.heroi) return; const quer = new Map(); let hora = null, clima = null, mus = null; for (const id of this.ativas()) { const st = this.etapa(id); if (!st || st.z && casa(st.z) !== casa(z.id)) continue; for (const g of st.com || Q[id].com || []) { const o = typeof g === 'string' ? { id: g } : g; if (o.z && o.z !== z.id) continue; if (!quer.has(o.id)) quer.set(o.id, o); } hora = st.hora ?? hora; clima = st.clima ?? clima; mus = st.musica ?? mus; }
+    const z = J.mundo.atual; if (!z || !J.heroi) return; const quer = new Map(); let hora = null, clima = null, mus = null; for (const id of this.ativas()) { const st = this.etapa(id); if (!st || st.z && casa(st.z) !== casa(z.id)) continue; for (const g of st.com || Q[id].com || []) { const o = typeof g === 'string' ? { id: g } : g; if (o.z && o.z !== z.id || J.S.grupo.includes(o.id)) continue; if (!quer.has(o.id)) quer.set(o.id, o); } hora = st.hora ?? hora; clima = st.clima ?? clima; mus = st.musica ?? mus; }
     for (const a of J.aliados.slice()) if (a.id !== 'defesa' && !quer.has(a.id) && !a.sai) { const d = NPCS[a.o.npc]; a.sai = 1; a.o.npc = null; J.aliados.splice(J.aliados.indexOf(a), 1); const c = d && this.onde(d), m = c && c.z === z.id && z.m(c.x, c.y); if (m && dist(m, a) > .8 && dist(m, a) < 16 && !this.ativas().some(k => { const e = this.etapa(k); return e?.t === 'falar' && resolve(e.npc) === d.id; })) { const p = z.p(a.x, a.y), f = new Figurante(a.o.arte, p.x, p.y, { ...GENTE[a.id], id: a.id, indo: d.id }, z); f.a.vira = a.a.vira; f.vai(c.x, c.y, 2).then(() => { if (f.fora) return; f.tira(); J.objs?.refaz(); }); continue; } J.extras.push(a.a); rel.anima(.5, k => a.a.alfa = 1 - k).then(() => J.extras.splice(J.extras.indexOf(a.a), 1)); }
-    for (const [id, o] of quer) { const v = J.aliados.find(a => a.id === id); if (v) { if (o.modo && o.modo !== v.modo) { v.modo = o.modo; if (o.x !== undefined) v.casa = z.m(o.x, o.y); } else if (!o.modo) v.modo = 'segue'; continue; } const g = { ...GENTE[id], ...o }, a = new Aliado(g, z), n = J.npcs.find(q => q.id === g.npc), h = J.heroi, k = J.aliados.length + J.grupo.length, w = k * 2.1 + .8, p = o.x !== undefined ? o : z.p(h.x + Math.cos(w) * .8, h.y + Math.sin(w) * .8 * YV); a.poe(p.x, p.y); const i = J.figuras.find(f => g.npc && f.o.indo === g.npc), u = i || J.ultFig?.[id]; if (i) i.tira(); if (n) { a.poeXY(n.x, n.y); a.a.vira = n.a.vira; } else if (u && u.zona === z && (i || J.t - u.tf < 1.5)) { a.poeXY(u.x, u.y); a.a.vira = u.a.vira; } else { a.a.alfa = 0; rel.anima(.4, q => a.a.alfa = q); } J.aliados.push(a); }
+    for (const [id, o] of quer) { const v = J.aliados.find(a => a.id === id); if (v) { if (o.modo && o.modo !== v.modo) { v.modo = o.modo; if (o.x !== undefined) v.casa = z.m(o.x, o.y); } else if (!o.modo) v.modo = 'segue'; continue; } const g = { ...GENTE[id], ...o }, a = new Aliado(g, z), n = J.npcs.find(q => q.id === g.npc && q.a.zona === z), h = J.heroi, k = J.aliados.length + J.grupo.length, w = k * 2.1 + .8, p = o.x !== undefined ? o : z.p(h.x + Math.cos(w) * .8, h.y + Math.sin(w) * .8 * YV); a.poe(p.x, p.y); const i = J.figuras.find(f => g.npc && f.o.indo === g.npc), u = i || J.ultFig?.[id]; if (i) i.tira(); if (n) { a.poeXY(n.x, n.y); a.a.vira = n.a.vira; } else if (u && u.zona === z && (i || J.t - u.tf < 1.5)) { a.poeXY(u.x, u.y); a.a.vira = u.a.vira; } else { a.a.alfa = 0; rel.anima(.4, q => a.a.alfa = q); } J.aliados.push(a); }
     J.horaFixa = hora; J.climaX = clima; if (J.musEtapa !== mus) { J.musEtapa = mus; J.jogo.musica(); }
   },
   chao(L, z) { for (const id of this.ativas()) { const r = viva[id], st = this.etapa(id); if (r && st && ETAPAS[st.t]?.chao && (!st.z || st.z === z.id)) ETAPAS[st.t].chao(L, st, J.S.miss[id], r, z); } },
@@ -157,7 +168,7 @@ export const missoes = {
     // alguém chega: quem já está por perto anda até lá, quem não está aparece
     entra: async (id, x, y, o = {}) => { const v = acha(id); if (v && v.a) { if (!o.parado) await missoes.anda(v, x, y, o.vel); return v; } const g = { ...GENTE[id], ...o, id }, f = new Figurante(g.arte || id, o.de ? o.de[0] : x, o.de ? o.de[1] : y, g); if (!o.fica) figs.push(f); if (o.de) { f.a.alfa = 0; rel.anima(.4, k => f.a.alfa = k); await f.vai(x, y, o.vel); } else if (!o.quieto) await f.aparece(o.fumo); return f; },
     anda: (id, x, y, vel) => { const v = typeof id === 'string' ? acha(id) : id; return v ? missoes.anda(v, x, y, vel) : null; }, balao: (id, t, s) => balao(typeof id === 'string' ? acha(id) : id, t, s), olha: (id, x) => { const v = typeof id === 'string' ? acha(id) : id, q = typeof x === 'string' ? acha(x) : x; if (v && q) v.a.vira = q.x > v.x ? 1 : -1; },
-    escolhe: (id, t, L) => { const g = GENTE[id] || HEROIS[id] || NPCS[id] || {}; return J.ui.escolhe({ id, d: { nome: g.nome, cor: g.cor } }, t, L); }, treme: v => J.mundo.treme(v || .06), toca, tira: f => { f?.tira?.(); const i = figs.indexOf(f); if (i >= 0) figs.splice(i, 1); }, fala: L => this.fala(L), espera: s => rel.espera(s), foco: (x, y, z) => { J.foco = { x, y }; J.mundo.cam.alvoZoom = z || 1; }, solta: () => { J.foco = null; J.mundo.cam.alvoZoom = J.zoomBase; }, ponto: (x, y) => J.mundo.atual.m(x, y) }); } catch (e) { console.error('cena', e); } for (const f of figs) if (!f.fora) f.some('leve'); for (const h of J.grupo) h.vaiA = null; J.foco = null; J.mundo.cam.alvoZoom = J.zoomBase; J.ui.cinema(false); J.cena = 0; J.trava = 0; },
+    escolhe: (id, t, L) => { const g = GENTE[id] || HEROIS[id] || NPCS[id] || {}; return J.ui.escolhe({ id, d: { nome: g.nome, cor: g.cor } }, t, L); }, treme: v => J.mundo.treme(v || .06), toca, jogo: async (tipo, o) => { J.ui.cinema(false); try { return await minijogo(tipo, o); } finally { J.ui.cinema(true); } }, tira: f => { f?.tira?.(); const i = figs.indexOf(f); if (i >= 0) figs.splice(i, 1); }, fala: L => this.fala(L), espera: s => rel.espera(s), foco: (x, y, z) => { J.foco = { x, y }; J.mundo.cam.alvoZoom = z || 1; }, solta: () => { J.foco = null; J.mundo.cam.alvoZoom = J.zoomBase; }, ponto: (x, y) => J.mundo.atual.m(x, y) }); } catch (e) { console.error('cena', e); } for (const f of figs) if (!f.fora) f.some('leve'); for (const h of J.grupo) h.vaiA = null; J.foco = null; J.mundo.cam.alvoZoom = J.zoomBase; J.ui.cinema(false); J.cena = 0; J.trava = 0; },
   // linhas: [quem, expressão, texto] ou { op: [[texto, resposta|função], …] } ; quem pode ser '?orc' = só se estiver na companhia
   async fala(L) {
     const S = J.S; L = typeof L === 'function' ? L(S, this) : L; if (!L) return; const R = L.filter(l => l && (!Array.isArray(l) || l[0][0] !== '?' || S.herois[l[0].slice(1)])).map(l => Array.isArray(l) && l[0][0] === '?' ? [l[0].slice(1), ...l.slice(1)] : l); let B = [];
@@ -171,6 +182,10 @@ export const missoes = {
     const L = CONVERSAS[n.id] || [], ok = L.filter(q => cond(q.se)), q = ok.length ? ok[(S.sinais['c_' + n.id] = (S.sinais['c_' + n.id] || 0) + 1) % ok.length] : null; const fl = q ? q.f : [[n.id, '', d.fala || 'Boa estrada.']]; if (d.servico) { J.ui.servico(d.servico, n, fl[0][2]); return; } await this.cena(async c => { c.foco((n.x + J.heroi.x) / 2, n.y - .5, 1.1); await c.fala(fl); });
   },
   anda(v, px, py, vel) { if (v.vai) return v.vai(px, py, vel || (v instanceof Aliado ? .75 : 1.7)); const z = J.mundo.atual, a = z.p(v.x, v.y), L = caminho(z, a.x, a.y, px, py); if (!L) return Promise.resolve(); v.velCena = vel || .62; v.vaiA = L.slice(1).map(p => z.m(p.x, p.y)); return new Promise(ok => { v.okCena = ok; rel.espera(9).then(ok); }); },
-  // junta um herói à companhia
-  async recruta(id, nv) { const S = J.S; if (S.herois[id]) return; const m = Math.max(...Object.values(S.herois).map(h => h.nv)), onde = J.npcs.find(n => n.d.heroi === id); S.herois[id] = novoHeroi(id, Math.max(nv || 1, m - 1)); if (S.grupo.length < 3) S.grupo.push(id); await J.jogo.montaGrupo(); const h = J.grupo.find(q => q.id === id); if (h && onde) { h.poeXY(onde.x, onde.y); h.a.vira = onde.a.vira; } toca('vitoria', { forca: .8 }); J.ui.recrutou(id); J.objs?.refaz(); },
+  // junta um herói à companhia; com o grupo cheio, quem joga escolhe quem descansa
+  async recruta(id, nv) {
+    const S = J.S; if (S.herois[id]) return; const m = Math.max(...Object.values(S.herois).map(h => h.nv)), onde = J.npcs.find(n => n.d.heroi === id && n.a.zona === J.mundo.atual) || J.aliados.find(a => a.id === id), cheio = S.grupo.length >= 3; S.herois[id] = novoHeroi(id, Math.max(nv || 1, m - 1)); if (!cheio) S.grupo.push(id); await J.jogo.montaGrupo();
+    const poe = () => { const h = J.grupo.find(q => q.id === id); if (h && onde) { h.poeXY(onde.x, onde.y); h.a.vira = onde.a.vira; } }; poe(); toca('vitoria', { forca: .8 }); J.ui.recrutou(id, cheio); J.objs?.refaz(); if (!cheio) return;
+    await rel.espera(1.6); const nome = HEROIS[id].nome; await this.cena(async c => { const r = await c.escolhe(id, 'O grupo leva três. Quem vai na frente?', [...S.grupo.filter(k => k !== 'guerreiro').map(k => [`${nome}. ${HEROIS[k].nome} descansa`, k]), [`O grupo fica como está`, '']]); if (!r) return; S.grupo[S.grupo.indexOf(r)] = id; if (S.ativo === r) S.ativo = S.grupo[0]; await J.jogo.montaGrupo(); poe(); J.objs?.refaz(); }); J.ui.aviso('Para trocar quem vai com você: menu, Grupo.');
+  },
 };

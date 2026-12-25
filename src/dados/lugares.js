@@ -1,5 +1,6 @@
 // Os oito lugares: clima, música, moradores, baús, runas e quem anda por lá. Coordenadas na pintura (1344 x 756).
 import { INTERIORES, PORTAS } from './interiores.js';
+// fecha: o que é baixo e parece chão (canteiros) [x0, y0, x1, y1]
 // abre: trechos de ponte e estrada que a medição do chão fechou sem motivo [x0, y0, x1, y1, meia largura]
 export const LUGARES = {
   vale: {
@@ -17,7 +18,8 @@ export const LUGARES = {
   cidade: {
     nome: 'Valdoro', sub: 'Cidade do leão dourado', nivel: [2, 6], musica: 'cidade', ambiente: 'castelo', cor: '#e6b34a', seguro: 1,
     noite: [.36, .4, .68], dia: [1.02, 1, .97], clima: { folhas: .15 }, nuvem: .14,
-    pedra: [980, 470], volta: [860, 620],
+    pedra: [980, 470], volta: [860, 620], fecha: [[643, 428, 684, 490], [927, 428, 969, 490], [750, 523, 865, 545], [746, 372, 866, 404]],
+    decor: [[664, 384], [966, 394], [962, 572], [660, 574]].map(([x, y], i) => ({ q: 'lanterna', x, y, tam: 1.75, alt: .69, luz: S => S.sinais['lampiao' + i] ? 'ouro' : S.sinais.azul || S.sinais.sopro ? 'azul' : null })), frio: S => S.sinais.azul && (i => !S.sinais['tocha' + i]),
     inimigos: [], baus: [{ id: 'c1', x: 480, y: 60, s: 'comum' }, { id: 'c2', x: 1310, y: 690, s: 'comum' }, { id: 'c3', x: 30, y: 595, s: 'raro' }],
     ervas: [], lascas: [[300, 150], [1130, 340], [660, 190], [590, 675], [330, 745]],
   },

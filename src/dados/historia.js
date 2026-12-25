@@ -2,6 +2,7 @@
 import { J } from '../ctx.js';
 import { tem, sem, f, nao, embosca, lembranca, quantos } from './ajudas.js';
 import { NPCS1, CAP1, CONVERSAS1 } from './cap1.js';
+import { NPCS2, CAP2, CONVERSAS2 } from './cap2.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -19,8 +20,8 @@ export const NPCS = {
   rolf: { nome: 'Sargento Rolf', papel: 'Mural de caçadas', z: 'cidade', x: 985, y: 330, arte: 'guarda', tam: 1, cor: '#8ab0e0', servico: 'mural' },
   tibo2: { nome: 'Tibo', papel: 'Mercador', de: 'tibo', z: 'cidade', x: 812, y: 318, arte: 'tibo', tam: .9, cor: '#ffc04a', servico: 'loja', se: f('m3') },
   nina2: { nome: 'Nina', papel: 'Desenhista de seis anos', de: 'nina', z: 'cidade', x: 700, y: 575, arte: 'menina', tam: .62, cor: '#ff9ab0', se: f('m4') },
-  n_vesper: { nome: 'Vesper', papel: 'Preso, oficialmente', heroi: 'elfo', z: 'cidade', x: 1092, y: 600, arte: 'elfo', tam: 1, cor: '#b47cff', vira: -1, se: (S, M) => M.feita('praca') && !S.herois.elfo },
-  semnome: { get nome() { return J.S?.feitas.includes('h_elfo') ? 'Teodoro' : 'Guarda sem nome'; }, papel: 'Guarda do portão', z: 'cidade', x: 1060, y: 322, arte: 'guarda', tam: 1, cor: '#8ab0e0', vira: -1, se: f('m4') },
+  n_vesper: { nome: 'Vesper', papel: 'Preso, oficialmente', heroi: 'elfo', z: 'cidade', x: 1092, y: 600, arte: 'elfo', tam: 1, cor: '#b47cff', vira: -1, se: () => false },
+  semnome: { get nome() { return J.S?.feitas.includes('h_elfo') ? 'Teodoro' : 'Guarda sem nome'; }, papel: 'Guarda do portão', z: 'cidade', x: 1060, y: 322, arte: 'guarda', tam: 1, cor: '#8ab0e0', vira: -1, se: f('c1') },
   edran: { nome: 'Edran', papel: 'Acendedor de lampiões', z: 'cidade', x: 560, y: 706, arte: 'edran', tam: 1, cor: '#ffd76a', se: f('final_todos') },
   // Lumevivo
   n_morga: { nome: 'Morga', papel: 'Guardiã dos mortos', heroi: 'orc', z: 'floresta', x: 470, y: 612, arte: 'orc', tam: 1.02, cor: '#5dfcb0', vira: -1, se: sem('orc') },
@@ -29,32 +30,23 @@ export const NPCS = {
   iris: { nome: 'Íris', papel: 'Faroleira', z: 'costa', x: 948, y: 392, arte: 'faroleira', tam: 1, cor: '#5cc4e0' },
   damiao: { nome: 'Damião', papel: 'Pescador', z: 'costa', x: 690, y: 566, arte: 'pescador', tam: 1, cor: '#7ab8c8' },
   // Ruínas de Eldrath
-  cassiano: { nome: 'Cassiano', papel: 'Arauto, morto em serviço', z: 'ruinas', x: 392, y: 532, arte: 'fantasma', anim: 'flutua', tam: .95, cor: '#ffe0a0' },
+  cassiano: { nome: 'Cassiano', papel: 'Arauto, morto em serviço', z: 'ruinas', x: 392, y: 532, arte: 'cassiano', anim: 'flutua', tam: .95, cor: '#ffe0a0' },
   // Brasafunda
   n_durgan: { nome: 'Durgan', papel: 'Mestre da forja', heroi: 'anao', z: 'vulcao', x: 702, y: 452, arte: 'anao', tam: 1, cor: '#43d9ff', se: sem('anao') },
-  grum: { nome: 'Grum', papel: 'Mineiro', z: 'vulcao', x: 1128, y: 634, arte: 'mineiro', tam: .84, cor: '#e0a05a', vira: -1 },
+  grum: { nome: 'Grum', papel: 'Mineiro', z: 'vulcao', x: 1128, y: 634, arte: 'grum', tam: .84, cor: '#e0a05a', vira: -1 },
   // Nevasca
   n_skaldur: { nome: 'Skaldur', papel: 'Guardião do portão', heroi: 'gelo', z: 'gelo', x: 788, y: 312, arte: 'gelo', tam: 1, cor: '#8fe3ff', vira: -1, se: sem('gelo') },
   estatua: { nome: 'Estátua do Norte', papel: 'Pedra, com opiniões', z: 'gelo', x: 566, y: 338, arte: 'vigia', invis: 1, tam: 1, cor: '#cfd6e6', fala: '…' },
 };
-Object.assign(NPCS, NPCS1);
+Object.assign(NPCS, NPCS1, NPCS2);
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
 const PRINCIPAL = [
   ...CAP1,
+  ...CAP2,
 
-  { id: 'm4', nome: 'A cidade do leão', cap: 'Capítulo 2 · A cidade sem aurora', tipo: 'principal', auto: 1, pre: 'v6', nv: 4, resumo: 'Valdoro está de pé, mas à noite alguma coisa anda pelos telhados e recolhe nomes.', etapas: [
-    { t: 'lugar', z: 'cidade', txt: 'Siga a estrada do oeste até Valdoro' },
-    { t: 'falar', npc: 'elenor', txt: 'Suba a escadaria e fale com a prefeita', fala: [['elenor', '', 'Capitão Auren. Eu já tinha mandado gravar seu nome na pedra.'], ['guerreiro', 'serio', 'Pode apagar, prefeita.'], ['elenor', '', 'Com prazer. Cobram por letra.'], ['elenor', '', 'A Aurora ficou trezentos anos em cima daquela torre. Ninguém encostou nela. Ela simplesmente se partiu.'], ['guerreiro', 'serio', 'Nada se parte sozinho.'], ['elenor', '', 'A vidente disse o mesmo. Ela está perto das barracas e não conversa com quem chega de mãos limpas. As suas servem.']] },
-    { t: 'falar', npc: 'zaira', txt: 'Procure Zaíra, a vidente, perto das barracas', fala: [['zaira', '', 'Você cheira a estrada. Ótimo. Quem fica parado já foi ouvido.'], ['guerreiro', 'serio', 'Ouvido por quem?'], ['zaira', '', 'Pelo que mora onde a luz não chega. A Aurora segurava uma porta. Agora a porta tem cinco frestas.'], ['zaira', '', 'Cinco pedaços, cinco lugares. Em cada um, alguém que já foi bom e está virando outra coisa.'], ['barbara', 'serio', 'Ela fala sempre assim ou é para cobrar mais?'], ['zaira', '', 'Silêncio. A fonte parou.'], ['guerreiro', 'bravo', 'Todos para dentro! Agora!']] },
-    { t: 'matar', z: 'cidade', n: 5, nv: 4, cria: [{ t: 'sombra', x: 880, y: 602, n: 2, nv: 3 }, { t: 'sombra', x: 985, y: 430, n: 2, nv: 3 }, { t: 'sombra', x: 640, y: 430, n: 1, nv: 4 }], txt: 'Defenda a praça das sombras', ao: M => M.sinalPoe('praca') },
-    { t: 'falar', npc: 'n_vesper', txt: 'Alguém assistiu a tudo, perto da torre do sul', fala: [['elfo', 'calmo', 'Nada mal. Você abre a guarda do lado esquerdo, mas nada mal.'], ['guerreiro', 'bravo', 'Estava assistindo?'], ['elfo', 'sorriso', 'Contando. Cinco sombras no chão, uma no telhado. A do telhado não luta. Ela escolhe.'], ['guerreiro', 'serio', 'Quem é você?'], ['elfo', 'calmo', 'Vesper. Oficialmente, preso. A cela ficou sem guarda e achei grosseiro esperar.'], ['barbara', 'riso', 'Gostei dele.'], ['elfo', 'serio', 'A do telhado é o Carrasco. Ele corta a luz de uma pessoa e ela esquece o próprio nome. Fez isso com o guarda que me trazia comida.'], ['elfo', 'serio', 'Era um bom homem. Vamos logo.']], ao: M => M.recruta('elfo', 5) },
-    { t: 'chefe', z: 'cidade', q: 'carrasco', x: 806, y: 622, nv: 5, raio: 4.2, surge: 1, txt: 'Enfrente o Carrasco na praça', fala: [['carrasco', '', 'Nome.'], ['guerreiro', 'serio', 'Auren, capitão de Valdoro.'], ['carrasco', '', 'Eu não perguntei. Eu recolho.']] },
-    { t: 'falar', npc: 'elenor', txt: 'Volte até a prefeita', fala: [['elenor', '', 'Primeira noite em quatro que as crianças dormiram.'], ['elenor', '', 'Mandei abrir os portões. A floresta, a costa, as ruínas, a forja e o gelo: a vidente marcou os cinco no seu mapa. A ordem é sua, capitão.'], ['elfo', 'sorriso', 'Comece por Lumevivo. As árvores de lá falam. Costumam falar a verdade, o que é um problema.'], ['barbara', 'serio', 'Tem taverna em algum desses cinco?'], ['elenor', '', 'Tem a do Olavo, aqui. Ele serve quem volta.']] }],
-    premio: { xp: 280, ouro: 120, coisas: [['minerio', 3], ['pocao', 2]], equip: [['placa', 3]] }, fim: () => { J.ui.dica?.('mapa'); } },
-
-  { id: 'f1', nome: 'A árvore que sussurra', cap: 'Lumevivo · A floresta que escuta', tipo: 'principal', auto: 1, pre: 'm4', nv: 6, resumo: 'Um pedaço da Aurora caiu na copa da Raiz-Mãe. Ela parou de cantar.', etapas: [
+  { id: 'f1', nome: 'A árvore que sussurra', cap: 'Lumevivo · A floresta que escuta', tipo: 'principal', auto: 1, pre: 'c7', nv: 6, resumo: 'Um pedaço da Aurora caiu na copa da Raiz-Mãe. Ela parou de cantar.', etapas: [
     { t: 'lugar', z: 'floresta', txt: 'Chegue a Lumevivo, ao norte do Vale' },
     { t: 'falar', npc: 'n_morga', txt: 'Fale com a xamã junto ao altar', fala: [['orc', 'serio', 'Pise devagar. Tem gente dormindo aí embaixo.'], ['guerreiro', 'susto', 'Enterrados?'], ['orc', 'serio', 'Plantados. Aqui os mortos viram raiz. Eu sou Morga, guardiã deles. Ultimamente, babá.'], ['orc', 'bravo', 'Caiu uma luz na copa da Raiz-Mãe. Desde então ela não canta. Ela morde.'], ['?barbara', 'riso', 'Já namorei assim.'], ['orc', 'serio', 'Três altares acalmam a árvore. A sombra sujou os três. Limpem, e eu consigo falar com ela.']] },
     { t: 'usar', z: 'floresta', txt: 'Limpe os três altares', rotulo: 'Limpar o altar', cor: '#5dfcb0', som: 'espirito', dur: 1, pts: [[372, 628], [1110, 342], [760, 268]], uso: (M, i) => embosca('floresta', [[['lobo', 2, 300, 660], ['cogumelo', 2, 470, 650]], [['aranha', 2, 1060, 370], ['totem', 1, 1180, 350]], [['fantasma', 3, 700, 330]]][i], 6) },
@@ -63,7 +55,7 @@ const PRINCIPAL = [
     { t: 'usar', z: 'floresta', txt: 'Pegue o pedaço da Aurora no oco da árvore', rotulo: 'Pegar o pedaço da Aurora', cor: '#ffd76a', som: 'cristal', pts: [[505, 392]], ao: lembranca('E', ['Pedi à árvore uma luz que não queimasse.', 'Ela perguntou o que eu daria em troca. Eu só tinha um nome.'], [['orc', 'serio', 'Era um homem. Trazia uma vara comprida e cheirava a óleo.'], ['orc', 'serio', 'Não era rei, Auren. Rei não pede por favor para árvore.']]) }],
     premio: { xp: 430, ouro: 180, equip: [['manto', 3], ['o_ossos', 3]] } },
 
-  { id: 'k1', nome: 'O farol apagado', cap: 'Costa do Farol · O mar não devolve tudo', tipo: 'principal', auto: 1, pre: 'm4', nv: 9, resumo: 'A luz do farol gira, mas nenhum barco volta. Quem voltou foi quem não devia.', etapas: [
+  { id: 'k1', nome: 'O farol apagado', cap: 'Costa do Farol · O mar não devolve tudo', tipo: 'principal', auto: 1, pre: 'c7', nv: 9, resumo: 'A luz do farol gira, mas nenhum barco volta. Quem voltou foi quem não devia.', etapas: [
     { t: 'lugar', z: 'costa', txt: 'Chegue à Costa do Farol, a oeste de Lumevivo' },
     { t: 'falar', npc: 'iris', txt: 'Fale com a faroleira', fala: [['iris', '', 'Se for cobrança, o farol fechou. Se for naufrágio, entre na fila.'], ['guerreiro', 'serio', 'A luz está acesa lá em cima.'], ['iris', '', 'Acesa, não. Presa. Caiu uma coisa do céu dentro da lanterna. Ela gira, gira, e nenhum barco volta. Quem voltou foi o Capitão.'], ['guerreiro', 'serio', 'Que capitão?'], ['iris', '', 'Maré-Morta. Afundou há trezentos anos. Passeia na minha praia toda noite.'], ['iris', '', 'Três lanternas guiam os afogados de volta para o fundo. Estão sem chama. Acendam as três e ele vem reclamar pessoalmente.']] },
     { t: 'usar', z: 'costa', txt: 'Acenda as três lanternas da costa', rotulo: 'Acender a lanterna', cor: '#ffc66a', som: 'fogo', dur: .8, pts: [[158, 440], [1140, 702], [392, 398]], uso: (M, i) => embosca('costa', [[['afogado', 3, 260, 540]], [['caranguejo', 2, 1080, 690], ['afogado', 1, 1200, 720]], [['afogado', 2, 330, 370], ['caranguejo', 1, 300, 330]]][i], 9) },
@@ -72,7 +64,7 @@ const PRINCIPAL = [
     { t: 'falar', npc: 'iris', txt: 'Conte a Íris', fala: [['iris', '', 'Ouviu? Sino de barco. Fazia dias que eu não ouvia.'], ['iris', '', 'Minha avó jurava que quem acendeu este farol pela primeira vez não foi rei nenhum. Foi um funcionário.'], ['guerreiro', 'susto', 'Funcionário?'], ['iris', '', 'Da iluminação das ruas. Veja se pode.']] }],
     premio: { xp: 760, ouro: 260, coisas: [['perola', 2]], equip: [['i_pingentes', 3]], sorte: .3 } },
 
-  { id: 'r1', nome: 'O coliseu dos esquecidos', cap: 'Ruínas de Eldrath · Quem lutou aqui ainda luta', tipo: 'principal', auto: 1, pre: 'm4', nv: 11, resumo: 'Há um arauto sem público, uma arena sem dono e um campeão que ninguém enterrou.', etapas: [
+  { id: 'r1', nome: 'O coliseu dos esquecidos', cap: 'Ruínas de Eldrath · Quem lutou aqui ainda luta', tipo: 'principal', auto: 1, pre: 'c7', nv: 11, resumo: 'Há um arauto sem público, uma arena sem dono e um campeão que ninguém enterrou.', etapas: [
     { t: 'lugar', z: 'ruinas', txt: 'Chegue às Ruínas de Eldrath, a leste do Vale' },
     { t: 'falar', npc: 'cassiano', txt: 'Fale com o arauto na escada da arena', fala: [['cassiano', '', 'Senhoras e senhores! Depois de três séculos sem público… público!'], ['?barbara', 'sorriso', 'Um fantasma animado. Que alívio.'], ['cassiano', '', 'Cassiano, arauto do Coliseu de Eldrath. Morto em serviço, ainda sem substituto.'], ['guerreiro', 'serio', 'Procuramos um pedaço da Aurora.'], ['cassiano', '', 'Está com o campeão. Caiu no meio da arena e ele engoliu. Para falar com o campeão, vençam três rodadas. Regras da casa.'], ['guerreiro', 'bravo', 'E se a gente simplesmente entrar?'], ['cassiano', '', 'Aí são três rodadas e eu fico chateado.']] },
     { t: 'ondas', z: 'ruinas', x: 455, y: 380, txt: 'Vença as três rodadas da arena', titulo: 'Rodada', rotulo: 'Entrar na arena', ondas: [[{ t: 'esqueleto', n: 3, nv: 10 }], [{ t: 'esqueleto', n: 2, nv: 10 }, { t: 'esq_arq', n: 2, nv: 10 }], [{ t: 'escudo', n: 1, nv: 11 }, { t: 'laminas', n: 2, nv: 11 }, { t: 'esq_arq', n: 1, nv: 11 }]] },
@@ -81,7 +73,7 @@ const PRINCIPAL = [
     { t: 'usar', z: 'ruinas', txt: 'Pegue o pedaço da Aurora no centro da arena', rotulo: 'Pegar o pedaço da Aurora', cor: '#ffd76a', som: 'cristal', pts: [[455, 380]], ao: lembranca('R', ['O rei queria a luz com o nome dele. Eu disse que podia ficar com o nome.', 'Só um homem naquela arena achou que isso era errado.'], [['guerreiro', 'susto', 'A estátua da praça. O rei Leôncio, que acendeu a Aurora.'], ['?elfo', 'mau', 'Bela estátua. Pena que é mentira.']]) }],
     premio: { xp: 1000, ouro: 320, equip: [['anel_runas', 4]], sorte: .35 } },
 
-  { id: 'l1', nome: 'A forja que não dorme', cap: 'Brasafunda · A forja que nunca dorme', tipo: 'principal', auto: 1, pre: 'm4', nv: 14, resumo: 'Os anões fizeram um coração de ferro para aquecer a montanha. Agora ele tem asas.', etapas: [
+  { id: 'l1', nome: 'A forja que não dorme', cap: 'Brasafunda · A forja que nunca dorme', tipo: 'principal', auto: 1, pre: 'c7', nv: 14, resumo: 'Os anões fizeram um coração de ferro para aquecer a montanha. Agora ele tem asas.', etapas: [
     { t: 'lugar', z: 'vulcao', txt: 'Desça até Brasafunda, a leste das Ruínas' },
     { t: 'falar', npc: 'n_durgan', txt: 'Fale com o anão perto da grande bigorna', fala: [['anao', 'grito', 'Não encosta na bigorna! Nem na corrente! Nem… quem são vocês?'], ['guerreiro', 'serio', 'Auren, de Valdoro.'], ['anao', 'serio', 'Durgan, mestre desta forja. Do que sobrou dela. Os outros subiram quando o chão começou a respirar.'], ['guerreiro', 'susto', 'Respirar?'], ['anao', 'serio', 'Meu bisavô fez um coração de ferro para aquecer a montanha. Chamou de Vharok. Caiu uma luz lá dentro e agora o coração tem asas.'], ['?barbara', 'riso', 'Anões.'], ['anao', 'bravo', 'Três válvulas. Fechando as três, a pressão cai e ele sobe para reclamar. Aí a gente conversa com martelo.']] },
     { t: 'usar', z: 'vulcao', txt: 'Feche as três válvulas', rotulo: 'Fechar a válvula', cor: '#ff8a3c', som: 'golpe_martelo', dur: .9, pts: [[176, 332], [334, 532], [1186, 204]], uso: (M, i) => embosca('vulcao', [[['drone', 3, 120, 360]], [['salamandra', 3, 260, 590]], [['magma', 1, 1080, 230], ['drone', 2, 1000, 210]]][i], 13) },
@@ -90,7 +82,7 @@ const PRINCIPAL = [
     { t: 'usar', z: 'vulcao', txt: 'Pegue o pedaço da Aurora junto à bigorna', rotulo: 'Pegar o pedaço da Aurora', cor: '#ffd76a', som: 'cristal', raio: 1.3, pts: [[770, 440]], ao: lembranca('A', ['Sete dias de martelo para fazer a lanterna.', 'No contrato, onde vai o preço, os anões escreveram: um nome, pago à vista.'], [['anao', 'serio', 'Está no arquivo da forja. Cliente: acendedor de lampiões, Valdoro. Nome do cliente…'], ['anao', 'susto', 'Raspado. Quem raspa contrato de anão?']]) }],
     premio: { xp: 1450, ouro: 420, coisas: [['minerio', 6], ['nucleo', 2]], sorte: .4 } },
 
-  { id: 'g1', nome: 'O portão que não abre', cap: 'Nevasca · O portão esqueceu de abrir', tipo: 'principal', auto: 1, pre: 'm4', nv: 17, resumo: 'Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.', etapas: [
+  { id: 'g1', nome: 'O portão que não abre', cap: 'Nevasca · O portão esqueceu de abrir', tipo: 'principal', auto: 1, pre: 'c7', nv: 17, resumo: 'Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.', etapas: [
     { t: 'lugar', z: 'gelo', txt: 'Chegue a Nevasca, a leste de Lumevivo' },
     { t: 'falar', npc: 'n_skaldur', txt: 'Fale com o guardião do portão', fala: [['gelo', 'serio', 'Alto. Ninguém passa.'], ['guerreiro', 'serio', 'Por ordem de quem?'], ['gelo', 'serio', '…'], ['gelo', 'susto', 'Um momento.'], ['?elfo', 'sorriso', 'Ele não sabe.'], ['gelo', 'bravo', 'Sei. Só faz tempo.'], ['gelo', 'serio', 'Skaldur. Guardo este portão. Do outro lado dormia o rei Hrimgar. Caiu uma luz, o gelo rachou e ele acordou com fome.'], ['gelo', 'serio', 'Quatro braseiros mantêm o frio do lado de lá. O fogo deles virou só cor. Façam queimar de verdade.']] },
     { t: 'usar', z: 'gelo', txt: 'Alimente os quatro braseiros', rotulo: 'Alimentar o braseiro', cor: '#ff9a4a', som: 'fogo', dur: .8, pts: [[440, 438], [566, 492], [736, 284], [884, 328]], uso: (M, i) => embosca('gelo', [[['lobo_g', 3, 340, 470]], [['cristal', 3, 640, 520]], [['lobo_g', 2, 660, 320], ['cristal', 1, 700, 250]], [['yeti', 1, 820, 370]]][i], 16) },
@@ -222,10 +214,10 @@ export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...PROCURADOS, ...CAC
 
 export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
-  floresta: { abre: 'm4', txt: 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
-  ruinas: { abre: 'm4', txt: 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
+  floresta: { abre: 'c7', txt: S => S.feitas.includes('m4') ? 'Olavo juntou as mesas. Ninguém parte de barriga vazia.' : 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
+  ruinas: { abre: 'c7', txt: S => S.feitas.includes('m4') ? 'Olavo juntou as mesas. Ninguém parte de barriga vazia.' : 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
   gruta: { abre: (S, M) => M.feita('v5') || !!S.miss.v5, txt: 'Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder.' },
-  arquivo: { abre: 'm4', txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
+  arquivo: { abre: (S, M) => M.feita('arquivo') || M.feita('m4'), txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
   trono: { abre: S => quantos(S) >= 3, txt: 'A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa.' },
 };
@@ -244,7 +236,6 @@ export const CONVERSAS = {
   marta: [{ f: [['marta', '', 'Aço bom não brilha. Aço bom pesa do lado certo.']] }, { f: [['marta', '', 'Bateu, amassou, volta aqui. É assim que eu sei que está vivo.']] }],
   olavo: [{ f: [['olavo', '', 'A sopa é a mesma há onze anos. Literalmente. Eu só vou completando.']] }, { se: 'm4', f: [['olavo', '', 'Quem dorme aqui acorda inteiro. Quem não paga, também, mas mais tarde.']] }],
   rolf: [{ se: 'm4', f: [['rolf', '', 'O mural está cheio, capitão. Escolha um bicho e traga menos dele.']] }, { se: '!m4', f: [['rolf', '', 'Mantenha a espada solta. Eles vêm pelos telhados.']] }],
-  semnome: [{ se: '!h_elfo', f: [['semnome', '', 'Bom dia. Já nos conhecemos? Eu ia dizer meu nome, mas ele saiu.']] }, { se: 'h_elfo', f: [['semnome', '', 'Teodoro, ao seu dispor! Desculpe. É que eu gosto de dizer.']] }],
   edran: [{ f: [['edran', '', 'Aumentaram a cidade. Antes eu acendia quarenta lampiões. Agora são duzentos e doze. Contei.']] }, { f: [['edran', '', 'O rei nem era má pessoa. Só tinha medo do escuro e vergonha de dizer.']] }, { f: [['edran', '', 'Uma senhora me chamou pelo nome hoje. Para reclamar da fumaça. Foi maravilhoso.']] }],
   suspiro: [{ f: [['suspiro', '', 'Eu tinha um chapéu. Disso eu lembro.']] }, { se: 'f_suspiro', f: [['suspiro', '', 'Já vou deitar. Só mais este vaga-lume.']] }],
   iris: [{ se: '!k1', f: [['iris', '', 'São cento e quarenta e dois degraus. O joelho reclama a partir do noventa.']] }, { se: 'k1', f: [['iris', '', 'Três barcos esta semana. Um deles só queria saber se era verdade.']] }, { se: 'k_perolas', f: [['iris', '', 'Ele fez o pedido. Demorou tanto que o jantar esfriou. Eu disse sim de novo.']] }],
@@ -254,3 +245,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_durgan: [{ f: [['anao', 'serio', 'Três válvulas. Não é tão difícil contar até três.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
+for (const k in CONVERSAS2) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...CONVERSAS2[k]];

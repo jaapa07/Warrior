@@ -31,7 +31,7 @@ export const NPCS1 = {
   nhoque: { nome: 'Nhoque', papel: 'Goblin que cozinha', z: 'vale', x: 640, y: 706, arte: 'nhoque', tam: .72, cor: '#8fd05a', se: f('v2') },
   lino: { nome: 'Cabo Lino', papel: 'Mensageiro sem carta', z: 'vale', x: 470, y: 612, arte: 'guarda', tam: 1, cor: '#8ab0e0', se: (S, M) => M.feita('v5') && !M.feita('m4') },
   tonho: { nome: 'Tonho', papel: 'Mineiro a caminho', z: 'vale', x: 905, y: 590, arte: 'mineiro', tam: .84, cor: '#e0a05a', vira: -1, se: (S, M) => M.feita('v5') && !M.feita('m4') },
-  zemare: { nome: 'Zé Maré', papel: 'Pescador perdido', z: 'vale', x: 880, y: 520, arte: 'pescador', tam: 1, cor: '#7ab8c8', se: (S, M) => M.feita('v5') && !M.feita('m4') },
+  zemare: { nome: 'Zé Maré', papel: 'Pescador perdido', z: 'vale', x: 880, y: 520, arte: 'zemare', tam: .92, cor: '#7ab8c8', se: (S, M) => M.feita('v5') && !M.feita('m4') },
 };
 
 export const CAP1 = [

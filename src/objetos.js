@@ -24,10 +24,17 @@ class Icone {          // figura pequena no chão, entra na mesma ordem dos pers
 }
 // chama em pé no chão: quem passa na frente cobre, quem passa atrás aparece por trás
 class Labareda {
-  constructor(m, h, c, luz = .3) { Object.assign(this, { x: m.x, y: m.y, h, c, luz, alto: h, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
+  constructor(m, h, c, luz = .3, pe = 1) { Object.assign(this, { x: m.x, y: m.y, h, c, luz, pe, alto: h, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
   pintaSombra() { if (this.luz) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2, h: this.h * 2, cor: this.c, k: this.luz * this.alfa * (.8 + .2 * Math.sin(J.t * 7 + this.s)), chao: 1 }]); }
-  pinta() { J.fx._pinta([{ tipo: 23, x: this.x, y: this.y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.y }]); }
+  pinta() { J.fx._pinta([{ tipo: 23, x: this.x, y: this.y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.pe ? this.y : 0 }]); }
 }
+// luz de lampião: chama pequena no alto e um círculo claro no chão
+class Facho {
+  constructor(m, alt, h, c) { Object.assign(this, { x: m.x, y: m.y + .012, alt, h, c, alto: alt, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
+  pintaSombra() { J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: 5, h: 5, cor: this.c, k: .3 * this.alfa * (1 - .8 * (J.mundo.sol ?? 0)) * (.93 + .07 * Math.sin(J.t * 5 + this.s)), chao: 1 }]); }
+  pinta() { const y = this.y - this.alt, k = this.alfa * (.9 + .1 * Math.sin(J.t * 6 + this.s)) * (1 - .6 * (J.mundo.sol ?? 0)); J.fx._pinta([{ tipo: 23, x: this.x, y: y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.y }, { tipo: 11, x: this.x, y: y - this.h * .4, w: 1.5, h: 1.5, cor: this.c, k: .62 * k, pe: this.y }]); }
+}
+export const FRIO = [.12, .5, 1], LUZ_FRIA = [.28, .72, 1.05];
 class Npc {
   constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; }
   quadro(dt) { this.a.quadro(dt); const h = J.heroi; if (distE(this, h) < 2 && Math.abs(h.x - this.x) > .15) this.a.vira = h.x > this.x ? 1 : -1; }
@@ -39,7 +46,7 @@ export const objetos = {
   lista: [], chao: [], icT: null,
   async prepara() { const t = await tex('icones.webp', { mip: true }); this.icT = t.t; },
   // acende uma chama pintada; devolve o jeito de apagar
-  labareda(m, h = 1, c = [1, .4, .07], luz) { const l = new Labareda(m, h, c, luz); J.extras.push(l); rel.anima(.5, k => l.alfa = k); return () => { const a = l.alfa; rel.anima(.35, k => { l.alfa = a * (1 - k); l.h = h * (1 - .5 * k); }).then(() => { const i = J.extras.indexOf(l); if (i >= 0) J.extras.splice(i, 1); }); }; },
+  labareda(m, h = 1, c = [1, .4, .07], luz, pe) { const l = new Labareda(m, h, c, luz, pe); J.extras.push(l); rel.anima(.5, k => l.alfa = k); return () => { const a = l.alfa; rel.anima(.35, k => { l.alfa = a * (1 - k); l.h = h * (1 - .5 * k); }).then(() => { const i = J.extras.indexOf(l); if (i >= 0) J.extras.splice(i, 1); }); }; },
   // ---- monta o lugar
   povoa(z) {
     const S = J.S; this.z = z; this.abre(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
@@ -48,7 +55,7 @@ export const objetos = {
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
     if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
     for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
-    for (const d of Object.values(NPCS)) { const q = missoes.onde(d); if (q && q.z === z.id) J.npcs.push(new Npc(q, z)); } this.refaz();
+    for (const d of Object.values(NPCS)) { const q = missoes.onde(d); if (q && q.z === z.id) J.npcs.push(new Npc(q, z)); } this.desenfeita(); this.refaz();
   },
   // pontes e estradas que ficaram fechadas por um fiapo na medição do chão
   abre(z) {
@@ -64,7 +71,15 @@ export const objetos = {
     if (L.length) return; z.bloqueia(...R); for (const [x, y] of [[54, 598], [60, 658]]) { const m = z.m(x, y); this.lista.push({ tipo: 'barreira', x: m.x + .45, y: m.y, raio: 1.1, ic: this.atorObj('barricada', m, z, { tam: .86 }), rotulo: () => 'Olhar a barricada', usa: () => { toca('ui_erro'); J.ui.aviso('A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.', '#ffb07a'); } }); }
   },
   // pontos de missão mudam com a história
-  refaz() { const z = this.z; if (!z) return; this.barreira(z); this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), q = missoes.onde(d), deve = q && q.z === z.id, v = J.npcs[i]; if (i >= 0 && (!deve || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.splice(i, 1); if (deve && (i < 0 || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.push(new Npc(q, z)); } },
+  refaz() { const z = this.z; if (!z) return; this.barreira(z); this.enfeita(z); this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), q = missoes.onde(d), deve = q && q.z === z.id, v = J.npcs[i]; if (i >= 0 && (!deve || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.splice(i, 1); if (deve && (i < 0 || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.push(new Npc(q, z)); } },
+  // enfeites que mudam com a história: lampiões acesos ou não, tochas que ficam azuis
+  enf: {}, desenfeita() { for (const k in this.enf) this.enf[k].tira?.(); this.enf = {}; },
+  enfeita(z) {
+    const S = J.S, poe = (k, v, faz) => { if (this.enf[k]?.v === v) return; this.enf[k]?.tira?.(); this.enf[k] = { v, tira: v ? faz() : null }; };
+    (z.l.decor || []).forEach((d, i) => { const on = !d.se || d.se(S, missoes), luz = on ? d.luz?.(S, missoes) : null, m = z.m(d.x, d.y); poe('d' + i, on ? 1 : 0, () => { const o = { tipo: 'decor', x: m.x, y: m.y, raio: 0, ic: this.atorObj(d.q, m, z, { tam: d.tam || 1 }) }; this.lista.push(o); return () => { this.lista = this.lista.filter(q => q !== o); }; });
+      poe('l' + i, luz || 0, () => { const f = new Facho(m, d.alt * (d.tam || 1), .27, luz === 'azul' ? FRIO : [1, .5, .12]), o = { tipo: 'decor', x: m.x, y: m.y, raio: 0, ic: f }, ap = z.acende(d.x, d.y - 40, 0, 1, luz === 'azul' ? .6 : .56, luz === 'azul' ? LUZ_FRIA : [1.12, .7, .32]), l = z.luzes[z.luzes.length - 1]; l.r = luz === 'azul' ? 120 : 190; l.y = d.y - 34; l.f = .4; this.lista.push(o); rel.anima(.6, k => f.alfa = k); return () => { this.lista = this.lista.filter(q => q !== o); ap(); }; }); });
+    const frio = z.l.frio?.(S, missoes); z.f0.forEach((f, i) => poe('f' + i, frio && frio(i) ? 1 : 0, () => { const l = z.lf[i], c = l.c, k = z.fogos.indexOf(f), [x, y, t = 1] = f; if (k >= 0) z.fogos.splice(k, 1); l.c = LUZ_FRIA; const ap = this.labareda(z.m(x, y + 11 * t + 3), .95 * t, FRIO, 0, 0); return () => { if (!z.fogos.includes(f)) z.fogos.push(f); l.c = c; ap(); }; }));
+  },
   fenda(m, z) { if (temFolha('objetos') && Ator) { const a = this.atorObj('fenda', m, z, { anim: 'flutua', tam: 1.5, cor: '#b47cff' }); return a; } return new Icone('o_orbe', m.x, m.y, z, { h: .8, cor: '#b47cff', brilha: 1, boia: .08, alt: .3 }); },
   icone(n, m, z, o) { return new Icone(n, m.x, m.y, z, o); },
   atorObj(q, m, z, o = {}) { const a = new Ator('objetos', { tam: 1, anim: 'parado', ...o }); a.x = m.x; a.y = m.y; a.zona = z; a.pose = q; return a; },
@@ -103,7 +118,7 @@ export const objetos = {
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },
 
   // ---- desenho
-  luzes() { const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, 3.6, [1.05, .8, .5], .72 * esc);     // lanterna do grupo à noite
+  luzes() { const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, J.S.coisas.vara ? 4.6 : 3.6, [1.05, .8, .5], (J.S.coisas.vara ? .86 : .72) * esc);     // lanterna do grupo à noite
     for (const o of this.lista) if (o.tipo === 'lasca') J.mundo.luz(o.x, o.y - .4, 1.4, [1, .7, .35], .5); else if (o.luz) J.mundo.luz(o.x, o.y - .3, o.luz[3] || 1.4, o.luz, .6); },
   pintaChao() {
     const S = J.S, z = J.mundo.atual, fx = J.fx, L = []; if (!S) return; for (const o of this.lista) if (o.tipo === 'pedra') { const on = S.pedras.includes(z.id), t = J.t; L.push({ tipo: 3, x: o.px, y: o.py, w: 2.1, h: 2.1, cor: on ? [.4, .85, 1] : [.6, .62, .66], k: on ? .55 + .2 * Math.sin(t * 1.7) : .22, g: t * .15, chao: 1, m: fx.runas }); if (on && Math.random() < .12) fx.par({ x: o.px + sorte(-.6, .6), y: o.py + sorte(-.2, .3), vy: -sorte(.3, .7), tam: sorte(.015, .035), c: [.5, .9, 1], dur: 1.2 }); } else if (o.anel && o.raio) L.push({ tipo: 15, x: o.x, y: o.y, w: 1.5, h: 1.5, cor: cor(o.cor || '#ffd76a'), k: 1, chao: 1, alfa: .7 + .3 * Math.sin(J.t * 3) });

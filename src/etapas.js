@@ -1,12 +1,13 @@
 // Tipos de etapa que pedem mais do que falar, matar e juntar: seguir pegadas, escoltar, defender, correr, perseguir, acertar a ordem, repetir notas, carregar e entrar escondido.
-import { J, vivos, toca, pan } from './ctx.js';
+import { J, vivos, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
-import { distE, angE, visao, YV } from './combate.js';
+import { distE, angE, visao, move, fere, YV } from './combate.js';
 import { Aliado, Figurante } from './aliado.js';
 import { caminho, trilha, mede, em } from './caminho.js';
 import { balao } from './balao.js';
 import { cor } from './gl.js';
 import { GENTE } from './dados/gente.js';
+import { INIMIGOS } from './dados/inimigos.js';
 
 const OURO = '#ffd76a';
 export const viva = {};                     // estado da etapa em curso; não vai para o salvamento
@@ -75,7 +76,7 @@ export const ETAPAS = {
 
   // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }
   corre: {
-    cria(M, id, st, s, r) { r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1); r.vale = 0; s.n = 0; s.p = []; if (st.ja) r.espera = J.t + .8; },
+    cria(M, id, st, s, r, z) { if (st.icone) { r.I = st.pts.map(p => { const m = ponto(z, p[0], p[1]); return J.objs.icone(st.icone, m, z, { h: st.tam || .42, cor: st.cor || OURO, brilha: .7, boia: .06, alt: .12 }); }); r.s = s; } r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1); r.vale = 0; s.n = 0; s.p = []; if (st.ja) r.espera = J.t + .8; },
     comeca(M, id, st, s, r) { r.vale = 1; r.resta = r.max; toca('trompa', { forca: .6 }); st.comeca?.(M, r); J.objs.refaz(); J.ui.rastro(1); },
     pontos(M, id, st, s, r, z) {
       if (!r.vale) { if (st.ja) return []; const m = ponto(z, st.inicio[0], st.inicio[1]); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.1, anel: 1, cor: '#ff9a5a', rotulo: () => st.rotuloInicio || 'Começar', usa: () => this.comeca(M, id, st, s, r) }]; } if (!st.usa) return [];
@@ -87,6 +88,7 @@ export const ETAPAS = {
       if (!st.usa) st.pts.forEach((p, i) => { if (s.p[i] || st.ordem && i !== s.n) return; const m = ponto(z, p[0], p[1]); if (distE(m, J.heroi) < (st.raio || 1)) this.pega(M, id, st, s, r, i, m); });
       if (r.resta <= 0) { r.vale = 0; r.max *= 1.22; s.n = 0; s.p = []; J.ui.medidor(null); J.ui.aviso(st.perdeu || 'O tempo acabou. Mais uma vez.', '#ffb07a'); toca('ui_erro'); st.falhou?.(M, r); J.objs.refaz(); J.ui.rastro(); if (st.ja) r.espera = J.t + 3; }
     },
+    atores: (r, st) => r.I && (r.vale || st.ja) ? r.I.filter((_, i) => !r.s.p[i]) : [],
     alvo(M, id, st, s, r) { if (r && !r.vale && !st.ja) return { z: st.z, x: st.inicio[0], y: st.inicio[1], semAnel: 1 }; const L = st.pts.filter((p, i) => !s.p[i]), z = J.mundo.atual; if (!L.length) return null; const p = st.ordem || z?.id !== st.z ? L[0] : L.map(q => [dist(z.m(q[0], q[1]), J.heroi), q]).sort((a, b) => a[0] - b[0])[0][1]; return { z: st.z, x: p[0], y: p[1], semAnel: !!st.usa, r: st.raio || 1 }; },
     texto: (M, id, st, s) => st.pts.length > 1 ? ` (${s.n}/${st.pts.length})` : '',
   },
@@ -149,6 +151,70 @@ export const ETAPAS = {
     alvo(M, id, st, s, r) { if (r?.quem) return { z: st.z, x: st.x, y: st.y, semAnel: 1 }; const p = s.p[0] || st.de; return { z: st.z, x: p[0], y: p[1], semAnel: 1 }; },
   },
 
+  // um contra um, sem matar: { contra: tipo, quem: figura de antes e depois, x, y, nv, raio, antes, vence: falas|fn(M, c), perde: falas, comLider }
+  duelo: {
+    cria(M, id, st, s, r, z) { const g = GENTE[st.quem] || {}; r.f = new Figurante(g.arte || st.quem, st.x + 48, st.y, { ...g, id: st.quem, vira: -1 }, z); r.figs.push(r.f); r.fim = () => this.limpa(r); r.c = z.m(st.x, st.y); },
+    limpa(r) { J.duelo = null; for (const h of J.grupo) h.fora = 0; for (const a of J.aliados) { a.olheiro = 0; a.intocavel = r.into?.has(a) || 0; } if (r.v) { const i = J.inimigos.indexOf(r.v); if (i >= 0) J.inimigos.splice(i, 1); if (J.chefe === r.v) { J.chefe = null; J.ui.chefe(null); } r.v = null; } },
+    pontos(M, id, st, s, r, z) { if (r.roda) return []; const m = ponto(z, st.x, st.y); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.2, anel: 1, cor: '#ff9a5a', rotulo: () => st.rotulo || 'Aceitar o duelo', usa: () => this.roda(M, id, st, s, r, z) }]; },
+    async roda(M, id, st, s, r, z) {
+      if (r.roda || J.trava) return; const qi = J.grupo.findIndex(h => h.id === st.luta && !h.caido); if (qi >= 0) J.jogo.troca(qi); r.roda = 1; J.objs.refaz(); const R = (st.raio || 3.1), rx = R * z.H, L = J.heroi, outros = J.grupo.filter(h => h !== L && !h.caido); r.into = new Set(J.aliados.filter(a => a.intocavel));
+      await M.cena(async c => { c.foco(r.c.x, r.c.y - .4, 1); if (st.antes && !r.viu) { r.viu = 1; await c.fala(st.antes); } await Promise.all([c.anda(L.id, st.x - 48, st.y), ...outros.map((h, i) => c.anda(h.id, st.x + (i ? 1 : -1) * rx * .62, st.y - rx * YV * (.98 + .1 * i))), ...J.aliados.map((a, i) => c.anda(a.id, st.x + (i % 2 ? 1 : -1) * rx * .3, st.y - rx * YV * 1.16))]); }); if (!r.on) return;
+      for (const h of outros) { h.fora = 1; h.a.dir = 'lado'; h.a.vira = h.x < r.c.x ? 1 : -1; } for (const a of J.aliados) { a.olheiro = 1; a.intocavel = 1; } L.hp = L.st.hp; L.ef = {}; L.a.vira = 1; const p = z.p(r.f.x, r.f.y), v = r.v = J.jogo.criaChefe(st.contra, z, p.x, p.y, { ...M.doNivel(id, st), so: [L], vida: .8 * (1 - .12 * Math.min(4, r.vezes || 0)) }); v.poeXY(r.f.x, r.f.y); v.a.vira = -1; v.persegue = 1; v.surge = 9; r.f.a.alfa = 0; r.f.a.sombraF = 0; let fim = 0; v.cai = () => { if (fim) return; fim = 1; v.hp = 1; v.invul = 99; v.tk++; v.ocupado = 'fim'; v.escondido = false; v.pose('dor'); }; J.duelo = { perde: h => { h.hp = 1; h.invul = 99; if (!fim) fim = 2; } };
+      J.chefe = v; J.ui.chefe(v); J.ui.nomeGrande(st.titulo || 'Duelo', st.regra || v.nome); toca('trompa', { forca: .7 }); await rel.espera(1.3); if (!r.on) return; v.surge = 0; v.acorda(1); J.jogo.musica(); while (r.on && !fim) await rel.espera(.1); if (!r.on) return; rel.lento = .3; J.mundo.treme(.08); toca('vitoria', { forca: fim === 1 ? .7 : .01 }); await rel.espera(.7, 1); rel.lento = 1; for (let i = J.proj.length - 1; i >= 0; i--) J.proj.splice(i, 1); J.avisos.length = 0; L.tk++; L.ocupado = null; L.a.pose = null; L.a.alt = 0; L.a.rot = 0; L.ef = {};
+      r.f.x = v.x; r.f.y = v.y; r.f.a.vira = L.x > v.x ? 1 : -1; r.f.a.alfa = 1; r.f.a.sombraF = 1; this.limpa(r); L.hp = L.st.hp; L.invul = 0; J.combateT = -9; J.jogo.musica(); await M.cena(async c => { c.foco((L.x + r.f.x) / 2, Math.min(L.y, r.f.y) - .4, 1.1); L.a.vira = r.f.x > L.x ? 1 : -1; if (fim === 1) { if (typeof st.vence === 'function') await st.vence(M, c, r.f); else await c.fala(st.vence); } else { r.vezes = (r.vezes || 0) + 1; await c.fala(st.perde || [[st.quem, '', 'De novo?']]); } }); if (!r.on) return; if (fim === 1) return M.avanca(id); r.roda = 0; const q = ponto(z, st.x + 48, st.y); r.f.x = q.x; r.f.y = q.y; r.f.a.vira = -1; J.objs.refaz();
+    },
+    // a roda segura os dois lá dentro
+    quadro(M, id, st, s, r) { if (!r.v || J.trava) return; const R = st.raio || 3.1; for (const v of [J.heroi, r.v]) { const d = distE(r.c, v); if (d > R) { const w = angE(v, r.c), k = (d - R); v.x += Math.cos(w) * k; v.y += Math.sin(w) * k * YV; if (!v.zona.livre(v.x, v.y)) move(v, 0, 0); } } },
+    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, semAnel: 1 }),
+    chao(L, st, s, r) { if (!r.c) return; const R = (st.raio || 3.1) * 2 + .5; L.push({ tipo: 15, x: r.c.x, y: r.c.y, w: R, h: R, cor: cor('#ffcf7a'), k: 1, chao: 1, alfa: r.v ? .8 : .4 }); },
+  },
+
+  // cada um no seu lugar: { quem: [{ id, x, y, certo, dica: falas, curta, erra: { ponto: frase }, acerta: falas|fn(M, c, f), icone, nome }], pts: [[x, y, rótulo]], pega, uso }
+  // gente segue o herói; coisa (com `icone`) vai nas mãos. O jogador descobre o destino pela dica; a seta só ajuda depois de dois erros ou de um tempo
+  devolve: {
+    cria(M, id, st, s, r, z) {
+      r.leva = null; r.erros = 0; r.t0 = J.t; r.viu = {}; r.L = st.quem.map((q, i) => { const foi = s.p.includes(i), d = st.pts[q.certo], x = foi ? d[0] + (q.dx ?? 26) : q.x, y = foi ? d[1] + (q.dy ?? 4) : q.y; let f = null; if (!q.icone) { const g = GENTE[q.id] || {}; f = new Figurante(g.arte || q.id, x, y, { ...g, ...q.jeito, id: q.id, solto: foi ? 1 : 0, vira: q.vira }, z); r.figs.push(f); } return { q, f, i }; });
+    },
+    nome: q => q.nome || GENTE[q.id]?.nome || 'isso',
+    icone(q, m, z) { return J.objs.icone(q.icone, m, z, { h: q.tam || .46, cor: q.cor || OURO, brilha: .5, boia: .04, alt: .06 }); },
+    solta(r) { const o = r.L[r.leva]; r.leva = null; r.ic = null; if (o?.f) o.f.vai(o.q.x, o.q.y, 2.4); },
+    pontos(M, id, st, s, r, z) {
+      const L = []; for (const o of r.L) { if (s.p.includes(o.i) || r.leva === o.i) continue; const { q, f } = o, m = f ? { x: f.x, y: f.y } : ponto(z, q.x, q.y); L.push({ tipo: 'ponto', x: m.x, y: m.y, raio: 1.05, anel: 1, cor: st.cor, ic: f ? null : this.icone(q, m, z), rotulo: () => f ? (st.pega || 'Falar com ') + this.nome(q) : 'Pegar ' + this.nome(q), usa: async () => { if (r.ocup) return; r.ocup = 1; if (r.leva !== null) this.solta(r); await M.cena(async c => { if (f) c.foco((f.x + J.heroi.x) / 2, f.y - .4, 1.12); await c.fala(r.viu[o.i] && q.curta ? q.curta : q.dica); }); r.viu[o.i] = 1; r.ocup = 0; if (!r.on) return; r.leva = o.i; r.t0 = J.t; if (!f) { r.ic = this.icone(q, J.heroi, z); toca('item'); } J.objs.refaz(); J.ui.rastro(1); } }); }
+      if (r.leva !== null) st.pts.forEach((p, k) => { if (r.L.some(o => s.p.includes(o.i) && o.q.certo === k)) return; const m = ponto(z, p[0], p[1]); L.push({ tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1.15, anel: 1, cor: st.cor2 || OURO, semSinal: 1, rotulo: () => p[2], usa: () => this.entrega(M, id, st, s, r, k, m) }); }); return L;
+    },
+    async entrega(M, id, st, s, r, k, m) {
+      if (r.ocup || r.leva === null) return; const o = r.L[r.leva], { q, f } = o; if (q.certo !== k) { r.erros++; toca('ui_erro', { forca: .6 }); const t = typeof q.erra === 'string' ? q.erra : q.erra?.[k] || 'Não é aqui.'; balao(f || J.heroi, t, 2.8); return; }
+      r.ocup = 1; r.leva = null; r.ic = null; s.p.push(o.i); s.n++; toca('nivel', { forca: .5 }); J.fx.onda(m.x, m.y, st.cor || OURO, 1.4, .6); J.fx.coluna(m.x, m.y, st.cor || OURO, .8, 1); if (f) { f.mv = 0; const d = st.pts[k]; f.vai(d[0] + (q.dx ?? 26), d[1] + (q.dy ?? 4), 1.4); } J.objs.refaz(); J.ui.rastro(1); if (q.acerta) await M.cena(async c => { c.foco(m.x, m.y - .5, 1.15); await (typeof q.acerta === 'function' ? q.acerta(M, c, f) : c.fala(q.acerta)); }); await st.uso?.(M, o.i, s, m); r.ocup = 0; r.t0 = J.t; if (!r.on) return; J.jogo.salva(); if (s.n >= st.quem.length) M.avanca(id);
+    },
+    quadro(M, id, st, s, r, z, dt) {
+      if (r.leva === null) return; const { f } = r.L[r.leva], h = J.heroi; if (!f) { if (r.ic) { r.ic.x = h.x; r.ic.y = h.y + .01; r.ic.alt = h.a.alto * .95; } return; } if (J.trava || f.c) { f.mv = 0; return; }
+      const q = atras((J.grupo.filter(g => !g.caido).length + J.aliados.length) * .62) || h, dx = q.x - f.x, dy = (q.y - f.y) / YV, d = Math.hypot(dx, dy); if (d < .14) { f.mv = 0; return; } const v = Math.min(d * 3, h.st.vel * 1.3); f.x += dx / d * v * dt; f.y += dy / d * v * dt * YV; f.mv = v; if (Math.abs(dx) > .03) f.a.vira = dx > 0 ? 1 : -1;
+    },
+    atores: r => r.ic ? [r.ic] : [],
+    alvo(M, id, st, s, r) { const z = J.mundo.atual; if (z?.id !== st.z || !r?.L) return { z: st.z, x: st.quem[0].x, y: st.quem[0].y, semAnel: 1 }; if (r.leva !== null) { if (r.erros < 2 && J.t - r.t0 < (st.espera ?? 40)) return null; const p = st.pts[r.L[r.leva].q.certo]; return { z: st.z, x: p[0], y: p[1], semAnel: 1 }; } const L = r.L.filter(o => !s.p.includes(o.i)).map(o => o.f ? z.p(o.f.x, o.f.y) : o.q); if (!L.length) return null; const h = z.p(J.heroi.x, J.heroi.y), p = L.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; return { z: st.z, x: p.x, y: p.y, semAnel: 1 }; },
+    texto: (M, id, st, s) => ` (${s.n}/${st.quem.length})`,
+  },
+
+  // levar um raio de luz de espelho em espelho: { de: [x, y], fim: [x, y], pts: [[x, y, [para onde dá para virar]]], comeca: [posições], cor, fere, tam }   vizinho: número de outro espelho, 'fim' ou [x, y] (parede)
+  feixe: {
+    cria(M, id, st, s, r, z) { s.v ??= (st.comeca || st.pts.map(() => 0)).slice(); r.E = st.semArte ? [] : st.pts.map(p => { const f = new Figurante('espelho', p[0], p[1], { objeto: 1, solto: 1, tam: st.tam || .95 }, z); r.figs.push(f); return f; }); r.S = []; r.fim = () => { for (const q of r.S) J.fx.tira(q.fx); r.S = []; }; this.corre(M, id, st, s, r, z); },
+    corre(M, id, st, s, r, z) {
+      const P = [st.de, st.pts[st.primeiro || 0]], vis = new Set([st.primeiro || 0]); let i = st.primeiro || 0, ok = 0; for (;;) { const V = st.pts[i][2], n = V[s.v[i] % V.length]; if (n === 'fim') { P.push(st.fim); ok = 1; break; } if (Array.isArray(n)) { P.push(n); break; } P.push(st.pts[n]); if (vis.has(n)) break; vis.add(n); i = n; } r.ult = i;
+      r.fim(); const h = st.alto ?? .62, C = st.cor || '#ffe9a8'; for (let k = 1; k < P.length; k++) { const a = z.m(P[k - 1][0], P[k - 1][1]), b = z.m(P[k][0], P[k][1]), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), f = J.fx.add({ tipo: 20, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - h, w: d, h: .3, cor: C, k: 0, rot: Math.atan2(dy, dx), g: d }); rel.espera((k - 1) * .07).then(() => rel.anima(.15, q => f.k = q)); r.S.push({ fx: f, a, b }); } r.E.forEach((f, k) => { const V = st.pts[k][2], n = V[s.v[k] % V.length], q = n === 'fim' ? st.fim : Array.isArray(n) ? n : st.pts[n]; f.a.vira = q[0] >= st.pts[k][0] ? 1 : -1; f.a.claro = vis.has(k) ? 1.12 : .86; });
+      if (ok && !r.ok) { r.ok = 1; J.objs.refaz(); rel.espera(.5).then(async () => { if (!r.on) return; const m = z.m(...st.fim); toca('memoria', { forca: .7 }); J.fx.coluna(m.x, m.y, C, 1.1, 1.2); J.fx.onda(m.x, m.y, C, 2, .8); await rel.espera(.9); if (!r.on) return; await st.uso?.(M, m, r); if (r.on) M.avanca(id); }); }
+    },
+    pontos(M, id, st, s, r, z) { if (r.ok) return []; return st.pts.map((p, i) => ({ p, i })).filter(q => q.p[2].length > 1).map(({ p, i }) => { const m = ponto(z, p[0], p[1] + 14); return { tipo: 'ponto', x: m.x, y: m.y, raio: .95, anel: 1, cor: st.cor, semSinal: 1, rotulo: () => 'Girar o espelho', usa: () => { if (r.ok) return; s.v[i]++; toca('equipar', { forca: .6 }); r.E[i]?.a.estica(.55, 1.06, .3); this.corre(M, id, st, s, r, z); if (!r.ok) toca('cristal', { forca: .35, tom: 1 + i * .1 }); J.ui.rastro(1); } }; }); },
+    quadro(M, id, st, s, r, z, dt) { for (const q of r.S) J.mundo.luz((q.a.x + q.b.x) / 2, (q.a.y + q.b.y) / 2 - .4, 1.6, cor(st.cor || '#ffe9a8'), .35); if (!st.fere || J.t < (r.prx || 0)) return; r.prx = J.t + .35; for (const v of J.inimigos.slice()) if (!v.morto && !v.escondido) for (const { a, b } of r.S) { const dx = b.x - a.x, dy = b.y - a.y, k = lim(((v.x - a.x) * dx + (v.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); if (distE(v, { x: a.x + dx * k, y: a.y + dy * k }) < .5 + v.r * .5) { fere(J.heroi, v, st.fere, { elem: 'fogo', kb: 0 }); break; } } },
+    alvo(M, id, st, s, r) { const p = st.pts[r?.ult ?? 0]; return { z: st.z, x: p[0], y: p[1] + 14, semAnel: 1 }; },
+  },
+
+  // um minijogo num ponto do mapa: { x, y, rotulo, jogo: 'fechadura', o: {…}, antes: falas, depois: falas|fn(M, c, nota), uso }
+  jogo: {
+    pontos(M, id, st, s, r, z) { const m = ponto(z, st.x, st.y); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1.1, anel: 1, cor: st.cor, rotulo: () => st.rotulo || 'Tentar', usa: () => this.abre(M, id, st, s, r) }]; },
+    async abre(M, id, st, s, r) { if (r.ocup || J.trava) return; r.ocup = 1; let n = false; await M.cena(async c => { if (st.antes && !r.viu) { r.viu = 1; await c.fala(st.antes); } n = await c.jogo(st.jogo, typeof st.o === 'function' ? st.o(J.S, M) : st.o); if (n && st.depois) await (typeof st.depois === 'function' ? st.depois(M, c, n) : c.fala(st.depois)); }); r.ocup = 0; if (!r.on) return; if (n) { await st.uso?.(M, n, s); M.avanca(id); } else J.ui.aviso(st.desistiu || 'Dá para tentar de novo quando quiser.'); },
+    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, semAnel: 1 }),
+  },
+
   // cena que começa quando o herói chega perto (ou na hora, sem x): { x, y, r, fn(M, c) }
   cena: {
     quadro(M, id, st, s, r, z) { if (r.ocup || J.trava || J.combate || J.chefe) return; if (st.x !== undefined && distE(z.m(st.x, st.y), J.heroi) > (st.r || 1.5)) return; r.ocup = 1; M.cena(c => st.fn(M, c, r)).then(() => { if (r.on) M.avanca(id); }); },
@@ -156,21 +222,26 @@ export const ETAPAS = {
   },
 
   // passar sem ser visto, um herói só: { heroi, guardas: [{ arte, rota: [[x, y]…], alc, ab }], inicio: [x, y], x, y, r }
+  // com pts: [[x, y, rótulo]] é preciso passar em cada um antes do fim; encurta: quanto a vista dos guardas diminui a cada ponto; o que já foi feito não se perde
   furtivo: {
     async cria(M, id, st, s, r, z) {
       r.sus = 0; r.G = st.guardas.map((g, i) => { const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z); f.dd = c.s * (g.k ?? i * .37 % 1); f.c0 = c; f.g = g; f.w = 0; f.vel0 = g.vel || .95; r.figs.push(f); return f; }); r.fim = () => { M.junta(); };
       if (st.heroi) { await M.solo(st.heroi); if (!r.on) return; } if (st.inicio && !s.p[0]) { s.p[0] = 1; const m = ponto(z, ...st.inicio); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); } r.pronto = 1;
     },
     quadro(M, id, st, s, r, z, dt) {
-      if (!r.pronto) return; const h = J.heroi; let ve = 0; for (const f of r.G) {
+      if (!r.pronto) return; const h = J.heroi, menos = (st.encurta || 0) * s.n; let ve = 0; for (const f of r.G) {
         const c = f.c0; if (!J.trava && !f.desconfia) { f.dd = (f.dd + f.vel0 * dt) % c.s; f.mv = f.vel0; } else f.mv = 0; const m = em(c, f.dd), w = Math.atan2(Math.sin(m.ang) / YV, Math.cos(m.ang)); if (!f.desconfia) { f.w += Math.atan2(Math.sin(w - f.w), Math.cos(w - f.w)) * Math.min(1, dt * 5); f.x = m.x; f.y = m.y; } else { const q = angE(f, h); f.w += Math.atan2(Math.sin(q - f.w), Math.cos(q - f.w)) * Math.min(1, dt * 3); } if (Math.abs(Math.cos(f.w)) > .1) f.a.vira = Math.cos(f.w) > 0 ? 1 : -1;
-        const alc = f.g.alc || 3, d = distE(f, h), a = Math.abs(Math.atan2(Math.sin(angE(f, h) - f.w), Math.cos(angE(f, h) - f.w))), on = !h.tem('furtivo') && (d < alc && a < (f.g.ab || .5) || d < .75) && visao(z, f.x, f.y, h.x, h.y); if (on) { ve = Math.max(ve, 1.7 - d / alc); if (!f.desconfia) { f.desconfia = 1; balao(f, escolhe(['Hein?', 'Quem está aí?', 'Ouvi um passo.']), 1.3); toca('ui_erro', { forca: .4 }); } } else if (f.desconfia && r.sus < .05) f.desconfia = 0; f.on = on;
+        const alc = f.alc = segue(f.alc || f.g.alc || 3, (f.g.alc || 3) - menos, 3, dt), d = distE(f, h), a = Math.abs(Math.atan2(Math.sin(angE(f, h) - f.w), Math.cos(angE(f, h) - f.w))), on = !h.tem('furtivo') && (d < alc && a < (f.g.ab || .5) || d < .75) && visao(z, f.x, f.y, h.x, h.y); if (on) { ve = Math.max(ve, 1.7 - d / alc); if (!f.desconfia) { f.desconfia = 1; balao(f, escolhe(['Hein?', 'Quem está aí?', 'Ouvi um passo.']), 1.3); toca('ui_erro', { forca: .4 }); } } else if (f.desconfia && r.sus < .05) f.desconfia = 0; f.on = on;
       }
       if (J.trava) return; r.sus = lim(r.sus + (ve ? ve * dt * 1.05 : -dt * .55), 0, 1); if (r.sus > .01) med(r, { nome: 'Atenção dos guardas', k: r.sus, cor: r.sus > .6 ? '#ff5a4a' : '#ffc66a' }); else if (r.med) { r.med = 0; J.ui.medidor(null); }
-      if (r.sus >= 1) { r.sus = 0; s.q = (s.q || 0) + 1; this.pego(M, id, st, s, r, z); } else if (distE(z.m(st.x, st.y), h) < (st.r || 1)) M.avanca(id);
+      if (r.sus >= 1) { r.sus = 0; s.q = (s.q || 0) + 1; this.pego(M, id, st, s, r, z); } else if ((!st.pts || s.n >= st.pts.length) && distE(z.m(st.x, st.y), h) < (st.r || 1)) M.avanca(id);
     },
+    pontos(M, id, st, s, r, z) {
+      if (!st.pts) return []; s.v ??= []; return st.pts.map((p, i) => ({ p, i })).filter(q => !s.v[q.i]).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || .95, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || 'Usar', usa: () => { if (s.v[i]) return; s.v[i] = 1; s.n++; J.fx.onda(m.x, m.y, st.cor || OURO, 1.1, .45); toca(st.som || 'item', { forca: .6 }); st.uso?.(M, i, s, z.m(p[0], p[1])); J.objs.refaz(); J.ui.rastro(1); } }; });
+    },
+    texto: (M, id, st, s) => st.pts && s.n < st.pts.length ? ` (${s.n}/${st.pts.length})` : '',
     async pego(M, id, st, s, r, z) { J.trava = 1; toca('trompa', { forca: .6 }); const f = pertoDe(r.G, J.heroi); balao(f, st.pego || 'Ali! Nas estantes!', 2); await rel.espera(1.1); await J.ui.cortina(true); if (!r.on) return; const p = st.volta?.(s) || st.inicio, m = ponto(z, ...p); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); for (const g of r.G) g.desconfia = 0; await J.ui.cortina(false); J.trava = 0; J.ui.aviso(st.perdeu || 'Visto. Vesper sumiu na fumaça e voltou para a entrada.', '#c9a0ff'); },
-    alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r || 1 }),
-    chao(L, st, s, r) { for (const f of r.G || []) { const alc = f.g.alc || 3; L.push({ tipo: 21, x: f.x, y: f.y, w: alc * 2, h: alc * 2, rot: Math.atan2(Math.sin(f.w), Math.cos(f.w)), g: f.g.ab || .5, cor: cor(f.on ? '#ff5a4a' : f.desconfia ? '#ffb04a' : '#ffe9a8'), k: f.on ? .75 : .42, chao: 1 }); } },
+    alvo(M, id, st, s) { const z = J.mundo.atual, L = (st.pts || []).filter((p, i) => !s.v?.[i]); if (L.length) { const p = z?.id !== st.z ? L[0] : L.map(q => [dist(z.m(q[0], q[1]), J.heroi), q]).sort((a, b) => a[0] - b[0])[0][1]; return { z: st.z, x: p[0], y: p[1], semAnel: 1 }; } return { z: st.z, x: st.x, y: st.y, r: st.r || 1 }; },
+    chao(L, st, s, r) { for (const f of r.G || []) { const alc = f.alc || f.g.alc || 3; L.push({ tipo: 21, x: f.x, y: f.y, w: alc * 2, h: alc * 2, rot: Math.atan2(Math.sin(f.w), Math.cos(f.w)), g: f.g.ab || .5, cor: cor(f.on ? '#ff5a4a' : f.desconfia ? '#ffb04a' : '#ffe9a8'), k: f.on ? .75 : .42, chao: 1 }); } },
   },
 };

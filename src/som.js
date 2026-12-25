@@ -480,6 +480,10 @@ const RECEITAS = {
     v.ruido({ em: 0.03, dur: 0.9, tipo: 'bandpass', f: 1500, ate: 700, q: 1, g: 0.4, a: 0.05, cor: 'rosa' });
     v.rev(0.2);
   },
+  assobio(v, r) {                       // três notas iguais, sopradas de longe
+    [0, .46, .92].forEach((em, i) => { v.osc('sine', 1180 * r, { em, dur: .34, g: .34, a: .05, seg: .12, curva: [[.07, 1318 * r], [.34, 1296 * r]], vib: [5.4, 11] }); v.osc('sine', 2640 * r, { em: em + .03, dur: .26, g: .035, a: .05 }); v.ruido({ em, dur: .32, tipo: 'bandpass', f: 1500 * r, q: 5, g: .3, a: .04, seg: .1 }); });
+    v.rev(0.7, 'caverna');
+  },
   cristal(v, r) {
     estalo(v, 0, 0.18, 6000, 0.015);
     v.modos(1397 * r, VIDRO, { g: 0.22 });
@@ -626,7 +630,7 @@ const NIVEL = {
   golpe_adaga: 4.2, golpe_machado: 1.02, golpe_martelo: 0.67, impacto: 3.51, impacto_pesado: 1.27, bloqueio: 3.28, critico: 0.73,
   erro_golpe: 1.7, fogo: 1.3, gelo: 1.9, raio: 2.52, sombra: 1.04, fumaca: 1.3, explosao: 0.99,
   flecha: 2.95, espirito: 1.19, uivo: 0.46, cura: 1.08, buff: 1.61, debuff: 1.48, veneno: 1.42,
-  trompa: 0.83, vapor: 0.84, cristal: 1.33, terremoto: 0.52, turbilhao: 1.3, rugido: 0.69, item: 1.2,
+  trompa: 0.83, assobio: 1.05, vapor: 0.84, cristal: 1.33, terremoto: 0.52, turbilhao: 1.3, rugido: 0.69, item: 1.2,
   moeda: 1.43, bau: 1.32, nivel: 0.93, morte: 0.92, vitoria: 0.97, derrota: 0.78, dialogo: 2.68,
   portal: 0.82, ui_abre: 1.6, pagina: 1.7, fala: 2.3, equipar: 1.8, forjar: 0.9, descanso: 1, memoria: 1.1,
 };

@@ -12,7 +12,7 @@ import { atualizaCampo, passaEfeitos, passaCorpo, passaProj, passaAreas, separa,
 import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, LIGACOES, ORDEM_LUGARES } from './dados/lugares.js';
-import { COISAS, sorteiaEquip, gera, LENDARIOS, BASES, valorDe } from './dados/itens.js';
+import { COISAS, CD_POCAO, sorteiaEquip, gera, LENDARIOS, BASES, valorDe } from './dados/itens.js';
 import { ent, leEntrada, preparaEntrada, armado } from './entrada.js';
 import * as salva from './salva.js';
 import { missoes, NPCS } from './missoes.js';
@@ -21,6 +21,7 @@ import { objetos } from './objetos.js';
 import { carga, tex } from './carga.js';
 import { balao, passaBaloes, calaBaloes } from './balao.js';
 import { papos } from './papos.js';
+import { perigo, escala } from './medida.js';
 
 J.avisos = []; J.extras = []; J.trilha = []; J.zoomBase = 1; J.combate = 0; J.combateT = -99; J.dific = 1;
 let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0;
@@ -34,7 +35,7 @@ function mede() { const q = J.S?.op?.qual || 0, m = q === 1 ? 1.25 : q === 2 ? 3
 export function redimensiona() { mede(); G.gl.viewport(0, 0, G.w, G.h); if (!J.mundo) return; J.mundo.redimensiona(); ajustaAltura(1); ui.mede?.(); if (J.heroi && J.mundo.atual) J.mundo.corta(J.heroi.x, J.heroi.y - .4); }
 // tamanho do herói na tela: cresce em telas grandes e nunca deixa sobrar borda da pintura
 function ajustaAltura(ja) {
-  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : t ? .2 : .1; M.folga.topo = em ? .42 : H > W ? .46 : t ? .42 : .3; M.folga.lado = t && W > H ? .2 : 0; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; if (c && W > H) { M.folga.cima = t ? .26 : .16; M.folga.topo = .5; } J.altoPainel = em || H > W && W < 720 ? 218 : t ? W < 780 ? 104 : 52 : 74;
+  const M = J.mundo, z = M.atual, W = innerWidth, H = innerHeight, t = ent.toque, em = t && H > W; M.folga.baixo = em ? .3 : .13; M.folga.limite = em ? .6 : .76; M.folga.cima = em ? .14 : H > W ? .26 : t ? .2 : .1; M.folga.topo = em ? .42 : H > W ? .46 : t ? .42 : .3; M.folga.lado = t && W > H ? .2 : 0; const c = J.chefe && !J.chefe.morto && J.chefe.a ? J.chefe : null; if (c && W > H) { M.folga.cima = t ? .26 : .16; M.folga.topo = .5; } if (J.foco && J.falando) { M.folga.limite = .5; M.folga.baixo = .4; } /* na conversa a caixa cobre a beira: quem fala sobe para o claro */ J.altoPainel = em || H > W && W < 720 ? 218 : t ? W < 780 ? 104 : 52 : 74;
   const b = lim(Math.min(W, H) * .205, 66, 128) * (c && W > H ? lim((H - J.altoPainel - 26) / (lim(Math.min(W, H) * .205, 66, 128) * (c.a.alto + 1.35)), .78, 1) : 1), a = z ? Math.max(b, W / z.q.w * 1.002, H * (em ? .86 : 1) / z.q.h * 1.002) : b; M.alturaHeroi = ja || !M.alturaHeroi ? a : segue(M.alturaHeroi, a, 3, J.dt || .016);
 }
 
@@ -46,10 +47,10 @@ export const jogo = {
   },
   async montaGrupo() {
     const S = J.S, L = []; for (const id of S.grupo) { S.herois[id] ??= novoHeroi(id); let h = J.grupo.find(q => q.id === id); if (!h) { h = new Heroi(id, S.herois[id]); await h.a._p.catch(() => {}); } h.recalcula(); L.push(h); }
-    const lider = L.find(h => h.id === S.ativo) || L[0]; S.ativo = lider.id; const v = J.heroi; for (const h of L) if (v && !h.zona) { h.zona = v.zona; h.poeXY(v.x - .3, v.y); } J.grupo = L; J.heroi = lider; ui.grupo?.();
+    const lider = L.find(h => h.id === S.ativo) || L[0]; S.ativo = lider.id; const v = J.heroi; for (const h of L) if (v && !h.zona) { h.zona = v.zona; h.poeXY(v.x - .3, v.y); } J.grupo = L; J.heroi = lider; ui.grupo?.(); if (J.modo === 'jogo') missoes.acerta();
   },
   troca(i) {
-    const h = typeof i === 'number' ? J.grupo[i] : J.grupo[(J.grupo.indexOf(J.heroi) + 1) % J.grupo.length]; if (!h || h === J.heroi || h.caido || J.trava || J.heroi.ocupado === 'supremo') return; const v = J.heroi; if (v.ocupado === 'golpe') { v.tk++; v.ocupado = null; v.a.pose = null; } J.heroi = h; J.S.ativo = h.id; J.trilha.length = 0; J.fx.onda(h.x, h.y, h.c, .9, .4); toca('turno', { forca: .6 }); h.a.contC = null; rel.anima(.5, k => h.a.contorno = 1 - k); atqBotao = 0; ui.grupo();
+    const h = typeof i === 'number' ? J.grupo[i] : J.grupo[(J.grupo.indexOf(J.heroi) + 1) % J.grupo.length]; if (!h || h === J.heroi || h.caido || h.fora || J.trava || J.heroi.ocupado === 'supremo') return; const v = J.heroi; if (v.ocupado === 'golpe') { v.tk++; v.ocupado = null; v.a.pose = null; } J.heroi = h; J.S.ativo = h.id; J.trilha.length = 0; J.fx.onda(h.x, h.y, h.c, .9, .4); toca('turno', { forca: .6 }); h.a.contC = null; rel.anima(.5, k => h.a.contorno = 1 - k); atqBotao = 0; ui.grupo();
   },
   // coloca o grupo num ponto de um lugar (coordenadas da pintura)
   async poeEm(id, px, py, inicio) {
@@ -77,9 +78,9 @@ export const jogo = {
   },
   nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); return Math.max(nv, Math.min(m - 2, nv + 12)); },
   criaGrupo(z, g, ch, o = {}) {
-    const R = []; for (let i = 0; i < g.n + (g.com ? 1 : 0); i++) { const t = i < g.n ? g.t : g.com, w = i / Math.max(1, g.n) * 6.28 + 1, e = i ? 26 + 8 * i : 0, q = z.perto(g.x + Math.cos(w) * e, g.y + Math.sin(w) * e * .7), m = z.m(q.x, q.y); const elite = o.elite || (!o.missao && i === 0 && g.n > 1 && Math.random() < .07); const v = new Inimigo(t, o.fixoNv ? g.nv : this.nivelDe(g.nv || 1, z), m.x, m.y, z, { grupo: ch, elite, ...o }); R.push(v); J.inimigos.push(v); } return R;
+    const R = []; for (let i = 0; i < g.n + (g.com ? 1 : 0); i++) { const t = i < g.n ? g.t : g.com, w = i / Math.max(1, g.n) * 6.28 + 1, e = i ? 26 + 8 * i : 0, q = z.perto(g.x + Math.cos(w) * e, g.y + Math.sin(w) * e * .7), m = z.m(q.x, q.y); const elite = o.elite || (!o.missao && i === 0 && g.n > 1 && Math.random() < .07); const nv = o.fixoNv ? g.nv : this.nivelDe(g.nv || 1, z), v = new Inimigo(t, nv, m.x, m.y, z, { grupo: ch, ...perigo(nv), ...o, elite }); R.push(v); J.inimigos.push(v); } return R;
   },
-  criaChefe(id, z, x, y, o = {}) { const q = z.perto(x, y), m = z.m(q.x, q.y), d = INIMIGOS[id]; const v = new Inimigo(id, o.nv || 1, m.x, m.y, z, { missao: o.missao, vida: o.vida, desperto: 1 }); v.persegue = 1; J.inimigos.push(v); return v; },
+  criaChefe(id, z, x, y, o = {}) { const q = z.perto(x, y), m = z.m(q.x, q.y), d = INIMIGOS[id]; const P = perigo(o.nv || 1, 1, o.so), K = escala(o.nv || 1, o.ref), v = new Inimigo(id, o.nv || 1, m.x, m.y, z, { missao: o.missao, vida: P.vida * K.a * (o.vida || 1), forca: P.forca * K.v, desperto: 1 }); v.persegue = 1; J.inimigos.push(v); return v; },
 
   // ---- passagem de um lugar para outro
   travessia() {
@@ -107,13 +108,13 @@ export const jogo = {
     for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
   },
   pocao(id = 'pocao') {
-    const S = J.S, d = COISAS[id]; if (J.trava || J.derrota) return false; if (!(S.coisas[id] > 0)) { ui.aviso(`Sem ${d.n.toLowerCase()}.`, '#ffb07a'); toca('ui_erro'); return false; } if (id === 'pocao' && J.grupo.every(h => h.caido || h.hp >= h.st.hp)) { ui.aviso('O grupo já está com a vida cheia.'); return false; } if (id === 'fenix' && !J.grupo.some(h => h.caido)) { ui.aviso('Ninguém caiu.'); return false; } if (J.t < (J.cdPocao || 0)) return false; J.cdPocao = J.t + 1.6; S.coisas[id]--;
+    const S = J.S, d = COISAS[id]; if (J.trava || J.derrota) return false; if (!(S.coisas[id] > 0)) { ui.aviso(`Sem ${d.n.toLowerCase()}.`, '#ffb07a'); toca('ui_erro'); return false; } if (id === 'pocao' && J.grupo.every(h => h.caido || h.hp >= h.st.hp)) { ui.aviso('O grupo já está com a vida cheia.'); return false; } if (id === 'fenix' && !J.grupo.some(h => h.caido)) { ui.aviso('Ninguém caiu.'); return false; } if (J.t < (J.cdPocao || 0)) return false; J.cdPocao = J.t + (id === 'pocao' ? CD_POCAO : 1.6); S.coisas[id]--;
     if (id === 'pocao') { toca('cura'); for (const h of vivos()) cura(h, h.st.hp * .45); } else if (id === 'antidoto') { toca('cura'); for (const h of vivos()) for (const e of ['veneno', 'queimar', 'lento', 'congelar', 'sangrar']) if (h.ef[e]) h.ef[e].t = 0; J.efeitosGrupo.antidoto = J.t + 10; } else if (id === 'elixir') { toca('buff'); for (const h of vivos()) { h.sup = 100; J.fx.coluna(h.x, h.y, '#ffd76a', .7, .8); } } else if (id === 'fenix') { J.grupo.find(h => h.caido).levanta(.6); } else if (id === 'pergaminho') { missoes.xpGrupo(120); toca('nivel', { forca: .6 }); } ui.pocoes(); return true;
   },
 
   // ---- prêmios
   ganhaOuro(n, quieto) { n = Math.round(n * (1 + Math.max(...J.grupo.map(h => h.st.ouroP || 0)))); J.S.ouro += n; J.S.estat.ouro += n; if (!quieto) ui.ouro(n); },
-  ganhaCoisa(id, n = 1, quieto) { J.S.coisas[id] = (J.S.coisas[id] || 0) + n; if (!quieto) ui.ganhou({ ic: id, nome: COISAS[id].n, n }); missoes.coletou(id, n); ui.pocoes?.(); },
+  ganhaCoisa(id, n = 1, quieto) { const lim_ = COISAS[id].max, tem = J.S.coisas[id] || 0; if (lim_ && tem + n > lim_) { const s = Math.min(n, tem + n - lim_); n -= s; if (!quieto) this.ganhaOuro(Math.round(s * COISAS[id].preco * .4)); if (!n) { if (J.t > (J._cinto || 0)) { J._cinto = J.t + 20; ui.aviso(`Só cabem ${lim_} no cinto. O resto virou moeda.`, '#ffd9a0'); } return; } } J.S.coisas[id] = tem + n; if (!quieto) ui.ganhou({ ic: id, nome: COISAS[id].n, n }); missoes.coletou(id, n); ui.pocoes?.(); },
   ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { if (it.r >= 3) missoes.espaco(); else { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
   usavel() { return objetos.maisPerto(); },
   usa() { if (J.trava || J.modo !== 'jogo') return; objetos.usa(); },
@@ -161,7 +162,7 @@ export function passo(real) {
 
 const COR_VIDA = [.86, .2, .16], COR_ELITE = [1, .66, .2], COR_FUNDO = [.05, .04, .05], COR_ESC = [.55, .82, 1], COR_AMIGO = [.36, .85, .42];
 export function pintaTudo() {
-  const M = J.mundo, fx = J.fx; if (!M.atual) return; M.clima(J.dt || 0); objetos.luzes(); M.pintaLuz(); M.pinta(); fx.pintaChao(); objetos.pintaChao(); const L = [...J.inimigos, ...J.grupo, ...J.aliados, ...J.npcs].filter(v => !v.escondido).map(v => v.a).concat(J.extras, objetos.atores()); const c = M.cam, vis = L.filter(a => Math.abs(a.x - c.x) < c.vw / 2 + 2.5 && a.y > c.y - c.vh / 2 - 1 && a.y - a.alto * 1.6 - a.voa < c.y + c.vh / 2 + 1);
+  const M = J.mundo, fx = J.fx; if (!M.atual) return; M.clima(J.dt || 0); objetos.luzes(); M.pintaLuz(); M.pinta(); fx.pintaChao(); objetos.pintaChao(); const L = [...J.inimigos, ...J.grupo, ...J.aliados, ...J.npcs].filter(v => !v.escondido).map(v => v.a).concat(J.extras, objetos.atores()); const c = M.cam, vis = L.filter(a => Math.abs(a.x - c.x) < c.vw / 2 + 2.5 && a.y > c.y - c.vh / 2 - 1 && a.y - a.alto * 1.6 - a.voa - (a.alt || 0) < c.y + c.vh / 2 + 1);
   mistura('normal'); for (const a of vis) a.pintaSombra(M); vis.sort((a, b) => a.y + a.ordem - b.y - b.ordem); for (const a of vis) a.pinta(M); objetos.pintaAlto(); fx.pintaAlto();
   if (J.modo === 'jogo' && !J.cena) for (const v of J.inimigos) { if (v.morto || v.chefe || !(v.barraT > 0 || v.acordado && v.hp < v.st.hp) || v.escondido) continue; const p = M.tela(v.x, v.y - v.a.voa - v.a.alto - .13), w = v.elite ? 58 : 40, k = lim(v.hp / v.st.hp, 0, 1), kv = lim(v.hpV / v.st.hp, 0, 1); fx.barra(p.x - w / 2 - 1, p.y - 1, w + 2, 6, COR_FUNDO, .75); fx.barra(p.x - w / 2, p.y, w * kv, 4, [1, .85, .6], .8); if (k > 0) fx.barra(p.x - w / 2, p.y, Math.max(3, w * k), 4, v.elite ? COR_ELITE : COR_VIDA, 1); if (v.escudo > 0) fx.barra(p.x - w / 2, p.y - 3, w * lim(v.escudo / v.st.hp, 0, 1), 2, COR_ESC, 1); }
   if (J.modo === 'jogo' && J.combate) for (const v of J.grupo.concat(J.aliados)) { if (v.caido || v === J.heroi) continue; const p = M.tela(v.x, v.y - v.a.alto - .1), w = 32, k = v.hp / v.st.hp; if (k > .995) continue; fx.barra(p.x - w / 2 - 1, p.y - 1, w + 2, 5, COR_FUNDO, .6); fx.barra(p.x - w / 2, p.y, Math.max(3, w * k), 3, COR_AMIGO, .95); }

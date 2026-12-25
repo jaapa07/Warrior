@@ -23,19 +23,21 @@ export class Aliado extends Vivo {
   rumoA(x, y, dt, f = 1, perto = .3) {
     if (Math.hypot(x - this.x, (y - this.y) / YV) < perto) { this.cam = null; this.preso = 0; return true; } const a = this.x, b = this.y;
     if (J.t > (this.viaT || 0) && visao(this.zona, a, b, x, y)) { this.cam = null; this.irAte(x, y, dt, f, perto); this.preso = Math.hypot(this.x - a, this.y - b) < J.heroi.st.vel * .25 * dt ? (this.preso || 0) + dt : 0; if (this.preso > .25) { this.viaT = J.t + 1.4; this.preso = 0; } return false; }
-    if (!this.cam || J.t > this.camT) { const p = this.zona.p(a, b), q = this.zona.p(x, y), c = caminho(this.zona, p.x, p.y, q.x, q.y); this.cam = c ? c.slice(1).map(k => this.zona.m(k.x, k.y)) : []; this.camT = J.t + .9; } while (this.cam.length > 1 && Math.hypot(this.cam[0].x - a, this.cam[0].y - b) < .16) this.cam.shift(); const p = this.cam[0] || { x, y }, dx = p.x - a, dy = (p.y - b) / YV, d = Math.hypot(dx, dy) || 1; this.anda(dx / d, dy / d, dt, f * (this.cam.length > 1 ? 1 : lim(d * 1.6, .45, 1))); return false;
+    if (!this.cam || J.t > this.camT) { const p = this.zona.p(a, b), q = this.zona.p(x, y), c = caminho(this.zona, p.x, p.y, q.x, q.y); this.cam = c ? c.slice(1).map(k => this.zona.m(k.x, k.y)) : []; this.camT = J.t + .9; } while (this.cam.length > 1 && this.passou(this.cam, .16)) this.cam.shift(); const p = this.cam[0] || { x, y }, dx = p.x - a, dy = (p.y - b) / YV, d = Math.hypot(dx, dy) || 1; this.anda(dx / d, dy / d, dt, f * (this.cam.length > 1 ? 1 : lim(d * 1.6, .45, 1))); return false;
   }
+  // já pode mirar no ponto seguinte? perto não basta: num canto apertado, é preciso enxergar o próximo
+  passou(L, r) { const d = Math.hypot(L[0].x - this.x, L[0].y - this.y); return d < .035 || d < r && visao(this.zona, this.x, this.y, L[1].x, L[1].y); }
   pensa(dt) {
-    if (this.cdG > 0) this.cdG -= dt; if (this.passeia) return this.passeio(dt); const L = J.heroi; if (!L) return;
+    if (this.olheiro) return; if (this.cdG > 0) this.cdG -= dt; if (this.passeia) return this.passeio(dt); const L = J.heroi; if (!L) return;
     if (this.o.luta && J.combate) { const raio = this.modo === 'fica' ? 4.2 : 5.4; let al = this.alvo; if (!al || al.morto || al.escondido || Math.random() < dt * .4) { al = null; let md = 1e9; for (const v of J.inimigos) { if (v.morto || !v.acordado || v.escondido || distE(this.modo === 'fica' ? this.casa : L, v) > raio) continue; const d = distE(this, v); if (d < md) { md = d; al = v; } } this.alvo = al; } if (al) return this.luta(al, dt); }
     if (this.modo === 'fica') { if (this.casa && dist(this, this.casa) > .3) this.rumoA(this.casa.x, this.casa.y, dt, .8); return; }
-    if (this.modo !== 'segue') return; const dl = dist(this, L); if (dl > 8.5) { this.falaT -= dt; if (this.falaT <= 0) { this.falaT = 7; J.balao?.(this, escolhe(this.o.espera || ['Espere por mim!', 'Calma, minhas pernas são curtas!'])); } }
+    if (this.modo !== 'segue') return; const dl = dist(this, L); this.longe = dl > 12 ? (this.longe || 0) + dt : 0; if (this.longe > 1.4) { this.longe = 0; const q = atras(1) || L; J.fx.fumo(this.x, this.y - .4, '#8f8468', { n: 3, tam: .5, dur: .6 }); this.poeXY(q.x, q.y); this.cam = null; return; }   /* ficou para trás: alcança o grupo */ if (dl > 8.5) { this.falaT -= dt; if (this.falaT <= 0) { this.falaT = 7; J.balao?.(this, escolhe(this.o.espera || ['Espere por mim!', 'Calma, minhas pernas são curtas!'])); } }
     if (J.combate) { let p = null, md = 5; for (const v of J.inimigos) if (!v.morto && v.acordado) { const d = distE(this, v); if (d < md) { md = d; p = v; } } if (p) { const w = angE(p, L), x = L.x + Math.cos(w) * 1.15, y = L.y + Math.sin(w) * 1.15 * YV; this.rumoA(x, y, dt, 1, .35); return; } }
     const k = J.grupo.filter(h => !h.caido).length + J.aliados.indexOf(this), q = atras(k * .62); if (!q) return; const d = Math.hypot(q.x - this.x, q.y - this.y); if (d > .34 || (d > .12 && L.vv > .2)) this.rumoA(q.x, q.y, dt, d > 2 ? 1.3 : lim(d * 1.5, .5, 1.2), .1);
   }
   // ---- anda sozinho até um ponto (cenas e guias)
   vai(px, py, f = .8) { const a = this.zona.p(this.x, this.y), c = caminho(this.zona, a.x, a.y, px, py); return new Promise(ok => { this.passeia?.ok(); this.passeia = { c: c ? c.slice(1).map(p => this.zona.m(p.x, p.y)) : [], f, ok }; }); }
-  passeio(dt) { const p = this.passeia; if (!p.c.length || this.irAte(p.c[0].x, p.c[0].y, dt, p.f, p.c.length > 1 ? .3 : .12)) { p.c.shift(); if (!p.c.length) { this.passeia = null; const q = this.zona; this.casa = { x: this.x, y: this.y }; p.ok(); } } }
+  passeio(dt) { const p = this.passeia; if (!p.c.length || (p.c.length > 1 ? this.passou(p.c, .3) || (this.irAte(p.c[0].x, p.c[0].y, dt, p.f, .03), 0) : this.irAte(p.c[0].x, p.c[0].y, dt, p.f, .12))) { p.c.shift(); if (!p.c.length) { this.passeia = null; const q = this.zona; this.casa = { x: this.x, y: this.y }; p.ok(); } } }
   // ---- briga
   luta(al, dt) { const d = distE(this, al) - al.r, tiro = this.o.tiro, alc = tiro ? 3.8 : .85; if (d > alc || (tiro && !visao(this.zona, this.x, this.y, al.x, al.y))) return void this.rumoA(al.x, al.y, dt, .95, .2); if (tiro && d < 1.5) { const w = angE(al, this); this.anda(Math.cos(w), Math.sin(w), dt, .7); } this.a.vira = al.x > this.x ? 1 : -1; if (this.cdG <= 0) this.golpe(al); }
   async golpe(al) {
@@ -48,9 +50,14 @@ export class Aliado extends Vivo {
   levanta(q = .6) { if (!this.caido) return; this.caido = 0; this.hp = Math.round(this.st.hp * q); const a = this.a; a.claro = 1; if (!this.objeto) rel.anima(.4, k => a.rot = -1.3 * (1 - k), E.sai); this.invul = 1.4; J.fx.coluna(this.x, this.y, '#9fe0a8', .7, .8); toca('cura', { forca: .5 }); }
 }
 
+// ---- fogo de uma etapa, quente ou frio: { fogo: 1 ou 'frio', x, y, h }
+export class Chama {
+  constructor(g, z) { this.o = g; this.id = 'chama'; const f = g.fogo === 'frio', h = g.h || .8; this.ap = [J.objs.labareda(z.m(g.x, g.y), h, f ? [.12, .5, 1] : undefined, g.luz ?? .2, g.pe), z.acende(g.x, g.y, 0, 110 * h ** .5, .8, f ? [.28, .72, 1.05] : undefined)]; this.a = { estica() {} }; }
+  some() { this.tira(); } tira() { if (this.fora) return; this.fora = 1; for (const f of this.ap) f(); }
+}
 // ---- figurante: só aparece, anda e fala
 export class Figurante {
-  constructor(arte, px, py, o = {}, zona = J.mundo.atual) { this.o = o; this.id = o.id || arte; this.zona = zona; const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y); this.x = m.x; this.y = m.y; this.a = o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1 }) : faz({ ...o, arte }, zona); this.a.x = m.x; this.a.y = m.y; if (o.vira) this.a.vira = o.vira; if (o.alfa !== undefined) this.a.alfa = o.alfa; if (o.eco) this.a.eco = o.eco; if (o.claro) this.a.claro = o.claro; this.vv = 0; this.r = .28; J.extras.push(this.a); (J.figuras ??= []).push(this); }
+  constructor(arte, px, py, o = {}, zona = J.mundo.atual) { this.o = o; this.id = o.id || arte; this.zona = zona; const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y); this.x = m.x; this.y = m.y; this.a = o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1 }) : faz({ ...o, arte }, zona); this.a.x = m.x; this.a.y = m.y; if (o.vira) this.a.vira = o.vira; if (o.alfa !== undefined) this.a.alfa = o.alfa; if (o.eco) this.a.eco = o.eco; if (o.claro) this.a.claro = o.claro; if (o.alt) { this.a.alt = o.alt; this.a.sombraF = 0; } this.vv = 0; this.r = .28; J.extras.push(this.a); (J.figuras ??= []).push(this); }
   quadro(dt) { this.vv = this.mv || 0; const c = this.c; if (c && !this.pausa) { this.d = Math.min(c.s, this.d + this.vel * dt); const m = em(c, this.d); if (Math.abs(m.x - this.x) > .002) this.a.vira = m.x > this.x ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang)); this.x = m.x; this.y = m.y; this.vv = this.vel; if (this.d >= c.s) { this.c = null; this.ok?.(); } } const a = this.a; a.x = this.x; a.y = this.y; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
   vai(px, py, vel = 1.9) { const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }]; this.c = mede(this.zona, c); this.d = 0; this.vel = vel; return new Promise(ok => this.ok = ok); }
   olha(x) { this.a.vira = x > this.x ? 1 : -1; return this; }

@@ -72,7 +72,7 @@ export class Heroi extends Vivo {
     if (this.st.aparo && de) fere(this, de, this.st.aparo * 1.5, { forte: 1, elem: this.elem });
   }
   apanhou(de, d, o) { if (o.forte && !this.ocupado && d > this.st.hp * .04) { const tk = ++this.tk; this.ocupado = 'dor'; this.a.pose = 'dor'; rel.espera(.2).then(() => { if (tk === this.tk) { this.ocupado = null; this.a.pose = null; } }); } else if (d > this.st.hp * .1) this.a.empurra(-Math.cos(angE(this, de)) * .06, 0); }
-  cai() { if (this.caido) return; this.caido = .01; this.tk++; this.ocupado = null; this.ef = {}; this.escudo = 0; const a = this.a; a.pose = 'dor'; toca('morte', { forca: .8 }); rel.anima(.45, k => { a.rot = -1.35 * k; a.alt = Math.sin(k * 3.14) * .2; }, E.entra); a.claro = .6; J.fx.poeira(this.x, this.y, 10); J.aoCair?.(this); }
+  cai() { if (this.caido) return; if (J.duelo) return J.duelo.perde(this); this.caido = .01; this.tk++; this.ocupado = null; this.ef = {}; this.escudo = 0; const a = this.a; a.pose = 'dor'; toca('morte', { forca: .8 }); rel.anima(.45, k => { a.rot = -1.35 * k; a.alt = Math.sin(k * 3.14) * .2; }, E.entra); a.claro = .6; J.fx.poeira(this.x, this.y, 10); J.aoCair?.(this); }
   levanta(q = .5) { if (!this.caido) return; this.caido = 0; this.hp = Math.max(1, Math.round(this.st.hp * q)); const a = this.a; a.pose = null; a.claro = 1; rel.anima(.4, k => a.rot = -1.35 * (1 - k), E.sai); this.invul = 1.5; J.fx.coluna(this.x, this.y, '#ffe08a', .9, 1); toca('cura'); }
 
   // ---- habilidades
