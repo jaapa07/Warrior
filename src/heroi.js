@@ -25,7 +25,7 @@ export class Heroi extends Vivo {
   recalcula() { const k = this.hp / this.st.hp; this.st = calcula(this.id, this.s); this.hp = Math.min(this.st.hp, Math.max(1, Math.round(this.st.hp * k))); }
   get c() { return this.d.cor; }
   livreAgir() { return !this.caido && !this.parado && !this.ocupado; }
-  velAtual() { let v = this.st.vel * (this.carga ? .68 : 1); if (this.tem('lento')) v *= .55; if (this.tem('pressa')) v *= 1.22; return v * (this === J.heroi ? 1.12 : 1.18) * (J.combate ? .96 : 1.1); }
+  velAtual() { let v = this.st.vel * (this.carga ? .68 : this.disfarce ? .8 : 1); if (this.tem('lento')) v *= .55; if (this.tem('pressa')) v *= 1.22; return v * (this === J.heroi ? 1.12 : 1.18) * (J.combate ? .96 : 1.1); }
 
   anda(dx, dy, dt, f = 1) { const v = this.velAtual() * f; move(this, dx * v * dt, dy * v * dt * YV); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.vv = v * Math.hypot(dx, dy); }
   quadro(dt) {
@@ -44,7 +44,7 @@ export class Heroi extends Vivo {
 
   // ---- golpe básico em sequência
   async ataca(alvo) {
-    if (this.caido || this.parado || J.trava) return; if (this.carga) return this.carga.larga(); if (this.ocupado) { if (this.ocupado === 'golpe') this.fila = 1; return; }
+    if (this.caido || this.parado || J.trava || this.disfarce) return; if (this.carga) return this.carga.larga(); if (this.ocupado) { if (this.ocupado === 'golpe') this.fila = 1; return; }
     const L = this.d.golpes, i = J.t - this.ultGolpe < .62 ? (this.combo + 1) % L.length : 0, g = L[i], tk = ++this.tk, a = this.a, rap = this.tem('pressa') ? .85 : 1; this.combo = i; this.ocupado = 'golpe'; this.fila = 0;
     const al = alvo || this.miraAuto(g); if (al) { this.ang = angE(this, al); this.alvo = al; } else if (this === J.heroi && Math.hypot(J.entrada.x, J.entrada.y) > .2) this.ang = Math.atan2(J.entrada.y / YV, J.entrada.x);
     const cx = Math.cos(this.ang), cy = Math.sin(this.ang), forte = g.forte, crt = this.tem('furtivo'); if (Math.abs(cx) > .08) a.vira = cx > 0 ? 1 : -1; a.dir = 'lado'; a.pose = (forte || i % 4 === 2) && a.tem('ga2') ? 'ga2' : 'ga'; a.estica(.94, 1.06, g.t * rap);
@@ -58,7 +58,7 @@ export class Heroi extends Vivo {
     const esp = Math.max(.02, (g.f - g.t) * rap); await rel.espera(esp); if (tk !== this.tk) return; this.ultGolpe = J.t; this.ocupado = null; a.pose = null; if (this.fila && this === J.heroi) { this.fila = 0; this.ataca(); } else rel.espera(.12).then(() => { if (tk === this.tk && !this.ocupado) a.pose = null; });
   }
   // golpe especial pela direção; verdadeiro se saiu
-  especial(d, n) { if (!podeGolpe(this, d)) return false; golpeEspecial(this, d, n); return true; }
+  especial(d, n) { if (this.disfarce || !podeGolpe(this, d)) return false; golpeEspecial(this, d, n); return true; }
   efBasico(forte) { if (forte && this.st.queimaForte) return ['queimar', 3, this.st.queimaForte]; if (this.st.veneno && Math.random() < this.st.veneno) return ['veneno', 4, .18]; if (this.id === 'gelo' && forte) return ['lento', 2.4]; return null; }
   miraAuto(g) { const alc = g.tiro ? g.alc : g.alc + 1.15, e = J.entrada, l = Math.hypot(e.x, e.y); let m = null, md = 1e9; for (const v of alvosDe(this)) { const d = distE(this, v) - v.r; if (d > alc) continue; let k = d; if (this === J.heroi && l > .3) { const da = Math.abs(((angE(this, v) - Math.atan2(e.y / YV, e.x) + 9.4248) % 6.2832) - 3.1416); k += da * .55; } if (v === this.alvo) k -= .25; if (k < md) { md = k; m = v; } } return m; }
 
@@ -80,7 +80,7 @@ export class Heroi extends Vivo {
   nvHab(i) { return this.s.nv >= (this.d.habs[i].nv || 1); }
   podeHab(i) { return !this.carga && !this.caido && !this.parado && !J.trava && this.cd[i] <= 0 && this.nvHab(i) && (!this.ocupado || this.ocupado === 'golpe'); }
   async usa(i) {
-    const s = i === 3; if (s ? this.sup < 100 || this.carga || this.caido || this.parado || J.trava || (this.ocupado && this.ocupado !== 'golpe') : !this.podeHab(i)) { if (this === J.heroi && !s && this.cd[i] > 0) toca('ui_erro', { forca: .4 }); return false; }
+    if (this.disfarce) return false; const s = i === 3; if (s ? this.sup < 100 || this.carga || this.caido || this.parado || J.trava || (this.ocupado && this.ocupado !== 'golpe') : !this.podeHab(i)) { if (this === J.heroi && !s && this.cd[i] > 0) toca('ui_erro', { forca: .4 }); return false; }
     const h = s ? this.d.supremo : this.d.habs[i], tk = ++this.tk; this.ocupado = s ? 'supremo' : 'hab'; this.fila = 0; if (s) this.sup = 0; else this.cd[i] = h.cd; const a = this.a; const al = maisPerto(this, 7, undefined, v => !v.escondido); if (al) { this.ang = angE(this, al); this.alvo = al; } if (Math.abs(Math.cos(this.ang)) > .08) a.vira = Math.cos(this.ang) > 0 ? 1 : -1; a.dir = 'lado';
     if (s) { this.invul = 1.6; J.ui?.supremo(this, h); if (this === J.heroi) { rel.lento = .25; J.mundo.cam.alvoZoom = J.zoomBase * 1.18; rel.espera(.5, 1).then(() => { rel.lento = 1; J.mundo.cam.alvoZoom = J.zoomBase; }); } J.fx.circulo(this.x, this.y, this.c, 1.3, 1); a.pose = a.tem('mag') ? 'mag' : 'ga'; J.fx.sobe(this.x, this.y, this.c, 26, .6); toca('buff'); await rel.espera(.36); if (tk !== this.tk) return true; }
     try { await HAB[h.id](this, al, tk, s ? 3 : i); } catch (e) { console.error('habilidade', h.id, e); } if (tk === this.tk) { this.ocupado = null; a.pose = null; a.alt = 0; a.rot = 0; } J.aoUsar?.(this, h); return true;

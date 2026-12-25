@@ -197,3 +197,4 @@ body.falando #dicas, body.cinema #dicas { visibility: hidden; } body.cinema::bef
 .guiando { border-left-color: #7fd8ff; } .guiando strong { color: #bfeaff; }
 .secs { display: none; } @media (max-width: 719px) { .secs { display: grid; grid-template-columns: repeat(4, 1fr); } .secs button { padding: 0 4px; min-height: 44px; } .ficha.v-fi > :not(.s-fi), .ficha.v-eq > :not(.s-eq), .ficha.v-ta > :not(.s-ta), .ficha.v-go > :not(.s-go) { display: none; } .abas { gap: 3px; } .abas span { font-size: 14px; } }
 @media (min-width: 720px) { .uteis { grid-template-columns: repeat(4, 1fr); } }
+.disfarce .acoes .ac:not(.esq), .disfarce .outros { display: none; }

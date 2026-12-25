@@ -32,7 +32,7 @@ const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 8;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 8.5;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
