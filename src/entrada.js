@@ -2,7 +2,7 @@
 import { J } from './ctx.js';
 export const ent = { tq: { d: null, n: 0, t: -9e9 }, x: 0, y: 0, seg: {}, teclas: new Set(), toque: matchMedia('(pointer: coarse)').matches, mx: 0, my: 0, mouse: 0, ao: {} };
 const K = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const AC = { KeyF: 'atq', KeyJ: 'atq', KeyK: 'esq', Space: 'esq', Digit1: 'h0', KeyU: 'h0', Digit2: 'h1', KeyI: 'h1', Digit3: 'h2', KeyO: 'h2', Digit4: 'sup', KeyR: 'sup', KeyL: 'sup', KeyQ: 'pocao', KeyE: 'usar', Enter: 'usar', Tab: 'troca', KeyZ: 'g0', KeyX: 'g1', KeyC: 'g2', KeyM: 'mapa', KeyB: 'mochila', KeyN: 'missoes', KeyP: 'menu', Escape: 'menu', KeyH: 'grupo' };
+const AC = { KeyF: 'atq', KeyJ: 'atq', KeyK: 'esq', Space: 'esq', Digit1: 'h0', KeyU: 'h0', Digit2: 'h1', KeyI: 'h1', Digit3: 'h2', KeyO: 'h2', Digit4: 'sup', KeyR: 'sup', KeyL: 'sup', KeyQ: 'pocao', KeyG: 'lampada', KeyE: 'usar', Enter: 'usar', Tab: 'troca', KeyZ: 'g0', KeyX: 'g1', KeyC: 'g2', KeyM: 'mapa', KeyB: 'mochila', KeyN: 'missoes', KeyP: 'menu', Escape: 'menu', KeyH: 'grupo' };
 const MAX = 46;
 // toques seguidos na mesma direção: ↓↓, ↑↑, →→ (três toques no máximo)
 function toque(d) { const T = ent.tq, t = performance.now(); T.n = T.d === d && t - T.t < (ent.toque ? 520 : 420) ? Math.min(3, T.n + 1) : 1; T.d = d; T.t = t; if (T.n > 1) ent.ao.direcao?.(d, T.n); }

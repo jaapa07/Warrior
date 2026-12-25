@@ -1,4 +1,5 @@
 // Motor de missões: etapas, conversas, sinais, prêmios. O conteúdo está em dados/historia.js.
+import { lampada } from './lampada.js';
 import { J, vivos, toca } from './ctx.js';
 import { rel, E, dist, sorte, escolhe } from './tempo.js';
 import { distE, YV } from './combate.js';
@@ -144,6 +145,7 @@ export const missoes = {
 
   // ---- vigia o tempo todo
   quadro(d) {
+    lampada.falta = 0;
     for (const id of this.ativas()) { const st = this.etapa(id), r = viva[id], s = J.S.miss[id]; if (r?.B && st?.bocas && !s.indo) respira.quadro(st, r, d); if (r && !s.indo && ETAPAS[st?.t]?.quadro) try { ETAPAS[st.t].quadro(this, id, st, s, r, J.mundo.atual, d); } catch (e) { if (!r.erro) { r.erro = 1; console.error('etapa', id, s.e, e); } } }
     if (J.S.guia && J.t > (this.gt || 0)) { this.gt = J.t + .3; const a = this.alvoGuia(), z = J.mundo.atual; if (!a) this.guia(null); else if (z && a.z === z.id && !J.trava) { const m = z.m(a.x, a.y); if (dist(m, J.heroi) < 1.7) { const n = J.S.guia.nome; this.guia(null); J.ui.aviso(`Você chegou: ${n}`, '#ffe9a8'); toca('ui_abre', { forca: .5 }); } } }
     if (J.t > (this.prx || 0)) { this.prx = J.t + 1; const f = !!this.alvo()?.espera; if (f !== !!this.falta) { this.falta = f; J.ui.rastro(); } }

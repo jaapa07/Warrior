@@ -1,5 +1,7 @@
 // Tipos de etapa que pedem mais do que falar, matar e juntar: seguir pegadas, escoltar, defender, correr, perseguir, acertar a ordem, repetir notas, carregar e entrar escondido.
 import { disfarce } from './disfarce.js';
+import { lampada } from './lampada.js';
+import { etapaPossuidos } from './possuidos.js';
 import { J, vivos, toca, pan, atras } from './ctx.js';
 import { LUZES } from './luzes.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
@@ -55,18 +57,20 @@ export const ETAPAS = {
     quadro(M, id, st, s) { if (J.S.luzes[st.ch] && !J.trava && !s.indo) M.avanca(id); },
     alvo(M, id, st) { const q = LUZES[st.z].find(l => l.ch === st.ch); return { z: st.z, x: q.x, y: q.y + 14, r: 1 }; },
   },
-  // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
+  possuidos: etapaPossuidos((...a) => bando(...a)),
+  // pegadas: vão aparecendo na frente do herói; com lamp: 1, só a lamparina mostra; a seta só ajuda depois de um tempo
   // { pts: [[x, y, texto ou falas], …], de: [x, y], cor, uso }
   rastro: {
     cria(M, id, st, s, r, z) { const P = [st.de || st.pts[0], ...st.pts]; r.tr = st.pts.map((p, i) => mede(z, trilha(z, [P[i], p]))); r.alvos = st.pts.map(p => ponto(z, p[0], p[1])); r.t0 = J.t; },
     async quadro(M, id, st, s, r) {
+      if (st.lamp && lampada.tem()) { lampada.falta = J.combate ? 0 : 1; if (!lampada.on && !J.trava && !J.combate && J.t - (r.lem ?? r.t0) > 4) { r.lem = J.t + 16; J.ui.dica('lampada'); if (J.S.vistos.includes('lampada')) J.ui.aviso('Erga a lamparina para ver as pegadas.', '#ffe9a8'); } }
       const a = r.alvos[s.n], h = J.heroi; if (r.ocup || !a || J.trava || J.combate) return; if (distE(a, h) > (st.raio || .95)) return; r.ocup = 1; const t = st.pts[s.n][2]; J.fx.onda(a.x, a.y, st.brilho || OURO, .9, .5); toca('item', { forca: .6 });
       if (typeof t === 'string') { if (J.aliados[0] && st.quemAcha) balao(aliado(st.quemAcha) || h, t, 3.4); else J.ui.aviso(t); } else if (t) await M.cena(c => c.fala(t)); await st.uso?.(M, s.n, s, a); if (!r.on) return; s.n++; r.t0 = J.t; r.ocup = 0; J.ui.rastro(1); if (s.n >= st.pts.length) M.avanca(id);
     },
     alvo(M, id, st, s, r) { const p = st.pts[s.n]; if (!p) return null; if (J.mundo.atual?.id !== st.z || !r) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 }; return J.t - r.t0 < (st.espera ?? 14) ? null : { z: st.z, x: p[0], y: p[1], semAnel: 1 }; },
     texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
     chao(L, st, s, r) {
-      const c = r.tr?.[s.n], h = J.heroi; if (!c) return; const C = cor(st.cor || '#241a3a'), passo = st.passo || .44; let i = 0; for (let d = .3; d < c.s - .2; d += passo, i++) { const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV); if (q > 4.6) continue; const w = m.ang + 1.571, l = (i % 2 ? .1 : -.1) * (st.tam || 1); L.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: .36 * (st.tam || 1), h: .23 * (st.tam || 1), rot: m.ang, cor: C, k: .8 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1), chao: 1 }); if (!(i % 4)) L.push({ tipo: 11, x: m.x, y: m.y, w: .9, h: .9, cor: cor(st.brilho || OURO), k: .2 * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1) * (.7 + .3 * Math.sin(J.t * 4 - d * 2)), chao: 1 }); }
+      const c = r.tr?.[s.n], h = J.heroi; if (!c) return; const lz = st.lamp && lampada.tem() ? lampada.k : 1, bri = st.lamp ? 1 + lz * 1.3 : 1; if (lz < .02) return; const C = cor(st.cor || '#241a3a'), passo = st.passo || .44; let i = 0; for (let d = .3; d < c.s - .2; d += passo, i++) { const m = em(c, d), q = Math.hypot(m.x - h.x, (m.y - h.y) / YV); if (q > 4.6) continue; const w = m.ang + 1.571, l = (i % 2 ? .1 : -.1) * (st.tam || 1); L.push({ tipo: 19, x: m.x + Math.cos(w) * l, y: m.y + Math.sin(w) * l * YV, w: .36 * (st.tam || 1), h: .23 * (st.tam || 1), rot: m.ang, cor: C, k: .8 * lz * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1), chao: 1 }); if (!(i % 4)) L.push({ tipo: 11, x: m.x, y: m.y, w: .9, h: .9, cor: cor(st.brilho || OURO), k: .2 * bri * lz * lim(4.6 - q, 0, 1) * lim((J.t - r.t0) * 1.4 - d * .22, 0, 1) * (.7 + .3 * Math.sin(J.t * 4 - d * 2)), chao: 1 }); }
       const a = r.alvos[s.n]; if (distE(a, h) < 3.4) L.push({ tipo: 15, x: a.x, y: a.y, w: 1.1, h: 1.1, cor: cor(st.brilho || OURO), k: 1, chao: 1, alfa: .55 + .25 * Math.sin(J.t * 3) });
     },
   },

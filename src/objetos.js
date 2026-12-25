@@ -1,4 +1,5 @@
 // O que existe no chão do mundo: baús, ervas, lascas da Aurora, pedras de runa, moradores, moedas e itens caídos.
+import { lampada } from './lampada.js';
 import { nasce, vive } from './vida.js';
 import { J, vivos, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, escolhe, lim, segue } from './tempo.js';
@@ -122,7 +123,7 @@ export const objetos = {
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },
 
   // ---- desenho
-  luzes() { const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, J.S.coisas.vara ? 4.6 : 3.6, [1.05, .8, .5], (J.S.coisas.vara ? .86 : .72) * esc);     // lanterna do grupo à noite
+  luzes() { lampada.luz(); const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, J.S.coisas.vara ? 4.6 : 3.6, [1.05, .8, .5], (J.S.coisas.vara ? .86 : .72) * esc);     // lanterna do grupo à noite
     for (const o of this.lista) if (o.tipo === 'lasca') J.mundo.luz(o.x, o.y - .4, 1.4, [1, .7, .35], .5); else if (o.luz) J.mundo.luz(o.x, o.y - .3, o.luz[3] || 1.4, o.luz, .6); },
   pintaChao() {
     const S = J.S, z = J.mundo.atual, fx = J.fx, L = []; if (!S) return; for (const o of this.lista) if (o.tipo === 'pedra') { const on = S.pedras.includes(z.id), t = J.t; L.push({ tipo: 3, x: o.px, y: o.py, w: 2.1, h: 2.1, cor: on ? [.4, .85, 1] : [.6, .62, .66], k: on ? .55 + .2 * Math.sin(t * 1.7) : .22, g: t * .15, chao: 1, m: fx.runas }); if (on && Math.random() < .12) fx.par({ x: o.px + sorte(-.6, .6), y: o.py + sorte(-.2, .3), vy: -sorte(.3, .7), tam: sorte(.015, .035), c: [.5, .9, 1], dur: 1.2 }); } else if (o.anel && o.raio) L.push({ tipo: 15, x: o.x, y: o.y, w: 1.5, h: 1.5, cor: cor(o.cor || '#ffd76a'), k: 1, chao: 1, alfa: .7 + .3 * Math.sin(J.t * 3) });
