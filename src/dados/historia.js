@@ -6,6 +6,7 @@ import { NPCS2, CAP2, CONVERSAS2 } from './cap2.js';
 import { NPCS3, CAP3, LADO3, CONVERSAS3 } from './cap3.js';
 import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
 import { NPCS5, CAP5, LADO5, CONVERSAS5 } from './cap5.js';
+import { NPCSX, LADOX, CONVERSASX } from './extras.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -40,7 +41,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4, NPCS5]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCSX]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -191,7 +192,7 @@ const CACADAS = [C('goblin', 6, 'vale', 4, 'Seis goblins a menos no Vale', 'gobl
 const F = (z, cap, x, y, L, chefe) => ({ id: 'fresta_' + z, nome: 'Fresta do Vazio', tipo: 'fresta', auto: 1, repete: 1, oculta: 1, pre: S => S.feitas.includes(cap) && (S.sinais['frT_' + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: 'Uma rachadura escura. O que sai dela é sempre mais forte que você.', etapas: [{ t: 'ondas', z, x, y, txt: 'Feche a fresta', titulo: 'Fresta', rotulo: 'Entrar na fresta', fenda: 1, ondas: [L.map(([t, n]) => ({ t, n, nv: 0 })), [{ t: 'sombra', n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: 'Guardião da fresta' }, { t: L[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: M => { J.S.sinais['frT_' + z] = J.S.tempo + 1500; J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1; } });
 const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 'javali'), F('floresta', 'f1', 1160, 560, [['aranha', 2], ['cogumelo', 3]], 'aranha'), F('costa', 'k1', 640, 430, [['caranguejo', 2], ['afogado', 2]], 'caranguejo'), F('ruinas', 'r1', 1220, 260, [['esqueleto', 3], ['esq_arq', 2]], 'escudo'), F('vulcao', 'l1', 1060, 640, [['salamandra', 3], ['drone', 2]], 'magma'), F('gelo', 'g1', 200, 600, [['lobo_g', 3], ['cristal', 2]], 'yeti'), F('cristais', 'x1', 330, 600, [['geodo', 3], ['laminas', 2]], 'golem_c')];
 
-export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADOX, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
@@ -227,4 +228,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_durgan: [{ f: [['anao', 'serio', 'Três válvulas. Não é tão difícil contar até três.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSASX]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
