@@ -48,4 +48,6 @@ npm install
 npm run build
 ```
 
+Cada envio para a `main` publica o jogo sozinho no GitHub Pages e na Vercel. O `warrior.js` precisa ir junto, já montado.
+
 As pinturas e os personagens são do autor do jogo. As fontes Grenze e Grenze Gotisch têm licença SIL Open Font.
