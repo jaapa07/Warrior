@@ -22,32 +22,40 @@ export const novoHeroi = (id, nv = 1) => ({ id, nv, xp: 0, pt: Math.max(0, nv - 
 
 export class Heroi extends Vivo {
   constructor(id, s) {
-    super(); this.id = id; this.s = s; this.d = HEROIS[id]; this.time = 0; this.elem = this.d.elem; this.a = new Ator(id, { cor: this.d.cor, anim: 'heroi' }); this.a.fant = .5; this.cd = [0, 0, 0]; this.sup = 0; this.combo = 0; this.ultGolpe = -9; this.cdEsq = 0; this.caido = 0; this.nome = this.d.nome; this.st = calcula(id, s); this.hp = s.hp ?? this.st.hp; this.espIA = sorte(.2, .8); this.peso = this.d.alto < .9 ? 1.3 : 1; this.rastroD = 0;
+    super(); this.mx = this.my = 0; this.id = id; this.s = s; this.d = HEROIS[id]; this.time = 0; this.elem = this.d.elem; this.a = new Ator(id, { cor: this.d.cor, anim: 'heroi' }); this.a.fant = .5; this.cd = [0, 0, 0]; this.sup = 0; this.combo = 0; this.ultGolpe = -9; this.cdEsq = 0; this.caido = 0; this.nome = this.d.nome; this.st = calcula(id, s); this.hp = s.hp ?? this.st.hp; this.espIA = sorte(.2, .8); this.peso = this.d.alto < .9 ? 1.3 : 1; this.rastroD = 0;
   }
   recalcula() { const k = this.hp / this.st.hp; this.st = calcula(this.id, this.s); this.hp = Math.min(this.st.hp, Math.max(1, Math.round(this.st.hp * k))); }
   get c() { return this.d.cor; }
   livreAgir() { return !this.caido && !this.parado && !this.ocupado; }
   velAtual() { let v = this.st.vel * (this.carga ? .68 : this.disfarce ? .8 : 1); if (this.tem('lento')) v *= .55; if (this.tem('pressa')) v *= 1.22; return v * (this === J.heroi ? 1.12 : 1.18) * (J.combate ? .96 : 1.1); }
 
-  anda(dx, dy, dt, f = 1) { const v = this.velAtual() * f; move(this, dx * v * dt, dy * v * dt * YV); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.vv = v * Math.hypot(dx, dy); }
+  anda(dx, dy, dt, f = 1) { const v = this.velAtual() * f; move(this, dx * v * dt, dy * v * dt * YV); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.vv = v * Math.hypot(dx, dy); this.mx = dx * v; this.my = dy * v; }
+  // sai e para com embalo: a velocidade persegue a que foi pedida, e o passo segue o que o corpo andou de verdade
+  embala(qx, qy, k, dt) {
+    this.mx = segue(this.mx, qx, k, dt); this.my = segue(this.my, qy, k, dt); const v = Math.hypot(this.mx, this.my); if (v < .12 && !qx && !qy) { this.mx = this.my = 0; return; }
+    const x = this.x, y = this.y; move(this, this.mx * dt, this.my * dt * YV); const r = dt > 1e-4 ? Math.hypot(this.x - x, (this.y - y) / YV) / dt : v; this.vv = Math.max(Math.min(v, r), v * .4);
+  }
+  passeia(dx, dy, dt, f) { const v = this.velAtual() * f; this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.embala(dx * v, dy * v, 14, dt); }
+  poeXY(x, y) { super.poeXY(x, y); this.mx = this.my = 0; }
   quadro(dt) {
     this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
     for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdC) for (const k in this.cdC) if (this.cdC[k] > 0) this.cdC[k] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + doGrupo('regenG'); if (rg) cura(this, this.st.hp * rg * dt, 1);
     if (this.vaiA) this.segueCena(dt); else if (this === J.heroi) this.controla(dt); else this.pensa(dt); this.pos(dt);
   }
-  pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); if (this === J.heroi) toca('passo', { forca: .32 }); } }
+  pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); a.pende = segue(a.pende, this.ocupado || a.dir !== 'lado' ? 0 : lim((this.vv || 0) * .02, 0, .075), 9, dt); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); if (this === J.heroi) toca('passo', { forca: .32 }); } }
 
   segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
-    const e = J.entrada, l = Math.hypot(e.x, e.y); if (J.trava || this.parado) return;
-    if (this.ocupado === 'giro') { if (l > .15) this.anda(e.x, e.y, dt, .85); return; } if (this.ocupado) return;
-    if (l > .15) { const k = Math.min(1, l); this.anda(e.x / l * k, e.y / l * k, dt); }
+    const e = J.entrada, l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : 0; if (oc && oc !== 'giro' && oc !== 'golpe') { this.mx = this.my = 0; return; }
+    if (!f) return this.embala(0, 0, 17, dt); const v = this.velAtual() * f * Math.min(1, l), dx = e.x / l, dy = e.y / l; if (!oc) { this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); }
+    if (!oc && this.mx * dx + this.my * dy < -.8) J.fx.poeira(this.x, this.y, 3, this.zona.l.poeira);   // deu meia-volta correndo
+    this.embala(dx * v, dy * v, 15, dt);
   }
 
   // ---- golpe básico em sequência
   async ataca(alvo) {
     if (this.caido || this.parado || J.trava || this.disfarce) return; if (this.carga) return this.carga.larga(); if (this.ocupado) { if (this.ocupado === 'golpe') this.fila = 1; return; }
-    const L = this.d.golpes, i = J.t - this.ultGolpe < .62 ? (this.combo + 1) % L.length : 0, g = L[i], tk = ++this.tk, a = this.a, rap = this.tem('pressa') ? .85 : 1; this.combo = i; this.ocupado = 'golpe'; this.fila = 0;
+    const L = this.d.golpes, i = J.t - this.ultGolpe < .62 ? (this.combo + 1) % L.length : 0, g = L[i], tk = ++this.tk, a = this.a, rap = this.tem('pressa') ? .85 : 1; this.combo = i; this.ocupado = 'golpe'; this.fila = 0; if (this !== J.heroi) this.mx = this.my = 0;
     const al = alvo || this.miraAuto(g); if (al) { this.ang = angE(this, al); this.alvo = al; } else if (this === J.heroi && Math.hypot(J.entrada.x, J.entrada.y) > .2) this.ang = Math.atan2(J.entrada.y / YV, J.entrada.x);
     const cx = Math.cos(this.ang), cy = Math.sin(this.ang), forte = g.forte, crt = this.tem('furtivo'); if (Math.abs(cx) > .08) a.vira = cx > 0 ? 1 : -1; a.dir = 'lado'; a.pose = (forte || i % 4 === 2) && a.tem('ga2') ? 'ga2' : 'ga'; a.estica(.94, 1.06, g.t * rap);
     await rel.espera(g.t * rap); if (tk !== this.tk) return; a.pose = forte && a.tem('gb2') ? 'gb2' : 'gb'; a.estica(1.1, .93, .16); toca(this.d.som, { pan: pan(this.x), forca: this === J.heroi ? .85 : .4, tom: 1 + (i - 1) * .06 });
@@ -57,7 +65,7 @@ export class Heroi extends Vivo {
       const c = this.elem === 'aco' ? '#fff0cc' : ELEM[this.elem].cor; J.fx.corte(this.x + cx * .35, this.y - a.alto * .46 + cy * .3, this.ang, forte ? this.c : c, alc * (forte ? 1.12 : .95), { vira: i % 2 ? -1 : 1, dur: forte ? .26 : .19, g: forte ? 1.5 : 1.05 });
       const n = arco(this, this.ang, alc, g.ab, g.m, { forte, elem: this.elem, ang: undefined, ef: this.efBasico(forte), certo: crt }); if (crt) this.ef.furtivo.t = 0; if (!n && this === J.heroi) toca('erro_golpe', { forca: .35 }); forma.golpe(this, forte, al); if (forte) { J.fx.poeira(this.x + cx * .6, this.y + cy * .4, 5); if (this.d.golpes.length === 2) { J.fx.onda(this.x + cx * .7, this.y + cy * .5, c, .8, .35); } }
     }
-    const esp = Math.max(.02, (g.f - g.t) * rap); await rel.espera(esp); if (tk !== this.tk) return; this.ultGolpe = J.t; this.ocupado = null; a.pose = null; if (this.fila && this === J.heroi) { this.fila = 0; this.ataca(); } else rel.espera(.12).then(() => { if (tk === this.tk && !this.ocupado) a.pose = null; });
+    const esp = Math.max(.02, (g.f - g.t) * rap), cedo = Math.min(esp, forte ? .2 : .12); await rel.espera(cedo); if (tk !== this.tk) return; if (esp > cedo && (this !== J.heroi || this.fila || J.atqSeguro || Math.hypot(J.entrada.x, J.entrada.y) < .3)) { await rel.espera(esp - cedo); if (tk !== this.tk) return; } this.ultGolpe = J.t; this.ocupado = null; a.pose = null; if (this.fila && this === J.heroi) { this.fila = 0; this.ataca(); } else rel.espera(.12).then(() => { if (tk === this.tk && !this.ocupado) a.pose = null; });
   }
   // golpe especial pela direção; verdadeiro se saiu
   especial(d, n) { if (this.disfarce || !podeGolpe(this, d)) return false; golpeEspecial(this, d, n); return true; }
@@ -67,7 +75,7 @@ export class Heroi extends Vivo {
   async esquiva(dx, dy) {
     if (this.carga || this.caido || this.parado || J.trava || this.cdEsq > 0 || this.ocupado === 'supremo' || this.ocupado === 'esquiva') return; const l = Math.hypot(dx, dy); if (l < .2) { dx = Math.cos(this.ang); dy = Math.sin(this.ang) * YV; } else { dx /= l; dy /= l; }
     const tk = ++this.tk, a = this.a; this.ocupado = 'esquiva'; this.cdEsq = .62; this.invul = .3 + this.st.esqP; this.tEsq = J.t; a.pose = 'dash'; a.dir = 'lado'; if (Math.abs(dx) > .08) a.vira = dx > 0 ? 1 : -1; toca('erro_golpe', { forca: .6, tom: .8 }); J.fx.poeira(this.x, this.y, 6); let u = 0; const D = 1.75 * (1 + this.st.esqP);
-    await rel.anima(.24, k => { const q = (k - u) * D; u = k; if (tk === this.tk) move(this, dx * q, dy * q * YV * 1.05); if (Math.random() < .5) J.fx.par({ x: this.x, y: this.y - .4, tam: .12, c: cor(this.c), a: .3, dur: .25 }); }, E.sai); if (tk !== this.tk) return; a.pose = null; this.ocupado = null; if (this.fila) { this.fila = 0; this.ataca(); }
+    await rel.anima(.24, k => { const q = (k - u) * D; u = k; if (tk === this.tk) move(this, dx * q, dy * q * YV * 1.05); if (Math.random() < .5) J.fx.par({ x: this.x, y: this.y - .4, tam: .12, c: cor(this.c), a: .3, dur: .25 }); }, k => .38 * k + .62 * (1 - (1 - k) ** 3)); if (tk !== this.tk) return; a.pose = null; this.ocupado = null; const e = J.entrada, le = Math.hypot(e.x, e.y); if (this === J.heroi && le > .3) { const v = this.velAtual(); this.mx = e.x / le * v; this.my = e.y / le * v; } if (this.fila) { this.fila = 0; this.ataca(); }
   }
   esquivou(de, o) {                          // escapou bem na hora: o mundo desacelera
     if (J.t - (this.tEsq || -9) > .34 || J.t < (this._perf || 0)) return; this._perf = J.t + .6; J.fx.numero(['Esquivou'], this.x, this.y - this.a.alto, '#9fe8ff', .7); this.sup = Math.min(100, this.sup + 8);
@@ -99,10 +107,10 @@ export class Heroi extends Vivo {
       // foge do aviso no chão
       const per = J.avisos.find(q => !q.time0 && q.dentro(this.x, this.y)); if (per && this.cdEsq <= 0 && Math.random() < dt * 5) { const w = Math.atan2(this.y - per.y, this.x - per.x) + sorte(-.5, .5); this.esquiva(Math.cos(w), Math.sin(w)); return; }
       if (this.espIA <= 0) { const i = [2, 1, 0].find(i => this.podeHab(i)); if (this.sup >= 100 && J.inimigos.filter(v => !v.morto && v.acordado && distE(this, v) < 4).length > (al.chefe ? 0 : 1)) { this.espIA = 2; this.usa(3); return; } if (i !== undefined && Math.random() < .6 && this.querUsar(i, al)) { this.espIA = sorte(1.6, 3); this.cd[i] = 0; this.usa(i); if (this.cd[i] > 0) this.cd[i] *= 1.5; return; } this.espIA = sorte(.35, .8); }
-      if (d > alc || (g.tiro && !visao(this.zona, this.x, this.y, al.x, al.y))) { const w = angE(this, al), dx = Math.cos(w), dy = Math.sin(w) * YV; this.anda(dx, dy / YV * YV, dt, 1); } else if (g.tiro && d < 1.6) { const w = angE(al, this); this.anda(Math.cos(w), Math.sin(w) * YV, dt, .8); } else if (this.prox === undefined || J.t > this.prox) { this.prox = J.t + sorte(.42, .95); if (J.t > (this.prxGolpe || 0) && Math.random() < .3) { this.prxGolpe = J.t + sorte(5, 9); const n = J.inimigos.filter(v => !v.morto && v.acordado && distE(al, v) < 1.6).length, k = n > 1 || al.chefe ? 'b' : al.peso < 2 && !al.fixo ? 'c' : 'livre'; if (this.especial(k, 2)) return; } this.ataca(al); } else { this.ang = angE(this, al); this.a.olha(Math.cos(this.ang), 0); } return;
+      if (d > alc || (g.tiro && !visao(this.zona, this.x, this.y, al.x, al.y))) { const w = angE(this, al); this.passeia(Math.cos(w), Math.sin(w) * YV, dt, 1); } else if (g.tiro && d < 1.6) { const w = angE(al, this); this.passeia(Math.cos(w), Math.sin(w) * YV, dt, .8); } else if (this.prox === undefined || J.t > this.prox) { this.prox = J.t + sorte(.42, .95); if (J.t > (this.prxGolpe || 0) && Math.random() < .3) { this.prxGolpe = J.t + sorte(5, 9); const n = J.inimigos.filter(v => !v.morto && v.acordado && distE(al, v) < 1.6).length, k = n > 1 || al.chefe ? 'b' : al.peso < 2 && !al.fixo ? 'c' : 'livre'; if (this.especial(k, 2)) return; } this.ataca(al); } else { this.ang = angE(this, al); this.a.olha(Math.cos(this.ang), 0); } return;
     }
     if (this.ocupado) return; const i = J.grupo.indexOf(this), k = J.grupo.filter(h => h !== L && !h.caido).indexOf(this) + 1, q = atras(k * .62); if (!q) return; let qx = q.x, qy = q.y; if (!L.vv && Math.hypot(qx - L.x, (qy - L.y) * 1.35) < .55) for (const m of k === 1 ? [-1, 1] : [1, -1]) { const vx = L.x + m * .74, vy = L.y - .2; if (this.zona.livre(vx, vy)) { qx = vx; qy = vy; break; } }   /* parados: um de cada lado, sem se esconder atrás do líder */
-    const dx = qx - this.x, dy = qy - this.y, d = Math.hypot(dx, dy); if (d > .28 || (d > .1 && L.vv > .2)) { const f = lim(d * 1.7, .4, 1.25); this.anda(dx / d, dy / d, dt, f); } else if (!L.vv) { if (Math.random() < dt * .25) this.a.olha(L.x - this.x, L.y - this.y); }
+    const dx = qx - this.x, dy = qy - this.y, d = Math.hypot(dx, dy); if (d > .28 || (d > .1 && L.vv > .2)) { const f = lim(d * 1.7, .4, 1.25); this.passeia(dx / d, dy / d, dt, f); } else { this.embala(0, 0, 14, dt); if (L.vv) return; if (Math.random() < dt * .25) this.a.olha(L.x - this.x, L.y - this.y); }
   }
   querUsar(i, al) { const id = this.d.habs[i].id, f = Math.min(...vivos().map(h => h.hp / h.st.hp)); if (id === 'totem_vida') return f < .7; if (id === 'geleira' || id === 'baluarte' || id === 'muralha') return f < .8 || al.chefe; if (id === 'fumaca') return this.hp < this.st.hp * .5; return true; }
   salta(L) { J.fx.fumo(this.x, this.y - .4, '#5a5f70', { n: 3, tam: .5, dur: .6 }); const p = atras(.8) || L; this.zona = L.zona; this.poeXY(p.x, p.y); }

@@ -23,7 +23,7 @@ Depois abra `http://localhost:8080`.
 | | Celular | Teclado |
 |---|---|---|
 | Andar | arraste no lado esquerdo | W A S D ou setas |
-| Atacar | botão da espada | J ou mouse |
+| Atacar | botão da espada | F ou mouse |
 | Esquivar | botão da bota | Espaço |
 | Habilidades | três botões redondos | 1, 2, 3 |
 | Supremo | botão grande quando brilhar | R |

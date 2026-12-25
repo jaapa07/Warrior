@@ -6,7 +6,7 @@ import { imagem } from './carga.js';
 
 const TAU = Math.PI * 2, mistura = L => { const R = L.slice(); for (let i = R.length; i > 1;) { const k = Math.random() * i-- | 0; [R[i], R[k]] = [R[k], R[i]]; } return R; };
 const volta = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; }, $ = (q, r) => r.querySelector(q);
-const TEC = ['Space', 'Enter', 'KeyJ', 'KeyE'];
+const TEC = ['Space', 'Enter', 'KeyF', 'KeyJ', 'KeyE'];
 
 export function minijogo(tipo, o = {}) {
   return new Promise(ok => {

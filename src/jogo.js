@@ -131,7 +131,7 @@ J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera
 
 // ---- botões de ação
 Object.assign(ent.ao, {
-  atq: v => { atqBotao = v; if (v && J.modo === 'jogo' && !J.trava) { const g = armado(); if (g && J.heroi?.especial(g.d, g.n)) { armado(1); return; } miraMouse(); J.heroi?.ataca(); } },
+  atq: v => { atqBotao = J.atqSeguro = v; if (v && J.modo === 'jogo' && !J.trava) { const g = armado(); if (g && J.heroi?.especial(g.d, g.n)) { armado(1); return; } miraMouse(); J.heroi?.ataca(); } },
   // já estava com o ataque apertado, ou puxou o botão de ataque numa direção
   direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, podeForte: d => J.modo === 'jogo' && !J.trava && podeGolpe(J.heroi, d) && temForte(J.heroi), puxa: (d, n = 2) => { const v = puxadas = puxadas + 1, t = J.t, h = J.heroi, vai = () => { if (v !== puxadas || J.modo !== 'jogo' || J.trava || h !== J.heroi || h.especial(d, n) || J.t - t > .6) return; rel.espera(.04).then(vai); }; if (J.modo === 'jogo' && !J.trava && h) vai(); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
   mapa: v => v && ui.abre('mapa'), mochila: v => v && ui.abre('mochila'), missoes: v => v && ui.abre('missoes'), grupo: v => v && ui.abre('grupo'), menu: v => v && ui.menu(),
@@ -140,6 +140,7 @@ const usaHab = i => { if (J.modo === 'jogo' && !J.trava) { miraMouse(); J.heroi.
 function miraMouse() { if (!ent.mouse || !J.heroi) return; const p = J.mundo.daTela(ent.mx, ent.my), h = J.heroi; h.ang = Math.atan2((p.y - h.y + .4) / YV, p.x - h.x); }
 
 // ---- laço
+const olho = { x: 0, y: 0 };                 // quanto a câmera olha adiante
 function quadro(ts) {
   requestAnimationFrame(quadro); if (document.hidden) return; let dt = Math.min(.05, Math.max(0, (ts - ult) / 1000)); const bruto = (ts - ult); ult = ts; mediaQuadro(bruto); if (ui.pausa()) { rel.passo(0); if ((mini += dt) > .5) { mini = 0; } return; } passo(dt); pintaTudo(dt);
 }
@@ -156,7 +157,7 @@ export function passo(real) {
   if (J.t > prxVolta) { prxVolta = J.t + 1.5; jogo.repoe(); }
   jogo.travessia(); missoes.quadro(d); if (J.t - salvou > 25 && !J.combate && !J.trava && !J.chefe) jogo.salva();
   // câmera: um pouco à frente do herói; na luta, puxa para o meio da briga
-  let ax = h.x + J.entrada.x * .55, ay = h.y - .45 + J.entrada.y * .4; if (J.foco) { ax = J.foco.x; ay = J.foco.y + (J.falando ? .11 * M.cam.vh : 0); /* a caixa de conversa cobre a parte de baixo */ } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }
+  olho.x = segue(olho.x, J.entrada.x * .8, 2.6, d); olho.y = segue(olho.y, J.entrada.y * .55, 2.6, d); let ax = h.x + olho.x, ay = h.y - .45 + olho.y; if (J.foco) { ax = J.foco.x; ay = J.foco.y + (J.falando ? .11 * M.cam.vh : 0); /* a caixa de conversa cobre a parte de baixo */ } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }
   const cf = J.chefe; if (cf && !J.foco && !cf.morto && !cf.escondido && cf.a && distE(cf, h) < 7) { const vh = M.cam.vh, topo = cf.y - (cf.a.voa || 0) - cf.a.alto - .12; ay = Math.max(Math.min(ay, topo + vh / 2 - J.altoPainel / M.alturaHeroi), h.y + .1 - vh * (J.altoPainel < 200 ? .37 : ent.toque ? .16 : .32)); if (J.altoPainel > 200) ax = h.x + lim((cf.x - h.x) * .5, -1.5, 1.5); }   // a cabeça do chefe abaixo da barra de vida, sem perder o herói
   if (M.folga.lado && !J.foco) ax += .42;
   ajustaAltura(0); M.camera(d, ax, ay, J.foco ? 3.2 : 6.5); M.atual.fluxo(M.cam); if (M.viz) M.viz.fluxo?.(M.cam); J.fx.ambiente(M.atual, d); J.fx.quadro(d); ui.quadro(d); passaBaloes(d); papos.quadro(d);

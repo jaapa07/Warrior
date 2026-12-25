@@ -8,13 +8,13 @@ const DA = __ATORES__;                 // medidas de cada folha de quadros (past
 export const folha = id => DA[id];
 export const temFolha = id => !!DA[id];
 
-const V = `in vec2 a;uniform vec4 R,F,C;uniform vec2 P,O,esc,tf;uniform float alt,Hz,vira,rot,incl,t,resp,pano,sombra,sk;out vec2 u,q;out float hy;
+const V = `in vec2 a;uniform vec4 R,F,C;uniform vec2 P,O,esc,tf;uniform float alt,Hz,vira,nat,rot,incl,t,resp,pano,sombra,sk;out vec2 u,q;out float hy;
 void main(){
   u=(R.xy+a*R.zw)/tf;vec2 l=(a-F.xy)*F.zw;float h=clamp(-l.y,0.,1.5);hy=h;
   if(sombra<.5){
     float r=sin(t*1.9),w=smoothstep(.2,.65,h);l.y-=resp*.011*r*w;l.x+=l.x*resp*.012*r*exp(-pow((h-.62)*4.,2.));l.x+=resp*.006*sin(t*.95+.6)*h;
     float longe=smoothstep(.16,.5,abs(l.x))*smoothstep(1.05,.3,h);l.x+=pano*longe*sin(t*5.2+h*7.+l.x*4.)*.022;l.y+=pano*longe*sin(t*4.1+l.x*9.)*.016;
-    l.x+=incl*l.y*vira;l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l.y-=alt;
+    l.x-=incl*l.y*nat;l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l.y-=alt;
   }else{l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l=vec2(l.x*(1.-alt*.25)-l.y*sk,l.y*.3+alt*.12);}
   vec2 m=P+l;q=(m-O)*Hz;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);
 }`;
@@ -51,7 +51,7 @@ export class Ator {
     this.arte = arte; this.d = DA[arte]; if (!this.d) throw new Error('sem folha: ' + arte);
     this.tam = o.tam || this.d.tam || 1; this.cor = cor(o.cor || '#ffffff'); this.anim = o.anim || this.d.anim || 'heroi'; this.voa = o.voa ?? this.d.voa ?? 0; this.eco = o.eco || 0;
     this.x = 0; this.y = 0; this.alt = 0; this.vira = 1; this.dir = 'lado'; this.pose = null; this.andando = 0; this.passo = 0; this.t = Math.random() * 40;
-    this.sx = 1; this.sy = 1; this.rot = 0; this.incl = 0; this.alfa = 1; this.flash = 0; this.flashC = [1, 1, 1]; this.some = 0; this.gelo = 0; this.brasa = 0; this.toxi = 0; this.contorno = 0; this.contC = null; this.fant = 0; this.claro = 1; this.ordem = 0; this.zona = null; this.sombraF = 1; this.rx = 0; this.ry = 0; this.velPasso = 1;
+    this.sx = 1; this.sy = 1; this.rot = 0; this.incl = 0; this.pende = 0; this.giro = null; this._tg = 0; this.alfa = 1; this.flash = 0; this.flashC = [1, 1, 1]; this.some = 0; this.gelo = 0; this.brasa = 0; this.toxi = 0; this.contorno = 0; this.contC = null; this.fant = 0; this.claro = 1; this.ordem = 0; this.zona = null; this.sombraF = 1; this.rx = 0; this.ry = 0; this.velPasso = 1;
     this.pronto = false; this._p = tex('a_' + arte + '.webp', { mip: true }).then(t => { this.m = t.t; this.tw = t.w; this.th = t.h; this.pronto = true; });
   }
   tem(n) { return !!this.d.q[n]; }
@@ -88,8 +88,9 @@ export class Ator {
       case 'agil': if (this.andando > .05) { const p = Math.sin(this.passo * 6.283); alt += Math.abs(p) * .08 * this.andando; rot += p * .04 * this.andando; } break;
       case 'heroi': if (this.andando > .05 && !this.pose) { const p = this.passo * 2 % 1; ey *= 1 + Math.sin(p * 6.283) * .014 * this.andando; alt += Math.max(0, Math.sin(p * 6.283 - .6)) * .022 * this.andando; } break;
     }
-    const face = this.vira * (q.dir || 1) * (this.dir !== 'lado' && !this.pose && this.d.q.lado ? (q.dir || 1) * (this.vira) : 1);   // de frente e de costas não espelha
-    return { R: [q.x, q.y, q.w, q.h], F: [q.px / q.w, q.py / q.h, q.w / un, q.h / un], tf: [this.tw, this.th], P: [this.x + this.rx + dx, this.y + this.ry], O: [z.ox, z.oy], esc: [ex, ey], alt, Hz: z.H, vira: face, rot, incl: this.incl, t, resp: this.anim === 'heroi' ? 1 - this.andando : .4, pano: this.anim === 'heroi' ? .35 + this.andando * .65 : .3, C: mundo.cam.C, m: this.m, bm: z.bm, tam: [LARG, ALT], pe: (this.y - z.oy) * z.H, sombra };
+    // vira o corpo em vez de trocar de lado de um quadro para o outro; de frente e de costas não espelha
+    const alvo = this.vira > 0 ? 1 : 0, dg = mundo.t - this._tg; this._tg = mundo.t; if (this.giro === null || dg > .3 || dg < 0) this.giro = alvo; else if (dg) this.giro = lim(this.giro + Math.sign(alvo - this.giro) * dg / .12, 0, 1); const reto = this.dir !== 'lado' && !this.pose && this.d.q.lado, nat = q.dir || 1, vs = -Math.cos(this.giro * Math.PI), face = reto ? 1 : (Math.abs(vs) < .3 ? .3 * (alvo ? 1 : -1) : vs) * nat;
+    return { R: [q.x, q.y, q.w, q.h], F: [q.px / q.w, q.py / q.h, q.w / un, q.h / un], tf: [this.tw, this.th], P: [this.x + this.rx + dx, this.y + this.ry], O: [z.ox, z.oy], esc: [ex, ey], alt, Hz: z.H, vira: face, nat: reto ? 0 : nat, rot, incl: this.incl + this.pende, t, resp: this.anim === 'heroi' ? 1 - this.andando : .4, pano: this.anim === 'heroi' ? .35 + this.andando * .65 : .3, C: mundo.cam.C, m: this.m, bm: z.bm, tam: [LARG, ALT], pe: (this.y - z.oy) * z.H, sombra };
   }
   pintaSombra(mundo) {
     if (!this.pronto || !this.zona?.pronta || this.alfa < .03 || !this.sombraF) return; const u = this._us(mundo, 1); u.alfa = .34 * this.alfa * this.sombraF * (1 - this.some) * lim(1.1 - (this.alt + this.voa) * .5, .25, 1); u.sk = -.42; poe(PG, u); desenha(G.grade);
