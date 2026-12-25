@@ -3,6 +3,7 @@ import { J, toca, vivos } from '../ctx.js';
 import { rel, E, sorte, escolhe } from '../tempo.js';
 import { poeEfeito, areaTempo, distE, YV } from '../combate.js';
 import { f } from './ajudas.js';
+import { gera } from './itens.js';
 
 export const LAMPIOES = [[664, 384], [966, 394], [962, 572], [660, 574]];
 // onde Auren encosta a vara e quais fogos da pintura voltam a esquentar
@@ -187,7 +188,7 @@ export const CAP2 = [
       if (S.feitas.includes('m4')) return dá(); if (!m) return; if (m.e < 5) { delete S.miss.m4; tira(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']); delete S.sinais.praca; delete S.sinais.viu_m4; S.miss.c1 = { e: 0, n: 0, p: [] }; if (S.marcada === 'm4') S.marcada = 'c1'; } else { dá(); tira(['c7']); S.miss.m4 = { e: m.e > 5 ? 6 : 4, n: 0, p: [] }; }
     } },
 
-  { id: 'c7', antes: 'm4', nome: 'Cinco riscos no mapa', tipo: 'principal', auto: 1, pre: 'm4', nv: 11, resumo: 'Olavo juntou as mesas. Amanhã, a estrada. Hoje, sopa.', etapas: [
+  { id: 'c7', velho: S => { if (S.feitas.includes('c7') && !S.sinais.escudo_vigilia) { S.sinais.escudo_vigilia = 1; S.mochila.push(gera('aurora_escudo', Math.max(...Object.values(S.herois).map(h => h.nv)), 5)); } }, antes: 'm4', nome: 'Cinco riscos no mapa', tipo: 'principal', auto: 1, pre: 'm4', nv: 11, resumo: 'Olavo juntou as mesas. Amanhã, a estrada. Hoje, sopa.', etapas: [
     { t: 'falar', npc: 'olavo', hora: .86, txt: 'Olavo juntou as mesas do lado de fora', fala: [['olavo', '', 'Capitão! Hoje é por conta da casa. A sopa. O vinho a gente conversa.'], ['olavo', '', 'Puxei a mesa do canto para perto. Só puxei. Ninguém senta nela.']] },
     { t: 'cena', z: 'cidade', hora: .92, txt: 'Sente à mesa', fn: async (M, c) => M.acampa(c, { x: 378, y: 727, semFogo: 1, raio: 1.45, gente: ['olavo', 'marta', 'rolf', 'zaira', 'pulga'], quantas: 4,
       abre: [['narra', '', 'Oito pessoas em volta de uma mesa para cinco. Na do canto, um copo de leite quente e ninguém.'], ['zaira', '', 'Preciso de um mapa e de silêncio.'], ['marta', '', 'O mapa está ali. O silêncio está comendo sopa, e se chama Brynja.'], ['narra', '', 'Zaíra pinga cinco gotas de vinho no papel. Cada uma anda sozinha e para num lugar.'], ['zaira', '', 'Floresta. Costa. Ruínas. Forja. Gelo. Em cada um, alguém que já foi bom e está virando outra coisa.'], ['guerreiro', 'serio', 'São os mesmos cinco riscos do cofre.']],
@@ -199,8 +200,8 @@ export const CAP2 = [
         { de: 'pulga', t: 'Pulga, onde você dorme?', f: [['pulga', '', 'Num telhado. Cada noite um, para não cansar o telhado.'], ['olavo', '', 'Em cima da cozinha é quente. Estou dizendo para ninguém.'], ['pulga', '', 'Ninguém ouviu.'], ['olavo', '', 'Ótimo. A chave fica embaixo do pano.']] },
         { de: 'zaira', t: 'Zaíra, quem espera a gente lá?', f: [['zaira', '', 'Gente que ajudou alguém, uma vez, e ficou esperando notícia.'], ['guerreiro', 'serio', 'Trezentos anos?'], ['zaira', '', 'O senhor nunca esperou notícia? Parece mais.']] }],
       fecha: [['narra', '', 'Ninguém reparou quando o copo de leite da mesa do canto ficou pela metade.'], ['barbara', 'sorriso', 'Deve ter sido o gato.'], ['olavo', '', '…Eu não tenho gato.']], manha: .3 }) },
-    { t: 'falar', npc: 'elenor', txt: 'Amanheceu. Despeça-se da prefeita', fala: [['elenor', '', 'Mandei abrir os portões. A floresta, a costa, as ruínas, a forja e o gelo. A ordem é sua, capitão.'], ['elfo', 'sorriso', 'Comece por Lumevivo. As árvores de lá falam. Costumam falar a verdade, o que é um problema.'], ['barbara', 'serio', 'Tem taverna em algum desses cinco?'], ['elenor', '', 'Tem a do Olavo, aqui. Ele serve quem volta.']] }],
-    premio: { xp: 120, ouro: 40, coisas: [['elixir', 1], ['pocao', 1]] }, fim: () => { J.ui.dica?.('mapa'); } },
+    { t: 'falar', npc: 'elenor', txt: 'Amanheceu. Despeça-se da prefeita', fala: [['elenor', '', 'Mandei abrir os portões. A floresta, a costa, as ruínas, a forja e o gelo. A ordem é sua, capitão.'], ['elfo', 'sorriso', 'Comece por Lumevivo. As árvores de lá falam. Costumam falar a verdade, o que é um problema.'], ['barbara', 'serio', 'Tem taverna em algum desses cinco?'], ['elenor', '', 'Tem a do Olavo, aqui. Ele serve quem volta.'], ['elenor', '', 'E leve isto. O escudo da guarda do portão. Ficou anos na parede da minha sala, de enfeite.'], ['guerreiro', 'serio', 'Ele nunca foi enfeite.'], ['elenor', '', 'Eu sei. Por isso estou devolvendo.']] }],
+    premio: { xp: 120, ouro: 40, coisas: [['elixir', 1], ['pocao', 1]], equip: [['aurora_escudo', 5]] }, fim: M => { M.sinalPoe('escudo_vigilia'); J.ui.dica?.('mapa'); } },
 ];
 
 export const CONVERSAS2 = {

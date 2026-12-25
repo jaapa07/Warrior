@@ -84,4 +84,4 @@ export const HEROIS = {
 // poder das habilidades (multiplica ataque ou magia)
 export const PODER = { investida: 1.9, orbe_fogo: 2.3, carga_leao: 6.2, quebra_cranio: 2.7, turbilhao: .95, facas: .85, danca: 1.5, salto: 3.2, lobo_esp: 2.5, lamento: 1.35, furia_anc: 4.6, cadeia: 1.7, drone: .42, runaforja: 5.6, fenda: 2.2, vortice: .5, era_gelo: 4.8 };
 export const xpPara = n => Math.round(42 + 24 * Math.pow(n, 1.62));
-export const NIVEL_MAX = 40;
+export const NIVEL_MAX = 50;

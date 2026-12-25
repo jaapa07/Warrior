@@ -26,7 +26,7 @@ function peca(r, st, i, z, feito) { const P = r.pc ??= [], fica = (P[i] || []).f
 export const grupoNv = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
 // missões de ordem livre (`terra`) acompanham o grupo; `nivel` no prêmio é a parte de um nível que a missão vale
 export const nvDe = q => q.terra ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + 20)) : q.nv || 1;
-export function premioDe(q) { const p = q.premio || {}; if (!p.nivel) return p; const n = nvDe(q); return { ...p, xp: Math.round(xpPara(Math.max(n, grupoNv())) * p.nivel / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
+export function premioDe(q) { const p = q.premio || {}; if (!p.nivel) return p; const n = nvDe(q), g = Math.max(n, grupoNv()), k = Math.max(.4, Math.min(1, 1 - (g - 13) * .033)); /* os níveis altos chegam mais devagar, para durar até o fim da história */ return { ...p, xp: Math.round(xpPara(g) * p.nivel * k / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
 // quem está de pé hoje no lugar de um morador que se mudou (Nina do Vale para Valdoro)
 const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta

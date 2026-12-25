@@ -10,7 +10,7 @@ const pega0 = () => ator ??= temFolha('aurora') ? new Ator('aurora', { cor: COR 
 export const forma = {
   luzes: () => Object.keys(J.S?.luzes || {}).length, precisa: PRECISA,
   tem: () => !!J.S && (forma.luzes() >= PRECISA || !!J.S.sinais.forma),
-  dura: () => 9 + 2 * Object.keys(J.S?.sinais || {}).filter(k => k.startsWith('claro_')).length,
+  dura: () => 9 + (J.S?.herois.guerreiro?.eq?.arma?.b === 'aurora_espada' ? 4 : 0) + 2 * Object.keys(J.S?.sinais || {}).filter(k => k.startsWith('claro_')).length,
   busca() { if (this.tem()) pega0(); },
   liga(h) {
     const n = pega0(); if (!n?.pronto || h.forma) return false; const a = h.a, D = this.dura(); h.forma = { t: D, D, d: a.d, m: a.m, tw: a.tw, th: a.th, tam: a.tam, anim: a.anim, p: 0 };

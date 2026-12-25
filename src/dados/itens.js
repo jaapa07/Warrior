@@ -17,10 +17,14 @@ export const BASES = {
   i_machado: { n: 'Machado do Degelo', slot: 'arma', de: 'gelo', unico: { predador: .25, h_fenda: .3 }, conta: 'Nunca derreteu. Nem quando pediram.' },
   escudo_bastiao: { n: 'Escudo do Bastião', slot: 'reliquia', unico: { escudoP: .4, defP: .12 }, conta: 'O leão da frente já viu a cidade cair duas vezes.' },
   grimorio_aurora: { n: 'Grimório da Aurora', slot: 'reliquia', unico: { magP: .16, cdP: .1 }, conta: 'As páginas em branco são as mais perigosas.' },
+  // os três da vigília: não caem de bicho nenhum, só a história entrega
+  aurora_escudo: { n: 'Escudo da Vigília', slot: 'reliquia', historia: 1, unico: { escudoP: .35, hpP: .16, regen: .006 }, conta: 'Ficou anos na parede, de enfeite. Tem marca de dente de lobo na borda de baixo.' },
+  aurora_espada: { n: 'Aurora Partida', slot: 'arma', de: 'guerreiro', historia: 1, unico: { atqP: .12, critDano: .25, supP: .35 }, conta: 'Com ela na mão, a Forma da Aurora dura 4 segundos a mais.' },
+  aurora_livro: { n: 'Livro dos Nomes', slot: 'reliquia', historia: 1, unico: { magP: .18, curaP: .25, cdP: .12 }, conta: 'Cada nome lido em voz alta acende uma linha.' },
   bigorna_runica: { n: 'Lasca da Bigorna Rúnica', slot: 'reliquia', unico: { atqP: .14, crit: .06 }, conta: 'Pesa mais à noite.' },
   reliquia_totem: { n: 'Relíquia do Totem', slot: 'reliquia', unico: { regen: .008, hpP: .12 }, conta: 'Alguém ainda canta dentro dela.' },
 };
-export const LENDARIOS = Object.keys(BASES).filter(k => BASES[k].unico);
+export const LENDARIOS = Object.keys(BASES).filter(k => BASES[k].unico && !BASES[k].historia);
 // nome dos bônus e como mostrar
 export const BONUS = {
   atq: ['Ataque', 0], mag: ['Magia', 0], def: ['Defesa', 0], hp: ['Vida', 0], crit: ['Chance crítica', 1], critDano: ['Dano crítico', 1], hpP: ['Vida', 1], atqP: ['Ataque', 1], magP: ['Magia', 1], defP: ['Defesa', 1], velP: ['Velocidade', 1], vampiro: ['Roubo de vida', 1], supP: ['Carga do supremo', 1], cdP: ['Recarga mais rápida', 1], xpP: ['Experiência', 1], ouroP: ['Moedas', 1],
