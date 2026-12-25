@@ -200,3 +200,9 @@ body.falando #dicas, body.cinema #dicas { visibility: hidden; } body.cinema::bef
 .disfarce .acoes .ac:not(.esq), .disfarce .outros { display: none; }
 /* celular deitado e estreito: a missão desce para o lado dos companheiros, longe dos botões */
 @media (orientation: landscape) and (max-height: 480px) and (max-width: 759px) { .rastro, #hud.solo .rastro, #hud.temmed .rastro, #hud.solo.temmed .rastro { top: calc(var(--cima) + 62px); left: calc(var(--esq) + 102px); max-width: min(300px, calc(100vw - 340px)); } }
+
+/* três saves na abertura */
+.ini .bt small { font-size: 16px; font-weight: 400; opacity: .85; }
+.vaga { display: flex; gap: 8px; } .vaga .bt { margin: 0; } .vaga .bt:first-child { flex: 1; min-width: 0; min-height: 68px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; text-align: left; } .vaga .bt span { min-width: 0; display: grid; gap: 3px; } .vaga strong { font: 700 23px/1 var(--goti); } .vaga .ret { margin: 0; } .vaga .mau { padding: 6px 10px; font-size: 16px; color: #fff3e0; } .vaga .livre { background: #14201cd9; color: #fff6dc; border-style: dashed; border-color: #c99c43; box-shadow: none; }
+.pes { display: flex; justify-content: space-between; } #titulo.vagas .est:empty { display: none; } #titulo.vagas .marca p { visibility: hidden; } #titulo.vagas .marca h1 img { width: min(60vw, 30vh); } #titulo.vagas .ini { width: min(380px, calc(100% - 32px)); }
+@media (max-height: 480px) { #titulo.vagas .marca h1 img { width: min(36vw, 80vh); } #titulo.vagas .ini { gap: 7px; width: min(400px, 52vw); } #titulo.vagas .marca { right: 58%; } .vaga .bt:first-child { min-height: 58px; } }

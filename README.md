@@ -31,7 +31,7 @@ Depois abra `http://localhost:8080`.
 | Falar, abrir, colher | botão que aparece perto | E |
 | Trocar de herói | retrato pequeno | Tab, Z, X, C |
 
-O progresso fica salvo no próprio aparelho. Em Ajustes há um código para levar o jogo a outro aparelho.
+O progresso fica salvo no próprio aparelho, em até 3 saves separados. Em Ajustes há um código para levar o jogo a outro aparelho.
 
 ## Como é feito
 

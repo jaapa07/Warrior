@@ -7,7 +7,7 @@ import { GENTE } from './dados/gente.js';
 import { PORTAS } from './dados/interiores.js';
 import { J, toca } from './ctx.js';
 import { prepara, jogo } from './jogo.js';
-import { ui, el, $, esc } from './ui.js';
+import { ui, el, $, esc, retrato } from './ui.js';
 import { pergunta } from './menus.js';
 import { preparaEntrada, ent } from './entrada.js';
 import { carga, tex, bytes, BASE } from './carga.js';
@@ -27,19 +27,32 @@ const PROLOGO = [
 async function abre() {
   addEventListener('error', e => falha(e.message)); addEventListener('unhandledrejection', e => { console.error(e.reason); });
   if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('toque');
-  const S = salva.le(), z = S?.lugar || 'cidade', G = S?.grupo || ['guerreiro'], L = ['icones.webp', 'retratos.webp', 'a_objetos.webp', ...['p', 'b', 'm', 'f'].map(k => `z_${z}_${k}.webp`), ...G.map(h => `a_${h}.webp`)].filter(f => TAM[f]); carga.total = L.reduce((a, f) => a + TAM[f], 0); const b = I.querySelector('.barra i'); carga.ao = c => b.style.transform = `scaleX(${Math.min(1, c.feito / c.total)})`;
+  const S = salva.ultimo(salva.todos())?.S, z = S?.lugar || 'cidade', G = S?.grupo || ['guerreiro'], L = ['icones.webp', 'retratos.webp', 'a_objetos.webp', ...['p', 'b', 'm', 'f'].map(k => `z_${z}_${k}.webp`), ...G.map(h => `a_${h}.webp`)].filter(f => TAM[f]); carga.total = L.reduce((a, f) => a + TAM[f], 0); const b = I.querySelector('.barra i'); carga.ao = c => b.style.transform = `scaleX(${Math.min(1, c.feito / c.total)})`;
   try { await prepara($('#tela')); } catch (e) { console.error(e); return falha(/webgl/i.test(e.message) ? 'Este navegador não abriu o WebGL2, que desenha o mundo. Tente um navegador mais novo.' : e.message); }
   ui.monta(); preparaEntrada($('#area'), $('#alav')); if (J.dprTeste === undefined && new URLSearchParams(location.search).has('leve')) J.dprTeste = 1;
   await Promise.allSettled([...L.filter(f => f.startsWith('a_')).map(f => tex(f, { mip: true })), J.mundo.zona(J.mundo.z[z] ? z : 'vale').carrega(), bytes('icones.webp'), bytes('retratos.webp'), document.fonts?.load('700 40px "Grenze Gotisch"'), document.fonts?.load('400 18px Grenze')]);
-  carga.ao = null; menuInicial(S);
+  carga.ao = null; menuInicial();
 }
 function falha(m) { const e = I.querySelector('.est') || I.appendChild(el('<p class="est"></p>')); e.textContent = 'Não deu para abrir o jogo. ' + m; e.classList.add('mal'); }
-function menuInicial(S) {
-  const h = S && Math.floor(S.tempo / 3600), m = S && Math.floor(S.tempo / 60) % 60, a = S?.herois?.[S.ativo]; T.classList.add('pronto'); T.classList.remove('cod');
-  I.innerHTML = `${S ? `<button type="button" class="bt pri gr" data-i="cont"><strong>Continuar</strong><small>${esc(HEROIS[S.ativo].nome)} nível ${a?.nv || 1}, ${esc(LUGARES[S.lugar].nome)}, ${h ? h + ' h ' : ''}${m} min</small></button>` : ''}<button type="button" class="bt ${S ? '' : 'pri gr'}" data-i="novo">${S ? 'Começar de novo' : '<strong>Começar</strong>'}</button><button type="button" class="lk" data-i="traz">Tenho um código</button>`;
-  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); if (b.dataset.i === 'cont') entra(S); else if (b.dataset.i === 'traz') codigo(); else if (S) pergunta('Começar de novo apaga o progresso guardado neste aparelho.', 'Começar de novo', () => entra(null)); else entra(null); };
+const resumo = S => { const h = Math.floor(S.tempo / 3600), m = Math.floor(S.tempo / 60) % 60; return `${esc(HEROIS[S.ativo].nome)} nível ${S.herois?.[S.ativo]?.nv || 1}, ${esc(LUGARES[S.lugar]?.nome || 'Valdoro')}, ${h ? h + ' h ' : ''}${m} min`; };
+const abreVaga = (n, S) => { salva.usa(n); entra(S); };
+function menuInicial() {
+  const L = salva.todos(), u = salva.ultimo(L), livre = L.find(v => !v.S); T.classList.add('pronto'); T.classList.remove('cod', 'vagas');
+  I.innerHTML = u ? `<button type="button" class="bt pri gr" data-i="cont"><strong>Continuar</strong><small>${resumo(u.S)}</small></button><button type="button" class="bt" data-i="novo">Novo jogo</button><button type="button" class="bt" data-i="saves">Jogos salvos <small>${L.filter(v => v.S).length} de 3</small></button>`
+    : '<button type="button" class="bt pri gr" data-i="novo"><strong>Começar</strong></button><button type="button" class="lk" data-i="traz">Tenho um código</button>';
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); const i = b.dataset.i; if (i === 'cont') abreVaga(u.n, u.S); else if (i === 'traz') codigo(); else if (i === 'saves') saves(); else if (livre) abreVaga(livre.n, null); else saves('Os 3 saves estão ocupados. Apague um para começar outro jogo.'); };
 }
-function codigo() { T.classList.add('cod'); I.innerHTML = '<label class="cola"><span>Cole aqui o código do seu progresso</span><textarea id="traz" rows="4"></textarea></label><button type="button" class="bt pri" data-i="abre">Abrir</button><button type="button" class="lk" data-i="volta">Voltar</button><p class="est" aria-live="polite"></p>'; I.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'volta') return menuInicial(salva.le()); const s = salva.importa(I.querySelector('textarea').value); if (s) { salva.grava(s); location.reload(); } else I.querySelector('.est').textContent = 'Esse código não abriu. Confira se copiou inteiro.'; }; }
+// os três saves: tocar abre, vazio começa um jogo novo, apagar pede confirmação
+function saves(aviso = '') {
+  const L = salva.todos(); T.classList.remove('cod'); T.classList.add('vagas');
+  I.innerHTML = L.map(({ n, S }) => S ? `<div class="vaga"><button type="button" class="bt" data-i="abre" data-n="${n}">${retrato(S.ativo, 'serio', 52)}<span><strong>Save ${n}</strong><small>${resumo(S)}</small></span></button><button type="button" class="bt mau" data-i="apaga" data-n="${n}" aria-label="Apagar o Save ${n}">Apagar</button></div>` : `<div class="vaga"><button type="button" class="bt livre" data-i="abre" data-n="${n}"><span><strong>Save ${n}</strong><small>Vazio. Toque para começar um jogo novo.</small></span></button></div>`).join('') + `<p class="est" aria-live="polite">${aviso}</p><div class="pes"><button type="button" class="lk" data-i="volta">Voltar</button><button type="button" class="lk" data-i="traz">Tenho um código</button></div>`;
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); const i = b.dataset.i, v = L[b.dataset.n - 1]; if (i === 'volta') menuInicial(); else if (i === 'traz') codigo(); else if (i === 'abre') abreVaga(v.n, v.S); else pergunta(`Apagar o Save ${v.n}? ${HEROIS[v.S.ativo].nome} nível ${v.S.herois?.[v.S.ativo]?.nv || 1} some deste aparelho para sempre.`, 'Apagar', () => { salva.apaga(v.n); if (salva.todos().some(q => q.S)) saves(); else menuInicial(); }); };
+}
+function codigo() {
+  const livre = salva.todos().find(v => !v.S); if (!livre) return saves('Os 3 saves estão ocupados. Apague um para abrir o código.'); T.classList.remove('vagas'); T.classList.add('cod');
+  I.innerHTML = `<label class="cola"><span>Cole aqui o código. Ele abre no Save ${livre.n}</span><textarea id="traz" rows="4"></textarea></label><button type="button" class="bt pri" data-i="abre">Abrir</button><button type="button" class="lk" data-i="volta">Voltar</button><p class="est" aria-live="polite"></p>`;
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'volta') return menuInicial(); const s = salva.importa(I.querySelector('textarea').value), diz = t => { I.querySelector('.est').textContent = t; }; if (!s) return diz('Esse código não abriu. Confira se copiou inteiro.'); salva.usa(livre.n); if (salva.grava(s)) location.reload(); else diz('O navegador não deixou guardar. Libere espaço ou saia da janela anônima.'); };
+}
 async function entra(S) {
   I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S; if (novo) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) setTimeout(() => ui.dica('anda'), 4900);
