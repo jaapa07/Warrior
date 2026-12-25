@@ -9,7 +9,7 @@ import { INIMIGOS } from './dados/inimigos.js';
 import { HEROIS, xpPara } from './dados/herois.js';
 import { novoHeroi } from './heroi.js';
 import { caminho } from './caminho.js';
-import { ETAPAS, viva, abre, limpaEtapa, limpaTudo, some, bando } from './etapas.js';
+import { ETAPAS, respira, viva, abre, limpaEtapa, limpaTudo, some, bando } from './etapas.js';
 import { Aliado, Figurante, Chama, Enfeite } from './aliado.js';
 import { balao, calaBaloes } from './balao.js';
 import { minijogo } from './jogos.js';
@@ -31,7 +31,7 @@ const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 5;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 7;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
@@ -59,7 +59,7 @@ export const missoes = {
   doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
   // inimigos ou chefes que a etapa coloca no mundo
   cria(id) {
-    const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;
+    const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas || st.bocas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); if (st.bocas) respira.cria(st, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;
     if (st.t === 'chefe') { if (s.fora || s.n) return; const aj = 1 - .09 * Math.min(4, J.S.sinais['caiu_' + id] || 0), v = J.jogo.criaChefe(st.q, z, st.x, st.y, { ...this.doNivel(id, st), missao: id, vida: aj, forca: aj });   /* perdeu para ele? volta um pouco mais cansado */ v.acordado = false; v.est = 'calmo'; v.persegue = 1; v.surge = 0; v.espera = 1; v.escondido = !!st.surge; v.atordoadoMais = 1; if (st.fase) v.falaFase = f => st.fase(this, v, f); }
     else if (st.t === 'matar' && st.cria) { for (const g of st.cria) J.jogo.criaGrupo(z, { ...g, n: g.n || 1, nv: g.nv || Q[id].nv || 1 }, 'm:' + id, { missao: id, elite: g.elite, nome: g.nome }); }
   },
@@ -135,7 +135,7 @@ export const missoes = {
 
   // ---- vigia o tempo todo
   quadro(d) {
-    for (const id of this.ativas()) { const st = this.etapa(id), r = viva[id], s = J.S.miss[id]; if (r && !s.indo && ETAPAS[st?.t]?.quadro) try { ETAPAS[st.t].quadro(this, id, st, s, r, J.mundo.atual, d); } catch (e) { if (!r.erro) { r.erro = 1; console.error('etapa', id, s.e, e); } } }
+    for (const id of this.ativas()) { const st = this.etapa(id), r = viva[id], s = J.S.miss[id]; if (r?.B && st?.bocas && !s.indo) respira.quadro(st, r, d); if (r && !s.indo && ETAPAS[st?.t]?.quadro) try { ETAPAS[st.t].quadro(this, id, st, s, r, J.mundo.atual, d); } catch (e) { if (!r.erro) { r.erro = 1; console.error('etapa', id, s.e, e); } } }
     if (J.t > (this.prx || 0)) { this.prx = J.t + 1; const f = !!this.alvo()?.espera; if (f !== !!this.falta) { this.falta = f; J.ui.rastro(); } }
     const z = J.mundo.atual, h = J.heroi; if ((this._v = (this._v || 0) + 1) % 6 || J.trava) return; for (const id of this.ativas()) {
       const st = this.etapa(id), s = J.S.miss[id]; if (!st || s.indo) continue; if (st.t === 'ir' && st.z === z.id) { const m = z.m(st.x, st.y); if (distE(m, h) < (st.r || .9) + .2) this.avanca(id); } else if (st.t === 'chefe' && st.z === z.id && !J.chefe && !J.cena) { const v = J.inimigos.find(q => q.missao === id && q.chefe && !q.morto); if (v && distE(v, h) < (st.raio || 3.6)) this.abreChefe(id, st, v); }
@@ -156,7 +156,7 @@ export const missoes = {
     for (const [id, o] of quer) { const v = J.aliados.find(a => a.id === id); if (v) { if (o.modo && o.modo !== v.modo) { v.modo = o.modo; if (o.x !== undefined) v.casa = z.m(o.x, o.y); } else if (!o.modo) v.modo = 'segue'; continue; } const g = { ...GENTE[id], ...o }, a = new Aliado(g, z), n = J.npcs.find(q => q.id === g.npc && q.a.zona === z), h = J.heroi, k = J.aliados.length + J.grupo.length, w = k * 2.1 + .8, p = o.x !== undefined ? o : z.p(h.x + Math.cos(w) * .8, h.y + Math.sin(w) * .8 * YV); a.poe(p.x, p.y); const i = J.figuras.find(f => g.npc && f.o.indo === g.npc), u = i || J.ultFig?.[id]; if (i) i.tira(); if (n) { a.poeXY(n.x, n.y); a.a.vira = n.a.vira; } else if (u && u.zona === z && (i || J.t - u.tf < 1.5)) { a.poeXY(u.x, u.y); a.a.vira = u.a.vira; } else { a.a.alfa = 0; rel.anima(.4, q => a.a.alfa = q); } J.aliados.push(a); }
     J.horaFixa = hora; J.climaX = clima; if (J.musEtapa !== mus) { J.musEtapa = mus; J.jogo.musica(); }
   },
-  chao(L, z) { for (const id of this.ativas()) { const r = viva[id], st = this.etapa(id); if (r && st && ETAPAS[st.t]?.chao && (!st.z || st.z === z.id)) ETAPAS[st.t].chao(L, st, J.S.miss[id], r, z); } },
+  chao(L, z) { for (const id of this.ativas()) { const r = viva[id], st = this.etapa(id); if (r?.B && st?.bocas && st.z === z.id) respira.chao(L, r); if (r && st && ETAPAS[st.t]?.chao && (!st.z || st.z === z.id)) ETAPAS[st.t].chao(L, st, J.S.miss[id], r, z); } },
   atores() { const L = []; for (const id of this.ativas()) { const r = viva[id], st = this.etapa(id); if (r && st && ETAPAS[st.t]?.atores) L.push(...ETAPAS[st.t].atores(r, st)); } return L; },
   // um herói só por um tempo (entrar escondido, duelo); depois o grupo volta como era
   async solo(id) { const S = J.S; if (S.sozinho) { if (S.grupo.length === 1 && S.grupo[0] === id) return; S.grupo = S.sozinho.g; } S.sozinho = { g: S.grupo.slice(), a: S.ativo }; const h = J.heroi; S.grupo = [id]; S.ativo = id; await J.jogo.montaGrupo(); const n = J.heroi; if (n !== h) n.poeXY(h.x, h.y); J.trilha.length = 0; J.ui.grupo(); },

@@ -3,6 +3,7 @@ import { J, vivos, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
 import { distE, angE, visao, move, fere, YV } from './combate.js';
 import { Aliado, Figurante } from './aliado.js';
+import { Ator } from './ator.js';
 import { caminho, trilha, mede, em } from './caminho.js';
 import { balao } from './balao.js';
 import { cor } from './gl.js';
@@ -28,6 +29,23 @@ export function bando(id, L, px, py, o = {}) {
 // pontos livres em volta do herói, longe o bastante para dar tempo de reagir
 export function emVolta(r = 2.6) { const h = J.heroi, z = J.mundo.atual, w = Math.random() * 6.28; for (let i = 0; i < 12; i++) { const a = w + i * .52, x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r * YV; if (z.livre(x, y) && visao(z, h.x, h.y, x, y)) return z.p(x, y); } return z.p(h.x, h.y); }
 const pertoDe = (L, v) => { let m = null, md = 1e9; for (const p of L) { const d = distE(p, v); if (d < md) { md = d; m = p; } } return m; };
+
+// chão que respira: qualquer etapa pode ter `bocas: { pts: [[x, y, raio, atraso]], ciclo, aviso, sopra, dano, nome }`. A montanha puxa o ar (o anel enche) e depois sopra fogo: queima quem estiver em cima, dos dois lados
+export const respira = {
+  cria(st, r, z) { r.B = st.bocas.pts.map(([x, y, q, a]) => ({ ...ponto(z, x, y), r: q || .85, a: a || 0, k: 0, est: 0 })); r.tb = 0; r.tq = 0; },
+  quadro(st, r, dt) {
+    if (J.trava) return; const o = st.bocas, C = o.ciclo || 5.4, av = o.aviso || 1.8, so = o.sopra || 1.1, h = J.heroi; r.tb += dt; r.tq += dt; const bate = r.tq > .3; if (bate) r.tq = 0; let perto = 99, kk = 0, sop = 0;
+    for (const b of r.B) {
+      const t = (r.tb + b.a * C) % C, e = t < C - av - so ? 0 : t < C - so ? 1 : 2, d = distE(b, h), v = b.est; b.est = e; b.k = e === 1 ? (t - C + av + so) / av : e ? 1 : Math.max(0, b.k - dt * 2.5); if (d < perto) { perto = d; kk = b.k; sop = e === 2; }
+      if (e === 1 && v !== 1 && d < 4) toca('vapor', { forca: .16, tom: .5 }); if (e !== 2) continue; if (v !== 2) { if (d < 6) { toca('fogo', { forca: d < 2.5 ? .6 : .25, tom: .8 }); J.mundo.treme(d < 2.5 ? .035 : .012); } J.fx.onda(b.x, b.y, '#ff8a3a', b.r * 1.3, .5); }
+      J.mundo.luz(b.x, b.y - .4, b.r * 3, [1.3, .6, .22], .9); if (!bate) continue; if (d < 7) { J.fx.coluna(b.x, b.y, '#ff8a3a', b.r * 1.1, .5); J.fx.faiscas(b.x, b.y - .2, '#ffb04a', 6, 1); }
+      for (const v of [...vivos(), ...J.aliados]) { if (v.caido || v.fora || v.intocavel || v.invul > 0 || v.objeto || distE(b, v) > b.r) continue; const eu = v === h, min = v.st.hp * (eu ? .12 : .4), q = Math.round(v.st.hp * (o.dano || .07) * (eu ? 1 : .35) * (J.dific || 1)); if (v.hp - q < min) continue; v.hp -= q; J.fx.numero(q, v.x, v.y - v.a.alto, '#ff8a3a', eu ? .9 : .6); if (eu) { v.a.lampeja('#ff7a3a', .8, .14); toca('impacto', { forca: .5 }); } }
+      for (const v of J.inimigos) if (!v.morto && !v.escondido && !v.chefe && distE(b, v) < b.r) fere(h, v, .9, { elem: 'fogo', kb: .2, som: 0 });
+    }
+    if (o.nome) { if (perto < 6.5) { r.med = 1; r.mb = 1; J.ui.medidor({ nome: sop ? 'A montanha sopra!' : o.nome, k: kk, cor: sop ? '#ff5a3a' : kk > .55 ? '#ff9a4a' : '#ffc66a' }); } else if (r.mb) { r.mb = 0; J.ui.medidor(null); } }
+  },
+  chao(L, r) { for (const b of r.B) { const w = b.r * 2, c = b.est === 2 ? [1.6, .7, .25] : [1.2, .42, .12]; L.push({ tipo: 19, x: b.x, y: b.y, w: w * .9, h: w * .68, cor: [.05, .015, .01], k: .55, g: 2, chao: 1 }, { tipo: 11, x: b.x, y: b.y, w: w * (.7 + b.k * .6), h: w * (.7 + b.k * .6), cor: c, k: .25 + b.k * 1.1, chao: 1 }, { tipo: 15, x: b.x, y: b.y, w: w * 1.08, h: w * 1.08, cor: c, k: 1, chao: 1, alfa: .35 + .65 * b.k }); } },
+};
 
 export const ETAPAS = {
   // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
@@ -137,7 +155,7 @@ export const ETAPAS = {
   // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]] } }
   carrega: {
     cria(M, id, st, s, r, z) { r.p = ponto(z, ...(s.p[0] || st.de)); r.fogo = 1; r.ult = r.p; },
-    figura(st, m, z) { return st.pose ? J.objs.atorObj(st.pose, m, z, { tam: st.tam || .6 }) : J.objs.icone(st.icone || 'o_orbe', m, z, { h: st.tam || .5, cor: st.cor || OURO, brilha: st.chama ? 1 : .5, boia: .02 }); },
+    figura(st, m, z) { if (st.arte) { const a = new Ator(st.arte, { tam: st.tam || .4, cor: st.cor || OURO, anim: 'agil' }); a.x = m.x; a.y = m.y; a.zona = z; a.dir = 'frente'; return a; } return st.pose ? J.objs.atorObj(st.pose, m, z, { tam: st.tam || .6 }) : J.objs.icone(st.icone || 'o_orbe', m, z, { h: st.tam || .5, cor: st.cor || OURO, brilha: st.chama ? 1 : .5, boia: .02 }); },
     pontos(M, id, st, s, r, z) {
       if (r.quem) { const m = ponto(z, st.x, st.y); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1.1, anel: 1, cor: st.cor, rotulo: () => st.solta || 'Colocar', usa: async () => { const h = r.quem; h.carga = null; r.quem = null; if (r.med) J.ui.medidor(null); toca(st.som || 'item'); J.fx.onda(m.x, m.y, st.cor || OURO, 1.3, .5); await st.uso?.(M, m); M.avanca(id); } }]; }
       return [{ tipo: 'ponto', x: r.p.x, y: r.p.y, raio: 1, anel: 1, cor: st.cor, ic: this.figura(st, r.p, z), rotulo: () => st.rotulo || 'Pegar', usa: () => { const h = J.heroi; r.quem = h; h.carga = { larga: () => this.larga(M, id, st, s, r) }; r.ic = this.figura(st, h, z); toca('item'); J.objs.refaz(); J.ui.rastro(1); st.pegou?.(M); } }];
