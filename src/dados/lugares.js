@@ -78,9 +78,15 @@ export const LUGARES = {
     nome: 'Nevasca', sub: 'O portão esqueceu de abrir', nivel: [15, 19], musica: 'gelo', ambiente: 'neve', cor: '#8fd8ff',
     noite: [.42, .52, .8], dia: [.96, 1, 1.05], clima: { neve: 5 }, nuvem: .16,
     pedra: [640, 480], volta: [560, 520], abre: [[964, 594, 1004, 557, 7]],
+    // os quatro braseiros queimam azuis e frios até alguém trazer fogo de verdade; o Rei do Degelo volta a apagá-los na luta
+    frio: (S, M) => !M.feita('ne3') ? i => !S.sinais['brasa' + i] : M.frias ? i => M.frias.has(i) : null,
+    decor: [
+      { q: 'panela', x: 1240, y: 640, tam: .8, alt: .3, se: (S, M) => M.feita('ne1') && !M.feita('g1'), luz: () => 'ouro' },
+      { q: 'braseiro', x: 1012, y: 578, tam: .72, alt: .72, se: (S, M) => M.feita('ne2'), luz: S => S.sinais.ponte0 ? 'ouro' : null }, { q: 'braseiro', x: 744, y: 446, tam: .72, alt: .72, se: (S, M) => M.feita('ne2'), luz: S => S.sinais.ponte1 ? 'ouro' : null },
+    ],
     inimigos: [
       { t: 'lobo_g', x: 180, y: 610, n: 3, nv: 15 }, { t: 'yeti', x: 320, y: 560, n: 1, nv: 16 }, { t: 'cristal', x: 420, y: 520, n: 3, nv: 16 }, { t: 'lobo_g', x: 250, y: 120, n: 3, nv: 17 },
-      { t: 'guardiao', x: 700, y: 370, n: 1, nv: 17, com: 'lobo_g' }, { t: 'yeti', x: 1130, y: 640, n: 1, nv: 18, com: 'cristal' }, { t: 'vigia', x: 1290, y: 680, n: 1, nv: 18 },
+      { t: 'guardiao', x: 700, y: 370, n: 1, nv: 17, com: 'lobo_g' }, { t: 'yeti', x: 960, y: 620, n: 1, nv: 18, com: 'cristal' }, { t: 'vigia', x: 320, y: 180, n: 1, nv: 18 },
     ],
     baus: [{ id: 'g1', x: 110, y: 50, s: 'raro' }, { id: 'g2', x: 1320, y: 735, s: 'raro' }, { id: 'g3', x: 20, y: 735, s: 'comum' }, { id: 'g4', x: 905, y: 365, s: 'comum' }],
     ervas: [['gelo', 380, 560], ['gelo', 1060, 600], ['gelo', 90, 640], ['gelo', 330, 200], ['pele', 1180, 720]],

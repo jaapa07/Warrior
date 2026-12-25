@@ -44,7 +44,7 @@ const chamaNome = (M, v) => {
 };
 
 // ---- lembranças encenadas: some todo mundo de hoje, entra quem esteve lá
-const outroraNoCais = async (M, c, x, y, fn) => {
+export const outroraNoCais = async (M, c, x, y, fn) => {
   const some = [], hora = J.mundo.hora, cl = J.climaX; await J.ui.cortina(true); J.musCena = 'triste'; J.jogo.musica(); J.climaX = null; J.horaFixa = .97; J.mundo.hora = .97; for (const v of [...J.grupo, ...J.aliados, ...J.npcs, ...J.figuras]) { some.push([v.a, v.a.alfa, v.a.sombraF]); v.a.alfa = 0; v.a.sombraF = 0; }
   const m = c.ponto(x, y); c.foco(m.x, m.y - .7, 1.02); J.mundo.corta(m.x, m.y - .7); await fn(); await J.ui.cortina(true); for (const [a, v, s] of some) { a.alfa = v; a.sombraF = s; } J.horaFixa = null; J.climaX = cl; J.mundo.hora = hora; J.musCena = null; c.solta(); await J.ui.cortina(false);
 };
