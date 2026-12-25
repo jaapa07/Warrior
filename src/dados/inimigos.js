@@ -95,6 +95,11 @@ export const INIMIGOS = {
     ataques: [a('bate', { prep: .55, m: 1, r: 1.3, cd: 1.8 }), a('onda', { alc: 2, prep: .9, r: 2.2, m: 1.2, cd: 5 }), a('bote', { alc: 3.4, prep: .7, m: 1.1, r: 3, cd: 4.4 })] },
   feito: { nome: 'Feito', sub: 'O irmão que faz', chefe: 1, calmo: 1, arte: 'gladiador', tam: 1.08, anim: 'agil', cor: '#ffcf8a', hp: 2700, atq: 35, def: 9, vel: 2.1, r: .32, xp: 0, ouro: [0, 0], som: 'golpe_espada',
     ataques: [a('bate', { prep: .48, m: .95, r: 1.25, cd: 1.7 }), a('some', { alc: 6, prep: .95, m: 1.2, r: 1.3, cd: 6 }), a('bote', { alc: 4, prep: .7, m: 1.1, r: 3.4, cd: 4 })] },
+  // Valdoro sob o Rei Lembrado: mármore que só escuta
+  soldado: { nome: 'Soldado de mármore', arte: 'soldado', tam: 1.12, anim: 'pesado', cor: '#ffd98a', hp: 118, atq: 18, def: 18, vel: 1.35, r: .36, xp: 34, ouro: [10, 20], fraco: ['raio'], resiste: ['aco', 'gelo'], saque: [['minerio', .35]], som: 'golpe_espada',
+    ataques: [a('bate', { prep: .7, m: 1.1, r: 1.5, alc: 1.3 }), a('bote', { alc: 3.4, prep: .85, m: 1.3, r: 3.2, cd: 6 })] },
+  leoncio: { nome: 'Rei Leôncio, o Lembrado', sub: 'Do tamanho do que acreditam', chefe: 1, arte: 'leoncio', tam: 2.35, anim: 'pesado', cor: '#ffd98a', hp: 13000, atq: 84, def: 30, vel: 1.45, r: .75, xp: 1100, ouro: [460, 560], fraco: ['raio', 'sombra'], resiste: ['aco'], som: 'golpe_espada',
+    ataques: [a('bate', { prep: .7, m: 1.3, r: 2.2, alc: 1.9 }), a('onda', { alc: 2.8, prep: 1, r: 3, m: 1.4, cd: 5.5 }), a('bote', { alc: 6, prep: .85, m: 1.5, r: 5.4, cd: 5 }), a('chuva', { alc: 8, prep: 1, r: .95, n: 7, cd: 7, proj: 'pedra', fase: 2 }), a('invoca', { alc: 9, prep: 1, cd: 24, t: 'soldado', n: 1, fase: 2 })] },
   promotor: { nome: 'O Promotor', sub: 'Ele escreve o culpado', chefe: 1, arte: 'escriba', tam: 1.6, voa: .06, anim: 'flutua', cor: '#7a8cff', hp: 7200, atq: 64, def: 16, vel: 1.5, r: .45, xp: 380, ouro: [160, 210], fraco: ['fogo', 'espirito'], resiste: ['sombra'], elem: 'sombra', som: 'sombra',
     ataques: [a('bate', { prep: .6, m: 1.2, r: 1.7 }), a('tiro', { alc: 6, prep: .8, n: 5, m: .75, cd: 4.6, proj: 'tinta', ef: ['lento', 1.5] }), a('raizes', { alc: 6, prep: .95, m: 1.2, r: 5, n: 3, cd: 6, cor: '#7a6cff', proj: 'tinta' }), a('chuva', { alc: 7, prep: 1, r: .85, n: 6, cd: 7, proj: 'tinta', fase: 2 })] },
   // duelo entre companheiros: ninguém morre

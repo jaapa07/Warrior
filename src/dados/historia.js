@@ -8,6 +8,7 @@ import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
 import { NPCS5, CAP5, LADO5, CONVERSAS5 } from './cap5.js';
 import { NPCS6, CAP6, LADO6, CONVERSAS6 } from './cap6.js';
 import { NPCS7, CAP7, LADO7, CONVERSAS7 } from './cap7.js';
+import { CAP8, LADO8, NPCS8, CONVERSAS8 } from './cap8.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -42,7 +43,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7, NPCS8]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -60,11 +61,15 @@ const PRINCIPAL = [
 
   ...CAP7,
 
-  { id: 'x0', nome: 'Um nome em cinco letras', cap: 'Capítulo final · O coração do Vazio', tipo: 'principal', auto: 1, pre: ['f1', 'k1', 'r1', 'l1', 'g1'], nv: 19, resumo: 'Os cinco pedaços estão juntos. Falta saber de quem era a luz.', etapas: [
+  // Valdoro: o Rei Lembrado
+  ...CAP8,
+  { id: 'x0', nome: 'Um nome em cinco letras', cap: 'Capítulo final · O coração do Vazio', tipo: 'principal', auto: 1, pre: 'rl8', nv: 19, resumo: 'Os cinco pedaços estão juntos. Falta saber de quem era a luz.', etapas: [
     { t: 'falar', npc: 'elenor', txt: 'Leve os cinco pedaços à prefeita', fala: [['elenor', '', 'Cinco pedaços. Vocês conseguiram.'], ['guerreiro', 'serio', 'Falta uma coisa. Quem acendeu a Aurora não foi o rei Leôncio.'], ['elenor', '', 'Cuidado, capitão. Tem uma estátua lá embaixo que discorda.'], ['guerreiro', 'serio', 'Foi um acendedor de lampiões. Ele deu o próprio nome em troca da luz. Enquanto alguém lembrasse dele, a luz ficava.'], ['elenor', '', 'E naquela noite…'], ['guerreiro', 'serio', 'Morreu a última pessoa que lembrava.'], ['elenor', '', 'Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu.']] },
     { t: 'falar', npc: 'nina2', txt: 'Fale com Nina, na praça', fala: [['nina2', '', 'Minha avó contava a história do homem da lâmpada toda noite. Eu dormia antes do fim.'], ['guerreiro', 'serio', 'Ela dizia o nome dele?'], ['nina2', '', 'Dizia, bem no fim. Eu nunca cheguei acordada no fim.'], ['nina2', '', 'Mas eu desenhei! Ela me ajudou a escrever em cima.'], ['narra', '', 'No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E.'], ['nina2', '', 'Se vocês acharem ele, entregam? É dele.']], ao: () => J.jogo.ganhaCoisa('desenho', 1) },
     { t: 'falar', npc: 'zaira', txt: 'Pergunte a Zaíra o caminho', fala: [['zaira', '', 'O Vazio não é um monstro, capitão. É o buraco onde ficava alguém.'], ['zaira', '', 'Ele vai perguntar quem é. Todo esquecido pergunta. Junte as letras antes de ir.'], ['?anao', 'serio', 'No contrato, a primeira letra era a mais funda. Um E, com certeza.'], ['zaira', '', 'O caminho sai da costa. Depois do píer, pela estrada que ninguém usa.']] }],
-    premio: { xp: 1200, ouro: 400, coisas: [['elixir', 2], ['fenix', 2], ['pocao', 4]] } },
+    premio: { xp: 1200, ouro: 400, coisas: [['elixir', 2], ['fenix', 2], ['pocao', 4]] },
+    // partidas de antes do capítulo 8: quem ainda estava em Valdoro com os cinco pedaços vive a cerimônia; quem já pegou a estrada segue nela
+    velho(S, c) { const m = S.miss.x0; if (c > 8 || !m || m.e > 1) return; delete S.miss.x0; S.feitas = S.feitas.filter(k => !/^rl\d$/.test(k)); S.miss.rl1 = { e: 0, n: 0, p: [] }; if (S.marcada === 'x0') S.marcada = 'rl1'; } },
 
   { id: 'x1', nome: 'O coração do Vazio', tipo: 'principal', auto: 1, pre: 'x0', nv: 21, resumo: 'No lugar onde a Aurora nasceu, alguém espera que digam o nome dele.', etapas: [
     { t: 'lugar', z: 'cristais', txt: 'Siga a estrada além do píer, na Costa do Farol' },
@@ -180,7 +185,7 @@ const CACADAS = [C('goblin', 6, 'vale', 4, 'Seis goblins a menos no Vale', 'gobl
 const F = (z, cap, x, y, L, chefe) => ({ id: 'fresta_' + z, nome: 'Fresta do Vazio', tipo: 'fresta', auto: 1, repete: 1, oculta: 1, pre: S => S.feitas.includes(cap) && (S.sinais['frT_' + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: 'Uma rachadura escura. O que sai dela é sempre mais forte que você.', etapas: [{ t: 'ondas', z, x, y, txt: 'Feche a fresta', titulo: 'Fresta', rotulo: 'Entrar na fresta', fenda: 1, ondas: [L.map(([t, n]) => ({ t, n, nv: 0 })), [{ t: 'sombra', n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: 'Guardião da fresta' }, { t: L[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: M => { J.S.sinais['frT_' + z] = J.S.tempo + 1500; J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1; } });
 const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 'javali'), F('floresta', 'f1', 1160, 560, [['aranha', 2], ['cogumelo', 3]], 'aranha'), F('costa', 'k1', 640, 430, [['caranguejo', 2], ['afogado', 2]], 'caranguejo'), F('ruinas', 'r1', 1220, 260, [['esqueleto', 3], ['esq_arq', 2]], 'escudo'), F('vulcao', 'l1', 1060, 640, [['salamandra', 3], ['drone', 2]], 'magma'), F('gelo', 'g1', 200, 600, [['lobo_g', 3], ['cristal', 2]], 'yeti'), F('cristais', 'x1', 330, 600, [['geodo', 3], ['laminas', 2]], 'golem_c')];
 
-export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...LADO7, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...LADO7, ...LADO8, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
@@ -217,4 +222,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
