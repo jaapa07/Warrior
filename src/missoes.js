@@ -20,18 +20,18 @@ export const Q = Object.fromEntries(MISSOES.map(q => [q.id, q]));
 const cond = c => !c || (typeof c === 'function' ? c(J.S, missoes) : [].concat(c).every(k => k[0] === '!' ? !missoes.feita(k.slice(1)) : missoes.feita(k)));
 let ondas = null;
 // figuras de uma etapa: as fixas e as que mudam quando o ponto é usado (gaiola que abre, barricada que fica). `ate`: fica até o fim da conversa
-const figura = (g, z) => g.fogo ? new Chama(g, z) : g.icone ? new Enfeite(g, z) : new Figurante((GENTE[g.quem] || g).arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.quem }, z);
+const figura = (g, z) => g.fogo ? new Chama(g, z) : g.icone ? new Enfeite(g, z) : new Figurante(g.arte || GENTE[g.quem]?.arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.id || g.quem }, z);
 function peca(r, st, i, z, feito) { const P = r.pc ??= [], fica = (P[i] || []).filter(f => { if (f.o.ate && feito) return 1; f.tira(); }), L = (feito ? st.pecas.depois : st.pecas.antes)?.(i, st.pts[i]) || []; P[i] = [...fica, ...L.map(g => { const f = figura({ x: st.pts[i][0], y: st.pts[i][1], solto: 1, ...g }, z); r.figs.push(f); if (feito) f.a.estica?.(1.25, .75, .35); return f; })]; }
 export const grupoNv = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
 // missões de ordem livre (`terra`) acompanham o grupo; `nivel` no prêmio é a parte de um nível que a missão vale
-export const nvDe = q => q.terra ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + 20)) : q.nv || 1;
+export const nvDe = q => q.terra || q.segue ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + 20)) : q.nv || 1;
 export function premioDe(q) { const p = q.premio || {}; if (!p.nivel) return p; const n = nvDe(q); return { ...p, xp: Math.round(xpPara(Math.max(n, grupoNv())) * p.nivel / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
 // quem está de pé hoje no lugar de um morador que se mudou (Nina do Vale para Valdoro)
 const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 6;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 10;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
@@ -56,7 +56,7 @@ export const missoes = {
   // etapas que contam o que já se tem (as quarenta lascas, por exemplo) leem o número verdadeiro
   conta(st, s) { if (st?.conta) s.n = Math.min(st.n || 1, st.conta(J.S)); },
   // nível de um chefe ou de um duelo: nas terras de ordem livre, `nv` é só a referência das medidas dele
-  doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
+  doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra || q.segue ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
   // inimigos ou chefes que a etapa coloca no mundo
   cria(id) {
     const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;

@@ -57,7 +57,7 @@ export class Ator {
   tem(n) { return !!this.d.q[n]; }
   // escolhe o quadro do momento
   quadroAtual() {
-    const Q = this.d.q; if (this.pose && Q[this.pose]) return this.pose; if (!Q.lado) return Q.u ? 'u' : Object.keys(Q)[0];
+    const Q = this.d.q; if (this.pose && Q[this.pose]) return this.pose; if (!Q.lado) return Q.u ? (Q.anda && this.andando > .1 && this.passo * 4 % 1 < .5 ? 'anda' : 'u') : Object.keys(Q)[0];
     if (this.andando > .1) {
       const L = this.dir === 'frente' ? (Q.f1 ? ['f1', 'frente', 'f2', 'frente'] : null) : this.dir === 'costas' ? (Q.c1 ? ['c1', 'costas', 'c2', 'costas'] : null) : Q.la ? ['la', Q.lm ? 'lm' : 'lado', Q.lp ? 'lp' : 'la', 'lado'] : null;
       if (L) { const n = L[Math.floor(this.passo * L.length) % L.length]; if (Q[n]) return n; }
@@ -66,7 +66,7 @@ export class Ator {
   }
   olha(dx, dy) {                        // direção do corpo; troca só quando a diferença é clara
     const ax = Math.abs(dx), ay = Math.abs(dy); if (ax + ay < 1e-4) return;
-    if (ax > .01) this.vira = dx > 0 ? 1 : -1;
+    if (ax > .01) this.vira = dx > 0 ? 1 : -1; if (!this.d.q.frente) return void (this.dir = 'lado');
     const k = this.dir === 'lado' ? .62 : 1.05; this.dir = ax > ay * k ? 'lado' : dy > 0 ? 'frente' : 'costas';
   }
   passoAnim(dt, vel) {                  // vel: alturas de herói por segundo

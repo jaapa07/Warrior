@@ -225,11 +225,11 @@ export const ETAPAS = {
   // com pts: [[x, y, rótulo]] é preciso passar em cada um antes do fim; encurta: quanto a vista dos guardas diminui a cada ponto; o que já foi feito não se perde
   furtivo: {
     async cria(M, id, st, s, r, z) {
-      r.sus = 0; r.G = st.guardas.map((g, i) => { const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z); f.dd = c.s * (g.k ?? i * .37 % 1); f.c0 = c; f.g = g; f.w = 0; f.vel0 = g.vel || .95; r.figs.push(f); return f; }); r.fim = () => { M.junta(); };
+      r.sus = 0; r.G = st.guardas.map((g, i) => { const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z); f.dd = c.s * (g.k ?? i * .37 % 1); f.c0 = c; f.g = g; f.w = 0; f.vel0 = g.vel || .95; r.figs.push(f); return f; }); r.fim = () => { if (!st.segueSolo) M.junta(); };
       if (st.heroi) { await M.solo(st.heroi); if (!r.on) return; } if (st.inicio && !s.p[0]) { s.p[0] = 1; const m = ponto(z, ...st.inicio); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); } r.pronto = 1;
     },
     quadro(M, id, st, s, r, z, dt) {
-      if (!r.pronto) return; const h = J.heroi, menos = (st.encurta || 0) * s.n; let ve = 0; for (const f of r.G) {
+      if (!r.pronto) return; for (const v of J.inimigos) if (!v.missao && !v.morto) v.fim = 1; /* sozinho e escondido: os bichos soltos da terra ficam fora disso */ const h = J.heroi, menos = (st.encurta || 0) * s.n; let ve = 0; for (const f of r.G) {
         const c = f.c0; if (!J.trava && !f.desconfia) { f.dd = (f.dd + f.vel0 * dt) % c.s; f.mv = f.vel0; } else f.mv = 0; const m = em(c, f.dd), w = Math.atan2(Math.sin(m.ang) / YV, Math.cos(m.ang)); if (!f.desconfia) { f.w += Math.atan2(Math.sin(w - f.w), Math.cos(w - f.w)) * Math.min(1, dt * 5); f.x = m.x; f.y = m.y; } else { const q = angE(f, h); f.w += Math.atan2(Math.sin(q - f.w), Math.cos(q - f.w)) * Math.min(1, dt * 3); } if (Math.abs(Math.cos(f.w)) > .1) f.a.vira = Math.cos(f.w) > 0 ? 1 : -1;
         const alc = f.alc = segue(f.alc || f.g.alc || 3, (f.g.alc || 3) - menos, 3, dt), d = distE(f, h), a = Math.abs(Math.atan2(Math.sin(angE(f, h) - f.w), Math.cos(angE(f, h) - f.w))), on = !h.tem('furtivo') && (d < alc && a < (f.g.ab || .5) || d < .75) && visao(z, f.x, f.y, h.x, h.y); if (on) { ve = Math.max(ve, 1.7 - d / alc); if (!f.desconfia) { f.desconfia = 1; balao(f, escolhe(['Hein?', 'Quem está aí?', 'Ouvi um passo.']), 1.3); toca('ui_erro', { forca: .4 }); } } else if (f.desconfia && r.sus < .05) f.desconfia = 0; f.on = on;
       }
