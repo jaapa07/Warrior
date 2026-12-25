@@ -83,7 +83,7 @@ export const ETAPAS = {
     alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r }),
   },
 
-  // segurar um lugar: { alvo: {quem ou arte, x, y, nome, hp}, x, y, ondas: [[{t, n, nv, x, y}]], titulo, rotulo, ja }
+  // segurar um lugar: { alvo: {quem ou arte, x, y, nome, hp}, x, y, ondas: [[{t, n, nv, x, y}]], titulo, rotulo, ja, antes: começo de cada onda, vencida: fim de cada onda (pode esperar), placar: texto no lugar do número de ondas }
   defende: {
     cria(M, id, st, s, r, z) { const g = { ...(GENTE[st.alvo.quem] || {}), objeto: 1, ...st.alvo }; r.v = new Aliado({ ...g, id: 'defesa', modo: 'fica', npc: null }, z); r.v.poe(g.x, g.y); r.v.a.alfa = g.invis ? 0 : 1; if (g.invis) r.v.a.sombraF = 0; J.aliados.push(r.v); r.fim = () => { const i = J.aliados.indexOf(r.v); if (i >= 0) J.aliados.splice(i, 1); }; if (st.ja && !r.roda) this.roda(M, id, st, s, r, z); },
     pontos(M, id, st, s, r, z) { if (r.roda || st.ja) return []; const m = ponto(z, st.x ?? st.alvo.x, st.y ?? st.alvo.y); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.2, anel: 1, cor: '#ff9a5a', rotulo: () => st.rotulo || 'Começar a defesa', usa: () => this.roda(M, id, st, s, r, z) }]; },
@@ -91,12 +91,12 @@ export const ETAPAS = {
       if (r.roda) return; r.roda = 1; J.objs.refaz(); await st.comeca?.(M, r); if (!r.on) return; toca('trompa'); const N = st.ondas.length; for (let i = s.n; i < N;) {
         J.ui.nomeGrande(st.titulo || 'Defenda', N > 1 ? `${i + 1} de ${N}` : ''); await rel.espera(1.5); if (!r.on) return; st.antes?.(M, i, r); let V = []; r.V = V; for (const g of st.ondas[i]) { if (g.depois) await rel.espera(g.depois); if (!r.on || r.v.caido) break; V.push(...bando(id, [[g.t, g.n || 1, g.nv, g.x, g.y, g]], g.x, g.y, { quer: g.livre ? null : r.v, corre: g.corre, som: g.som })); }
         while (r.on && !r.v.caido && V.some(v => !v.morto)) await rel.espera(.3); if (!r.on) return; if (r.v.caido) { for (const v of V) some(v); J.ui.aviso(st.perdeu || 'Não segurou. O grupo respira e tenta de novo.', '#ffb07a'); await rel.espera(2.2); if (!r.on) return; r.v.levanta(1); for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * .4); continue; }
-        s.n = ++i; J.ui.rastro(1); toca('nivel', { forca: .5 }); r.v.hp = Math.min(r.v.st.hp, r.v.hp + r.v.st.hp * .35); for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * .25); J.jogo.salva();
+        await st.vencida?.(M, i, r); if (!r.on) return; s.n = ++i; J.ui.rastro(1); toca('nivel', { forca: .5 }); r.v.hp = Math.min(r.v.st.hp, r.v.hp + r.v.st.hp * .35); for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * .25); J.jogo.salva();
       } M.avanca(id);
     },
     quadro(M, id, st, s, r) { if (r.roda) med(r, { nome: st.alvo.nome || r.v.nome, k: r.v.hp / r.v.st.hp, cor: '#7fd86a' }); },
     alvo: (M, id, st, s, r) => ({ z: st.z, x: st.x ?? st.alvo.x, y: st.y ?? st.alvo.y, semAnel: 1 }),
-    texto: (M, id, st, s) => st.ondas.length > 1 ? ` (${s.n}/${st.ondas.length})` : '',
+    texto: (M, id, st, s) => st.placar ? ` (${st.placar(s)})` : st.ondas.length > 1 ? ` (${s.n}/${st.ondas.length})` : '',
   },
 
   // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }

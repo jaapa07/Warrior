@@ -1,6 +1,7 @@
 // Esqueleto dos personagens: a pintura é partida em camadas presas a ossos, e o corpo se mexe o tempo todo em vez de trocar de quadro.
 import { G, prog, poe } from './gl.js';
 import { lim, mis } from './tempo.js';
+import { vive, comeca } from './gestos.js';
 
 const MAX = 32, TAU = Math.PI * 2, { sin, cos, abs, hypot, atan2, PI } = Math;
 const max0 = v => v > 0 ? v : 0, suave = (a, b, v) => { const k = lim((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -53,6 +54,7 @@ export class Boneco {
   solta(dur = .13, volta = .32, k, seg = 0) { if (!this.ac || this.ac.f === 2) this.ac = { k: k || 'bate', f: 1, t: 0 }; if (k) this.ac.k = k; Object.assign(this.ac, { f: 1, t: 0, d: dur, v: volta, g: seg }); }      // seg: quanto tempo segura no fim do golpe
   para() { if (this.ac && this.ac.f < 2) Object.assign(this.ac, { f: 2, t: 0, v: .16, de: this.ac.f ? 1 : -lim(this.ac.t / this.ac.d, 0, 1) }); }
   apanha(f = 1) { this.dor = Math.max(this.dor, f); }
+  gesticula(n, f) { return this.c.k === 'gente' && !this.c.f.ch ? comeca(this, n, f) : 0; }      // aceno, susto, viva…: veja gestos.js
   // outro desenho do mesmo corpo entrou em cena: herda o embalo e solta a capa
   entra(o) { this.zr.fill(0); this.zv.fill(0); this.w0.fill(0); this.ac = null; this.bt = undefined; if (!o) return; this.corre = o.corre; this.dor = o.dor; o.dor = 0; const { c } = this, tras = i => c.O[i].x * c.D < 0, v = o.c.cadeias.find(z => z.tipo === 'capah'), w = v ? o.zr[v.L[0]] - .3 : 0; for (const z of c.cadeias) if (z.tipo === 'capah') z.L.forEach(i => this.zr[i] = o.c.k === 'gente' ? .3 : 0); else if (w && z.tipo === 'capa' && tras(z.L[0])) z.L.forEach(i => this.zr[i] = w); }
 
@@ -179,15 +181,21 @@ KIND.patas = function (a, t, an) {
 };
 // gente: uma malha só, presa às juntas; respira, muda o peso de lado, olha em volta, gesticula quando fala e anda de verdade
 KIND.gente = function (a, t, an, dt) {
-  const { c } = this, F = c.f, q = this.gesto(), D = c.D, H = c.passada, g = this.corre, p = a.passo * TAU, ps = this.pes, pa = 1 - an, L = c.pernas, vao = L.length > 1 ? abs(L[0].tx - L[1].tx) : H, larg = Math.min(H * mis(.5, .8, g), vao * mis(.8, 1.15, g)) * (F.passada || 1) * an, ergue = H * mis(.17, .28, g) * (F.ergue || 1) * an, ap = mis(.58, .45, g), bal0 = sin(p + .4);
+  const { c } = this, F = c.f, q = this.gesto(), D = c.D, H = c.passada, g = this.corre, p = a.passo * TAU, ps = this.pes, pa = 1 - an, L = c.pernas, vao = L.length > 1 ? abs(L[0].tx - L[1].tx) : H, larg = Math.min(H * mis(.5, .8, g), vao * mis(.8, 1.15, g)) * (F.passada || 1) * an, viva = F.ch ? 0 : 1, ergue = H * mis(viva ? .22 : .17, viva ? .46 : .28, g) * (F.ergue || 1) * an, ap = mis(.58, .45, g), bal0 = sin(p + .4);
   // o desenho é de frente: passo curto, sem cruzar os pés, com o corpo balançando de um lado para o outro
   if (F.vert) { const meio = L.reduce((s, l) => s + l.tx, 0) / (L.length || 1); L.forEach((l, j) => { const f = (((a.passo + l.fase) % 1) + 1) % 1, P = ps[j]; let y, k = 0; if (f < ap) y = 1 - 2 * f / ap; else { k = (f - ap) / (1 - ap); y = -1 + 2 * k * k * (3 - 2 * k); k = sin(PI * k ** .8); } P.y += (y * F.vert * H * mis(.05, .1, g) - k * H * mis(.2, .4, g)) * an; P.x += (meio - l.tx) * (.12 + .2 * k) * an; P.reto = 1; }); }      // vindo para cá ou indo embora: o pé sobe e desce na tela
   else L.forEach((l, j) => { const f = (((a.passo + l.fase) % 1) + 1) % 1, P = ps[j]; let x, y = 0; if (f < ap) x = .5 - f / ap; else { const k = (f - ap) / (1 - ap); x = -.5 + k * k * (3 - 2 * k); y = -sin(PI * k) * ergue; } P.x += x * larg * D * l.f; P.y += y * l.f; });
-  const res = sin(t * (F.peso ? 1.3 : 1.7)), bal = sin(t * .47) * .6 + sin(t * .31 + 1.7) * .4, olha = suave(-.2, .5, sin(t * .23 + this.f0 * 9)) - .5, f = a.fala = Math.max(0, (a.fala || 0) - dt * .7), fl = suave(0, .3, f); this.rx = bal * .007 * pa + an * bal0 * .016; this.ry = an * (H * .02 - abs(bal0) * H * .06) + pa * (res * .5 + .5) * .004;
-  this.gira('t', bal * .012 * pa - (F.vert ? 0 : an * mis(.02, .1, g)) - bal0 * .035 * an + fl * sin(t * 2.6) * .024); this.gira('q', bal0 * .035 * an); this.gira('c', (olha * .06 + sin(t * .9 + 2) * .014) * pa + an * bal0 * .02 + fl * (sin(t * 6.3) * .026 + sin(t * 2.3) * .045)); const it = c.ix.t; if (it !== undefined) { this.sy[it] = 1 + res * .009; this.sx[it] = 1 + res * .005; }
-  for (const [l, s, w] of [['a', 1, 0], ['b', -1, 1.9]]) { const m = F['m' + l] ?? 1, v = cos(p) * -s * an * m * (F.vert ? mis(.1, .24, g) * -Math.sign(c.O[c.ix['b' + l]].x - c.O[c.ix.t].x) * D : mis(.2, .5, g)); this.gira('b' + l, v + pa * sin(t * 1.7 - .6 + w) * .02 + fl * m * (sin(t * 2.1 + w) * .13 + .07)); this.gira('a' + l, (F.vert ? v * .5 : max0(v) * .5 + an * .1 * g * m) + pa * sin(t * 1.7 - 1.2 + w) * .024 + fl * m * (sin(t * 2.9 + w * 1.4) * .22 + .18)); }
+  const res = sin(t * (F.peso ? 1.3 : 1.7)), bal = sin(t * .47) * .6 + sin(t * .31 + 1.7) * .4, olha = suave(-.2, .5, sin(t * .23 + this.f0 * 9)) - .5, f = a.fala = Math.max(0, (a.fala || 0) - dt * .7), fl = suave(0, .3, f); this.rx = bal * (viva ? .013 : .007) * pa + an * bal0 * .016; this.ry = an * (H * .02 - abs(bal0) * H * .06) + pa * (res * .5 + .5) * .004;
+  this.gira('t', bal * (viva ? .021 : .012) * pa - (F.vert ? 0 : an * mis(.02, .1, g)) - bal0 * .035 * an + fl * sin(t * 2.6) * (viva ? .036 : .024)); this.gira('q', bal0 * .035 * an); this.gira('c', (olha * (viva ? .1 : .06) + sin(t * .9 + 2) * (viva ? .024 : .014)) * pa + an * bal0 * .02 + fl * (sin(t * 6.3) * .03 + sin(t * 2.3) * (viva ? .065 : .045))); const it = c.ix.t; if (it !== undefined) { this.sy[it] = 1 + res * .009; this.sx[it] = 1 + res * .005; }
+  for (const [l, s, w] of [['a', 1, 0], ['b', -1, 1.9]]) { const m = F['m' + l] ?? 1, v = cos(p) * -s * an * m * (F.vert ? mis(.1, .24, g) * -Math.sign(c.O[c.ix['b' + l]].x - c.O[c.ix.t].x) * D : viva ? mis(.09, .1, g) : mis(.2, .5, g)); this.gira('b' + l, v + pa * sin(t * 1.7 - .6 + w) * (viva ? .034 : .02) + fl * m * (sin(t * 2.1 + w) * (viva ? .2 : .13) + (viva ? .13 : .07))); this.gira('a' + l, (F.vert ? v * .5 : max0(v) * .5 + an * .1 * g * m) + pa * sin(t * 1.7 - 1.2 + w) * .024 + fl * m * (sin(t * 2.9 + w * 1.4) * (viva ? .3 : .22) + (viva ? .26 : .18))); }
   if (F.vert && an > .01) for (const [l, s] of [['a', 1], ['b', -1]]) { const m = F['m' + l] ?? 1, v = cos(p) * s * F.vert * an * m, i = c.ix['b' + l], k = c.ix['a' + l]; if (i !== undefined) { this.sy[i] *= 1 - v * mis(.05, .12, g); this.sy[k] *= 1 + v * mis(.03, .08, g) - .1 * g * an * m; } }
-  if (q.k) { this.rx += D * (-q.p * .05 + q.b * .08); this.gira('t', q.p * .14 - q.b * .2); this.gira('ba', q.p * .5 * (F.ma ?? 1) + q.b * .5 * (F.ma ?? 1)); this.gira('bb', q.p * .3 * (F.mb ?? 1) + q.b * .6 * (F.mb ?? 1)); }
+  if (viva && an > .01 && !F.vert) {      // o corpo todo corre: tomba para a frente, dá um pulinho por passo, ginga e amassa ao pisar
+    const alto = abs(cos(p)), m = this.ry, k = an * g, chao = max0(1 - alto * 2.2); this.ry = mis(m, H * .05 - alto * H * .26, k); this.rr = -an * mis(.02, .12, g) + an * sin(p) * mis(.028, .05, g); this.gira('c', an * (mis(.01, .07, g) - sin(p) * mis(.02, .035, g))); this.ex = 1 + chao * .025 * k; this.ey = 1 - chao * .035 * k;
+  }
+  if (viva && dt) vive(this, a, t, an, dt, ps, !q.k && f < .05 && !a.queda && !this.dor && a.anim !== 'parado' && a.gelo < .2);
+  if (viva && q.k) {      // quem não é herói golpeia com o corpo todo, sem entortar a lança: recua, tomba para a frente num bote e volta
+    const { p: P, b: B, s: Z } = q, g = (P * .1 - B * .27), w = -g * D, k = cos(w), s = sin(w); this.rr = g; for (const o of ps) { const x = o.x, y = o.y; o.x = k * x - s * y; o.y = s * x + k * y; o.r += g; } const X = D * (-P * .1 + B * .2), Y = -Z * .07; this.rx += X; this.ry += Y; for (const o of ps) { o.x += X; o.y += Y; } this.gira('t', P * .06 - B * .08); this.gira('c', -P * .04 + B * .2); for (const l of ['a', 'b']) { const m = F['m' + l] ?? 1; this.gira('b' + l, (-P * .14 + B * .3) * m); this.gira('a' + l, (P * .2 + B * .2) * m); }
+  } else if (q.k) { this.rx += D * (-q.p * .05 + q.b * .08); this.gira('t', q.p * .14 - q.b * .2); this.gira('ba', q.p * .5 * (F.ma ?? 1) + q.b * .5 * (F.ma ?? 1)); this.gira('bb', q.p * .3 * (F.mb ?? 1) + q.b * .6 * (F.mb ?? 1)); }
   if (this.dor > 0) { const d = suave(0, 1, this.dor); this.rx -= D * d * .05; this.gira('t', d * .2); this.gira('c', d * .25); } if (c.motor.length) this.motores(t, an, q, p); if (a.queda > 0) this.tomba(a.queda);
 };
 // pose pintada de golpe, magia, esquiva ou dor: pés plantados, corpo respirando e tenso

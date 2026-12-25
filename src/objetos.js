@@ -1,4 +1,5 @@
 // O que existe no chão do mundo: baús, ervas, lascas da Aurora, pedras de runa, moradores, moedas e itens caídos.
+import { nasce, vive } from './vida.js';
 import { J, vivos, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, escolhe, lim, segue } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
@@ -37,8 +38,8 @@ class Facho {
 }
 export const FRIO = [.12, .5, 1], LUZ_FRIA = [.28, .72, 1.05];
 class Npc {
-  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.pose) a.pose = d.pose; if (d.alfa) a.alfa = d.alfa; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; }
-  quadro(dt) { this.a.quadro(dt); const h = J.heroi; if (distE(this, h) < 2 && Math.abs(h.x - this.x) > .15) this.a.vira = h.x > this.x ? 1 : -1; }
+  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.pose) a.pose = d.pose; if (d.alfa) a.alfa = d.alfa; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; nasce(this); }
+  quadro(dt) { vive(this, dt); this.a.quadro(dt); }
   rotulo() { return 'Falar com ' + this.d.nome; }
   usa() { missoes.conversa(this); }
 }
@@ -54,7 +55,7 @@ export const objetos = {
     for (const b of l.baus || []) this.lista.push(this.bau(z, b, S.baus.includes(b.id)));
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
-    if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
+    if (l.pedra && !missoes.ativa('m0')) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Acender a pedra das runas', usa: () => this.usaPedra(z) }); }
     this.lista.push(...luzes.lista(z)); for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
     for (const d of Object.values(NPCS)) { const q = missoes.onde(d); if (q && q.z === z.id) J.npcs.push(new Npc(q, z)); } this.desenfeita(); this.refaz();
   },
@@ -90,7 +91,7 @@ export const objetos = {
     const L = []; if (o.s === 'comum') { L.push({ c: 'pocao', n: 1 + (Math.random() < .4 ? 1 : 0) }); if (Math.random() < .55) L.push({ it: sorteiaEquip(nv, .05, S.grupo) }); else L.push({ c: escolhe(['minerio', 'erva', 'antidoto']), n: 2 }); } else { L.push({ it: sorteiaEquip(nv + 1, .3, S.grupo) }); L.push({ c: escolhe(['elixir', 'fenix', 'pergaminho']), n: 1 }); L.push({ c: 'minerio', n: 2 + (nv / 6 | 0) }); } L.forEach((q, i) => this.cai(o.x, o.y, q, i)); missoes.usou('bau', o.id); J.jogo.salva();
   },
   nv(o) { const m = Math.max(...J.grupo.map(h => h.s.nv)), l = J.mundo.atual.l.nivel; return lim(m, l[0], l[1] + 6); },
-  usaPedra(z) { const S = J.S; if (!S.pedras.includes(z.id)) { S.pedras.push(z.id); toca('portal'); const l = z.l.pedra, m = z.m(l[0], l[1]); J.fx.coluna(m.x, m.y, '#7fd8ff', 1.3, 1.4); J.fx.circulo(m.x, m.y, '#7fd8ff', 1.6, 1.6); J.ui.aviso(`Pedra das runas desperta: agora dá para viajar até ${z.l.nome}.`, '#9fe4ff'); missoes.usou('pedra', z.id); } else toca('cura', { forca: .6 }); J.jogo.descansa(); for (const h of J.grupo) J.fx.sobe(h.x, h.y, '#7fd8ff', 8, .3); J.jogo.salva(); rel.espera(.6).then(() => J.ui.abre('mapa', { viaja: 1 })); },
+  usaPedra(z) { const S = J.S; if (!S.pedras.includes(z.id)) { S.pedras.push(z.id); toca('portal'); const l = z.l.pedra, m = z.m(l[0], l[1]); J.fx.coluna(m.x, m.y, '#7fd8ff', 1.3, 1.4); J.fx.circulo(m.x, m.y, '#7fd8ff', 1.6, 1.6); J.ui.aviso(`Pedra das runas acesa: agora dá para viajar até ${z.l.nome} pelo mapa.`, '#9fe4ff'); missoes.usou('pedra', z.id); } else toca('cura', { forca: .6 }); J.jogo.descansa(); for (const h of J.grupo) J.fx.sobe(h.x, h.y, '#7fd8ff', 8, .3); J.jogo.salva(); rel.espera(.6).then(() => J.ui.abre('mapa', { viaja: 1 })); },
 
   // ---- coisas que caem
   moedas(x, y, total, n = 5) { n = Math.max(1, Math.min(n, total)); for (let i = 0; i < n; i++) { const v = Math.max(1, Math.round(total / n)), w = Math.random() * 6.28, f = sorte(.5, 1.5); this.chao.push({ tipo: 'moeda', v, x, y, alt: .3, vx: Math.cos(w) * f, vy: Math.sin(w) * f * YV, va: sorte(1.6, 2.8), t: 0, gira: Math.random() }); } },

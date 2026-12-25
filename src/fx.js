@@ -12,8 +12,8 @@ float hx(vec2 p){vec2 h=vec2(p.x*8.+p.y*4.6,p.y*9.2);vec2 f=abs(fract(h)-.5);ret
 void main(){
   vec2 p=(v-.5)*2.;float r=length(p),an=atan(-p.y,p.x);vec3 f=vec3(0.);float al=0.;int T=int(tipo+.5);
   if(T==0){vec2 z=vec2(p.x,p.y*1.35);float R=length(z-vec2(-.35,0.)),A=atan(-z.y,z.x+.35),S=A/2.7+.5;float fr=smoothstep(0.,.18,k*1.35-S)*smoothstep(-.75,.1,S-(k*1.35-.62));float w=.22*g*sin(clamp(S,0.,1.)*3.14159),d=abs(R-.92)/max(w,.001),n=.7+.5*vn(vec2(A*9.,R*16.));f=(c*smoothstep(1.,.0,d)*fr*n*1.3+vec3(1.)*smoothstep(.36,0.,d)*fr*.95)*(1.-k*k);}
-  else if(T==1){float e=pow(vn(vec2(an*3.2+s,s)),2.2)*1.35,R=.18+k*.82;f=c*(smoothstep(R*(.35+e),0.,r)*1.7+smoothstep(.07,0.,abs(r-R*.85))*.7)*(1.-k)+vec3(1.)*smoothstep(R*.42,0.,r)*(1.-k);}
-  else if(T==2){float x=smoothstep(.15,0.,abs(r-k*.9))*(1.-k)+smoothstep(k,0.,r)*.2*(1.-k);f=c*x*1.6;}
+  else if(T==1){float e=pow(vn(vec2(an*3.2+s,s)),2.2)*1.35,R=.18+k*.82;f=c*(smoothstep(R*(.35+e),0.,r)*1.7+smoothstep(.07,0.,abs(r-R*.85))*.7)*(1.-k)+vec3(1.)*smoothstep(R*.42,0.,r)*(1.-k);f*=smoothstep(1.,.86,r);}
+  else if(T==2){float x=smoothstep(.15,0.,abs(r-k*.9))*(1.-k)+smoothstep(max(k,.02),0.,r)*.2*(1.-k);f=c*x*1.6*step(r,1.);}
   else if(T==3){float S=sin(g),Q=cos(g);vec2 z=mat2(Q,-S,S,Q)*p*.5;float x=texture(m,z+.5).a;f=c*(x*1.4+smoothstep(1.,.2,r)*.2)*k*step(r,1.);}
   else if(T==4){float x=smoothstep(1.,.1,abs(p.x))*smoothstep(0.,.9,v.y)*smoothstep(1.,.95,v.y);x*=.35+.75*vn(vec2(v.x*13.,v.y*3.+t*5.));f=c*x*sin(k*3.1416);}
   else if(T==5){float x=smoothstep(1.,.97,r)*(smoothstep(.55,1.,r)*.95+hx(p)*.3);f=c*x*k*1.1;}

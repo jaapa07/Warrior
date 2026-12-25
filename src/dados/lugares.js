@@ -24,7 +24,7 @@ export const LUGARES = {
     ervas: [], lascas: [[300, 150], [1130, 340], [660, 190], [590, 675], [330, 745]],
   },
   floresta: {
-    nome: 'Lumevivo', sub: 'A floresta que escuta', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
+    nome: 'Lumevivo', sub: 'Aqui, quem morre vira árvore', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
     noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
     pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [903, 618, 903, 646, 8]],
     // as árvores dos mortos: com o nome na casca ou raspadas
@@ -39,7 +39,7 @@ export const LUGARES = {
     lascas: [[60, 445], [690, 225], [1050, 280], [870, 735], [1215, 640]],
   },
   costa: {
-    nome: 'Costa do Farol', sub: 'O mar não devolve tudo', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
+    nome: 'Costa do Farol', sub: 'Vila de pescadores', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
     noite: [.33, .43, .74], dia: [1.02, 1.01, .98], clima: { maresia: .6, folhas: .12 }, nuvem: .2, brilhoAgua: [.9, 1, 1], fundo: [.16, .36, .48],
     pedra: [1010, 460], volta: [960, 580], abre: [[1178, 428, 1204, 414, 8], [1182, 431, 1224, 419, 10]],
     inimigos: [
@@ -51,7 +51,7 @@ export const LUGARES = {
     lascas: [[420, 395], [690, 210], [1335, 20], [60, 530], [1190, 740]],
   },
   ruinas: {
-    nome: 'Ruínas de Eldrath', sub: 'Quem lutou aqui ainda luta', nivel: [10, 13], musica: 'ruinas', ambiente: 'sombrio', cor: '#c9b27a',
+    nome: 'Ruínas de Eldrath', sub: 'O coliseu dos gladiadores mortos', nivel: [10, 13], musica: 'ruinas', ambiente: 'sombrio', cor: '#c9b27a',
     noite: [.34, .4, .66], dia: [1.02, 1, .95], clima: { folhas: .7, vagalumes: .8 }, nuvem: .22, brilhoAgua: [.85, .95, 1],
     pedra: [590, 565], volta: [470, 540],
     inimigos: [
@@ -63,7 +63,7 @@ export const LUGARES = {
     lascas: [[720, 130], [455, 300], [70, 600], [880, 530], [1330, 80]],
   },
   vulcao: {
-    nome: 'Brasafunda', sub: 'A forja que nunca dorme', nivel: [12, 16], musica: 'vulcao', ambiente: 'forja', cor: '#ff8a3c', lava: 1,
+    nome: 'Brasafunda', sub: 'A montanha dos ferreiros', nivel: [12, 16], musica: 'vulcao', ambiente: 'forja', cor: '#ff8a3c', lava: 1,
     noite: [.62, .44, .42], dia: [1, .93, .88], clima: { brasas: 3.4, cinza: 1.6 }, nuvem: .06, brilhoAgua: [1, .75, .4], fundo: [.12, .05, .03],
     pedra: [860, 440], volta: [800, 440],
     inimigos: [
@@ -75,7 +75,7 @@ export const LUGARES = {
     lascas: [[1055, 225], [20, 700], [1000, 375], [250, 700], [1330, 600]],
   },
   gelo: {
-    nome: 'Nevasca', sub: 'O portão esqueceu de abrir', nivel: [15, 19], musica: 'gelo', ambiente: 'neve', cor: '#8fd8ff',
+    nome: 'Nevasca', sub: 'O reino preso no gelo', nivel: [15, 19], musica: 'gelo', ambiente: 'neve', cor: '#8fd8ff',
     noite: [.42, .52, .8], dia: [.96, 1, 1.05], clima: { neve: 5 }, nuvem: .16,
     pedra: [640, 480], volta: [560, 520], abre: [[964, 594, 1004, 557, 7]],
     // os quatro braseiros queimam azuis e frios até alguém trazer fogo de verdade; o Rei do Degelo volta a apagá-los na luta

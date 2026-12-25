@@ -4,6 +4,7 @@ import { rel, E, dist, sorte, lim, escolhe } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
 import { Vivo, move, arco, atira, fere, distE, angE, visao, YV } from './combate.js';
 import { caminho, mede, em } from './caminho.js';
+import { pisoEm } from './piso.js';
 
 export const HEROI_ARTE = ['guerreiro', 'barbara', 'elfo', 'orc', 'anao', 'gelo'];
 const nvGrupo = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
@@ -63,7 +64,7 @@ export class Enfeite {
 // ---- figurante: só aparece, anda e fala
 export class Figurante {
   constructor(arte, px, py, o = {}, zona = J.mundo.atual) { this.o = o; this.id = o.id || arte; this.zona = zona; const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y); this.x = m.x; this.y = m.y; this.a = o.deitado ? faz({ ...o, arte, anim: 'parado' }, zona) : o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1, anim: o.anim || 'parado' }) : faz({ ...o, arte }, zona); this.a.x = m.x; this.a.y = m.y; if (o.vira) this.a.vira = o.vira; if (o.pose) this.a.pose = o.pose; if (o.alfa !== undefined) this.a.alfa = o.alfa; if (o.eco) this.a.eco = o.eco; if (o.claro) this.a.claro = o.claro; if (o.alt) { this.a.alt = o.alt; this.a.sombraF = 0; } if (o.deitado) { this.a.sombraF = 0; this.a.ordem = -.9; } this.vv = 0; this.r = .28; J.extras.push(this.a); (J.figuras ??= []).push(this); }
-  quadro(dt) { this.vv = this.mv || 0; const c = this.c; if (c && !this.pausa) { this.d = Math.min(c.s, this.d + this.vel * dt); const m = em(c, this.d); if (Math.abs(m.x - this.x) > .002) this.a.vira = m.x > this.x ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang)); this.x = m.x; this.y = m.y; this.vv = this.vel; if (this.d >= c.s) { this.c = null; this.ok?.(); } } const a = this.a; a.x = this.x; a.y = this.y; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
+  quadro(dt) { this.vv = this.mv || 0; const c = this.c; if (c && !this.pausa) { this.d = Math.min(c.s, this.d + this.vel * dt); const m = em(c, this.d); if (Math.abs(m.x - this.x) > .002) this.a.vira = m.x > this.x ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang)); this.x = m.x; this.y = m.y; this.vv = this.vel; if (this.d >= c.s) { this.c = null; this.ok?.(); } } const a = this.a; a.x = this.x; a.y = this.y; a.quadro(dt); a.passoAnim?.(dt, this.vv); if (this.vv > 1.5 && a.alfa > .5 && a.pisou?.() && J.heroi && dist(this, J.heroi) < 8) { J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); toca('passo', { ch: pisoEm(this), pan: pan(this.x), forca: .16 }); } }
   vai(px, py, vel = 1.9) { const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }]; this.c = mede(this.zona, c); this.d = 0; this.vel = vel; this.ok?.(); return new Promise(ok => this.ok = ok); }
   olha(x) { this.a.vira = x > this.x ? 1 : -1; return this; }
   salta(n = 1) { const a = this.a; return rel.anima(.34 * n, k => { a.alt = Math.abs(Math.sin(k * 3.1416 * n)) * .28; }, E.lin).then(() => a.alt = 0); }

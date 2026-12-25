@@ -2,79 +2,112 @@
 import { J, toca } from '../ctx.js';
 import { rel } from '../tempo.js';
 import { Figurante } from '../aliado.js';
+import { todos } from '../tropa.js';
 import { outroraNoCais } from './cap4.js';
 
 const NOITE = .95, SEM = { elenor: 0, zaira: 0, marta: 0, olavo: 0, rolf: 0 };
-export const ROSTO = ['bento', 'alda', 'ivo', 'raquel', 'tomas', 'lia', 'caio', 'marlene', 'otto', 'samuel'];
+export const ROSTO = ['bento', 'alda', 'ivo', 'raquel', 'tomas', 'lia', 'caio', 'marlene', 'otto', 'samuel'];      // nomes dos desenhos; Bento e Alda se chamam Davi e Rute no jogo
 const LINHA = [[992, 326], [978, 348], [976, 372], [986, 396], [1006, 416], [1032, 430], [1060, 436], [1088, 432], [1026, 356], [1050, 384]];
-const guardas = () => LINHA.map(([x, y], i) => ({ quem: 'g_' + ROSTO[i], pose: ROSTO[i], x, y, vira: -1 }));
-const PORTAO = [1056, 326], base = { z: 'cidade', hora: NOITE, muda: SEM, get figs() { return guardas(); } };
+const guardas = () => LINHA.map(([x, y], i) => ({ quem: 'g_' + ROSTO[i], pose: ROSTO[i], x, y, vira: -1, tropa: 1 }));
+const PORTAO = [1056, 326];
 
-// quem ainda está na rua corre para o portão, um de cada vez
-const passa = (M, quem, x, y, t, fala) => rel.espera(t).then(async () => {
-  if (!J.S.miss.m0) return; const [arte, o] = quem, z = J.mundo.atual, f = new Figurante(arte, x, y, { ...o, id: 'foge' + arte }, z); f.a.alfa = 0; rel.anima(.4, k => { f.a.alfa = k; }); if (fala) M.balao(f, fala, 2.8);
-  await f.vai(...PORTAO, 2.5); if (f.fora) return; toca('passo', { forca: .5 }); await rel.anima(.35, k => { f.a.alfa = 1 - k; f.a.sombraF = 1 - k; }); f.tira();
-});
-const GENTE1 = [[['cota', { tam: 1.06 }], 780, 330, 1.2, 'A panela vai comigo!'], [['avo', { tam: .9 }], 860, 580, 3.4], [['cacadora', {}], 900, 350, 5.2, 'Tem mais gente atrás de mim!']];
-const GENTE2 = [[['padeiro', {}], 860, 580, 1.4, 'Deixei o forno aceso!'], [['pescador', {}], 780, 330, 3.8]];
+// quem ficou na rua, na ordem em que passa pelo portão. o: leva; t: segundos; de: de onde vem; ja: está à vista desde o começo; cai: tropeça ali e espera ajuda
+const POVO = [
+  { q: 'filo', tam: .98, o: 0, t: .4, de: [900, 330], ja: 1, fala: 'O portão ainda está aberto! Corram!' },
+  { q: 'zeca', o: 0, t: 2.2, de: [1040, 560], fala: 'A minha mula fugiu antes de mim!' },
+  { q: 'cota', tam: 1.06, o: 0, t: 3.8, de: [690, 560], fala: 'A panela vai comigo!' },
+  { q: 'alda', tam: .94, o: 0, t: 5.6, de: [760, 330], ja: 1 },
+  { q: 'vicente', o: 0, t: 7.2, de: [880, 590], ja: 1, fala: 'Deixa o quadro! Deixa tudo!' },
+  { q: 'benedita', tam: .96, o: 1, t: .5, de: [830, 330] },
+  { q: 'jandira', tam: .96, o: 1, t: 2, de: [1000, 580], fala: 'Somos duas! Eu e a cabra!' },
+  { q: 'lourdes', tam: .94, o: 1, t: 3, de: [840, 590], cai: [930, 520] },
+  { q: 'gerda', tam: .82, o: 1, t: 5, de: [700, 360], fala: 'Sai da frente, sombra!' },
+  { q: 'cacadora', o: 1, t: 8, de: [860, 590], fala: 'Nina? NINA! Ela estava comigo!' }];
+const CONTA = ['Uma!', 'Duas!', 'Três! E uma panela!', 'Quatro!', 'Cinco! Faltam seis!', 'Seis!', 'Sete! E uma cabra!', 'Oito!', 'Nove!', 'Dez! Falta uma!'];
+const passou = () => J.S.miss.m0?.passou || [], quemE = id => J.figuras.find(f => f.id === id && !f.fora);
+const naRua = () => POVO.filter(q => q.ja && !passou().includes(q.q)).map(q => ({ id: 'p_' + q.q, arte: q.q, tam: q.tam, x: q.de[0], y: q.de[1], vira: 1 }));
+const gente = () => [...guardas(), ...naRua()], base = { z: 'cidade', hora: NOITE, muda: SEM };
+const nova = q => { const v = quemE('p_' + q.q); if (v) return v; const f = new Figurante(q.q, ...q.de, { tam: q.tam, id: 'p_' + q.q }, J.mundo.atual); f.a.alfa = 0; rel.anima(.4, k => { f.a.alfa = k; }); return f; };
+const apaga = async f => { await rel.anima(.35, k => { f.a.alfa = 1 - k; f.a.sombraF = 1 - k; }); f.tira(); };
+
+// a senhora cai no meio da praça: quem joga ajuda; se demorar, um guarda vai buscar
+async function tropeca(M, f, q) {
+  await f.vai(...q.cai, 2.3); if (f.fora) return; const a = f.a; toca('impacto', { forca: .35 }); J.fx.poeira(f.x, f.y, 9, f.zona.l.poeira); await rel.anima(.28, k => { a.queda = k * .6; }); M.balao(f, 'Ai! O meu pé!', 3.2); J.ui.aviso('Uma senhora caiu! Ajude-a a levantar.', '#ffe9a8');
+  let solta; const veio = new Promise(ok => { solta = ok; }), tira = M.poePonto({ x: f.x, y: f.y, raio: 1.3, cor: '#ffd76a', rotulo: () => 'Ajudar a levantar', usa: () => solta(1) }), eu = await Promise.race([veio, rel.espera(15).then(() => 0)]); tira(); if (f.fora) return;
+  if (!eu) { const g = quemE('g_samuel'), p = f.zona.p(f.x, f.y); if (g) { M.balao(g, 'Eu busco a senhora!', 2); await g.vai(p.x + 22, p.y + 4, 2.6); } } if (f.fora) return; toca('passo', { forca: .5 }); await rel.anima(.4, k => { a.queda = .6 * (1 - k); }); M.balao(f, eu ? 'Obrigada, capitão!' : 'Obrigada, meu filho!', 2.2); await rel.espera(.25);
+}
+async function passa(M, q, s) {
+  await rel.espera(q.t); if (!J.S.miss.m0) return; const f = nova(q); if (q.fala) M.balao(f, q.fala, 2.6); if (q.cai) await tropeca(M, f, q); if (f.fora) return; await f.vai(...PORTAO, 2.5); if (f.fora) return;
+  if (!s.passou.includes(q.q)) { s.passou.push(q.q); J.ui.rastro(1); const m = quemE('g_marlene'); if (m) M.balao(m, CONTA[s.passou.length - 1] || 'Mais uma!', 1.9); } await apaga(f);
+}
+// o padeiro chega até o meio do caminho, lembra do forno e corre de volta para casa: por isso ele não está entre os onze
+async function padeiro(M) {
+  await rel.espera(2.7); if (!J.S.miss.m0) return; const f = nova({ q: 'padeiro', de: [850, 592] }); await f.vai(972, 470, 2.5); if (f.fora) return; f.a.b?.gesticula('susto'); M.balao(f, 'O forno! Deixei o forno aceso!', 2.8); await rel.espera(1.1); if (f.fora) return;
+  const casa = f.vai(706, 632, 2.9); await rel.espera(.8); const g = quemE('g_ivo'); if (g) M.balao(g, 'Moço! O portão é para cá!', 2.2); await casa; if (!f.fora) await apaga(f);
+}
+// antes da luz cair: a rua percebe, e a guarda chama o capitão
+const chamado = async () => { const diz = async (t, id, x, g) => { await rel.espera(t); const f = J.S.miss.m0?.e === 0 && quemE(id); if (f) { if (g) f.a.b?.gesticula(g); J.missoes.balao(f, x, 2.8); } }; for (const f of [diz(1.6, 'p_vicente', 'A luz da torre está piscando!', 'medo'), diz(4.2, 'p_filo', 'O que está acontecendo com a Aurora?', 'medo'), diz(6.4, 'g_alda', 'Capitão! Aqui, no portão!', 'aceno'), diz(13, 'g_alda', 'Capitão! Depressa!', 'aceno')]) f.catch(() => {}); };
 
 const aQueda = async (M, c) => {
   const p = c.ponto(1010, 372); c.foco(p.x, p.y - .5, .98);
-  await c.fala([['g_alda', '', 'Capitão! A luz da torre rachou no meio!']]);
-  toca('cristal', { tom: .5 }); c.treme(.16);
+  await c.fala([['g_alda', '', 'Capitão! A luz da torre está rachando!']]);
+  toca('cristal', { tom: .5 }); c.treme(.16); todos('susto'); for (const f of J.figuras) if (!f.casa) f.a.b?.gesticula('medo');
   for (const [x, y] of [[720, 330], [900, 560], [640, 420], [860, 340], [780, 590]]) { const m = c.ponto(x, y); J.fx.coluna(m.x, m.y, '#d8f4ff', 1.1, 1.3); toca('raio', { forca: .45 }); await c.espera(.22); }
-  await c.espera(.7);
-  await c.fala([['g_ivo', '', 'Caiu. Cinco riscos. E a praça… capitão, a praça está ficando de pé.'], ['guerreiro', 'serio', 'Quem ainda está na rua?'], ['g_raquel', '', 'Onze, pelo barulho.'], ['guerreiro', 'grito', 'Segurem o portão! Ele só desce depois dos onze!'], ['g_bento', '', 'Sim, capitão.']]);
+  await c.espera(.6); for (const [x, y] of [[880, 430], [866, 356], [900, 520]]) { const m = c.ponto(x, y); J.fx.fumo(m.x, m.y - .3, '#3a3050', { n: 7, tam: 1, dur: 1.6 }); } toca('sombra', { forca: .5 });
+  await c.fala([['g_ivo', '', 'Ela se partiu! Cinco pedaços, e cada um caiu para um lado!'], ['g_raquel', '', 'E, sem a luz, as sombras da praça estão se levantando!'], ['guerreiro', 'serio', 'Quantas pessoas ainda estão na rua?'], ['g_raquel', '', 'Onze, capitão. As sombras cortaram o caminho de casa.'], ['guerreiro', 'grito', 'Então elas saem por aqui! O portão só fecha depois que as onze passarem!']]);
+  todos('viva', .8, .2); await c.fala([['g_bento', '', 'Sim, capitão!']]);
 };
 
 const aOrdem = async (M, c) => {
   const p = c.ponto(1026, 368); c.foco(p.x, p.y - .5, 1.04); await c.anda('guerreiro', 1062, 362, 2.4);
-  await c.fala([['g_marlene', '', 'Dez passaram. Falta uma menina. Ela voltou para buscar um desenho.'], ['guerreiro', 'susto', 'Voltou para onde?']]);
+  await c.fala([['g_marlene', '', 'Dez passaram, capitão. Falta uma menina. Ela voltou para buscar um desenho.'], ['guerreiro', 'susto', 'Voltou para onde?']]);
   const n = await c.entra('nina', 1018, 392, { novo: 1, de: [860, 580], vel: 3.1 }); c.olha('guerreiro', n);
-  await c.fala([['nina', '', 'Achei! Molhou. Mas dá para ver que é um cavalo.'], ['guerreiro', 'sorriso', 'Dá, sim. Corre, moça.']]);
+  await c.fala([['nina', '', 'Achei! Molhou um pouco, mas dá para ver que é um cavalo.'], ['guerreiro', 'sorriso', 'Dá, sim. Agora corre, moça.']]);
   await c.anda(n, ...PORTAO, 2.8); await rel.anima(.3, k => { n.a.alfa = 1 - k; n.a.sombraF = 1 - k; });
-  await c.fala([['guerreiro', 'serio', 'Onze. Agora a gente segura até clarear.'], ['g_bento', '', 'A gente segura. O senhor leva essa gente.'], ['guerreiro', 'bravo', 'Eu não deixo a minha guarda.'], ['g_alda', '', 'Lá fora é noite, e ninguém ali conhece a estrada. O senhor conhece. É só por isso, capitão.'], ['guerreiro', 'susto', '…'], ['g_samuel', '', 'A ordem foi sua: segurar o portão. Estamos segurando.'], ['g_bento', '', 'Amanhã o senhor faz a chamada.']]);
+  await c.fala([['guerreiro', 'serio', 'Onze. Fechem o portão. A gente segura aqui até clarear.'], ['g_bento', '', 'A gente segura, capitão. O senhor vai com eles.'], ['guerreiro', 'bravo', 'Eu não deixo a minha guarda.'], ['g_alda', '', 'São onze pessoas no escuro, e nenhuma conhece a estrada. O senhor conhece.'], ['guerreiro', 'susto', '…'], ['g_samuel', '', 'Enquanto a gente segurar este portão, nenhuma sombra vai atrás deles. Vá, capitão.']]);
+  todos('sim', 1, .25); await c.fala([['g_bento', '', 'Amanhã o senhor volta e faz a chamada. A gente responde.']]);
   await c.anda('guerreiro', ...PORTAO, 1.5); toca('terremoto', { forca: .5 }); toca('bloqueio'); c.treme(.12); J.fx.fumo(c.ponto(...PORTAO).x, c.ponto(...PORTAO).y, '#6a6070', { n: 8, tam: 1, dur: 1 }); await rel.anima(.6, k => { J.heroi.a.alfa = 1 - k; J.heroi.a.sombraF = 1 - k; }); await c.espera(.5);
-  await c.fala([['narra', '', 'Atrás dele o ferro desceu devagar, para não assustar a criança.'], ['narra', '', 'Auren andou a noite inteira com onze pessoas atrás. Andou até cair.']]);
+  await c.fala([['narra', '', 'O portão desceu devagar, com os dez guardas do lado de dentro.'], ['narra', '', 'Auren andou a noite inteira com onze pessoas atrás dele. Andou até cair de cansaço.']]);
   await J.ui.cortina(true); J.heroi.a.alfa = 1; J.heroi.a.sombraF = 1;
 };
 
 const oDegrau = async (M, c) => {
   const p = c.ponto(1046, 344); c.foco(p.x, p.y - .5, 1.06); await Promise.all([c.anda('guerreiro', 1044, 338, 2.2), c.anda('barbara', 1006, 364, 2.2), c.anda('elfo', 1078, 372, 2.2)]); c.olha('barbara', 'guerreiro'); c.olha('elfo', 'guerreiro');
-  await c.fala([['barbara', 'serio', 'Rolf dormiu. Olavo ficou lá, falando o nome dele de cinco em cinco minutos.'], ['guerreiro', 'serio', 'Já vou. Só quero sentar aqui um pouco.'], ['elfo', 'calmo', 'Num degrau. Você tem cama, capitão.'], ['guerreiro', 'serio', 'Eu conheço este.']]);
+  await c.fala([['barbara', 'serio', 'O Rolf finalmente dormiu. O Olavo ficou do lado, repetindo o nome dele, para ninguém esquecer.'], ['guerreiro', 'serio', 'Já vou dormir também. Só quero sentar aqui um pouco.'], ['elfo', 'calmo', 'Num degrau? O senhor tem cama, capitão.'], ['guerreiro', 'serio', 'Este degrau eu conheço desde menino.']]);
   await outroraNoCais(M, c, 1040, 352, async () => {
     const z = J.mundo.atual, m = await c.entra('aurenj', 1052, 340, { novo: 1, quieto: 1, arte: 'aurenjs', tam: .56, vira: -1 }), v = await c.entra('martim', 940, 412, { novo: 1, quieto: 1, vira: 1 }); let luz = z.acende(1000, 366, 0, 150, .8, [1.2, .85, .45]);
-    await J.ui.cortina(false); await c.espera(.4); await c.fala([['narra', '', 'O mesmo degrau, vinte e cinco invernos mais novo. A feira acabou. Um menino ficou.']]); await c.anda(v, 1010, 354, 1.3);
+    await J.ui.cortina(false); await c.espera(.4); await c.fala([['narra', '', 'O mesmo degrau, trinta anos atrás. A feira acabou, e um menino se perdeu da mãe.']]); await c.anda(v, 1010, 354, 1.3);
     await c.fala([['martim', '', 'O portão está fechado, rapaz. Só abre quando clarear.'], ['aurenj', '', 'Eu não quero sair. Eu quero que o escuro vá embora.'], ['martim', '', 'Ah. Esse eu conheço. Não adianta empurrar.'], ['aurenj', '', 'Mas você tem uma espada.'], ['martim', '', 'Já bati muito no escuro com ela. Ele nem reparou.'], ['aurenj', '', 'Então para que serve?'], ['martim', '', 'Para eu ter o que segurar enquanto fico. Chega para lá.']]);
     luz(); luz = z.acende(1020, 352, 0, 190, 1, [1.25, .9, .48]); c.tira(v); const s = await c.entra('martims', 1014, 352, { novo: 1, quieto: 1, tam: .74, vira: 1 }); toca('memoria', { forca: .6 }); await c.espera(1);
     await c.fala([['martim', '', 'A gente não luta contra o escuro, menino. A gente fica até clarear.'], ['aurenj', '', 'Você fica?'], ['martim', '', 'É o meu serviço.'], ['narra', '', 'Ele ficou. Contou as pedras da muralha duas vezes e errou nas duas. Quando clareou, a mãe do menino vinha correndo pela rua.']]); luz(); c.tira(s); c.tira(m);
   });
   c.foco(p.x, p.y - .5, 1.06);
-  await c.fala([['elfo', 'sorriso', 'E foi assim que você virou guarda.'], ['guerreiro', 'sorriso', 'Quando ele parou, me deu a espada. “Agora fica você.”'], ['barbara', 'sorriso', 'Gostei do velho. Como ele se chama?'], ['guerreiro', 'susto', '…'], ['guerreiro', 'serio', 'Eu sei o nome dele. Eu sabia. Ontem eu sabia.'], ['elfo', 'serio', 'Rasparam.'], ['guerreiro', 'bravo', 'Vinte anos com a espada na mão, e não sei mais dizer de quem ela é.'], ['barbara', 'furia', 'Então a gente pega de volta. O dele e o do Rolf.'],
-    { t: 'O que Auren responde?', op: [['“Todos. Um por um.”', () => [['guerreiro', 'bravo', 'O dele, o do Rolf e o de todo mundo. Um por um.'], ['elfo', 'calmo', 'Lista comprida.'], ['guerreiro', 'serio', 'Eu anoto.']]], ['“E se não der para pegar?”', () => [['guerreiro', 'serio', 'E se não der?'], ['barbara', 'serio', 'Aí a gente fica até clarear. Você acabou de contar isso, cabeça de porta.'], ['guerreiro', 'sorriso', '…Fica mesmo.']]]] }]);
+  await c.fala([['elfo', 'sorriso', 'E foi assim que você virou guarda.'], ['guerreiro', 'sorriso', 'Quando ele se aposentou, me deu a espada. “Agora fica você”, ele disse.'], ['barbara', 'sorriso', 'Gostei do velho. Como ele se chama?'], ['guerreiro', 'susto', '…'], ['guerreiro', 'serio', 'Eu sei o nome dele. Eu sabia. Ontem eu sabia.'], ['elfo', 'serio', 'Os Raspadores. Rasparam o nome dele também.'], ['guerreiro', 'bravo', 'Vinte anos com a espada dele na mão, e eu não sei mais dizer de quem ela era.'], ['barbara', 'furia', 'Então a gente pega de volta. O nome dele e o do Rolf.'],
+    { t: 'O que Auren responde?', op: [['“Vou devolver todos os nomes. Um por um.”', () => [['guerreiro', 'bravo', 'O dele, o do Rolf e o de todo mundo que perdeu o nome. Um por um.'], ['elfo', 'calmo', 'É uma lista comprida.'], ['guerreiro', 'serio', 'Eu anoto.']]], ['“E se a gente não conseguir?”', () => [['guerreiro', 'serio', 'E se a gente não conseguir?'], ['barbara', 'serio', 'Aí a gente fica junto até clarear. Você acabou de contar isso, cabeça de porta.'], ['guerreiro', 'sorriso', '…Fica mesmo.']]]] }]);
 };
 
 const aMesa = async (M, c) => {
-  const p = c.ponto(400, 706); c.foco(p.x, p.y - .5, 1.02); await c.fala([['guerreiro', 'serio', 'Era esta mesa. Na véspera.']]);
+  const p = c.ponto(400, 706); c.foco(p.x, p.y - .5, 1.02); await c.fala([['guerreiro', 'serio', 'Foi nesta mesa. Na véspera da queda, a minha guarda jantou aqui.']]);
   await outroraNoCais(M, c, 400, 706, async () => {
     const z = J.mundo.atual, L = [[322, 724], [346, 742], [384, 750], [424, 748], [462, 736], [480, 716], [470, 692], [300, 704], [446, 676], [506, 700]], F = []; for (let i = 0; i < 10; i++) F.push(await c.entra('g_' + ROSTO[i], ...L[i], { novo: 1, quieto: 1, pose: ROSTO[i], vira: L[i][0] < 400 ? 1 : -1 })); const a = await c.entra('eu', 430, 716, { novo: 1, quieto: 1, arte: 'guerreiro', vira: -1 }), luz = z.acende(396, 716, 0, 210, 1, [1.25, .9, .48]);
     await J.ui.cortina(false); await c.espera(.5);
-    await c.fala([['narra', '', 'Dez pessoas em volta de uma panela que dava para seis.'], ['g_marlene', '', 'Quem comeu o meu pão?'], ['g_caio', '', 'Nimguém comeu o feu pão.'], ['g_lia', '', 'Capitão, este capacete é de adulto.'], ['guerreiro', 'sorriso', 'Você é adulta, Lia.'], ['g_lia', '', 'Eu sou. A cabeça ainda não.'], ['g_samuel', '', 'Minha mãe mandou perguntar se a gente come direito aqui.'], ['g_marlene', '', 'Diga que sim e esconda esse prato.'], ['g_bento', '', 'Senta, capitão. O senhor janta em pé, igual cavalo.'], ['guerreiro', 'sorriso', 'Amanhã eu sento.']]);
+    await c.fala([['narra', '', 'Dez pessoas em volta de uma panela que dava para seis.'], ['g_marlene', '', 'Quem comeu o meu pão?'], ['g_caio', '', 'Ninguém comeu o feu pão! (Ele está de boca cheia.)'], ['g_lia', '', 'Capitão, este capacete é de adulto.'], ['guerreiro', 'sorriso', 'Você é adulta, Lia.'], ['g_lia', '', 'Eu sou. A cabeça ainda não.'], ['g_samuel', '', 'Minha mãe mandou perguntar se a gente come direito aqui.'], ['g_marlene', '', 'Diga que sim e esconda esse prato.'], ['g_bento', '', 'Senta, capitão. O senhor janta em pé, igual cavalo.'], ['guerreiro', 'sorriso', 'Amanhã eu sento.']]);
     luz(); for (const f of [...F, a]) c.tira(f);
   });
-  c.foco(p.x, p.y - .5, 1.02); await c.fala([['guerreiro', 'serio', 'Não teve amanhã.'], ['barbara', 'serio', 'Teve. É hoje. Senta.'], ['elfo', 'calmo', 'O que eles pediam?'], ['guerreiro', 'serio', 'Sopa. E o pão da Marlene.'], ['narra', '', 'Auren jantou sentado. Demorou o tempo de dez pessoas.']]);
+  c.foco(p.x, p.y - .5, 1.02); await c.fala([['guerreiro', 'serio', 'Eu disse “amanhã”. E não teve amanhã.'], ['barbara', 'serio', 'Teve. É hoje. Senta.'], ['elfo', 'calmo', 'O que eles costumavam pedir?'], ['guerreiro', 'serio', 'Sopa. E o pão da Marlene.'], ['narra', '', 'Auren jantou sentado. Comeu devagar, como quem espera mais dez pessoas.']]);
 };
 
-export const M0 = { id: 'm0', antes: 'm1', nome: 'A noite da queda', tipo: 'principal', auto: 1, oculta: 1, nv: 1, resumo: 'A Aurora se partiu. Ainda há gente na rua, e o portão não pode cair.',
+export const M0 = { id: 'm0', antes: 'm1', nome: 'A noite da queda', tipo: 'principal', auto: 1, quieta: 1, nv: 1, resumo: 'A luz da Aurora se partiu e as sombras tomaram a praça. Quem ficou na rua só tem uma saída: o portão.', feito: 'A Aurora se partiu. Dez guardas seguraram o portão para onze pessoas fugirem, e Auren as guiou no escuro.',
   velho: S => { if (S.feitas.includes('m0') && !S.feitas.includes('m1') && !S.miss.m1) { S.lugar = 'vale'; S.pos = null; } },      // fechou o jogo no meio da estrada
   etapas: [
-    { t: 'ir', ...base, get figs() { return guardas(); }, x: 1030, y: 380, r: 1.5, txt: 'Corra até os seus guardas, no portão' },
-    { t: 'cena', ...base, get figs() { return guardas(); }, txt: 'O portão de Valdoro', fn: aQueda },
-    { t: 'defende', ...base, get figs() { return guardas(); }, musica: 'batalha', ja: 1, alvo: { arte: 'bau', invis: 1, x: 1030, y: 360, nome: 'O portão', hp: 4 }, x: 960, y: 390, titulo: 'Segurem', txt: 'Segure o portão até todos passarem', perdeu: 'A linha dobrou, mas não abriu. De novo!',
-      antes: (M, i) => { const v = J.figuras.find(q => q.id === (i ? 'g_otto' : 'g_tomas')); if (v) rel.espera(.4).then(() => M.balao(v, i ? 'Mais gente! Abre passagem!' : 'Tem gente vindo! Deixa passar!', 2.4)); for (const q of i ? GENTE2 : GENTE1) passa(M, ...q); },
-      ondas: [[{ t: 'sombra', n: 2, nv: 1, x: 880, y: 430 }], [{ t: 'sombra', n: 2, nv: 1, x: 860, y: 350 }, { t: 'sombra', n: 1, nv: 1, x: 880, y: 560, depois: 5 }]] },
+    { t: 'ir', ...base, get figs() { return gente(); }, ini: chamado, x: 1030, y: 380, r: 1.5, txt: 'Corra até os seus guardas, no portão' },
+    { t: 'cena', ...base, get figs() { return gente(); }, txt: 'O portão de Valdoro', fn: aQueda },
+    { t: 'defende', ...base, get figs() { return gente(); }, musica: 'batalha', ja: 1, alvo: { arte: 'bau', invis: 1, x: 1030, y: 360, nome: 'O portão', hp: 4 }, x: 960, y: 390, titulo: 'Segurem o portão!', txt: 'Segure o portão até as onze pessoas passarem', placar: s => `${(s.passou || []).length}/11`, perdeu: 'As sombras chegaram ao portão. Respire e tente de novo!',
+      antes: (M, i, r) => { const s = J.S.miss.m0; J.ui.dica('luta'); s.passou ??= []; r.voo ??= {}; r.correm = Promise.all(POVO.filter(q => q.o === i && !s.passou.includes(q.q)).map(q => r.voo[q.q] ??= passa(M, q, s))); if (!i && !s.forno) { s.forno = 1; padeiro(M); } },
+      vencida: async (M, i, r) => { todos('viva'); await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (s) for (const q of POVO) if (q.o === i && !s.passou.includes(q.q)) s.passou.push(q.q); },
+      ondas: [[{ t: 'sombra', n: 2, nv: 1, x: 880, y: 430 }, { t: 'sombra', n: 1, nv: 1, x: 866, y: 356, depois: 4.5 }], [{ t: 'sombra', n: 2, nv: 1, x: 866, y: 356 }, { t: 'sombra', n: 2, nv: 1, x: 890, y: 560, depois: 5 }]] },
     { t: 'cena', ...base, get figs() { return guardas(); }, musica: 'triste', txt: 'Falta uma pessoa', fn: aOrdem }],
   fim: () => { const S = J.S; S.hora = J.mundo.hora = .36; S.visitados = S.visitados.filter(q => q !== 'cidade'); J.jogo.descansa(); J.jogo.poeEm('vale', ...J.mundo.zona('vale').l.volta); } };
-export const DEGRAU = { id: 'au1', antes: 'm4', nome: 'O degrau', tipo: 'principal', auto: 1, pre: 'c6', nv: 10, resumo: 'Auren não consegue dormir. Tem um degrau no portão que ele conhece desde menino.', etapas: [
+export const DEGRAU = { id: 'au1', antes: 'm4', nome: 'O degrau', tipo: 'principal', auto: 1, pre: 'c6', nv: 10, resumo: 'Auren não consegue dormir. Ele foi se sentar num degrau do portão, que conhece desde menino.', feito: 'Auren contou por que virou guarda: um velho ficou com ele no escuro até clarear. O nome do velho foi raspado.', etapas: [
   { t: 'cena', z: 'cidade', hora: NOITE, musica: 'triste', muda: { semnome: 0, rolf: 0 }, x: 1040, y: 344, r: 1.4, txt: 'Vá até o degrau do portão', fn: oDegrau }], premio: { xp: 160, ouro: 0 } };
 export const MESA = { t: 'cena', z: 'cidade', hora: NOITE, musica: 'triste', muda: { olavo: 0, edran: 0 }, x: 330, y: 716, r: 1.5, txt: 'Sente à mesa de fora da taverna', fn: aMesa };
