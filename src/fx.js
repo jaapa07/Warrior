@@ -80,7 +80,7 @@ export class Fx {
   }
   // letras dos números de dano: branco com contorno
   _letras() {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
     const poeG = (ch, s) => { const w = Math.ceil(x.measureText(s).width) + 16; if (px + w > 1016) { px = 8; py += 80; } x.lineWidth = 12; x.strokeStyle = '#000'; x.strokeText(s, px + 8, py); x.fillStyle = '#fff'; x.fillText(s, px + 8, py); this.g[ch] = [px, py - 58, w, 78]; px += w + 4; };
     for (const ch of '0123456789+-!?%XPAUREN') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune']) poeG(s, s);
     // marcas de missão: losango com o sinal vazado
@@ -136,9 +136,9 @@ export class Fx {
     const T = [G.w / G.dpr, G.h / G.dpr]; mistura('normal'); if (this.lb.n) { poe(this.pb, { T }); this.lb.desenha(); this.lb.zera(); }
     const L = this.ln; L.zera(); for (const n of this.nums) {
       const k = n.t / n.dur, p = this.M.tela(n.x + n.vx * k, n.y - n.sobe * E.sai(k)), z = .36 * n.tam * (k < .14 ? .5 + k / .14 * .75 : k < .26 ? 1.25 - (k - .14) / .12 * .25 : 1), al = lim((1 - k) * 3.2, 0, 1); let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2;
-      for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 256, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 256, n.c[0], n.c[1], n.c[2], al); px += lw; }
+      for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 384, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 384, n.c[0], n.c[1], n.c[2], al); px += lw; }
     }
-    for (const n of this.rot) { const p = this.M.tela(n.x, n.y), z = .36 * n.tam; let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2; for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 256, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 256, n.c[0], n.c[1], n.c[2], 1); px += lw; } } this.rot.length = 0;
+    for (const n of this.rot) { const p = this.M.tela(n.x, n.y), z = .36 * n.tam; let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2; for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 384, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 384, n.c[0], n.c[1], n.c[2], 1); px += lw; } } this.rot.length = 0;
     if (L.n) { poe(this.pn, { T, m: this.letras }); L.desenha(); }
   }
 

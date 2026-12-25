@@ -11,7 +11,7 @@ export const LUGARES = {
       { t: 'goblin', x: 390, y: 235, n: 2, nv: 1 }, { t: 'goblin', x: 250, y: 215, n: 2, nv: 2, com: 'goblin_arq' }, { t: 'javali', x: 260, y: 560, n: 1, nv: 2 }, { t: 'javali', x: 470, y: 470, n: 1, nv: 2 },
       { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 },
     ],
-    baus: [{ id: 'v1', x: 640, y: 120, s: 'comum' }, { id: 'v2', x: 1310, y: 470, s: 'raro' }, { id: 'v3', x: 30, y: 215, s: 'comum' }, { id: 'v4', x: 1000, y: 135, s: 'comum' }],
+    baus: [{ id: 'v1', x: 790, y: 40, s: 'comum' }, { id: 'v2', x: 1310, y: 470, s: 'raro' }, { id: 'v3', x: 30, y: 215, s: 'comum' }, { id: 'v4', x: 1000, y: 135, s: 'comum' }],
     ervas: [['erva', 320, 255], ['erva', 480, 300], ['erva', 1160, 340], ['erva', 90, 555], ['erva', 560, 120], ['erva', 1090, 640]],
     lascas: [[30, 600], [880, 25], [1320, 250], [440, 40], [1040, 700]],
   },

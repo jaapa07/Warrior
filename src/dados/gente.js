@@ -54,5 +54,7 @@ export const GENTE = {
   raspador: { arte: 'raspador', nome: 'Raspador', papel: 'Homem de máscara', cor: '#5a7ad8', fumo: '#28304a' }, goblin: { arte: 'goblin', tam: .74, nome: 'Goblin', cor: '#8fd05a' }, quarenta: { arte: 'goblin', tam: 1.06, nome: 'Quarenta', papel: 'Goblin carcereiro', cor: '#8fd05a' }, sombra: { arte: 'sombra', nome: 'Sombra', cor: '#9a5cff' }, soldado: { arte: 'soldado', tam: 1.1, nome: 'Soldado de mármore', cor: '#ffd98a' },
   // O Rei Lembrado
   ines: { npc: 'ines8', arte: 'ines', tam: 1, nome: 'Inês', cor: '#8fb0ff', fumo: '#26348a', luta: 1, tiro: 'roxo', forca: .7, hp: 1.2, espera: ['Pode ir. Eu conheço os corredores.'], grito: ['Com licença, colega.', 'Isso é meu!', 'Eu copio isto depois.'] },
+  // a vila do Vale
+  dalva: { npc: 'dalva', arte: 'dalva', nome: 'Dalva', cor: '#e06a4a' }, anisio: { npc: 'anisio', arte: 'mestre', tam: .97, nome: 'Professor Anísio', cor: '#7aa85a' }, moema: { npc: 'moema', arte: 'viajante', tam: .98, nome: 'Moema', cor: '#b89a6a' },
   padeiro: { arte: 'padeiro', nome: 'Seu Bento, padeiro', cor: '#e8c890' }, alda: { arte: 'alda', nome: 'Dona Alda', cor: '#d8a86a' }, oleo: { arte: 'mineiro', tam: .92, nome: 'Entregador de óleo', cor: '#caa46a' }, leoncio: { arte: 'leoncio', tam: 2.2, nome: 'Rei Leôncio', cor: '#ffd98a' },
 };

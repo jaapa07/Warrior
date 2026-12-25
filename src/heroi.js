@@ -3,6 +3,7 @@ import { pisoEm } from './piso.js';
 import { J, vivos, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, segue, escolhe } from './tempo.js';
 import { Ator } from './ator.js';
+import { bonusVila } from './dados/vila.js';
 import { HEROIS, PODER, ELEM, xpPara, NIVEL_MAX } from './dados/herois.js';
 import { bonusDe } from './dados/itens.js';
 import { Vivo, move, fere, arco, area, areaTempo, atira, maisPerto, distE, angE, poeEfeito, poeEscudo, cura, YV, alvosDe, visao, doGrupo } from './combate.js';
@@ -15,7 +16,7 @@ const MALHA = new Set(['guerreiro', 'anao', 'gelo']);      // armadura que tilin
 export function calcula(id, s) {       // atributos finais a partir do salvamento do herói
   const d = HEROIS[id], n = s.nv - 1, m = MOD0(); const soma = o => { for (const k in o) m[k] = (m[k] || 0) + o[k]; };
   d.talentos.forEach((t, i) => { const q = s.tal[i] || 0; for (const k in t[2]) m[k] = (m[k] || 0) + t[2][k] * q; }); for (const k of ['arma', 'armadura', 'rel1', 'rel2']) if (s.eq[k]) soma(bonusDe(s.eq[k]));
-  const L = (J.S?.lascas?.length || 0); m.hpP += Math.floor(L / 5) * .02; m.atqP += Math.floor(L / 5) * .015; m.magP += Math.floor(L / 5) * .015; const lc = (J.S?.lacos?.[id] || 0) * .01; m.hpP += lc; m.atqP += lc; m.magP += lc;   // laço de quem conversou na fogueira
+  const L = (J.S?.lascas?.length || 0); m.hpP += Math.floor(L / 5) * .02; m.atqP += Math.floor(L / 5) * .015; m.magP += Math.floor(L / 5) * .015; const lc = (J.S?.lacos?.[id] || 0) * .01; m.hpP += lc; m.atqP += lc; m.magP += lc; soma(bonusVila());   // jantar e escola da vila; laço de quem conversou na fogueira
   return { ...m, hp: Math.round((d.base.hp + d.cresce.hp * n + m.hp) * (1 + m.hpP)), atq: (d.base.atq + d.cresce.atq * n + m.atq) * (1 + m.atqP), mag: (d.base.mag + d.cresce.mag * n + m.mag) * (1 + m.magP), def: (d.base.def + d.cresce.def * n + m.def) * (1 + m.defP), crit: Math.min(.75, d.base.crit + m.crit), vel: d.base.vel * (1 + m.velP) };
 }
 // quem fica fora do grupo (ou ficou para trás numa missão de um só) também sobe de nível, com o que juntou descansando

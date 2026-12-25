@@ -83,6 +83,10 @@ export const QUEM = [
   ['frode', 'Frode, o Friorento', 'ne4', 'Quinto rei do norte. Hoje é uma estátua que fala e reclama do frio.'],
   ['hrimgar', 'Rei Hrimgar', 'ne4', 'Oitavo rei do norte. O salão atrás do grande portão era dele.', 'ne4', 'Oitavo rei do norte. Quer levar para casa os soldados que o gelo guarda há 300 anos.', 'g1', 'Oitavo rei do norte. Dispensou os soldados e foi morar, enfim, na estátua dele.'],
   ['ivar', 'Soldado Ivar', 'g1', 'Soldado do rei Hrimgar. Está no gelo há trezentos anos, esperando uma carta.', 'g1', 'Soldado do rei Hrimgar. A carta chegou, ele disse o nome e pôde descansar.'],
+  // a vila do Vale
+  ['dalva', 'Dalva', 'ob_forja', 'Ferreira da vila. Aprendeu com Marta, que disse que ela fazia barulho demais.'],
+  ['anisio', 'Professor Anísio', 'ob_escola', 'Dá aula na escolinha da vila. Ensina todo mundo a escrever o próprio nome.'],
+  ['moema', 'Moema', 'moema', 'Andou dois anos sem parar, até alguém pedir para ela ficar. Mora na vila do Vale.'],
   // o fim da história
   ['leoncio', 'O Rei Lembrado', 'rl2', 'Estátua viva do rei Leôncio. Cresce quando o povo repete que ele acendeu a Aurora.', 'rl7', 'Era a estátua viva do rei. Encolheu quando a praça ouviu a verdade.'],
   ['alda', 'Dona Alda', 'rl4', 'Faz sinos. É uma das onze pessoas que fugiram de Valdoro na noite da queda.', 'rl4', 'Faz sinos em Valdoro. O maior deles, o Teimoso, chamou os amigos das cinco terras.'],

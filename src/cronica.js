@@ -10,7 +10,7 @@ const Q = Object.fromEntries(MISSOES.map(q => [q.id, q])), ABERTURA = 'A noite d
 let CAPS = null; const caps = () => { if (CAPS) return CAPS; CAPS = [{ nome: ABERTURA, ids: [] }]; for (const q of MISSOES) if (q.tipo === 'principal') { if (q.cap) CAPS.push({ nome: q.cap, ids: [] }); CAPS[CAPS.length - 1].ids.push(q.id); } return CAPS; };
 export const capDe = id => caps().find(c => c.ids.includes(id))?.nome || '';
 // a abertura vale para todo mundo: quem começou antes de ela existir também precisa saber o que houve naquela noite
-const passou = id => J.S.feitas.includes(id) || id === 'm0' && !J.S.miss.m0, chegou = id => Array.isArray(id) ? id.some(chegou) : passou(id) || !!J.S.miss[id], vinda = q => [].concat(q[2]).find(chegou);
+const passou = id => J.S.feitas.includes(id) || /^(ob_|moema$)/.test(id) && !!J.S.sinais[id] || id === 'm0' && !J.S.miss.m0, chegou = id => Array.isArray(id) ? id.some(chegou) : passou(id) || !!J.S.miss[id], vinda = q => [].concat(q[2]).find(chegou);
 
 // capítulos já começados, na ordem em que foram jogados: { nome, feitas: [missão], total, agora: missão aberta }
 export function capitulos() {

@@ -13,6 +13,7 @@ import { LUGARES } from './dados/lugares.js';
 import { portasDe } from './dados/interiores.js';
 import { missoes, NPCS } from './missoes.js';
 import { luzes } from './luzes.js';
+import { vila } from './vila.js';
 
 const UI = __ICONES__;
 // ícone que substitui o que ainda não tem desenho próprio
@@ -52,7 +53,7 @@ export const objetos = {
   labareda(m, h = 1, c = [1, .4, .07], luz, pe) { const l = new Labareda(m, h, c, luz, pe); J.extras.push(l); rel.anima(.5, k => l.alfa = k); return () => { const a = l.alfa; rel.anima(.35, k => { l.alfa = a * (1 - k); l.h = h * (1 - .5 * k); }).then(() => { const i = J.extras.indexOf(l); if (i >= 0) J.extras.splice(i, 1); }); }; },
   // ---- monta o lugar
   povoa(z) {
-    const S = J.S; this.z = z; this.abre(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
+    const S = J.S; this.z = z; this.abre(z); vila.bloqueia(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
     for (const b of l.baus || []) this.lista.push(this.bau(z, b, S.baus.includes(b.id)));
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
@@ -74,7 +75,7 @@ export const objetos = {
     if (L.length) return; z.bloqueia(...R); for (const [x, y] of [[54, 598], [60, 658]]) { const m = z.m(x, y); this.lista.push({ tipo: 'barreira', x: m.x + .45, y: m.y, raio: 1.1, ic: this.atorObj('barricada', m, z, { tam: .86 }), rotulo: () => 'Olhar a barricada', usa: () => { toca('ui_erro'); J.ui.aviso('A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.', '#ffb07a'); } }); }
   },
   // pontos de missão mudam com a história
-  refaz() { const z = this.z; if (!z) return; this.barreira(z); this.enfeita(z); this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), q = missoes.onde(d), deve = q && q.z === z.id, v = J.npcs[i]; if (i >= 0 && (!deve || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.splice(i, 1); if (deve && (i < 0 || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.push(new Npc(q, z)); } },
+  refaz() { const z = this.z; if (!z) return; this.barreira(z); vila.refaz(z); this.enfeita(z); this.lista = this.lista.filter(o => o.tipo !== 'ponto'); for (const p of missoes.pontos(z)) this.lista.push(p); for (const d of Object.values(NPCS)) { const i = J.npcs.findIndex(n => n.id === d.id), q = missoes.onde(d), deve = q && q.z === z.id, v = J.npcs[i]; if (i >= 0 && (!deve || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.splice(i, 1); if (deve && (i < 0 || v.d.x !== q.x || v.d.y !== q.y)) J.npcs.push(new Npc(q, z)); } },
   // enfeites que mudam com a história: lampiões acesos ou não, tochas que ficam azuis
   enf: {}, desenfeita() { for (const k in this.enf) this.enf[k].tira?.(); this.enf = {}; },
   enfeita(z) {
@@ -119,7 +120,7 @@ export const objetos = {
     if (o.tipo === 'erva') { S.colhidos[o.ch] = S.tempo + 420; J.jogo.ganhaCoisa(o.coisa, 1); toca('item', { forca: .6 }); J.fx.faiscas(o.x, o.y - .2, '#9dff8a', 12, .8, { tp: 2, ad: 0 }); missoes.xpGrupo(2 + J.mundo.atual.l.nivel[0], 1); }
     else if (o.tipo === 'lasca') { S.lascas.push(o.id); toca('nivel'); J.fx.coluna(o.x, o.y, '#ffc66a', 1, 1.3); J.fx.onda(o.x, o.y, '#ffc66a', 1.8, .8); J.fx.faiscas(o.x, o.y - .4, '#ffd9a0', 34, 1.6, { tp: 5 }); const n = S.lascas.length; J.ui.aviso(n % 5 ? `Lasca da Aurora ${n} de 40` : `${n} lascas da Aurora! O grupo ficou mais forte: +2% de vida, +1,5% de ataque e magia.`, '#ffd9a0'); for (const h of J.grupo) h.recalcula(); missoes.usou('lasca', o.id); J.jogo.salva(); }
   },
-  maisPerto() { const h = J.heroi; if (!h || h.caido || J.combate && !J.podeUsar) return null; let m = null, md = 9; for (const o of h.disfarce ? this.lista : [...this.lista, ...J.npcs]) { if (o.auto || !o.raio || h.disfarce && o.tipo !== 'ponto') continue; let d = distE(o, h) / o.raio; if (d >= 1) continue; if (o.tipo === 'ponto' || o.anel || o.d && missoes.sinal(o.id)) d -= 1; /* o que é da missão vem antes de conversa solta */ if (d < md) { md = d; m = o; } } return m; },
+  maisPerto() { const h = J.heroi; if (!h || h.caido || J.combate && !J.podeUsar) return null; let m = null, md = 9; for (const o of h.disfarce ? this.lista : [...this.lista, ...J.npcs]) { if (o.auto || !o.raio || h.disfarce && o.tipo !== 'ponto') continue; let d = distE(o, h) / o.raio; if (d >= 1) continue; if (o.obra) d -= .3; if (o.tipo === 'ponto' || o.anel || o.d && missoes.sinal(o.id)) d -= 1; /* o que é da missão vem antes de conversa solta */ if (d < md) { md = d; m = o; } } return m; },
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },
 
   // ---- desenho
