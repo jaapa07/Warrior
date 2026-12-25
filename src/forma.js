@@ -11,9 +11,9 @@ export const forma = {
   luzes: () => Object.keys(J.S?.luzes || {}).length, precisa: PRECISA,
   tem: () => !!J.S && (forma.luzes() >= PRECISA || !!J.S.sinais.forma),
   dura: () => 9 + (J.S?.herois.guerreiro?.eq?.arma?.b === 'aurora_espada' ? 4 : 0) + 2 * Object.keys(J.S?.sinais || {}).filter(k => k.startsWith('claro_')).length,
-  busca() { if (this.tem()) pega0(); },
-  liga(h) {
-    const n = pega0(); if (!n?.pronto || h.forma) return false; const a = h.a, D = this.dura(); h.forma = { t: D, D, d: a.d, m: a.m, tw: a.tw, th: a.th, tam: a.tam, anim: a.anim, p: 0 };
+  busca(ja) { if (ja || this.tem()) pega0(); },
+  liga(h, dura) {
+    const n = pega0(); if (!n?.pronto || h.forma) return false; const a = h.a, D = dura || this.dura(); h.forma = { t: D, D, d: a.d, m: a.m, tw: a.tw, th: a.th, tam: a.tam, anim: a.anim, p: 0 };
     a.d = n.d; a.m = n.m; a.tw = n.tw; a.th = n.th; a.tam *= 1.14; a.anim = 'flutua'; a.dir = 'lado'; a.voa = .07; a.lampeja('#fff3c4', 1, .5); a.estica(.7, 1.35, .45);
     poeEfeito(h, 'forca', D, .35); poeEfeito(h, 'protecao', D, .3); poeEfeito(h, 'pressa', D); J.fx.coluna(h.x, h.y, COR, 1.8, 1.7); J.fx.onda(h.x, h.y, COR, 3.8, .8); J.fx.faiscas(h.x, h.y - .6, COR, 44, 1.8, { tp: 5 }); toca('nivel'); toca('raio', { forca: .5 }); J.mundo.treme(.14); J.ui?.nomeGrande?.('Forma da Aurora', 'A luz luta com você', 1);
     J.ui?.rosto?.(h);

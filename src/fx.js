@@ -82,7 +82,7 @@ export class Fx {
   _letras() {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
     const poeG = (ch, s) => { const w = Math.ceil(x.measureText(s).width) + 16; if (px + w > 1016) { px = 8; py += 80; } x.lineWidth = 12; x.strokeStyle = '#000'; x.strokeText(s, px + 8, py); x.fillStyle = '#fff'; x.fillText(s, px + 8, py); this.g[ch] = [px, py - 58, w, 78]; px += w + 4; };
-    for (const ch of '0123456789+-!?%XP') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune']) poeG(s, s);
+    for (const ch of '0123456789+-!?%XPAUREN') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune']) poeG(s, s);
     // marcas de missão: losango com o sinal vazado
     for (const ch of '!?') { if (px + 78 > 1016) { px = 8; py += 80; } const cx = px + 39, cy = py - 19; x.save(); x.translate(cx, cy); x.rotate(.7854); x.beginPath(); x.roundRect?.(-22, -22, 44, 44, 7); if (!x.roundRect) x.rect(-22, -22, 44, 44); x.lineWidth = 11; x.strokeStyle = '#000'; x.stroke(); x.fillStyle = '#fff'; x.fill(); x.restore(); x.save(); x.font = '700 50px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(ch, cx, cy + 16); x.restore(); this.g['m' + ch] = [px, py - 58, 78, 78]; px += 82; }
     // vermelho = miolo, alfa = miolo + contorno

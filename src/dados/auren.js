@@ -3,6 +3,8 @@ import { J, toca } from '../ctx.js';
 import { rel } from '../tempo.js';
 import { Figurante } from '../aliado.js';
 import { todos } from '../tropa.js';
+import { bando } from '../etapas.js';
+import { forma } from '../forma.js';
 import { outroraNoCais } from './cap4.js';
 
 const NOITE = .95, SEM = { elenor: 0, zaira: 0, marta: 0, olavo: 0, rolf: 0 };
@@ -45,6 +47,36 @@ async function padeiro(M) {
   await rel.espera(2.7); if (!J.S.miss.m0) return; const f = nova({ q: 'padeiro', de: [850, 592] }); await f.vai(972, 470, 2.5); if (f.fora) return; f.a.b?.gesticula('susto'); M.balao(f, 'O forno! Deixei o forno aceso!', 2.8); await rel.espera(1.1); if (f.fora) return;
   const casa = f.vai(706, 632, 2.9); await rel.espera(.8); const g = quemE('g_ivo'); if (g) M.balao(g, 'Moço! O portão é para cá!', 2.2); await casa; if (!f.fora) await apaga(f);
 }
+// três pessoas chegam juntas, e uma é sombra com a cara do seu Zeca, que já passou. As sombras só repetem o que ouviram, e não têm sombra no chão
+const FILA = [['benedita', 896, 372], ['falso', 884, 410], ['jandira', 900, 448]], DIZ = { benedita: ['Eu só trouxe a roupa do corpo!', 'Eu moro em cima da padaria, moço!', 'Por favor, está escuro aqui!'], jandira: ['Somos duas! Eu e a cabra!', 'A cabra não morde. Eu, sim!', 'Anda logo, homem!'], falso: ['A minha mula fugiu antes de mim!'] };
+async function quemE_a_sombra(M, r, s) {
+  const F = {}; for (const [q, x, y] of FILA) { const o = POVO.find(p => p.q === (q === 'falso' ? 'zeca' : q)), f = F[q] = quemE('p_' + q) || new Figurante(o.q, x - 90, y + 30, { tam: o.tam, id: 'p_' + q, vira: 1 }, J.mundo.atual); f.a.alfa = 0; rel.anima(.4, k => { f.a.alfa = k; }); if (q === 'falso') f.a.sombraF = 0; f.vai(x, y, 2.4); } await rel.espera(1.6); if (!r.on) return;
+  await M.cena(async c => {
+    const p = c.ponto(920, 408); c.foco(p.x, p.y - .5, 1.15); for (const k in F) F[k].a.vira = 1;
+    await c.fala([['g_marlene', '', 'Capitão! Chegaram três pessoas de uma vez, e uma delas me deu um arrepio.'], ['g_raquel', '', 'Cuidado! As sombras copiam a cara e a voz da gente. Mas só sabem repetir o que já ouviram.'], ['p_benedita', '', 'Eu só trouxe a roupa do corpo. Abram, por favor!'], ['p_falso', '', 'A minha mula fugiu antes de mim!'], ['p_jandira', '', 'Somos duas! Eu e a cabra!'], ['guerreiro', 'serio', 'Uma dessas pessoas é sombra. Eu vou olhar de perto.']]);
+  }); if (!r.on) return;
+  J.ui.aviso('Quem é a sombra? Chegue perto, escute e escolha.', '#ffe9a8'); let solta, erros = 0, t = 0; const veio = new Promise(ok => { solta = ok; }), T = {}, NOME = { benedita: 'Benedita', jandira: 'Jandira', falso: 'Zeca' };
+  for (const k in F) T[k] = M.poePonto({ x: F[k].x, y: F[k].y, raio: 1.05, cor: '#c9a0ff', rotulo: () => 'Barrar ' + NOME[k], usa: () => { if (k === 'falso') return solta(); T[k](); erros++; r.v.hp = Math.max(1, r.v.hp - r.v.st.hp * .15); F[k].a.b?.gesticula('susto'); toca('ui_erro', { forca: .5 }); M.balao(F[k], k === 'jandira' ? 'Sombra, eu? Com uma CABRA?' : 'Eu? Pode pisar no meu pé, que dói!', 3.2); J.ui.aviso('Não era. As sombras aproveitaram e bateram no portão!', '#ffb07a'); } });
+  let achou = 0; veio.then(() => { achou = 1; }); while (r.on && !achou) { const ks = Object.keys(F), k = ks[t % 3], n = (t / 3 | 0); if (!J.trava) M.balao(F[k], DIZ[k][n % DIZ[k].length], 2.1); if (++t === 7) { const g = quemE('g_marlene'); if (g) M.balao(g, 'O seu Zeca… Eu já não contei esse homem?', 3.4); } await Promise.race([veio, rel.espera(2.3)]); }
+  for (const k in T) T[k](); if (!r.on) return;
+  const f = F.falso, z = f.zona, p = z.p(f.x, f.y); M.balao(f, 'A minha mula… a minha… mula…', 1.5); rel.anima(1, k => { f.a.alfa = 1 - k * .6; }); await rel.espera(1.1); if (!r.on) return; J.fx.fumo(f.x, f.y - .4, '#6a4a9a', { n: 8, tam: 1, dur: 1.2 }); f.tira(); J.ui.aviso(erros ? 'Achou! É a sombra!' : 'De primeira! Era a sombra!', '#ffd76a'); if (!erros) J.fx.numero('+20', J.heroi.x, J.heroi.y - J.heroi.a.alto, '#9fe8ff', .9); J.heroi.ganhaXp(erros ? 8 : 20);
+  const V = bando('m0', [['sombra', 1, 1, p.x, p.y, { nome: 'Falso Zeca' }]]); s.sombra = 1; for (const q of ['benedita', 'jandira']) (async () => { const g = F[q]; await rel.espera(.3); if (g.fora) return; await g.vai(...PORTAO, 2.6); if (g.fora) return; if (!s.passou.includes(q)) { s.passou.push(q); J.ui.rastro(1); const m = quemE('g_marlene'); if (m) M.balao(m, CONTA[s.passou.length - 1], 1.9); } await apaga(g); })();
+  while (r.on && V.some(v => !v.morto)) await rel.espera(.3);
+}
+
+// uma sombra grande arranca o nome do capitão: a guarda não sabe mais quem ele é, até ele juntar as letras
+const oRoubo = async (M, c) => {
+  const p = c.ponto(960, 400); c.foco(p.x, p.y - .6, 1.08); await c.anda('guerreiro', 972, 404, 2.4); const v = await c.entra('sombra', 906, 396, { novo: 1, tam: 1.7, vira: 1 }); toca('sombra'); c.treme(.12);
+  await c.fala([['sombra', '', 'Que nome bonito, capitão. Vou levar.'], ['guerreiro', 'susto', 'O meu… o quê?']]);
+  toca('raio', { forca: .5 }); J.heroi.a.lampeja('#b080ff', 1, .6); J.fx.onda(J.heroi.x, J.heroi.y, '#9a5cff', 2.6, .7); for (let i = 0; i < 5; i++) J.fx.faiscas(J.heroi.x, J.heroi.y - .7, '#ffd76a', 10, 2, { tp: 5 }); J.semNome = '?????'; J.ui.grupo(); await c.espera(.5); c.tira(v); J.fx.fumo(v.x, v.y - .4, '#3a3050', { n: 8, tam: 1.1, dur: 1.2 });
+  await c.fala([['g_bento', '', 'Ei, moço! Saia da rua, é perigoso! Quem é o senhor?'], ['guerreiro', 'susto', 'Sou eu! O capitão de vocês!'], ['g_alda', '', 'O nosso capitão se chama… se chama… Gente, como ele se chama?'], ['narra', '', 'A sombra arrancou o nome dele, e as letras caíram pela praça. Quem perde o nome é esquecido por todo mundo.']]);
+};
+const GRITA = [['g_ivo', 'Moço, volte para casa!'], ['g_lia', 'Esse homem luta bem. Quem é?'], ['g_samuel', 'Eu conheço essa cara…'], ['g_marlene', 'Au… Aure… Está na ponta da língua!']];
+const oNome = async (M, r, id) => {
+  const h = J.heroi; todos('viva', 1, .2); const g = quemE('g_bento'); if (g) M.balao(g, 'AUREN! Capitão Auren!', 3); J.ui.aviso('O seu nome voltou!', '#ffd76a'); await rel.espera(.7); if (!r.on) return; forma.liga(h, 11);
+  const V = bando(id, [['sombra', 3, 1, 880, 430], ['sombra', 3, 1, 880, 360]]); const t = J.t; while (r.on && (V.some(v => !v.morto) || h.forma && J.t - t < 3)) await rel.espera(.3); if (r.on) await rel.espera(.8);
+};
+
 // antes da luz cair: a rua percebe, e a guarda chama o capitão
 const chamado = async () => { const diz = async (t, id, x, g) => { await rel.espera(t); const f = J.S.miss.m0?.e === 0 && quemE(id); if (f) { if (g) f.a.b?.gesticula(g); J.missoes.balao(f, x, 2.8); } }; for (const f of [diz(1.6, 'p_vicente', 'A luz da torre está piscando!', 'medo'), diz(4.2, 'p_filo', 'O que está acontecendo com a Aurora?', 'medo'), diz(6.4, 'g_alda', 'Capitão! Aqui, no portão!', 'aceno'), diz(13, 'g_alda', 'Capitão! Depressa!', 'aceno')]) f.catch(() => {}); };
 
@@ -104,8 +136,9 @@ export const M0 = { id: 'm0', antes: 'm1', nome: 'A noite da queda', tipo: 'prin
     { t: 'cena', ...base, get figs() { return gente(); }, txt: 'O portão de Valdoro', fn: aQueda },
     { t: 'defende', ...base, get figs() { return gente(); }, musica: 'batalha', ja: 1, alvo: { arte: 'bau', invis: 1, x: 1030, y: 360, nome: 'O portão', hp: 4 }, x: 960, y: 390, titulo: 'Segurem o portão!', txt: 'Segure o portão até as onze pessoas passarem', placar: s => `${(s.passou || []).length}/11`, perdeu: 'As sombras chegaram ao portão. Respire e tente de novo!',
       antes: (M, i, r) => { const s = J.S.miss.m0; J.ui.dica('luta'); s.passou ??= []; r.voo ??= {}; r.correm = Promise.all(POVO.filter(q => q.o === i && !s.passou.includes(q.q)).map(q => r.voo[q.q] ??= passa(M, q, s))); if (!i && !s.forno) { s.forno = 1; padeiro(M); } },
-      vencida: async (M, i, r) => { todos('viva'); await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (s) for (const q of POVO) if (q.o === i && !s.passou.includes(q.q)) s.passou.push(q.q); },
+      vencida: async (M, i, r) => { if (!i && !J.S.miss.m0?.sombra) { await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (r.on && s) await quemE_a_sombra(M, r, s); if (!r.on) return; } todos('viva'); await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (s) for (const q of POVO) if (q.o === i && !s.passou.includes(q.q)) s.passou.push(q.q); },
       ondas: [[{ t: 'sombra', n: 2, nv: 1, x: 880, y: 430 }, { t: 'sombra', n: 1, nv: 1, x: 866, y: 356, depois: 4.5 }], [{ t: 'sombra', n: 2, nv: 1, x: 866, y: 356 }, { t: 'sombra', n: 2, nv: 1, x: 890, y: 560, depois: 5 }]] },
+    { t: 'letras', ...base, get figs() { return guardas(); }, musica: 'batalha', nome: 'Auren', txt: 'Junte as letras do seu nome', pts: [[840, 356], [744, 556], [890, 540], [660, 410], [930, 460]], bandos: [['sombra', 2, 1, 800, 440], ['sombra', 1, 1, 860, 560]], antes: () => forma.busca(1), comeca: oRoubo, acaba: oNome, pega: (M, n) => { const q = GRITA[n - 1], f = q && quemE(q[0]); if (f) M.balao(f, q[1], 2.6); } },
     { t: 'cena', ...base, get figs() { return guardas(); }, musica: 'triste', txt: 'Falta uma pessoa', fn: aOrdem }],
   fim: () => { const S = J.S; S.hora = J.mundo.hora = .36; S.visitados = S.visitados.filter(q => q !== 'cidade'); J.jogo.descansa(); J.jogo.poeEm('vale', ...J.mundo.zona('vale').l.volta); } };
 export const DEGRAU = { id: 'au1', antes: 'm4', nome: 'O degrau', tipo: 'principal', auto: 1, pre: 'c6', nv: 10, resumo: 'Auren não consegue dormir. Ele foi se sentar num degrau do portão, que conhece desde menino.', feito: 'Auren contou por que virou guarda: um velho ficou com ele no escuro até clarear. O nome do velho foi raspado.', etapas: [

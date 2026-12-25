@@ -134,6 +134,20 @@ export const ETAPAS = {
   },
 
   // tocar na ordem certa: { pts: [[x, y, rótulo]], certo: [índices], som, cor, errou, erro }
+  // o nome de quem joga caiu pelo chão, letra por letra: { nome, pts: [[x, y]] na ordem das letras, comeca: cena, bandos: [[t, n, nv, x, y]], acaba: (M, r) => fim }
+  letras: {
+    escrito: (st, s) => [...st.nome].map((l, i) => s.p[i] ? l : '?').join(''),
+    cria(M, id, st, s, r, z) { r.L = st.pts.map(([x, y], i) => ({ i, l: st.nome[i].toUpperCase(), ...ponto(z, x, y) })); r.fim = () => { J.semNome = null; J.ui.grupo(); }; J.semNome = this.escrito(st, s); J.ui.grupo(); st.antes?.(M, r); if (!s.v) { r.ocup = 1; M.cena(c => st.comeca(M, c)).then(() => { if (!r.on) return; s.v = 1; r.ocup = 0; bando(id, st.bandos); J.ui.rastro(1); }); } else if (s.n < r.L.length) bando(id, st.bandos); },
+    quadro(M, id, st, s, r, z) {
+      if (r.ocup || J.trava) return; const h = J.heroi; if (h.caido) return;
+      for (const q of r.L) if (!s.p[q.i]) { const d = distE(q, h); J.fx.rotulo(q.l, q.x, q.y - .42 - .06 * Math.sin(J.t * 3 + q.i), OURO, 2.1 + .15 * Math.sin(J.t * 4 + q.i)); if (Math.random() < .08) J.fx.sobe(q.x, q.y, OURO, 1, .3); if (d > .8) continue;
+        s.p[q.i] = 1; s.n++; J.semNome = this.escrito(st, s); J.ui.grupo(); J.ui.rastro(1); toca('cristal', { tom: .8 + s.n * .1, forca: .8 }); J.fx.coluna(q.x, q.y, OURO, .7, .8); J.fx.faiscas(q.x, q.y - .4, OURO, 14, 1, { tp: 5 }); st.pega?.(M, s.n); }
+      if (s.n >= r.L.length) { r.ocup = 1; J.semNome = null; J.ui.grupo(); st.acaba(M, r, id).then(() => { if (r.on) M.avanca(id); }); }
+    },
+    chao(L, st, s, r) { for (const q of r.L || []) if (!s.p[q.i] && !r.ocup) L.push({ tipo: 15, x: q.x, y: q.y, w: 1, h: 1, cor: cor(OURO), k: 1, chao: 1, alfa: .7 }); },
+    alvo(M, id, st, s, r) { const z = J.mundo.atual; if (z?.id !== st.z || !r?.L) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 }; const q = r.L.filter(l => !s.p[l.i]).sort((a, b) => dist(a, J.heroi) - dist(b, J.heroi))[0]; return q ? { z: st.z, ...z.p(q.x, q.y), semAnel: 1 } : null; },
+    texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
+  },
   ordem: {
     cria(M, id, st, s, r) { r.erros = 0; },
     pontos(M, id, st, s, r, z) { return st.pts.map((p, i) => ({ p, i })).filter(q => !s.p.includes(q.i)).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, semSinal: 1, rotulo: () => p[2] || st.rotulo || 'Tocar', usa: () => this.toca(M, id, st, s, r, i, z.m(p[0], p[1])) }; }); },
