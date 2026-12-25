@@ -4,7 +4,7 @@ import { J, vivos, toca, pan, atras } from './ctx.js';
 import { LUZES } from './luzes.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
 import { distE, angE, visao, move, fere, YV } from './combate.js';
-import { Aliado, Figurante } from './aliado.js';
+import { Aliado, Enfeite, Figurante } from './aliado.js';
 import { Ator } from './ator.js';
 import { caminho, trilha, mede, em } from './caminho.js';
 import { balao } from './balao.js';
@@ -121,9 +121,9 @@ export const ETAPAS = {
 
   // alguém foge: { quem, via: [[x, y], …], min: parte do caminho antes de dar para pegar, larga: cor da sujeira que atrasa, grito, pega }
   persegue: {
-    cria(M, id, st, s, r, z) { const g = GENTE[st.quem] || {}; r.c = mede(z, trilha(z, st.via)); r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, ...st.jeito, solto: 1 }, z); r.figs.push(r.f); r.d = 0; r.corre = 0; r.min = st.min ?? .55; r.poca = []; r.prx = 0; },
+    cria(M, id, st, s, r, z) { const g = GENTE[st.quem] || {}; r.c = mede(z, trilha(z, st.via)); r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, ...st.jeito, solto: 1 }, z); r.figs.push(r.f); if (st.chapeu) { r.ch = new Enfeite({ icone: st.chapeu, x: st.via[0][0], y: st.via[0][1], h: .42, brilha: .25, boia: 0 }, z); r.figs.push(r.ch); } r.d = 0; r.corre = 0; r.min = st.min ?? .55; r.poca = []; r.prx = 0; },
     quadro(M, id, st, s, r, z, dt) {
-      const f = r.f, h = J.heroi, d = distE(f, h); if (r.pegou || J.trava) return; if (!r.corre) { f.olha(h.x); if (d < (st.raio || 3) && !J.combate) { r.corre = 1; balao(f, st.grito || 'Não fui eu!', 2.4); f.salta(); toca('fumaca', { forca: .4 }); r.foge = J.t + .45; } return; } if (J.t < r.foge) return;
+      const f = r.f, h = J.heroi, d = distE(f, h); if (r.ch) { const q = r.ch.a; q.x = f.x; q.y = f.y + .01; q.alt = f.a.alt + f.a.alto * .74; } if (r.pegou || J.trava) return; if (!r.corre) { f.olha(h.x); if (d < (st.raio || 3) && !J.combate) { r.corre = 1; balao(f, st.grito || 'Não fui eu!', 2.4); f.salta(); toca('fumaca', { forca: .4 }); r.foge = J.t + .45; } return; } if (J.t < r.foge) return;
       const vh = h.velAtual(), k = r.d / r.c.s; let v = vh * (d < 1.7 ? 1.08 : d < 3 ? .97 : d < 5 ? .8 : .42); if (k < r.min && d < 1 && J.t > (r.salto || 0)) { r.salto = J.t + 2; r.pique = J.t + .8; balao(f, escolhe(st.escapa || ['Quase!', 'Sai, sai, sai!', 'Mão boba!']), 1.6); f.salta(); } if (J.t < (r.pique || 0)) v = vh * 1.75; if (k >= r.min) v *= .86; r.d = Math.min(r.c.s, r.d + v * dt); const m = em(r.c, r.d); if (Math.abs(m.x - f.x) > .002) f.a.vira = m.x > f.x ? 1 : -1; f.x = m.x; f.y = m.y; f.mv = v; if (Math.random() < dt * 9) J.fx.poeira(f.x, f.y, 1, z.l.poeira);
       if (st.larga && J.t > r.prx && d < 5.5 && k < .96) { r.prx = J.t + sorte(1.7, 2.8); r.poca.push({ x: f.x, y: f.y, t: J.t }); toca('erro_golpe', { forca: .3 }); J.fx.faiscas(f.x, f.y - .1, st.larga, 7, .7, { ad: 0 }); } for (const p of r.poca) if (!p.foi && J.t - p.t > .3 && distE(p, h) < .42 && !h.invul) { p.foi = 1; h.ef.lento = { t: 1, v: 0, ac: 0 }; J.fx.faiscas(p.x, p.y - .1, st.larga, 10, .8, { ad: 0 }); toca('erro_golpe'); } r.poca = r.poca.filter(p => !p.foi && J.t - p.t < 9);
       med(r, { nome: st.nome || 'Fugitivo', k: lim(1 - (d - .6) / 7, .02, 1), cor: d < 2 ? '#ffc66a' : '#8fb0d8' }); if (r.d >= r.c.s && d < 1.3 || k >= r.min && d < .85) this.pega(M, id, st, s, r);

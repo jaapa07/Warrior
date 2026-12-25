@@ -21,7 +21,7 @@ export function uvIcone(n) { const q = UI.ic, i = q.i[nomeIcone(n)]; return [(i 
 class Icone {          // figura pequena no chão, entra na mesma ordem dos personagens
   constructor(nome, x, y, z, o = {}) { Object.assign(this, { nome, x, y, zona: z, h: .42, alt: 0, voa: 0, ordem: 0, alfa: 1, t: Math.random() * 9, cor: '#ffd76a', brilha: .5, boia: .04 }, o); this.alto = this.h; this.uv = uvIcone(nome); this.c = cor(this.cor); }
   pintaSombra() { if (this.brilha) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2.4, h: this.h * 2.4, cor: this.c, k: this.brilha * this.alfa * (.75 + .25 * Math.sin(J.t * 3 + this.t)), chao: 1 }]); }
-  pinta() { const b = Math.sin(J.t * 2.4 + this.t) * this.boia; J.fx._pinta([{ tipo: 14, x: this.x, y: this.y - this.h * .55 - this.alt - b, w: this.h, h: this.h, cor: this.c, m: objetos.icT, uvr: this.uv, alfa: this.alfa, g: 1, s: 0, pe: this.y }]); }
+  pinta() { const b = Math.sin(J.t * 2.4 + this.t) * this.boia; J.fx._pinta([{ tipo: 14, x: this.x, y: this.y - this.h * .55 - this.alt - b, w: this.h, h: this.h, cor: this.c, m: objetos.icT, uvr: this.uv, alfa: this.alfa, g: 1, s: 0, pe: this.frente ? 1e3 : this.y }]); }
 }
 // chama em pé no chão: quem passa na frente cobre, quem passa atrás aparece por trás
 class Labareda {
@@ -37,7 +37,7 @@ class Facho {
 }
 export const FRIO = [.12, .5, 1], LUZ_FRIA = [.28, .72, 1.05];
 class Npc {
-  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; }
+  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.pose) a.pose = d.pose; if (d.alfa) a.alfa = d.alfa; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; }
   quadro(dt) { this.a.quadro(dt); const h = J.heroi; if (distE(this, h) < 2 && Math.abs(h.x - this.x) > .15) this.a.vira = h.x > this.x ? 1 : -1; }
   rotulo() { return 'Falar com ' + this.d.nome; }
   usa() { missoes.conversa(this); }
@@ -77,7 +77,7 @@ export const objetos = {
   enf: {}, desenfeita() { for (const k in this.enf) this.enf[k].tira?.(); this.enf = {}; },
   enfeita(z) {
     const S = J.S, poe = (k, v, faz) => { if (this.enf[k]?.v === v) return; this.enf[k]?.tira?.(); this.enf[k] = { v, tira: v ? faz() : null }; };
-    (z.l.decor || []).forEach((d, i) => { const on = !d.se || d.se(S, missoes), luz = on ? d.luz?.(S, missoes) : null, m = z.m(d.x, d.y); poe('d' + i, on ? 1 : 0, () => { const o = { tipo: 'decor', x: m.x, y: m.y, raio: 0, ic: this.atorObj(d.q, m, z, { tam: d.tam || 1 }) }; this.lista.push(o); return () => { this.lista = this.lista.filter(q => q !== o); }; });
+    (z.l.decor || []).forEach((d, i) => { const on = !d.se || d.se(S, missoes), luz = on ? d.luz?.(S, missoes) : null, m = z.m(d.x, d.y); poe('d' + i, on ? 1 : 0, () => { const o = { tipo: 'decor', x: m.x, y: m.y, raio: 0, ic: d.icone ? this.icone(d.icone, m, z, { h: d.h || .3, alt: d.alt || 0, brilha: 0, boia: 0 }) : this.atorObj(d.q, m, z, { tam: d.tam || 1, anim: d.anim || 'parado' }) }; this.lista.push(o); return () => { this.lista = this.lista.filter(q => q !== o); }; });
       poe('l' + i, luz || 0, () => { const f = new Facho(m, d.alt * (d.tam || 1), .27, luz === 'azul' ? FRIO : [1, .5, .12]), o = { tipo: 'decor', x: m.x, y: m.y, raio: 0, ic: f }, ap = z.acende(d.x, d.y - 40, 0, 1, luz === 'azul' ? .6 : .56, luz === 'azul' ? LUZ_FRIA : [1.12, .7, .32]), l = z.luzes[z.luzes.length - 1]; l.r = luz === 'azul' ? 120 : 190; l.y = d.y - 34; l.f = .4; this.lista.push(o); rel.anima(.6, k => f.alfa = k); return () => { this.lista = this.lista.filter(q => q !== o); ap(); }; }); });
     const frio = z.l.frio?.(S, missoes); z.f0.forEach((f, i) => poe('f' + i, frio && frio(i) ? 1 : 0, () => { const l = z.lf[i], c = l.c, k = z.fogos.indexOf(f), [x, y, t = 1] = f; if (k >= 0) z.fogos.splice(k, 1); l.c = LUZ_FRIA; const ap = this.labareda(z.m(x, y + 11 * t + 3), .95 * t, FRIO, 0, 0); return () => { if (!z.fogos.includes(f)) z.fogos.push(f); l.c = c; ap(); }; }));
   },

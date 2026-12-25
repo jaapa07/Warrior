@@ -31,6 +31,7 @@ Object.assign(GENTE, {
   x_morto1: { arte: 'fantasma', anim: 'flutua', tam: .82, nome: 'Dona Celeste', cor: '#ffd0c0' },
   x_morto2: { arte: 'fantasma', anim: 'flutua', tam: .72, nome: 'Os gêmeos do Fosso', cor: '#c0e8ff' },
   x_morto3: { arte: 'fantasma', anim: 'flutua', tam: .92, nome: 'Compadre Heitor', cor: '#d0ffc8' },
+  x_violeta: { npc: 'x_violeta', arte: 'violeta', tam: .96, nome: 'Violeta', cor: '#ffc4e0' },
   x_errata: { arte: 'grimorio', anim: 'flutua', voa: .3, tam: 1.9, nome: 'A Errata', cor: '#ffb84a' },
   x_cogu: { arte: 'cogumelo', tam: .62, nome: 'Lume-chapéu', cor: '#8fd8ff' },
 });
