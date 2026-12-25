@@ -82,7 +82,7 @@ export const PORTAS = [
   { z: 'vale', x: 922, y: 266, para: 'gruta', cond: 'gruta', oculta: 1, px: 612, py: 692, rotulo: 'Entrar atrás da cachoeira', volta: { x: 604, y: 716, rotulo: 'Sair da gruta' } },
   { z: 'cidade', x: 354, y: 234, para: 'arquivo', cond: 'arquivo', px: 455, py: 672, rotulo: 'Descer ao Arquivo Real', volta: { x: 396, y: 736, rotulo: 'Subir para Valdoro' } },
   { z: 'cidade', x: 372, y: 84, para: 'trono', cond: 'trono', px: 548, py: 684, rotulo: 'Entrar na Sala do Trono', volta: { x: 530, y: 728, rotulo: 'Sair do castelo' } },
-  { z: 'floresta', x: 512, y: 362, para: 'raizes', px: 676, py: 590, rotulo: 'Descer pelas raízes', volta: { x: 654, y: 610, rotulo: 'Voltar pelo tronco oco' } },
+  { z: 'floresta', x: 512, y: 362, para: 'raizes', cond: 'oco', px: 676, py: 590, rotulo: 'Descer pelas raízes', volta: { x: 654, y: 610, rotulo: 'Voltar pelo tronco oco' } },
   { z: 'costa', x: 1092, y: 188, para: 'navio', px: 1235, py: 335, rotulo: 'Entrar na caverna do naufrágio', volta: { x: 1285, y: 312, rotulo: 'Sair para a praia' } },
   { z: 'ruinas', x: 452, y: 652, para: 'subsolo', px: 480, py: 668, rotulo: 'Descer ao subsolo', volta: { x: 420, y: 735, rotulo: 'Subir para as ruínas' } },
   { z: 'vulcao', x: 1318, y: 606, para: 'minas', px: 196, py: 446, rotulo: 'Seguir os trilhos da mina', volta: { x: 140, y: 398, rotulo: 'Voltar para a forja' } },

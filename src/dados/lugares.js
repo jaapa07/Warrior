@@ -27,6 +27,9 @@ export const LUGARES = {
     nome: 'Lumevivo', sub: 'A floresta que escuta', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
     noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
     pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [903, 618, 903, 646, 8]],
+    // as árvores dos mortos: com o nome na casca ou raspadas
+    fecha: [[470, 536, 494, 546], [608, 680, 632, 690], [224, 328, 248, 338], [1146, 606, 1170, 616], [1110, 512, 1134, 522]],
+    decor: [[482, 546, 0], [620, 690, 0], [236, 338, S => S.sinais.casca || S.feitas.includes('f1')], [1158, 616, S => !S.miss.fl3 || S.sinais.zulmira], [1122, 522, S => S.sinais.casca || S.feitas.includes('f1')]].flatMap(([x, y, tem]) => [{ q: 'arvore', x, y, tam: 1.5, se: S => !tem || !!tem(S) }, { q: 'arvore2', x, y, tam: 1.5, se: S => !!tem && !tem(S) }]),
     inimigos: [
       { t: 'cogumelo', x: 330, y: 500, n: 3, nv: 5 }, { t: 'lobo', x: 560, y: 690, n: 3, nv: 6 }, { t: 'aranha', x: 720, y: 330, n: 2, nv: 6 }, { t: 'fantasma', x: 940, y: 300, n: 2, nv: 7 },
       { t: 'aranha', x: 1140, y: 570, n: 2, nv: 8 }, { t: 'totem', x: 1180, y: 380, n: 1, nv: 8, com: 'lobo' }, { t: 'cogumelo', x: 60, y: 560, n: 2, nv: 7 }, { t: 'fantasma', x: 1250, y: 710, n: 2, nv: 8 },

@@ -7,7 +7,7 @@ import { LUGARES, ORDEM_LUGARES } from './dados/lugares.js';
 import { COISAS, BASES, RARO, COR_RARO, BONUS, bonusDe, valorDe, custoForja, FORJA_MAX, sorteiaEquip, gera } from './dados/itens.js';
 import { calcula } from './heroi.js';
 import { folha } from './ator.js';
-import { missoes, Q, NPCS } from './missoes.js';
+import { missoes, Q, NPCS, premioDe, nvDe } from './missoes.js';
 import { BASE } from './carga.js';
 import { ent } from './entrada.js';
 import { GOLPES, NV_GOLPE, CUSTO_FORTE, LADOS, temGolpe } from './dados/golpes.js';
@@ -112,7 +112,7 @@ function taverna() {
 }
 // ---- mural
 function mural() {
-  const S = J.S, um = q => { const a = missoes.ativa(q.id), p = q.premio, f = S.feitas.includes(q.id); return `<li class="${f ? 'ok' : ''}">${U.icone(p.ouro > 250 ? 'moedas' : 'bolsa', 44)}<div><strong>${esc(q.nome)}</strong>${q.resumo ? `<p>${esc(q.resumo)}</p>` : ''}<small>${LUGARES[q.lugar || q.etapas[0].z].nome}, nível ${q.nv}. Prêmio: ${p.xp} XP e ${p.ouro} moedas</small></div>${f ? U.svg('visto') : `<button type="button" class="bt ${a ? '' : 'pri'}" data-a="pega" data-id="${q.id}" ${a ? 'disabled' : ''}>${a ? 'Aceita' : 'Aceitar'}</button>`}</li>`; }, V = q => missoes.ativa(q.id) || missoes.podePegar(q) || S.feitas.includes(q.id);
+  const S = J.S, um = q => { const a = missoes.ativa(q.id), p = premioDe(q), f = S.feitas.includes(q.id); return `<li class="${f ? 'ok' : ''}">${U.icone(p.ouro > 250 ? 'moedas' : 'bolsa', 44)}<div><strong>${esc(q.nome)}</strong>${q.resumo ? `<p>${esc(q.resumo)}</p>` : ''}<small>${LUGARES[q.lugar || q.etapas[0].z].nome}, nível ${nvDe(q)}. Prêmio: ${p.xp} XP e ${p.ouro} moedas</small></div>${f ? U.svg('visto') : `<button type="button" class="bt ${a ? '' : 'pri'}" data-a="pega" data-id="${q.id}" ${a ? 'disabled' : ''}>${a ? 'Aceita' : 'Aceitar'}</button>`}</li>`; }, V = q => missoes.ativa(q.id) || missoes.podePegar(q) || S.feitas.includes(q.id);
   const pr = missoes.lista('procurado').filter(V), ca = missoes.lista('caca').filter(q => missoes.ativa(q.id) || missoes.podePegar(q)); if (!pr.length && !ca.length) return '<p class="nada">O mural está vazio por enquanto. Rolf ainda está pregando os cartazes.</p>'; return `<h4>Procurados</h4><ul class="mis">${pr.map(um).join('')}</ul><h4>Caçadas</h4><ul class="mis">${ca.map(um).join('')}</ul>`;
 }
 

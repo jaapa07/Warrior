@@ -6,7 +6,7 @@ import { INIMIGOS } from './dados/inimigos.js';
 import { GENTE } from './dados/gente.js';
 import { LUGARES } from './dados/lugares.js';
 import { COISAS, CD_POCAO, COR_RARO, RARO, BASES } from './dados/itens.js';
-import { NPCS, Q, missoes } from './missoes.js';
+import { NPCS, Q, missoes, premioDe, nvDe } from './missoes.js';
 import { nomeIcone, objetos } from './objetos.js';
 import { ent, armado } from './entrada.js';
 import { NV_GOLPE, GOLPES, temGolpe } from './dados/golpes.js';
@@ -136,8 +136,8 @@ export const ui = {
   },
   escolhe(n, titulo, ops, q) {
     return new Promise(ok => {
-      const f = $('#fala'), p = q?.premio; f.hidden = false; this.falando(true); f.className = 'ops'; f.style.setProperty('--c', n.d?.cor || quem(n.id).cor); const pr = p ? [p.xp ? `${p.xp} XP` : '', p.ouro ? `${p.ouro} moedas` : '', ...(p.coisas || []).map(([c, k]) => `${k}× ${esc(COISAS[c].n)}`), p.equip || p.sorte ? 'equipamento' : ''].filter(Boolean).join(', ') : '';
-      f.innerHTML = `<div class="cx">${retrato(n.id)}<div class="tx"><strong>${esc(titulo)}</strong>${q ? `<p>${esc(q.resumo)}</p><p class="pr">${q.nv ? `Nível ${q.nv}. ` : ''}Prêmio: ${pr}</p>` : ''}<div class="bs">${ops.map(([t], i) => `<button type="button" class="bt ${i ? '' : 'pri'}" data-i="${i}">${esc(t)}</button>`).join('')}</div></div></div>`;
+      const f = $('#fala'), p = q ? premioDe(q) : null; f.hidden = false; this.falando(true); f.className = 'ops'; f.style.setProperty('--c', n.d?.cor || quem(n.id).cor); const pr = p ? [p.xp ? `${p.xp} XP` : '', p.ouro ? `${p.ouro} moedas` : '', ...(p.coisas || []).map(([c, k]) => `${k}× ${esc(COISAS[c].n)}`), p.equip || p.sorte ? 'equipamento' : ''].filter(Boolean).join(', ') : '';
+      f.innerHTML = `<div class="cx">${retrato(n.id)}<div class="tx"><strong>${esc(titulo)}</strong>${q ? `<p>${esc(q.resumo)}</p><p class="pr">${q.nv ? `Nível ${nvDe(q)}. ` : ''}Prêmio: ${pr}</p>` : ''}<div class="bs">${ops.map(([t], i) => `<button type="button" class="bt ${i ? '' : 'pri'}" data-i="${i}">${esc(t)}</button>`).join('')}</div></div></div>`;
       const usa = i => { toca('ui_toque'); f.hidden = true; f.innerHTML = ''; this.falando(false); ok(ops[i][1]); }; f.querySelector('.bs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) usa(+b.dataset.i); }); if (!TOQUE()) f.querySelector('.bt').focus();
     });
   },

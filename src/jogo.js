@@ -80,7 +80,7 @@ export const jogo = {
   criaGrupo(z, g, ch, o = {}) {
     const R = []; for (let i = 0; i < g.n + (g.com ? 1 : 0); i++) { const t = i < g.n ? g.t : g.com, w = i / Math.max(1, g.n) * 6.28 + 1, e = i ? 26 + 8 * i : 0, q = z.perto(g.x + Math.cos(w) * e, g.y + Math.sin(w) * e * .7), m = z.m(q.x, q.y); const elite = o.elite || (!o.missao && i === 0 && g.n > 1 && Math.random() < .07); const nv = o.fixoNv ? g.nv : this.nivelDe(g.nv || 1, z), v = new Inimigo(t, nv, m.x, m.y, z, { grupo: ch, ...perigo(nv), ...o, elite }); R.push(v); J.inimigos.push(v); } return R;
   },
-  criaChefe(id, z, x, y, o = {}) { const q = z.perto(x, y), m = z.m(q.x, q.y), d = INIMIGOS[id]; const P = perigo(o.nv || 1, 1, o.so), K = escala(o.nv || 1, o.ref), v = new Inimigo(id, o.nv || 1, m.x, m.y, z, { missao: o.missao, vida: P.vida * K.a * (o.vida || 1), forca: P.forca * K.v, desperto: 1 }); v.persegue = 1; J.inimigos.push(v); return v; },
+  criaChefe(id, z, x, y, o = {}) { const q = z.perto(x, y), m = z.m(q.x, q.y), d = INIMIGOS[id]; const P = perigo(o.nv || 1, 1, o.so), K = escala(o.nv || 1, o.ref), v = new Inimigo(id, o.nv || 1, m.x, m.y, z, { missao: o.missao, vida: P.vida * K.a * (o.vida || 1), forca: P.forca * K.v * (o.forca || 1), desperto: 1 }); v.persegue = 1; J.inimigos.push(v); return v; },
 
   // ---- passagem de um lugar para outro
   travessia() {
@@ -104,8 +104,8 @@ export const jogo = {
   // ---- vida, queda e descanso
   descansa(tudo = 1) { for (const h of J.grupo) { if (h.caido) h.levanta(1); h.hp = h.st.hp; h.ef = {}; if (tudo) h.cd = [0, 0, 0]; } },
   async caiuTodos() {
-    if (J.derrota) return; J.derrota = 1; calaBaloes(); J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
-    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
+    if (J.derrota) return; J.derrota = 1; calaBaloes(); J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; if (ch?.missao) { const k = 'caiu_' + ch.missao; J.S.sinais[k] = (J.S.sinais[k] || 0) + 1; } J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
+    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); if (ch?.missao) { const n = 3 - (S.coisas.pocao || 0); if (n > 0) { S.coisas.pocao = 3; rel.espera(3.4).then(() => ui.aviso(`Alguém deixou ${n === 1 ? 'uma poção' : n + ' poções'} na sua bolsa.`, '#c8f0a8')); } } J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
   },
   pocao(id = 'pocao') {
     const S = J.S, d = COISAS[id]; if (J.trava || J.derrota) return false; if (!(S.coisas[id] > 0)) { ui.aviso(`Sem ${d.n.toLowerCase()}.`, '#ffb07a'); toca('ui_erro'); return false; } if (id === 'pocao' && J.grupo.every(h => h.caido || h.hp >= h.st.hp)) { ui.aviso('O grupo já está com a vida cheia.'); return false; } if (id === 'fenix' && !J.grupo.some(h => h.caido)) { ui.aviso('Ninguém caiu.'); return false; } if (J.t < (J.cdPocao || 0)) return false; J.cdPocao = J.t + (id === 'pocao' ? CD_POCAO : 1.6); S.coisas[id]--;

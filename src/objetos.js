@@ -102,6 +102,8 @@ export const objetos = {
 
   // ---- cada quadro
   quadro(dt) {
+    // copa grande fica transparente quando alguém do grupo passa por trás dela
+    for (const o of this.lista) if (o.tipo === 'decor') { const a = o.ic, H = (o.H ??= (a.d?.q?.[a.pose]?.h || 0) / (a.d?.un || 1) * (a.tam || 0)); if (!(H > 1.8)) continue; const q = J.grupo.some(h => h.y < a.y && h.y > a.y - H * .95 && Math.abs(h.x - a.x) < H * .44) ? .36 : 1; a.alfa += (q - a.alfa) * Math.min(1, dt * 7); }
     const h = J.heroi, z = J.mundo.atual;
     for (let i = this.chao.length - 1; i >= 0; i--) {
       const o = this.chao[i]; o.t += dt; if (o.t < 0) continue; if (o.va !== null) { o.va -= 9 * dt; o.alt += o.va * dt; const nx = o.x + o.vx * dt, ny = o.y + o.vy * dt; if (z.livre(nx, ny)) { o.x = nx; o.y = ny; } if (o.alt <= 0) { o.alt = 0; if (Math.abs(o.va) > 1.4) { o.va *= -.42; o.vx *= .5; o.vy *= .5; } else o.va = null; } }

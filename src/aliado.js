@@ -55,11 +55,16 @@ export class Chama {
   constructor(g, z) { this.o = g; this.id = 'chama'; const f = g.fogo === 'frio', h = g.h || .8; this.ap = [J.objs.labareda(z.m(g.x, g.y), h, f ? [.12, .5, 1] : undefined, g.luz ?? .2, g.pe), z.acende(g.x, g.y, 0, 110 * h ** .5, .8, f ? [.28, .72, 1.05] : undefined)]; this.a = { estica() {} }; }
   some() { this.tira(); } tira() { if (this.fora) return; this.fora = 1; for (const f of this.ap) f(); }
 }
+// ---- coisa pequena no chão, com desenho de item: { icone, x, y, h }
+export class Enfeite {
+  constructor(g, z) { this.o = g; this.id = g.icone; const m = z.m(g.x, g.y); this.a = J.objs.icone(g.icone, m, z, { h: g.h || .4, cor: g.cor || '#ffd76a', brilha: g.brilha ?? .5, boia: g.boia ?? .03, alt: g.alt ?? .04 }); this.a.estica = () => {}; J.extras.push(this.a); }
+  some() { return rel.anima(.3, k => { this.a.alfa = 1 - k; }).then(() => this.tira()); } tira() { if (this.fora) return; this.fora = 1; const i = J.extras.indexOf(this.a); if (i >= 0) J.extras.splice(i, 1); }
+}
 // ---- figurante: só aparece, anda e fala
 export class Figurante {
   constructor(arte, px, py, o = {}, zona = J.mundo.atual) { this.o = o; this.id = o.id || arte; this.zona = zona; const q = o.solto ? { x: px, y: py } : zona.perto(px, py), m = zona.m(q.x, q.y); this.x = m.x; this.y = m.y; this.a = o.objeto ? J.objs.atorObj(arte, m, zona, { tam: o.tam || 1 }) : faz({ ...o, arte }, zona); this.a.x = m.x; this.a.y = m.y; if (o.vira) this.a.vira = o.vira; if (o.alfa !== undefined) this.a.alfa = o.alfa; if (o.eco) this.a.eco = o.eco; if (o.claro) this.a.claro = o.claro; if (o.alt) { this.a.alt = o.alt; this.a.sombraF = 0; } this.vv = 0; this.r = .28; J.extras.push(this.a); (J.figuras ??= []).push(this); }
   quadro(dt) { this.vv = this.mv || 0; const c = this.c; if (c && !this.pausa) { this.d = Math.min(c.s, this.d + this.vel * dt); const m = em(c, this.d); if (Math.abs(m.x - this.x) > .002) this.a.vira = m.x > this.x ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte || this.id)) this.a.olha(Math.cos(m.ang), Math.sin(m.ang)); this.x = m.x; this.y = m.y; this.vv = this.vel; if (this.d >= c.s) { this.c = null; this.ok?.(); } } const a = this.a; a.x = this.x; a.y = this.y; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
-  vai(px, py, vel = 1.9) { const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }]; this.c = mede(this.zona, c); this.d = 0; this.vel = vel; return new Promise(ok => this.ok = ok); }
+  vai(px, py, vel = 1.9) { const p = this.zona.p(this.x, this.y), c = caminho(this.zona, p.x, p.y, px, py) || [p, { x: px, y: py }]; this.c = mede(this.zona, c); this.d = 0; this.vel = vel; this.ok?.(); return new Promise(ok => this.ok = ok); }
   olha(x) { this.a.vira = x > this.x ? 1 : -1; return this; }
   salta(n = 1) { const a = this.a; return rel.anima(.34 * n, k => { a.alt = Math.abs(Math.sin(k * 3.1416 * n)) * .28; }, E.lin).then(() => a.alt = 0); }
   aparece(cor = '#cdbfe8') { const a = this.a; a.alfa = 0; J.fx.fumo(this.x, this.y - .4, cor, { n: 5, tam: .8, dur: .8 }); return rel.anima(.45, k => a.alfa = k); }

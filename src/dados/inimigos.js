@@ -13,6 +13,11 @@ export const INIMIGOS = {
   rato: { nome: 'Rato do esgoto', arte: 'rato', tam: .5, anim: 'fera', cor: '#a89a8a', hp: 26, atq: 9, def: 3, vel: 2.1, r: .26, xp: 7, ouro: [1, 5], fraco: ['fogo', 'gelo'], saque: [['bolsa', .1]], som: 'golpe_adaga', ataques: [a('bate', { prep: .4, r: .75, cd: 1.8, ef: ['veneno', 3, .1] })] },
   sombra: { nome: 'Sombra cortante', arte: 'sombra', tam: 1, anim: 'agil', cor: '#9a5cff', hp: 58, atq: 14, def: 7, vel: 2.1, r: .3, xp: 15, ouro: [4, 10], fraco: ['espirito', 'fogo'], resiste: ['sombra'], elem: 'sombra', saque: [['essencia', .3]], som: 'golpe_adaga',
     ataques: [a('bate', { prep: .45, m: 1 }), a('bote', { alc: 3.2, prep: .55, m: 1.35, r: 3, cd: 4.4 })] },
+  // Lumevivo
+  lenhador: { nome: 'Lenhador do contrato', arte: 'lenhador', tam: 1.04, anim: 'agil', cor: '#e0785a', hp: 92, atq: 15, def: 9, vel: 1.6, r: .34, xp: 20, ouro: [6, 14], fraco: ['raio', 'sombra'], saque: [['pocao', .2], ['bolsa', .2]], som: 'golpe_machado',
+    ataques: [a('bate', { prep: .7, m: 1.3, r: 1.2, cd: 2.6 }), a('bote', { alc: 3, prep: .8, m: 1.4, r: 2.6, cd: 5 })] },
+  tronco: { nome: 'Toco furioso', arte: 'tronco', tam: .72, anim: 'mola', cor: '#ff9a4a', hp: 62, atq: 13, def: 10, vel: 1.55, r: .36, xp: 15, ouro: [2, 7], fraco: ['fogo', 'aco'], resiste: ['espirito'], elem: 'espirito', saque: [['erva', .3], ['essencia', .15]], som: 'golpe_martelo',
+    ataques: [a('bate', { prep: .55, r: 1, cd: 2.1 }), a('bote', { alc: 3.4, prep: .75, m: 1.35, r: 3, cd: 4.6 }), a('raizes', { alc: 4, prep: .9, m: .9, r: 3.2, n: 1, cd: 7, peso: .6 })] },
   // Valdoro e o Arquivo
   raspador: { nome: 'Raspador', arte: 'raspador', tam: 1, anim: 'agil', cor: '#5a7ad8', hp: 64, atq: 14, def: 8, vel: 1.85, r: .3, xp: 18, ouro: [6, 14], fraco: ['raio', 'fogo'], saque: [['bolsa', .16], ['pocao', .07], ['pergaminho', .03]], som: 'golpe_adaga',
     ataques: [a('bate', { prep: .46, cd: 2 }), a('bote', { alc: 2.8, prep: .62, m: 1.3, r: 2.6, cd: 5 }), a('tiro', { alc: 4.4, prep: .7, m: .8, cd: 6.5, proj: 'faca' })] },
