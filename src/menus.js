@@ -4,6 +4,7 @@ import { lim } from './tempo.js';
 import { HEROIS, ORDEM, ELEM, xpPara, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, ORDEM_LUGARES } from './dados/lugares.js';
+import { luzes } from './luzes.js';
 import { COISAS, BASES, RARO, COR_RARO, BONUS, bonusDe, valorDe, custoForja, FORJA_MAX, sorteiaEquip, gera } from './dados/itens.js';
 import { calcula } from './heroi.js';
 import { folha } from './ator.js';
@@ -78,8 +79,8 @@ function diario() {
 let lugarMapa = null;
 function mapa() {
   const S = J.S, aqui = LUGARES[S.lugar].pai || S.lugar, id = lugarMapa || aqui, l = LUGARES[id], v = S.visitados.includes(id), pd = S.pedras.includes(id), al = missoes.alvo(); const nB = (l.baus || []).filter(b => S.baus.includes(b.id)).length, nL = (l.lascas || []).filter((_, i) => S.lascas.includes(id + i)).length, tb = l.baus?.length || 0;
-  return `<div class="mundo"><div class="folha"><img src="${BASE}mapa.webp" alt="Mapa do mundo" draggable="false">${ORDEM_LUGARES.map(k => { const [x, y] = PINOS[k], vi = S.visitados.includes(k); return `<button type="button" class="pino ${vi ? '' : 'nv'} ${S.pedras.includes(k) ? 'pd' : ''} ${k === aqui ? 'aqui' : ''} ${k === id ? 'on' : ''}" style="left:${x}%;top:${y}%" data-a="lugar" data-l="${k}"><i>${al && (LUGARES[al.z].pai || al.z) === k ? '!' : ''}</i><span>${LUGARES[k].nome}</span></button>`; }).join('')}</div></div>
-  <section class="lug"><div><h3>${l.nome}</h3><p>${l.sub}. ${l.seguro ? 'Cidade segura.' : `Nível ${l.nivel[0]} a ${l.nivel[1]}.`}</p>${v ? `<p class="ct">Baús ${nB} de ${tb}. Lascas da Aurora ${nL} de ${l.lascas.length}.</p>` : '<p class="ct">Você ainda não esteve aqui.</p>'}</div>${id === aqui ? `<p class="ct"><b>Você está aqui${aqui !== S.lugar ? ': ' + LUGARES[S.lugar].nome : ''}.</b></p>` : pd ? `<button type="button" class="bt pri" data-a="viaja" data-l="${id}" ${J.combate || J.chefe ? 'disabled' : ''}>Viajar para cá</button>` : `<p class="ct">${v ? 'Desperte a pedra das runas de lá para viajar.' : 'Chegue a pé pela primeira vez.'}</p>`}</section>`;
+  return `<div class="mundo"><div class="folha"><img src="${BASE}mapa.webp" alt="Mapa do mundo" draggable="false">${ORDEM_LUGARES.map(k => { const [x, y] = PINOS[k], vi = S.visitados.includes(k); return `<button type="button" class="pino ${vi ? '' : 'nv'} ${S.pedras.includes(k) ? 'pd' : ''} ${k === aqui ? 'aqui' : ''} ${k === id ? 'on' : ''}" style="left:${x}%;top:${y}%" data-a="lugar" data-l="${k}"><i>${al && (LUGARES[al.z].pai || al.z) === k ? '!' : ''}</i><span>${LUGARES[k].nome}${vi && luzes.conta(k) ? `<em>${luzes.conta(k).join('/')}</em>` : ''}</span></button>`; }).join('')}</div></div>
+  <section class="lug"><div><h3>${l.nome}</h3><p>${l.sub}. ${l.seguro ? 'Cidade segura.' : `Nível ${l.nivel[0]} a ${l.nivel[1]}.`}</p>${v ? `<p class="ct">Baús ${nB} de ${tb}. Lascas da Aurora ${nL} de ${l.lascas.length}.${luzes.conta(id) ? ` Lampiões acesos ${luzes.conta(id).join(' de ')}.` : ''}</p>` : '<p class="ct">Você ainda não esteve aqui.</p>'}</div>${id === aqui ? `<p class="ct"><b>Você está aqui${aqui !== S.lugar ? ': ' + LUGARES[S.lugar].nome : ''}.</b></p>` : pd ? `<button type="button" class="bt pri" data-a="viaja" data-l="${id}" ${J.combate || J.chefe ? 'disabled' : ''}>Viajar para cá</button>` : `<p class="ct">${v ? 'Desperte a pedra das runas de lá para viajar.' : 'Chegue a pé pela primeira vez.'}</p>`}</section>`;
 }
 
 // ---- ajustes

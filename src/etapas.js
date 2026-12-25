@@ -1,5 +1,6 @@
 // Tipos de etapa que pedem mais do que falar, matar e juntar: seguir pegadas, escoltar, defender, correr, perseguir, acertar a ordem, repetir notas, carregar e entrar escondido.
 import { J, vivos, toca, pan, atras } from './ctx.js';
+import { LUZES } from './luzes.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
 import { distE, angE, visao, move, fere, YV } from './combate.js';
 import { Aliado, Figurante } from './aliado.js';
@@ -48,6 +49,11 @@ export const respira = {
 };
 
 export const ETAPAS = {
+  // acender o lampião de um canto do mundo (src/luzes.js): { z, ch: 'vale0' }
+  luz: {
+    quadro(M, id, st, s) { if (J.S.luzes[st.ch] && !J.trava && !s.indo) M.avanca(id); },
+    alvo(M, id, st) { const q = LUZES[st.z].find(l => l.ch === st.ch); return { z: st.z, x: q.x, y: q.y + 14, r: 1 }; },
+  },
   // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
   // { pts: [[x, y, texto ou falas], …], de: [x, y], cor, uso }
   rastro: {

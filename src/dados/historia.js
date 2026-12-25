@@ -2,6 +2,9 @@
 import { J } from '../ctx.js';
 import { tem, sem, f, nao, embosca, lembranca, quantos } from './ajudas.js';
 import { NPCS1, CAP1, CONVERSAS1 } from './cap1.js';
+import { M0, DEGRAU, MESA } from './auren.js';
+import { LUGARES } from './lugares.js';
+import { poeVoltam } from './cantos.js';
 import { NPCS2, CAP2, CONVERSAS2 } from './cap2.js';
 import { NPCS3, CAP3, LADO3, CONVERSAS3 } from './cap3.js';
 import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
@@ -47,8 +50,8 @@ for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
 const PRINCIPAL = [
-  ...CAP1,
-  ...CAP2,
+  M0, ...CAP1,
+  ...CAP2, DEGRAU,
 
   ...CAP3,
 
@@ -100,8 +103,9 @@ const PESSOAL = [
     { t: 'juntar', q: 'essencia', n: 4, txt: 'Junte essência espectral em Lumevivo', x: 560, y: 690, z: 'floresta' },
     { t: 'falar', npc: 'semnome', leva: [['essencia', 4]], txt: 'Devolva o nome ao guarda', fala: [['elfo', 'serio', 'Fique quieto. Isto vai arder.'], ['elfo', 'calmo', 'Teodoro.'], ['semnome', '', '…'], ['semnome', '', 'Você fugiu da cela.'], ['elfo', 'sorriso', 'Fugi.'], ['semnome', '', 'A sopa estava salgada?'], ['elfo', 'sorriso', 'Sempre.']] }],
     premio: { xp: 420, ouro: 150, equip: [['laminas_sombra', 5]] } },
-  { id: 'h_guerreiro', nome: 'Os dez da muralha', heroi: 'guerreiro', tipo: 'lado', auto: 1, pre: S => quantos(S) >= 1, nv: 9, resumo: 'Dez guardas seguraram o portão na noite da queda. Auren nunca disse os nomes em voz alta.', etapas: [
-    { t: 'falar', npc: 'rolf', txt: 'Peça a lista a Rolf', fala: [['rolf', '', 'A lista, capitão. Dez nomes. Não mexi em nada.'], ['guerreiro', 'serio', 'Eu dei a ordem de segurar.'], ['rolf', '', 'E eles seguraram. Onze pessoas passaram por aquele portão e estão vivas.'], ['rolf', '', 'Na guarda, a gente acende uma tocha por nome. Ninguém teve coragem de começar sem o senhor.']] },
+  { id: 'h_guerreiro', nome: 'Os dez da muralha', velho: S => { const q = S.miss.h_guerreiro; if (q?.e && !S.sinais.mesa10) { q.e++; S.sinais.mesa10 = 1; } }, heroi: 'guerreiro', tipo: 'lado', auto: 1, pre: S => quantos(S) >= 1, nv: 9, resumo: 'Dez guardas seguraram o portão na noite da queda. Auren nunca disse os nomes em voz alta.', etapas: [
+    { t: 'falar', npc: 'rolf', txt: 'Peça a lista a Rolf', fala: [['rolf', '', 'A lista, capitão. Dez nomes. Não mexi em nada.'], ['guerreiro', 'serio', 'Eu dei a ordem de segurar.'], ['rolf', '', 'E eles seguraram. Onze pessoas passaram por aquele portão e estão vivas.'], ['rolf', '', 'Na guarda, a gente acende uma tocha por nome. Ninguém teve coragem de começar sem o senhor.']], ao: M => M.sinalPoe('mesa10') },
+    MESA,
     { t: 'usar', z: 'cidade', txt: 'Acenda as tochas da escadaria', rotulo: 'Dizer dois nomes', cor: '#ffc04a', som: 'fogo', dur: .9, pts: [[330, 142, 'Dizer: Bento e Alda'], [400, 116, 'Dizer: Ivo e Raquel'], [470, 200, 'Dizer: Tomás e Lia'], [560, 176, 'Dizer: Caio e Marlene'], [600, 214, 'Dizer: Otto e Samuel']] },
     { t: 'matar', z: 'ruinas', n: 1, cria: [{ t: 'escudo', x: 1210, y: 250, n: 1, nv: 12, elite: 1, nome: 'Escudo do Portão' }], txt: 'Recupere o escudo da guarda, tomado pelas sombras, nas Ruínas' },
     { t: 'falar', npc: 'rolf', txt: 'Volte até Rolf', fala: [['rolf', '', 'O senhor trouxe o escudo.'], ['guerreiro', 'serio', 'Ponha na parede. Com os dez nomes embaixo. Nenhum rei em cima.'], ['rolf', '', 'Os rapazes juntaram dinheiro, capitão. Mandaram refazer a sua espada com o aço do portão velho.'], ['guerreiro', 'susto', '…'], ['rolf', '', 'Pode dizer “obrigado”. Eu não conto para ninguém.']] }],
@@ -183,7 +187,7 @@ const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 
 export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...LADO7, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
-  cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
+  cidade: { abre: 'v6', txt: S => S.miss.m0 ? 'Lá fora é noite fechada. A sua guarda espera no portão.' : S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
   floresta: { abre: 'c7', txt: S => S.feitas.includes('m4') ? 'Olavo juntou as mesas. Ninguém parte de barriga vazia.' : 'A trilha para Lumevivo some na névoa. Primeiro, Valdoro.' },
   ruinas: { abre: 'c7', txt: S => S.feitas.includes('m4') ? 'Olavo juntou as mesas. Ninguém parte de barriga vazia.' : 'A estrada de Eldrath está escura demais. Primeiro, Valdoro.' },
   gruta: { abre: (S, M) => M.feita('v5') || !!S.miss.v5, txt: 'Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder.' },
@@ -218,3 +222,4 @@ export const CONVERSAS = {
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
 for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+poeVoltam(LUGARES, NPCS, CONVERSAS);

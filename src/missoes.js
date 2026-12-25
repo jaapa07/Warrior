@@ -5,6 +5,7 @@ import { distE, YV } from './combate.js';
 import { MISSOES, NPCS, TRANCAS, CONVERSAS } from './dados/historia.js';
 import { COISAS, BASES, LENDARIOS, gera, sorteiaEquip, valorDe } from './dados/itens.js';
 import { LUGARES, rota } from './dados/lugares.js';
+import { entrega, recebe } from './dados/cantos.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { HEROIS, xpPara } from './dados/herois.js';
 import { novoHeroi } from './heroi.js';
@@ -182,7 +183,7 @@ export const missoes = {
     const d = n.d, S = J.S; if (J.cena || J.trava) return; toca('ui_toque'); n.a.vira = J.heroi.x > n.x ? 1 : -1;
     for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'falar' && mesmo(st.npc, n)) { if (st.leva) { const f = st.leva.find(([c, k]) => (S.coisas[c] || 0) < k); if (f) { const k = f[1] - (S.coisas[f[0]] || 0), s = S.miss[id], a = Q[id].etapas[s.e - 1]; await this.cena(c => c.fala(st.falta || [[n.id, '', `Ainda falta${k > 1 ? 'm' : ''} ${k}: ${COISAS[f[0]].n}.`]])); if (a?.t === 'juntar' && a.q === f[0]) { s.e--; this.inicia(id); J.jogo.salva(); } return; } } await this.cena(async c => { c.foco((n.x + J.heroi.x) / 2, n.y - .5, 1.15); await c.fala(st.fala); }); for (const [c, k] of st.leva || []) S.coisas[c] = Math.max(0, (S.coisas[c] || 0) - k); await this.avanca(id); return; } }
     const of = this.ofertas(n.id).find(q => !((S.sinais['rec_' + q.id] || 0) > S.tempo)); if (of) { let r = 1; await this.cena(async c => { c.foco((n.x + J.heroi.x) / 2, n.y - .5, 1.15); if (of.oferta) await c.fala(of.oferta); if (of.tipo !== 'principal') r = await J.ui.escolhe(n, of.nome, [['Aceitar', 1], ['Agora não', 0]], of); }); if (r) this.pega(of.id); else { S.sinais['rec_' + of.id] = S.tempo + 100; if (d.servico) J.ui.servico(d.servico, n); } return; }
-    const L = CONVERSAS[n.id] || [], ok = L.filter(q => cond(q.se)), q = ok.length ? ok[(S.sinais['c_' + n.id] = (S.sinais['c_' + n.id] || 0) + 1) % ok.length] : null; const fl = q ? q.f : [[n.id, '', d.fala || 'Boa estrada.']]; if (d.servico) { J.ui.servico(d.servico, n, fl[0][2]); return; } await this.cena(async c => { c.foco((n.x + J.heroi.x) / 2, n.y - .5, 1.1); await c.fala(fl); });
+    const L = CONVERSAS[n.id] || [], ok = L.filter(q => cond(q.se)), q = ok.length ? ok[(S.sinais['c_' + n.id] = (S.sinais['c_' + n.id] || 0) + 1) % ok.length] : null; const dado = entrega(d), fl = dado || (q ? q.f : [[n.id, '', d.fala || 'Boa estrada.']]); if (d.servico) { J.ui.servico(d.servico, n, fl[0][2]); return; } await this.cena(async c => { c.foco((n.x + J.heroi.x) / 2, n.y - .5, 1.1); await c.fala(fl); }); if (dado) recebe(d);
   },
   anda(v, px, py, vel) { if (v.vai) return v.vai(px, py, vel || (v instanceof Aliado ? .75 : 1.7)); const z = J.mundo.atual, a = z.p(v.x, v.y), L = caminho(z, a.x, a.y, px, py); if (!L) return Promise.resolve(); v.velCena = vel || .62; v.vaiA = L.slice(1).map(p => z.m(p.x, p.y)); return new Promise(ok => { v.okCena = ok; rel.espera(9).then(ok); }); },
   // junta um herói à companhia; com o grupo cheio, quem joga escolhe quem descansa

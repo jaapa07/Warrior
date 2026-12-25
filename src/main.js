@@ -19,14 +19,13 @@ const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(
 const PROLOGO = [
   ['narra', '', 'Durante trezentos anos, a Aurora ardeu sobre a torre mais alta de Valdoro. Com ela acesa, nenhuma sombra ficava de pé.'],
   ['narra', '', 'A estátua da praça diz que um rei a acendeu. Ninguém costuma conferir uma estátua.'],
-  ['narra', '', 'Há três noites, ela se partiu. Cinco riscos de luz caíram do céu, um para cada terra.'],
-  ['narra', '', 'Naquela noite, o capitão Auren abriu os portões e tirou da cidade quem conseguiu alcançar. Andou até cair.'],
+  ['narra', '', 'Esta é a noite em que ela se partiu. O capitão Auren estava na rua, longe do portão.'],
 ];
 
 async function abre() {
   addEventListener('error', e => falha(e.message)); addEventListener('unhandledrejection', e => { console.error(e.reason); });
   if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('toque');
-  const S = salva.le(), z = S?.lugar || 'vale', G = S?.grupo || ['guerreiro'], L = ['icones.webp', 'retratos.webp', 'a_objetos.webp', ...['p', 'b', 'm', 'f'].map(k => `z_${z}_${k}.webp`), ...G.map(h => `a_${h}.webp`)].filter(f => TAM[f]); carga.total = L.reduce((a, f) => a + TAM[f], 0); const b = I.querySelector('.barra i'); carga.ao = c => b.style.transform = `scaleX(${Math.min(1, c.feito / c.total)})`;
+  const S = salva.le(), z = S?.lugar || 'cidade', G = S?.grupo || ['guerreiro'], L = ['icones.webp', 'retratos.webp', 'a_objetos.webp', ...['p', 'b', 'm', 'f'].map(k => `z_${z}_${k}.webp`), ...G.map(h => `a_${h}.webp`)].filter(f => TAM[f]); carga.total = L.reduce((a, f) => a + TAM[f], 0); const b = I.querySelector('.barra i'); carga.ao = c => b.style.transform = `scaleX(${Math.min(1, c.feito / c.total)})`;
   try { await prepara($('#tela')); } catch (e) { console.error(e); return falha(/webgl/i.test(e.message) ? 'Este navegador não abriu o WebGL2, que desenha o mundo. Tente um navegador mais novo.' : e.message); }
   ui.monta(); preparaEntrada($('#area'), $('#alav')); if (J.dprTeste === undefined && new URLSearchParams(location.search).has('leve')) J.dprTeste = 1;
   await Promise.allSettled([...L.filter(f => f.startsWith('a_')).map(f => tex(f, { mip: true })), J.mundo.zona(J.mundo.z[z] ? z : 'vale').carrega(), bytes('icones.webp'), bytes('retratos.webp'), document.fonts?.load('700 40px "Grenze Gotisch"'), document.fonts?.load('400 18px Grenze')]);
@@ -40,7 +39,7 @@ function menuInicial(S) {
 }
 function codigo() { T.classList.add('cod'); I.innerHTML = '<label class="cola"><span>Cole aqui o código do seu progresso</span><textarea id="traz" rows="4"></textarea></label><button type="button" class="bt pri" data-i="abre">Abrir</button><button type="button" class="lk" data-i="volta">Voltar</button><p class="est" aria-live="polite"></p>'; I.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'volta') return menuInicial(salva.le()); const s = salva.importa(I.querySelector('textarea').value); if (s) { salva.grava(s); location.reload(); } else I.querySelector('.est').textContent = 'Esse código não abriu. Confira se copiou inteiro.'; }; }
 async function entra(S) {
-  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S; if (novo) { S = salva.novoJogo(); J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
+  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S; if (novo) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) setTimeout(() => ui.dica('anda'), 4900);
 }
 if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.ent = ent; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }

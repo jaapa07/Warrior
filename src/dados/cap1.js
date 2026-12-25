@@ -35,13 +35,14 @@ export const NPCS1 = {
 };
 
 export const CAP1 = [
-  { id: 'm1', nome: 'Três noites sem aurora', cap: 'Capítulo 1 · A estrada partida', tipo: 'principal', auto: 1, nv: 1, resumo: 'Auren acorda num acampamento de fugitivos. A Aurora, a luz que guardava Valdoro, se partiu.', etapas: [
+  { id: 'm1', nome: 'Três noites sem aurora', cap: 'Capítulo 1 · A estrada partida', tipo: 'principal', auto: 1, pre: (S, M) => M.feita('m0') && J.mundo?.atual?.id === 'vale', nv: 1, resumo: 'Auren acorda num acampamento de fugitivos. A Aurora, a luz que guardava Valdoro, se partiu.', etapas: [
     { t: 'falar', npc: 'ilva', txt: 'Fale com Ilva, perto da fogueira', fala: [
       ['ilva', '', 'Devagar, capitão. Você dormiu duas noites inteiras.'], ['guerreiro', 'susto', 'Duas noites? E Valdoro?'], ['ilva', '', 'Portões fechados. Quem conseguiu sair está aqui, em volta desta fogueira. Somos onze.'],
       ['guerreiro', 'serio', 'A Aurora…'], ['ilva', '', 'Apagou no céu e caiu em pedaços. Eu contei cinco riscos, cada um para um lado. Desde então a noite anda mais comprida.'], ['ilva', '', 'Os goblins também perceberam. Estão no trigo, lá em cima. Se levarem a colheita, ninguém aqui passa do inverno.'],
       ['guerreiro', 'bravo', 'Onde?'], ['ilva', '', 'Suba a estrada até a cerca. E volte inteiro. Espada, a gente só tem a sua.']] },
     { t: 'matar', z: 'vale', q: 'goblin', n: 3, cria: [{ t: 'goblin', x: 345, y: 262, n: 3, nv: 1 }], txt: 'Expulse os goblins do trigal', ini: () => J.ui.dica?.('luta') },
-    { t: 'falar', npc: 'ilva', txt: 'Volte até Ilva', fala: [['ilva', '', 'Três a menos. Você luta como quem pede desculpa para a espada.'], ['guerreiro', 'sorriso', 'Ela é mais velha que eu.'], ['ilva', '', 'Tome este casaco. Era do meu irmão. Couro não para tudo, mas para o frio.'], ['ilva', '', 'Tem um mercador sentado na estrada do norte, abraçado numa roda. Veja se ele ainda tem alguma coisa para vender.']] }],
+    { t: 'luz', z: 'vale', ch: 'vale0', txt: 'Limpe a cerca do trigal e acenda o poste de ferro', ao: M => M.cena(async c => { await c.espera(.9); await c.fala([['narra', '', 'O ferro estala, como quem acorda. A luz sobe devagar e fica.'], ['guerreiro', 'susto', 'Eu passei por aqui a vida inteira. Nunca perguntei para que servia.'], ['narra', '', 'No meio do trigo, uma sombra pequena desiste e vai embora.']]); }) },
+    { t: 'falar', npc: 'ilva', txt: 'Volte até Ilva', fala: [['ilva', '', 'Aquela luz lá em cima foi você?'], ['guerreiro', 'serio', 'Foi. No poste de ferro.'], ['ilva', '', 'Tem mais seis no vale. Ninguém lembra quem pôs. A Filó viu a claridade e já voltou para o trigal.'], ['ilva', '', 'Você luta como quem pede desculpa para a espada.'], ['guerreiro', 'sorriso', 'Ela é mais velha que eu.'], ['ilva', '', 'Tome este casaco. Era do meu irmão. Couro não para tudo, mas para o frio.'], ['ilva', '', 'Tem um mercador sentado na estrada do norte, abraçado numa roda. Veja se ele ainda tem alguma coisa para vender.']] }],
     premio: { xp: 45, ouro: 25, equip: [['couro', 2]] }, fim: () => J.ui.dica?.('mochila') },
 
   { id: 'm2', nome: 'A carroça de Tibo', tipo: 'principal', auto: 1, pre: 'm1', nv: 2, resumo: 'Um mercador perdeu três caixas na estrada. Uma delas ele prefere não comentar.', etapas: [
