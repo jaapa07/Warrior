@@ -43,8 +43,8 @@ export function semZoom() {
 }
 let bp = [];
 export function leEntrada() {
-  let x = ent.jx || 0, y = ent.jy || 0;
-  const p = navigator.getGamepads?.()?.[0]; if (p) { const zx = Math.abs(p.axes[0]) > .2 ? p.axes[0] : 0, zy = Math.abs(p.axes[1]) > .2 ? p.axes[1] : 0; x += zx; y += zy; const M = ['usar', 'esq', 'atq', 'h0', 'h1', 'h2', 'pocao', 'sup', 'mapa', 'menu', null, null, 'g0', 'g1', 'g2', 'troca']; p.buttons.forEach((b, i) => { if (b.pressed !== !!bp[i] && M[i]) ent.ao[M[i]]?.(b.pressed ? 1 : 0); bp[i] = b.pressed; }); }
-  sente(x, y); for (const c of ent.teclas) { x += K[c][0]; y += K[c][1]; }
+  let x = ent.jx || 0, y = ent.jy || 0, gx = 0, gy = 0;   // no celular a alavanca só anda: o golpe especial sai deslizando da espada
+  const p = navigator.getGamepads?.()?.[0]; if (p) { const zx = Math.abs(p.axes[0]) > .2 ? p.axes[0] : 0, zy = Math.abs(p.axes[1]) > .2 ? p.axes[1] : 0; gx = zx; gy = zy; x += zx; y += zy; const M = ['usar', 'esq', 'atq', 'h0', 'h1', 'h2', 'pocao', 'sup', 'mapa', 'menu', null, null, 'g0', 'g1', 'g2', 'troca']; p.buttons.forEach((b, i) => { if (b.pressed !== !!bp[i] && M[i]) ent.ao[M[i]]?.(b.pressed ? 1 : 0); bp[i] = b.pressed; }); }
+  sente(gx, gy); for (const c of ent.teclas) { x += K[c][0]; y += K[c][1]; }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } J.entrada.x = l < .12 ? 0 : x; J.entrada.y = l < .12 ? 0 : y;
 }

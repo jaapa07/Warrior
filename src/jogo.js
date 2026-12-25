@@ -13,6 +13,7 @@ import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, LIGACOES, ORDEM_LUGARES } from './dados/lugares.js';
 import { COISAS, CD_POCAO, sorteiaEquip, gera, LENDARIOS, BASES, valorDe } from './dados/itens.js';
+import { podeGolpe, temForte } from './combos.js';
 import { ent, leEntrada, preparaEntrada, armado } from './entrada.js';
 import * as salva from './salva.js';
 import { missoes, NPCS } from './missoes.js';
@@ -24,7 +25,7 @@ import { papos } from './papos.js';
 import { perigo, escala } from './medida.js';
 
 J.avisos = []; J.extras = []; J.trilha = []; J.zoomBase = 1; J.combate = 0; J.combateT = -99; J.dific = 1;
-let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0;
+let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0, puxadas = 0;
 
 export async function prepara(canvas) {
   inicia(canvas); mede(); J.mundo = new Mundo(); J.fx = new Fx(J.mundo); preparaAtores(); J.som = new Som(); J.ui = ui; J.jogo = jogo; J.missoes = missoes; J.balao = balao; J.mundo.posiciona(); J.objs = objetos; redimensiona();
@@ -131,7 +132,7 @@ J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera
 Object.assign(ent.ao, {
   atq: v => { atqBotao = v; if (v && J.modo === 'jogo' && !J.trava) { const g = armado(); if (g && J.heroi?.especial(g.d, g.n)) { armado(1); return; } miraMouse(); J.heroi?.ataca(); } },
   // já estava com o ataque apertado, ou puxou o botão de ataque numa direção
-  direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, puxa: d => { if (J.modo === 'jogo' && !J.trava) J.heroi.especial(d, 2); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
+  direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, podeForte: d => J.modo === 'jogo' && !J.trava && podeGolpe(J.heroi, d) && temForte(J.heroi), puxa: (d, n = 2) => { const v = puxadas = puxadas + 1, t = J.t, h = J.heroi, vai = () => { if (v !== puxadas || J.modo !== 'jogo' || J.trava || h !== J.heroi || h.especial(d, n) || J.t - t > .6) return; rel.espera(.04).then(vai); }; if (J.modo === 'jogo' && !J.trava && h) vai(); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
   mapa: v => v && ui.abre('mapa'), mochila: v => v && ui.abre('mochila'), missoes: v => v && ui.abre('missoes'), grupo: v => v && ui.abre('grupo'), menu: v => v && ui.menu(),
 });
 const usaHab = i => { if (J.modo === 'jogo' && !J.trava) { miraMouse(); J.heroi.usa(i); } };
