@@ -1,0 +1,9 @@
+Gravações usadas em sons.bin: todas em domínio público (CC0 1.0), recortadas e com o volume igualado.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- Kenney (https://kenney.nl): Impact Sounds, RPG Audio, Sci-Fi Sounds, Casino Audio
+- Autores do OpenGameArt (https://opengameart.org) e do Freesound (https://freesound.org, pelo conjunto FSD50K),
+  reunidos no pacote game-sound-effects 0.2.6 (https://www.npmjs.com/package/game-sound-effects)
+- SFX Kit, da Wyzowl (https://github.com/wyzowl/sfx-kit), pelo pacote @fastmotion/sfx 0.7.0
+
+A música e parte dos efeitos são gerados pelo próprio jogo (src/som.js).

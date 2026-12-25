@@ -74,6 +74,8 @@ export class Ator {
     if (ax > .01) this.vira = dx > 0 ? 1 : -1; if (!this.d.q.frente) return void (this.dir = 'lado');
     const k = this.dir === 'lado' ? .62 : 1.05; this.dir = ax > ay * k ? 'lado' : dy > 0 ? 'frente' : 'costas';
   }
+  // verdadeiro no quadro em que um pé encosta no chão
+  pisou() { if (this.andando < .3 || this.pose) return false; const f = this.b?.c.pernas?.[0]?.fase || 0, m = Math.floor(((this.passo + f) % 1 + 1) % 1 * 2); if (m === this._pe) return false; this._pe = m; return true; }
   passoAnim(dt, vel) {                  // vel: alturas de herói por segundo
     this.andando = segue(this.andando, vel > .15 ? 1 : 0, 16, dt); if (this.b) { this.passo = (this.passo + this.b.ritmo(dt, vel, this.tam)) % 1; return; } if (vel > .15) this.passo = (this.passo + dt * vel * .62 / this.tam * this.velPasso) % 1; else this.passo = 0;
   }

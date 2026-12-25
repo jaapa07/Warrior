@@ -4,7 +4,7 @@ import { INTERIORES, PORTAS } from './interiores.js';
 // abre: trechos de ponte e estrada que a medição do chão fechou sem motivo [x0, y0, x1, y1, meia largura]
 export const LUGARES = {
   vale: {
-    nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'floresta', cor: '#d8b45a',
+    nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'campo', cor: '#d8b45a',
     noite: [.36, .43, .72], dia: [1.02, 1, .96], clima: { folhas: .5, vagalumes: 1.4 }, nuvem: .2, brilhoAgua: [.85, .98, 1],
     pedra: [594, 385], volta: [600, 650], abre: [[1176, 505, 1224, 513, 8]],
     inimigos: [
@@ -16,7 +16,7 @@ export const LUGARES = {
     lascas: [[30, 600], [880, 25], [1320, 250], [440, 40], [1040, 700]],
   },
   cidade: {
-    nome: 'Valdoro', sub: 'Cidade do leão dourado', nivel: [2, 6], musica: 'cidade', ambiente: 'castelo', cor: '#e6b34a', seguro: 1,
+    nome: 'Valdoro', sub: 'Cidade do leão dourado', nivel: [2, 6], musica: 'cidade', ambiente: 'cidade', cor: '#e6b34a', seguro: 1,
     noite: [.36, .4, .68], dia: [1.02, 1, .97], clima: { folhas: .15 }, nuvem: .14,
     pedra: [980, 470], volta: [860, 620], fecha: [[643, 428, 684, 490], [927, 428, 969, 490], [750, 523, 865, 545], [746, 372, 866, 404]],
     decor: [[664, 384], [966, 394], [962, 572], [660, 574]].map(([x, y], i) => ({ q: 'lanterna', x, y, tam: 1.75, alt: .69, luz: S => S.sinais['lampiao' + i] ? 'ouro' : S.sinais.azul || S.sinais.sopro ? 'azul' : null })), frio: S => S.sinais.azul && (i => !S.sinais['tocha' + i]),

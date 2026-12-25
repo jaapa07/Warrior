@@ -1,6 +1,8 @@
-// som.js: áudio do RPG, 100% sintetizado com WebAudio (nenhum arquivo).
+// som.js: áudio do RPG com WebAudio. Música sintetizada; efeitos com gravações em camadas (gravado.js)
+// e, enquanto o banco de gravações não chega, versões sintetizadas.
+import reais, { Banco, AMB_REAL } from './gravado.js';
 
-const MAX_VOZES_EFEITO = 18;   // um toca() = uma voz
+const MAX_VOZES_EFEITO = 22;   // um toca() = uma voz
 const MAX_VOZES_FUNDO = 26;    // notas de música + eventos de ambiente
 const FADE = 1.5;              // crossfade de ambiente/música (s)
 const ADIANTE = 0.6;           // agendamento antecipado (s)
@@ -221,6 +223,22 @@ class Voz {
     for (const [r, g, d] of lista) {
       if (base * r < 16000) this.osc('sine', base * r * sorte(0.996, 1.004), { em: o.em, dur: d, g: g * (o.g ?? 1), a: o.a || 0.002, para: o.para });
     }
+  }
+  // gravação do banco: em, g, taxa, a (entrada), dur (corta com saída suave), f/tipo (filtro), cai (tom desce até)
+  am(nome, o = {}) {
+    const q = this.som.banco.pega(nome); if (!q) return;
+    const t = this.t + (o.em || 0), taxa = Math.min(4, Math.max(.2, (o.taxa || 1) * sorte(.96, 1.04))), s = this.no(this.c.createBufferSource()), g = this.no(this.c.createGain());
+    let dur = (q.f - q.i) / taxa; s.buffer = q.b; s.playbackRate.setValueAtTime(taxa, t); if (o.cai) { s.playbackRate.exponentialRampToValueAtTime(taxa * o.cai, t + dur); dur *= 1.18; }
+    const n = (o.g ?? 1) * sorte(.92, 1.06), corta = o.dur && o.dur < dur; if (corta) dur = o.dur;
+    g.gain.setValueAtTime(o.a ? ZERO : n, t); if (o.a) g.gain.linearRampToValueAtTime(n, t + Math.min(o.a, dur * .5)); if (corta) { g.gain.setValueAtTime(n, t + dur * .6); g.gain.exponentialRampToValueAtTime(ZERO, t + dur); }
+    s.connect(g); g.connect(o.f ? this.filtro(o.tipo || 'lowpass', o.f, .7, o.para || this.saida) : o.para || this.saida); this.fonte(s, t, t + dur, q.i);
+  }
+  // camada da receita sintetizada por baixo da gravada
+  velho(nome, r, g) { const s = this.saida, n = this.no(this.c.createGain()); n.gain.value = g; n.connect(s); this.saida = n; RECEITAS[nome](this, r, {}); this.saida = s; }
+  // laço de ambiente: devolve o controle de volume
+  laco(nome, g) {
+    const q = this.som.banco.l[nome]; if (!q) return null; const s = this.no(this.c.createBufferSource()), n = this.no(this.c.createGain());
+    s.buffer = q.b; s.loop = true; s.loopStart = q.i; s.loopEnd = q.i + q.d; n.gain.value = g; s.connect(n); n.connect(this.saida); this.fonte(s, this.t, this.t + 1e7, q.i + Math.random() * q.d); return n.gain;
   }
   buffer(buf, o = {}) {
     const t = this.t + (o.em || 0);
@@ -624,6 +642,17 @@ const RECEITAS = {
   },
 };
 
+const REAIS = reais({ sino, estalo, baque, metais, zunido });
+Object.assign(RECEITAS, { esquiva: RECEITAS.erro_golpe, folhas(v, r) { v.ruido({ dur: .5, tipo: 'bandpass', f: 3200 * r, q: .8, g: .4, a: .12 }); }, porta: RECEITAS.bau, gole: RECEITAS.cura, voz() { /* só existe gravada */ } });
+// ganho de equilíbrio das receitas com gravação
+const NIVEL_R = {
+  bau: 0.84, bloqueio: 3, buff: 1.14, cristal: 2.41, critico: 2.4, cura: 1.2, debuff: 1.01, equipar: 1.8, erro_golpe: 1.4, espirito: 0.96,
+  esquiva: 1.2, explosao: 1.75, flecha: 1.25, fogo: 0.79, folhas: 0.41, forjar: 1.16, fumaca: 0.87, gelo: 1.5, gole: 1.63, golpe_adaga: 1.8,
+  golpe_espada: 1.35, golpe_machado: 0.95, golpe_martelo: 0.95, impacto: 2, impacto_pesado: 2.3, item: 1.37, moeda: 1.02, morte: 1, nivel: 0.91, pagina: 0.78,
+  passo: 0.9, porta: 0.85, portal: 0.75, raio: 1.36, rugido: 2.31, sombra: 1.16, terremoto: 0.71, turbilhao: 0.94, ui_abre: 0.87, ui_confirma: 0.99,
+  ui_erro: 1.3, ui_toque: 2.93, ui_volta: 2.3, uivo: 1.45, vapor: 1.2, veneno: 0.81, voz: 1,
+};
+
 // ganho de equilíbrio (medido com sons/teste.cjs)
 const NIVEL = {
   ui_toque: 2.51, ui_confirma: 0.74, ui_volta: 0.79, ui_erro: 0.5, turno: 1.3, passo: 2.89, golpe_espada: 2.91,
@@ -632,6 +661,7 @@ const NIVEL = {
   flecha: 2.95, espirito: 1.19, uivo: 0.46, cura: 1.08, buff: 1.61, debuff: 1.48, veneno: 1.42,
   trompa: 0.83, assobio: 1.05, vapor: 0.84, cristal: 1.33, terremoto: 0.52, turbilhao: 1.3, rugido: 0.69, item: 1.2,
   moeda: 1.43, bau: 1.32, nivel: 0.93, morte: 0.92, vitoria: 0.97, derrota: 0.78, dialogo: 2.68,
+  esquiva: 1.1, folhas: 1, porta: 1, gole: 1, voz: 1,
   portal: 0.82, ui_abre: 1.6, pagina: 1.7, fala: 2.3, equipar: 1.8, forjar: 0.9, descanso: 1, memoria: 1.1,
 };
 
@@ -783,7 +813,11 @@ const CENARIOS = {
     ],
   },
 };
-const NIVEL_AMB = { castelo: 0.92, forja: 0.56, floresta: 1.11, salao: 0.84, neve: 1, sombrio: 0.55, mar: 0.52 };
+// lugares que ganharam ambiente próprio usam como base o parente sintetizado mais próximo
+Object.assign(CENARIOS, { campo: CENARIOS.floresta, cidade: CENARIOS.castelo, caverna: CENARIOS.sombrio, biblioteca: CENARIOS.salao });
+// quanto da base sintetizada fica por baixo das gravações
+const BASE_R = { campo: 0, floresta: 0, cidade: 0, castelo: 0, mar: .7, forja: .6, neve: .4, caverna: .55, salao: .8, biblioteca: .25, sombrio: .9 };
+const NIVEL_AMB = { campo: 1.11, cidade: 0.92, caverna: 0.55, biblioteca: 0.84,  castelo: 0.92, forja: 0.56, floresta: 1.11, salao: 0.84, neve: 1, sombrio: 0.55, mar: 0.52 };
 
 // ---------------------------------------------------------------- música
 
@@ -1218,7 +1252,7 @@ export const AMBIENTES = Object.freeze(Object.keys(CENARIOS));
 export const MUSICAS = Object.freeze(Object.keys(PECAS));
 
 // ganhos gerais de cada categoria
-const BASE_EFEITO = 0.8, BASE_MUSICA = 0.45, BASE_AMB = 0.4;
+const BASE_EFEITO = 0.8, BASE_MUSICA = 0.45, BASE_AMB = 0.4, REAL_AMB = 1.6;
 
 // ---------------------------------------------------------------- camada (ambiente ou música)
 
@@ -1261,16 +1295,26 @@ class Ambiente extends Camada {
   constructor(som, nome, t, fadeIn) {
     super(som, nome, som._busAmb, som._envioFx, BASE_AMB * NIVEL_AMB[nome], t, fadeIn);
     const def = CENARIOS[nome];
-    const base = new Voz(som, t, this.saida, this.envio);
-    def.base(base);
-    this.fixas = [base];
-    this.eventos = def.eventos.map(([min, max, f]) => ({ min, max, f, prox: t + sorte(min, max) * 0.5 }));
+    const real = som.banco.cheio ? AMB_REAL[nome] : null, q = real ? BASE_R[nome] ?? 1 : 1;
+    this.real = !!real; this.fixas = []; this.lacos = [];
+    if (q > 0) { const base = new Voz(som, t, this.saida, this.envio, 0, q); def.base(base); this.fixas.push(base); }
+    if (real) {   // gravações: o nível é próprio, por isso desconta o da base
+      const v = new Voz(som, t, this.saida, this.envio, 0, REAL_AMB / NIVEL_AMB[nome]); this.fixas.push(v);
+      const L = [...real.lacos]; for (const [n, tipo] of [['chuva', 'chuva'], ['vento', 'vento'], ['fogueira', 'fogo']]) L.push([n, .3, tipo]);
+      for (const [n, g, quando] of L) { const k = this.quanto(quando); this.lacos.push({ n, g, quando, v: k * g, p: k ? v.laco(n, g * k) : null }); }
+      this.dona = v;
+    }
+    this.eventos = (real ? real.ev : def.eventos).map(([min, max, f, quando]) => ({ min, max, f, quando, prox: t + sorte(min, max) * 0.5 }));
+    if (real) this.eventos.push({ min: 7, max: 19, quando: 'raios', prox: t + 4, f: v => { v.am('trovao', { g: sorte(.25, .6), taxa: sorte(.7, .95) }); v.rev(.5, 'caverna'); } });
   }
+  // quanto toca agora: 1 = só de dia, -1 = só à noite, ou o nome de um tempo (chuva, vento, fogo)
+  quanto(q) { const c = this.som.clima; return !q ? 1 : q === 1 ? c.sol : q === -1 ? 1 - c.sol : q === 'raios' ? (c.chuva > .7 ? 1 : 0) : c[q] || 0; }
   agenda(ate, agora) {
+    if (agora < this.ate) for (const l of this.lacos) { const v = this.quanto(l.quando) * l.g; if (Math.abs(v - l.v) < .004) continue; l.v = v; if (!l.p) { this.dona.t = agora + .02; l.p = this.dona.laco(l.n, 0); } l.p?.setTargetAtTime(v, agora + .03, .9); }
     for (const e of this.eventos) {
       while (e.prox < Math.min(ate, this.ate)) {
-        if (e.prox >= agora - 0.05) {
-          const v = new Voz(this.som, e.prox, this.saida, this.envio, sorte(-0.6, 0.6));
+        if (e.prox >= agora - 0.05 && (!e.quando || Math.random() < this.quanto(e.quando))) {
+          const v = new Voz(this.som, e.prox, this.saida, this.envio, sorte(-0.6, 0.6), this.real ? REAL_AMB / NIVEL_AMB[this.nome] : 1);
           this.som._registra(this.som._fundo, v, MAX_VOZES_FUNDO);
           e.f(v);
         }
@@ -1362,6 +1406,7 @@ export class Som {
     this._offline = false;
     this._pausado = false;
     this._curvas = {}; this._cordas = {}; this._tambores = {};
+    this.banco = new Banco(); this.clima = { sol: 1, chuva: 0, vento: 0, fogo: 0 }; this._quando = {}; this._falou = 0;
   }
 
   async iniciar() {
@@ -1376,11 +1421,14 @@ export class Som {
         s.connect(this.ctx.destination);
         s.start();
       }
-      this._pausado = false;
+      this._pausado = false; this.banco.carrega(this.ctx).then(() => this._refaz());
       if (this.ctx.state !== 'running' && this.ctx.resume) await this.ctx.resume();
       this._liga();
     } catch (e) { /* sem áudio: o jogo segue mudo */ }
   }
+
+  // as gravações chegaram: troca o ambiente que já tocava
+  _refaz() { const a = this._camadas.amb; if (!a || a.real || !this.banco.cheio || !AMB_REAL[a.nome]) return; const t = this.ctx.currentTime + .02; a.sai(t); this._velhas.push(a); this._camadas.amb = new Ambiente(this, a.nome, t, FADE); }
 
   // monta o grafo num contexto (os testes injetam um OfflineAudioContext)
   _usa(ctx, offline = true) {
@@ -1397,7 +1445,7 @@ export class Som {
       curva[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.26 * Math.tanh((a - 0.7) / 0.26));
     }
     limite.curve = curva;
-    limite.connect(c.destination);
+    limite.connect(c.destination); this._limite = limite;
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -12; comp.knee.value = 10; comp.ratio.value = 4;
     comp.attack.value = 0.003; comp.release.value = 0.22;
@@ -1462,16 +1510,19 @@ export class Som {
       if (!c || !Object.hasOwn(RECEITAS, nome)) return;
       if (!this._offline && (this._pausado || c.state !== 'running')) return;
       const o = opcoes || {};
-      const forca = num(o.forca, 1, 0, 2);
+      let forca = num(o.forca, 1, 0, 2);
       if (forca <= 0 || this._mudo) return;
+      const real = this.banco.pronto && REAIS[nome]; if (nome === 'voz' && !real) return;
+      // o mesmo som várias vezes no mesmo instante (um golpe em cinco alvos) espalha em vez de somar
+      const ag = c.currentTime, u = this._quando[nome]; let espera = 0; if (u && !o.atraso && ag - u.t < .07) { if (++u.n > 4) return; forca *= .62; espera = u.n * sorte(.012, .03); } else this._quando[nome] = { t: ag, n: 1 };
       const tom = num(o.tom, 1, 0.25, 4) * sorte(0.965, 1.035);
-      const t = c.currentTime + num(o.atraso, 0, 0, 30) + 0.005;
-      const v = new Voz(this, t, this._busFx, this._envioFx, num(o.pan, 0, -1, 1), BASE_EFEITO * NIVEL[nome] * forca);
+      const t = c.currentTime + num(o.atraso, 0, 0, 30) + espera + 0.005;
+      const v = new Voz(this, t, this._busFx, this._envioFx, num(o.pan, 0, -1, 1), BASE_EFEITO * (real ? NIVEL_R[nome] ?? 1 : NIVEL[nome]) * forca);
       this._registra(this._fx, v, MAX_VOZES_EFEITO);
-      RECEITAS[nome](v, tom);
+      (real || RECEITAS[nome])(v, tom, o);
       const d = DUCK[nome];
       if (d && forca > 0.4) this._abaixa(t, d[0], d[1]);
-    } catch (e) { /* som nunca derruba o jogo */ }
+    } catch (e) { this.erro = e; /* som nunca derruba o jogo */ }
   }
 
   // polifonia: se lotou naquele instante, corta a voz que terminaria primeiro

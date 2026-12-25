@@ -35,7 +35,7 @@ O progresso fica salvo no próprio aparelho. Em Ajustes há um código para leva
 
 ## Como é feito
 
-- `src/`: o código, sem bibliotecas. O desenho usa WebGL2 e o som é gerado na hora.
+- `src/`: o código, sem bibliotecas. O desenho usa WebGL2 e a música é gerada na hora. Os efeitos misturam síntese com gravações de domínio público (`sons/`, créditos em `sons/CREDITOS.txt`).
 - `src/dados/`: história, heróis, inimigos, itens e lugares.
 - `arte/`: pinturas dos lugares em pedaços, quadros dos personagens, ícones e fontes.
 - `medidas/`: onde cada quadro começa, por onde dá para andar e o que passa na frente do herói.

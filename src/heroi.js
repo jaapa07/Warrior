@@ -1,4 +1,5 @@
 // Heróis: atributos, golpes, esquiva, habilidades e a inteligência de quem segue o líder.
+import { pisoEm } from './piso.js';
 import { J, vivos, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, segue, escolhe } from './tempo.js';
 import { Ator } from './ator.js';
@@ -10,6 +11,7 @@ import { golpeEspecial, podeGolpe } from './combos.js';
 import { forma } from './forma.js';
 
 const MOD0 = () => ({ hpP: 0, atqP: 0, magP: 0, defP: 0, velP: 0, crit: 0, critDano: 0, vampiro: 0, supP: 0, cdP: 0, xpP: 0, ouroP: 0, escudoP: 0, curaP: 0, regen: 0, regenG: 0, furia: 0, executa: 0, predador: 0, fraqP: 0, espinhos: 0, aura: 0, queimaForte: 0, aparo: 0, veneno: 0, esqP: 0, giroMais: 0, fumacaMais: 0, totemMais: 0, droneP: 0, geleiraCura: 0, alcForte: 0, atq: 0, mag: 0, def: 0, hp: 0 });
+const MALHA = new Set(['guerreiro', 'anao', 'gelo']);      // armadura que tilinta ao andar
 export function calcula(id, s) {       // atributos finais a partir do salvamento do herói
   const d = HEROIS[id], n = s.nv - 1, m = MOD0(); const soma = o => { for (const k in o) m[k] = (m[k] || 0) + o[k]; };
   d.talentos.forEach((t, i) => { const q = s.tal[i] || 0; for (const k in t[2]) m[k] = (m[k] || 0) + t[2][k] * q; }); for (const k of ['arma', 'armadura', 'rel1', 'rel2']) if (s.eq[k]) soma(bonusDe(s.eq[k]));
@@ -42,7 +44,7 @@ export class Heroi extends Vivo {
     for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdC) for (const k in this.cdC) if (this.cdC[k] > 0) this.cdC[k] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + doGrupo('regenG'); if (rg) cura(this, this.st.hp * rg * dt, 1);
     if (this.vaiA) this.segueCena(dt); else if (this === J.heroi) this.controla(dt); else this.pensa(dt); this.pos(dt);
   }
-  pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); a.pende = segue(a.pende, this.ocupado || a.dir !== 'lado' ? 0 : lim((this.vv || 0) * .02, 0, .075), 9, dt); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); if (this === J.heroi) toca('passo', { forca: .32 }); } }
+  pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); if (this === J.heroi && a.pisou() && !this.oculto) toca('passo', { ch: pisoEm(this), malha: MALHA.has(this.id), forca: J.combate ? .3 : lim(this.vv * .19, .25, .48) }); a.pende = segue(a.pende, this.ocupado || a.dir !== 'lado' ? 0 : lim((this.vv || 0) * .02, 0, .075), 9, dt); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); } }
 
   segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
@@ -58,7 +60,7 @@ export class Heroi extends Vivo {
     const L = this.d.golpes, i = J.t - this.ultGolpe < .62 ? (this.combo + 1) % L.length : 0, g = L[i], tk = ++this.tk, a = this.a, rap = this.tem('pressa') ? .85 : 1; this.combo = i; this.ocupado = 'golpe'; this.fila = 0; if (this !== J.heroi) this.mx = this.my = 0;
     const al = alvo || this.miraAuto(g); if (al) { this.ang = angE(this, al); this.alvo = al; } else if (this === J.heroi && Math.hypot(J.entrada.x, J.entrada.y) > .2) this.ang = Math.atan2(J.entrada.y / YV, J.entrada.x);
     const cx = Math.cos(this.ang), cy = Math.sin(this.ang), forte = g.forte, crt = this.tem('furtivo'); if (Math.abs(cx) > .08) a.vira = cx > 0 ? 1 : -1; a.dir = 'lado'; a.pose = (forte || i % 4 === 2) && a.tem('ga2') ? 'ga2' : 'ga'; a.golpe = i % 2 ? -1 : 1; a.estica(.96, 1.04, g.t * rap);
-    await rel.espera(g.t * rap); if (tk !== this.tk) return; a.pose = forte && a.tem('gb2') ? 'gb2' : 'gb'; a.estica(1.06, .96, .16); toca(this.d.som, { pan: pan(this.x), forca: this === J.heroi ? .85 : .4, tom: 1 + (i - 1) * .06 });
+    await rel.espera(g.t * rap); if (tk !== this.tk) return; a.pose = forte && a.tem('gb2') ? 'gb2' : 'gb'; a.estica(1.06, .96, .16); toca(this.d.som, { ar: 1, pan: pan(this.x), forca: this === J.heroi ? .85 : .4, tom: 1 + (i - 1) * .06 });
     if (g.tiro) { const p = atira(this, g.tiro, this.ang, g.m, { mag: 1, elem: this.elem, forte, segue: al, ef: this.efBasico(forte), certo: crt, vel: forte ? 7.4 : 6.4, r: forte ? .3 : .22 }); if (forte) p.o.expl = .7; }
     else {
       const d = al ? Math.max(0, distE(this, al) - al.r - .55) : g.avanca, av = Math.min(g.avanca + .35, al ? d : g.avanca), alc = g.alc * (forte ? 1 + this.st.alcForte : 1); if (av > .02) rel.anima(.09, (k, l) => { const q = av * .09 / .09 * (l - (this._l || 0)); this._l = l; if (tk === this.tk) move(this, cx * q, cy * q * YV); if (l >= 1) this._l = 0; }, E.lin);
@@ -74,7 +76,7 @@ export class Heroi extends Vivo {
 
   async esquiva(dx, dy) {
     if (this.carga || this.caido || this.parado || J.trava || this.cdEsq > 0 || this.ocupado === 'supremo' || this.ocupado === 'esquiva') return; const l = Math.hypot(dx, dy); if (l < .2) { dx = Math.cos(this.ang); dy = Math.sin(this.ang) * YV; } else { dx /= l; dy /= l; }
-    const tk = ++this.tk, a = this.a; this.ocupado = 'esquiva'; this.cdEsq = .62; this.invul = .3 + this.st.esqP; this.tEsq = J.t; a.pose = 'dash'; a.dir = 'lado'; if (Math.abs(dx) > .08) a.vira = dx > 0 ? 1 : -1; toca('erro_golpe', { forca: .6, tom: .8 }); J.fx.poeira(this.x, this.y, 6); let u = 0; const D = 1.75 * (1 + this.st.esqP);
+    const tk = ++this.tk, a = this.a; this.ocupado = 'esquiva'; this.cdEsq = .62; this.invul = .3 + this.st.esqP; this.tEsq = J.t; a.pose = 'dash'; a.dir = 'lado'; if (Math.abs(dx) > .08) a.vira = dx > 0 ? 1 : -1; toca('esquiva', { forca: this === J.heroi ? .7 : .3 }); J.fx.poeira(this.x, this.y, 6); let u = 0; const D = 1.75 * (1 + this.st.esqP);
     await rel.anima(.24, k => { const q = (k - u) * D; u = k; if (tk === this.tk) move(this, dx * q, dy * q * YV * 1.05); if (Math.random() < .5) J.fx.par({ x: this.x, y: this.y - .4, tam: .12, c: cor(this.c), a: .3, dur: .25 }); }, k => .38 * k + .62 * (1 - (1 - k) ** 3)); if (tk !== this.tk) return; a.pose = null; this.ocupado = null; const e = J.entrada, le = Math.hypot(e.x, e.y); if (this === J.heroi && le > .3) { const v = this.velAtual(); this.mx = e.x / le * v; this.my = e.y / le * v; } if (this.fila) { this.fila = 0; this.ataca(); }
   }
   esquivou(de, o) {                          // escapou bem na hora: o mundo desacelera

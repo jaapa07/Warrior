@@ -2,7 +2,7 @@
 // interno: não segue o dia e a noite; escuro: quanto as luzes de dentro pesam (0 a 1); vazio: cor fora da pintura; pai: lugar onde fica a porta; quadro: até onde a câmera vai.
 export const INTERIORES = {
   gruta: {
-    nome: 'Gruta da Cachoeira', sub: 'O barulho da água esconde tudo', nivel: [3, 6], musica: 'ruinas', ambiente: 'sombrio', cor: '#5fd8cf', interno: 1, pai: 'vale',
+    nome: 'Gruta da Cachoeira', sub: 'O barulho da água esconde tudo', nivel: [3, 6], musica: 'ruinas', ambiente: 'caverna', cor: '#5fd8cf', interno: 1, pai: 'vale',
     dia: [.94, .97, 1.04], escuro: .55, vazio: [.004, .004, .004], clima: { luzes: 1.5, corLuz: [[.35, .95, .95], [.5, .8, 1], [.4, 1, .8]] }, nuvem: 0, brilhoAgua: [.7, .95, 1],
     volta: [612, 700],
     inimigos: [
@@ -13,13 +13,13 @@ export const INTERIORES = {
     ervas: [['erva', 520, 680], ['erva', 930, 628], ['minerio', 400, 280], ['minerio', 1040, 432], ['erva', 380, 535]], lascas: [],
   },
   arquivo: {
-    nome: 'Arquivo Real', sub: 'Trezentos anos de papel sob Valdoro', nivel: [4, 7], musica: 'cristais', ambiente: 'salao', cor: '#d9a45c', seguro: 1, interno: 1, pai: 'cidade',
+    nome: 'Arquivo Real', sub: 'Trezentos anos de papel sob Valdoro', nivel: [4, 7], musica: 'cristais', ambiente: 'biblioteca', cor: '#d9a45c', seguro: 1, interno: 1, pai: 'cidade',
     dia: [.96, .94, .97], escuro: .42, vazio: [.052, .052, .06], clima: { luzes: .7, corLuz: [[1, .85, .55], [1, .92, .75]] }, nuvem: 0,
     volta: [452, 680],
     inimigos: [], baus: [{ id: 'aq1', x: 246, y: 262, s: 'comum' }, { id: 'aq2', x: 1240, y: 340, s: 'raro' }, { id: 'aq3', x: 985, y: 700, s: 'comum' }], ervas: [], lascas: [],
   },
   raizes: {
-    nome: 'Raízes Fundas', sub: 'Aqui embaixo a floresta guarda os seus', nivel: [6, 9], musica: 'floresta', ambiente: 'sombrio', cor: '#53e0c2', interno: 1, pai: 'floresta',
+    nome: 'Raízes Fundas', sub: 'Aqui embaixo a floresta guarda os seus', nivel: [6, 9], musica: 'floresta', ambiente: 'caverna', cor: '#53e0c2', interno: 1, pai: 'floresta',
     dia: [.95, 1, 1], escuro: .5, vazio: [.02, .024, .02], clima: { luzes: 2.4, folhas: .18, corLuz: [[.35, .95, .85], [.55, 1, .6], [1, .85, .5]] }, nuvem: 0, brilhoAgua: [.45, .95, .95],
     volta: [668, 600],
     inimigos: [
@@ -70,7 +70,7 @@ export const INTERIORES = {
     ervas: [['gelo', 450, 380], ['gelo', 1030, 560], ['gelo', 700, 620], ['pele', 1080, 640]], lascas: [],
   },
   trono: {
-    nome: 'Sala do Trono', sub: 'O leão não senta mais aqui', nivel: [20, 24], musica: 'cidade', ambiente: 'salao', cor: '#e6b34a', seguro: 1, interno: 1, pai: 'cidade',
+    nome: 'Sala do Trono', sub: 'O leão não senta mais aqui', nivel: [20, 24], musica: 'cidade', ambiente: 'castelo', cor: '#e6b34a', seguro: 1, interno: 1, pai: 'cidade',
     dia: [.9, .89, .93], escuro: .4, vazio: [.052, .052, .06], clima: { luzes: .9, corLuz: [[1, .9, .7], [1, .95, .85]] }, nuvem: 0,
     volta: [545, 690],
     inimigos: [], baus: [{ id: 'tr1', x: 180, y: 520, s: 'raro' }, { id: 'tr2', x: 1110, y: 700, s: 'raro' }], ervas: [], lascas: [],

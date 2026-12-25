@@ -1,4 +1,5 @@
 // Combate em tempo real: dano, efeitos, movimento, projéteis e áreas.
+import { materia, armaDe } from './gravado.js';
 import { J, vivos, presas, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, lim, segue } from './tempo.js';
 import { ELEM } from './dados/herois.js';
@@ -74,7 +75,7 @@ export function fere(de, em, m, o = {}) {
   if (d > 0) J.fx.numero(d, px, em.y - em.a.voa - em.a.alto * .95, her ? '#ff6a5a' : cr ? '#ffd24a' : fr > 0 ? '#ffb07a' : '#ffffff', (cr ? 1.35 : 1) * (o.forte ? 1.15 : .95) * (her && em !== J.heroi ? .65 : 1)); else if (abs) J.fx.numero(abs, px, em.y - em.a.voa - em.a.alto, '#9fd4ff', .7);
   if (cr && !her) J.fx.numero(['Crítico'], px, em.y - em.a.voa - em.a.alto * 1.2, '#ffd24a', .55); if (fr > 0 && !her && Math.random() < .5) J.fx.numero(['Fraqueza'], px, em.y - em.a.voa - em.a.alto * .6, ce, .5); else if (fr < 0 && !her && Math.random() < .3) J.fx.numero(['Resistiu'], px, em.y - em.a.voa - em.a.alto * .6, '#a8b0c0', .5);
   J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14);
-  toca(cr ? 'critico' : o.forte ? 'impacto_pesado' : 'impacto', { pan: pan(em.x), forca: de === J.heroi || em === J.heroi ? .9 : .4 }); if (o.som !== 0 && somElem[el] && (o.forte || Math.random() < .3)) toca(somElem[el], { pan: pan(em.x), forca: .5 });
+  toca(cr ? 'critico' : o.forte ? 'impacto_pesado' : 'impacto', { mat: materia(em), arma: armaDe(de, o), pan: pan(em.x), forca: de === J.heroi || em === J.heroi ? .9 : .4 }); if (o.som !== 0 && somElem[el] && (o.forte || Math.random() < .3)) toca(somElem[el], { curto: 1, pan: pan(em.x), forca: .5 });
   const kb = (o.kb ?? (o.forte ? .5 : .16)) * (em.peso ? 1 / em.peso : 1) * (em.chefe ? .12 : 1); if (kb && !em.fixo) { em.kx += Math.cos(a) * kb * 7; em.ky += Math.sin(a) * kb * 7 * YV; }
   if (de === J.heroi || em === J.heroi) { rel.congela(o.forte || cr ? .055 : .022); J.mundo.treme(o.forte || cr ? .05 : her ? .045 : .016); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
   if (o.ef) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
