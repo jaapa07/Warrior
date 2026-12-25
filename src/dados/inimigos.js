@@ -38,7 +38,7 @@ export const INIMIGOS = {
     ataques: [a('bate', { prep: .48, ef: ['veneno', 3, .12] }), a('tiro', { alc: 4.2, prep: .7, m: .7, cd: 5, proj: 'teia', ef: ['lento', 3] }), a('bote', { alc: 3, prep: .62, m: 1.3, r: 2.8, cd: 5 })] },
   caranguejo: { nome: 'Caranguejo-couraça', arte: 'caranguejo', tam: .74, anim: 'agil', cor: '#ff9a5a', hp: 78, atq: 14, def: 16, vel: 1.35, r: .44, xp: 18, ouro: [3, 10], fraco: ['raio', 'gelo'], resiste: ['aco'], saque: [['perola', .22], ['carne', .3]], som: 'golpe_martelo',
     ataques: [a('bate', { prep: .65, m: 1.35, r: 1.15 }), a('giro', { k: 'onda', alc: 1.3, prep: .75, r: 1.3, m: 1.1, cd: 5 })] },
-  lampiao: { nome: 'Peixe-lampião', arte: 'lampiao', tam: .78, voa: .22, anim: 'flutua', cor: '#ffd86a', hp: 58, atq: 15, def: 7, vel: 1.7, r: .34, xp: 19, ouro: [4, 11], fraco: ['fogo', 'aco'], resiste: ['gelo'], elem: 'raio', longe: 2.6, saque: [['perola', .15], ['essencia', .15]], som: 'golpe_adaga',
+  lampiao: { nome: 'Peixe-lampião', arte: 'lampiao', tam: .78, anim: 'agil', cor: '#ffd86a', hp: 58, atq: 15, def: 7, vel: 1.7, r: .34, xp: 19, ouro: [4, 11], fraco: ['fogo', 'aco'], resiste: ['gelo'], elem: 'raio', longe: 2.6, saque: [['perola', .15], ['essencia', .15]], som: 'golpe_adaga',
     ataques: [a('bate', { prep: .5, m: 1.1, r: 1.05 }), a('tiro', { alc: 4.6, prep: .8, cd: 3.4, proj: 'fogo', m: .9 }), a('bote', { alc: 3.2, prep: .65, m: 1.35, r: 2.9, cd: 5 })] },
   tentaculo: { nome: 'Braço do polvo', arte: 'tentaculo', tam: 1.25, anim: 'mola', cor: '#4fc3cf', hp: 150, atq: 15, def: 8, vel: 0, r: .4, fixo: 1, xp: 20, ouro: [0, 0], fraco: ['raio', 'aco'], resiste: ['gelo'], som: 'golpe_martelo',
     ataques: [a('bate', { prep: .8, m: 1.1, r: 1.5, alc: 1.4, cd: 2.6 })] },
