@@ -9208,7 +9208,11 @@ async function finalDoVazio(M) {
     e2.a.pose = "desenho";
     toca("pagina");
     await c.espera(0.5);
-    await c.fala([["narra", "", "Ele abre o papel e demora."], ["edran", "", "Ela me deu cabelo demais."], ["?gelo", "serio", "O meu avô deixou um recado. Ele pede desculpas pelo pão."], ["edran", "", "Foi o melhor pão da minha vida."], ["guerreiro", "serio", "Bram foi para casa. A rua do Moinho nunca mais apagou."], ["edran", "", "…Nem com o vento por baixo?"], ["guerreiro", "sorriso", "Nem com o vento por baixo."], ["edran", "", "A porta ainda está aberta. Alguém tem que ser a luz."]]);
+    await c.fala([["narra", "", "Ele abre o papel e demora."], ["edran", "", "Ela me deu cabelo demais."], ["?gelo", "serio", "O meu avô deixou um recado. Ele pede desculpas pelo pão."], ["edran", "", "Foi o melhor pão da minha vida."], ["guerreiro", "serio", "Bram foi para casa. A rua do Moinho nunca mais apagou."], ["edran", "", "…Nem com o vento por baixo?"], ["guerreiro", "sorriso", "Nem com o vento por baixo."]]);
+    c.acha("reil") ? await c.anda("reil", 706, 398, 1.3) : await c.entra("reil", 706, 398, { novo: 1, vira: -1 });
+    c.olha("reil", e2.x);
+    e2.a.vira = 1;
+    await c.fala([["reil", "", "Moço."], ["edran", "", "Majestade. A vela do seu quarto ficou acesa?"], ["reil", "", "Ficou. Eu disse a todo mundo que fui eu."], ["narra", "", "Foram trezentos anos para chegar até esta frase. Ela é curta."], ["reil", "", "Foi você. Desculpe."], ["edran", "", "O senhor tinha medo do escuro. Eu sabia. Nunca contei."], ["reil", "", "Eu sei que não. Eu devia ter contado que era você."], ["edran", "", "Contou agora."], ["edran", "", "A porta ainda está aberta. Alguém tem que ser a luz."]]);
     const q = await c.escolhe("edran", "O que acontece com a luz?", [["Volte para o céu. Desta vez, com o seu nome.", "luz"], ["Ninguém segura isso sozinho. Vamos dividir.", "todos"]]);
     delete J.S.sinais.final_luz;
     delete J.S.sinais.final_todos;
@@ -9255,14 +9259,21 @@ var CAP9 = [
     velho: (S, c) => {
       const q = S.miss.x0;
       if (c > 9 || !q) return;
+      if (c < 9 && q.e < 2 && !S.feitas.includes("rl8")) {
+        delete S.miss.x0;
+        S.feitas = S.feitas.filter((k) => !/^rl\d$/.test(k));
+        S.miss.rl1 = { e: 0, n: 0, p: [] };
+        if (S.marcada === "x0") S.marcada = "rl1";
+        return;
+      }
       q.e = Math.min(q.e, 2);
       if (q.e === 2) q.e = 3;
       q.n = 0;
       q.p = [];
     },
     etapas: [
-      { t: "falar", npc: "elenor", hora: TARDE3, txt: "Leve os cinco pedaços à prefeita", fala: [["elenor", "", "Cinco pedaços em cima da minha mesa. Eu tirei as contas do telhado para caber."], ["guerreiro", "serio", "Quem acendeu a Aurora foi um acendedor de lampiões. Ele deu o próprio nome em troca da luz."], ["guerreiro", "serio", "Enquanto alguém lembrasse dele, a luz ficava."], ["elenor", "", "E naquela noite…"], ["guerreiro", "serio", "Morreu a última pessoa que lembrava."], ["elenor", "", "Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu."]] },
-      { t: "falar", npc: "nina2", txt: "Fale com Nina, na praça", fala: [["nina2", "", "A vó Aurora contava a história do homem da lâmpada toda noite. Eu dormia antes do fim."], ["guerreiro", "serio", "Ela dizia o nome dele?"], ["nina2", "", "Dizia, bem no fim. Eu nunca cheguei acordada no fim."], ["nina2", "", "Mas eu desenhei! Ela me ajudou a escrever em cima."], ["narra", "", "No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E."], ["nina2", "", "Se vocês acharem ele, entregam? É dele."]], ao: () => J.jogo.ganhaCoisa("desenho", 1) },
+      { t: "falar", npc: "elenor", hora: TARDE3, txt: "Leve os cinco pedaços à prefeita", fala: [["elenor", "", "Cinco pedaços em cima da minha mesa. Eu tirei as contas do telhado para caber."], ["elenor", "", "A cidade inteira já sabe o ofício dele. Acendedor de lampiões. O nome, ninguém sabe."], ["guerreiro", "serio", "Enquanto alguém lembrasse dele, a luz ficava. Foi esse o trato."], ["elenor", "", "E na noite da queda…"], ["guerreiro", "serio", "Morreu a última pessoa que lembrava."], ["elenor", "", "Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu."]] },
+      { t: "falar", npc: "nina2", txt: "Fale com Nina, na praça", fala: [["nina2", "", "Você prometeu contar."], ["guerreiro", "serio", "Prometi. Mas acho que você sabe essa história melhor do que eu."], ["nina2", "", "A vó Aurora contava a história do homem da lâmpada toda noite. Eu dormia antes do fim."], ["guerreiro", "serio", "Ela dizia o nome dele?"], ["nina2", "", "Dizia, bem no fim. Eu nunca cheguei acordada no fim."], ["nina2", "", "Mas eu desenhei! Ela me ajudou a escrever em cima."], ["narra", "", "No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E."], ["nina2", "", "Se vocês acharem ele, entregam? É dele."]], ao: () => J.jogo.ganhaCoisa("desenho", 1) },
       { t: "jogo", z: "cidade", x: 640, y: 610, raio: 1.4, txt: "Sente na beira da fonte e abra o caderno", rotulo: "Abrir o caderno", jogo: "paginas", o: { titulo: "O caderno de Auren", dica: "Ponha a história na ordem em que aconteceu", folhas: ["Ele acendia os lampiões de Valdoro, um por um.", "Quis uma luz que o vento não pudesse apagar.", "A luz pediu alguma coisa. Ele só tinha um nome.", "O rei pôs o nome dele na placa e fechou a porta.", "Uma mulher contou a história todas as noites, até a última."], certo: "Embaixo sobra uma linha. Auren não escreve nada nela. Ainda." }, antes: [["guerreiro", "serio", "Eu anotei tudo fora de ordem. Era o que dava, correndo."], ["barbara", "serio", "Tem uma mancha de sopa aqui."], ["elfo", "calmo", "Essa parte é a melhor."]], depois: [["barbara", "serio", "Espera. Com essas letras… o nome dele é…"], ["guerreiro", "serio", "Não diga."], ["barbara", "susto", "Mas eu SEI!"], ["guerreiro", "serio", "Eu também. Ele esperou trezentos anos. Tem que ser o primeiro a ouvir."]] },
       { t: "falar", npc: "zaira", txt: "Pergunte a Zaíra o caminho", fala: [["zaira", "", "O Vazio não é um monstro, capitão. É o buraco onde ficava alguém."], ["zaira", "", "Ele vai perguntar quem é. Todo esquecido pergunta. E não vai acreditar na primeira vez."], ["?anao", "serio", "No contrato, a primeira letra era a mais funda. Um E, com certeza."], ["zaira", "", "O caminho sai da costa. Depois do píer, pela estrada que ninguém usa."], ["zaira", "", "Ela esquece quem passa. Então não passem calados. E durmam antes, pelo amor das cartas. No meio de gente."]] },
       { t: "cena", z: "vale", hora: NOITE5, x: 700, y: 640, r: 2.6, txt: "Passe a noite no acampamento, com os onze", fn: async (M, c) => {
@@ -9539,7 +9550,10 @@ var CAP9 = [
         const q = c.ponto(700, 470);
         c.foco(q.x, q.y - 0.5, 1.12);
         const s = await c.entra("salustro", 712, 478, { de: [860, 500], novo: 1, vel: 1.1 });
-        await c.fala([["narra", "", "As sombras param. Um velho de azul vem andando pelo meio delas, com um rolo de papel que arrasta no chão."], ["barbara", "furia", "Ele."], ["salustro", "", "Não vim lutar. Eu não saberia por onde se segura uma espada."], ["salustro", "", "Vim terminar uma linha."], ["narra", "", "As mãos dele estão sem luvas. Estão manchadas até o pulso."], ["salustro", "", "Tenho aqui todos os que risquei. Trezentos anos de lista, a minha e a dos outros. Vou ler. Vai demorar."], ["guerreiro", "serio", "Elas vão deixar?"], ["salustro", "", "Adelaide, da Rua do Forno."], ["narra", "", "Uma sombra levanta a cabeça. Por um instante, tem um rosto. Ela sorri e acaba, como vela que terminou o serviço."], ["salustro", "", "Agostinho, que consertava relógios."], ["salustro", "", "Vão, capitão. Eu cuido destes. O último da lista é com vocês."]]);
+        await c.fala([["narra", "", "As sombras param. Um velho de azul vem andando pelo meio delas, com um rolo de papel que arrasta no chão."], ["barbara", "susto", "Salustro?!"], ["salustro", "", "Não vim lutar. Eu não saberia por onde se segura uma espada."], ["salustro", "", "Vim terminar uma linha."], ["narra", "", "As mãos dele estão sem luvas. Estão manchadas até o pulso."], ["salustro", "", "Tenho aqui todos os que risquei. Trezentos anos de lista, a minha e a dos outros. Vou ler. Vai demorar."], ["guerreiro", "serio", "Elas vão deixar?"], ["salustro", "", "Adelaide, da Rua do Forno."], ["narra", "", "Uma sombra levanta a cabeça. Por um instante, tem um rosto. Ela sorri e acaba, como vela que terminou o serviço."], ["salustro", "", "Agostinho, que consertava relógios."], ["salustro", "", "Vão, capitão. Eu cuido destes. O último da lista é com vocês."]]);
+        const rl = await c.entra("reil", 742, 470, { de: [880, 500], novo: 1, vel: 1.2 });
+        await c.fala([["narra", "", "Atrás dele vem um homem de azul, com um toco de vela aceso entre as mãos. Está tremendo. Não apagou nenhuma vez."], ["elfo", "susto", "Majestade? O senhor tem medo do escuro."], ["reil", "", "Muito. Mas eu devo uma frase a ele. E não é coisa que se mande por carta."]]);
+        void rl;
         toca("cura", { forca: 0.5 });
         if (s) J.fx.coluna(s.x, s.y, "#9fc4ff", 1, 1.6);
         await c.espera(0.6);
@@ -9575,7 +9589,7 @@ var CAP9 = [
       } },
       { t: "chefe", z: "cristais", hora: NOITE5, q: "vazio", x: 672, y: 372, nv: 23, raio: 6, surge: 1, get figs() {
         return plateia();
-      }, txt: "Enfrente O Sem-Aurora", fala: [["vazio", "", "Cinco luzes. E nenhuma é minha."], ["guerreiro", "serio", "Todas são."], ["vazio", "", "Eu segurei a porta trezentos anos. Quem acendeu? O rei. Quem guardou? O rei. De quem é a estátua?"], ["vazio", "", "Se ninguém sabe quem eu sou, posso ser qualquer coisa. Escolhi ser grande."], ["cota", "", "A janta vai esfriar, moço!"], ["vazio", "", "…O quê?"]], fase: (M, v, fs) => fs < 3 ? noEscuro(M, v) : casinha(M, v), ao: finalDoVazio }
+      }, txt: "Enfrente O Sem-Aurora", fala: [["vazio", "", "Cinco luzes. E nenhuma é minha."], ["guerreiro", "serio", "Todas são."], ["vazio", "", "Eu segurei a porta trezentos anos. Quem acendeu? O rei. Quem guardou? O rei. De quem era a estátua?"], ["vazio", "", "Se ninguém sabe quem eu sou, posso ser qualquer coisa. Escolhi ser grande."], ["cota", "", "A janta vai esfriar, moço!"], ["vazio", "", "…O quê?"]], fase: (M, v, fs) => fs < 3 ? noEscuro(M, v) : casinha(M, v), ao: finalDoVazio }
     ],
     premio: { nivel: 1, ouro: 1500, equip: [["grimorio_aurora", 5]] },
     fim: (M) => M.sinalPoe("fim")
@@ -9630,18 +9644,18 @@ var CAP9 = [
   }
 ];
 function plateia() {
-  return [{ quem: "cota", x: 640, y: 300, vira: 1 }, { quem: "nhoque", x: 672, y: 298, vira: 1 }, { quem: "iris", x: 800, y: 480, vira: -1 }, { quem: "hugo", x: 540, y: 470, vira: 1 }, { quem: "ravena", x: 520, y: 494, vira: 1 }, { quem: "jacinto", x: 830, y: 500, vira: -1 }, { quem: "salustro", x: 760, y: 500, vira: -1 }];
+  return [{ quem: "cota", x: 640, y: 300, vira: 1 }, { quem: "nhoque", x: 672, y: 298, vira: 1 }, { quem: "iris", x: 800, y: 480, vira: -1 }, { quem: "hugo", x: 540, y: 470, vira: 1 }, { quem: "ravena", x: 520, y: 494, vira: 1 }, { quem: "jacinto", x: 830, y: 500, vira: -1 }, { quem: "salustro", x: 760, y: 500, vira: -1 }, { quem: "reil", x: 712, y: 486, vira: -1 }];
 }
 function LAMPIOES2() {
   return [[630, 640], [486, 640], [300, 440], [176, 673], [900, 360], [1040, 360]];
 }
 var NOITECLARA = [
   (S) => [["narra", "", "O lampião da fonte pega de primeira. A água dos leões fica dourada."], ...S.sinais.final_todos ? [["edran", "", "Este eu acendia por último. Ficava olhando um pouco."], ["guerreiro", "serio", "Olhe quanto quiser."]] : [["guerreiro", "serio", "Boa noite, Edran."], ["narra", "", "A chama dá um pulinho. Deve ter sido o vento."]]],
-  () => [["olavo", "", "Hoje a sopa é nova. Joguei fora a de onze anos. Chorei um pouco."], ["barbara", "susto", "E o que tem nesta?"], ["olavo", "", "A colher da antiga. Por respeito."]],
+  (S) => [["olavo", "", "A lousa não coube mais. Tem nome até no teto."], ["barbara", "sorriso", "E a cadeira do freguês que vem tarde?"], ["olavo", "", S.sinais.final_todos ? "Ele veio. Tomou o leite quente, limpou a mão na calça e me deu boa noite." : "O copo de leite amanhece vazio, capitão. Eu lavo e encho de novo. Não pergunto nada."]],
   () => [["marta", "", "Fiz duzentos e doze bicos de lampião em três dias. Sem cobrar."], ["marta", "", "Se alguém perguntar, cobrei."]],
   () => [["pulga", "", "O Arquivo me deu emprego. Eu escrevo quem nasce."], ["elfo", "sorriso", "E o menino sem registro?"], ["pulga", "", "Escrevi primeiro. Com letra enorme. “Pulga.” Agora ocupa duas linhas."]],
   () => [["rolf", "", "As dez tochas da escadaria, capitão. Os rapazes acendem toda noite. Cada um diz um nome."], ["guerreiro", "serio", "E o meu?"], ["rolf", "", "O seu a gente diz na sua cara. É mais barato."]],
-  () => [["semnome", "", "Ele voltou para jantar."], ["elfo", "serio", "Quem?"], ["semnome", "", "Eu. Eu voltei para jantar."], ["elfo", "sorriso", "A sopa estava salgada, Teodoro?"], ["semnome", "", "Horrível. Repeti."]]
+  () => [["semnome", "", "A Ilva pôs uma cadeira aqui no portão."], ["elfo", "serio", "Para vigiar?"], ["semnome", "", "Para jantar. Ela diz que guarda também senta."], ["elfo", "sorriso", "E a sopa, Teodoro?"], ["semnome", "", "Horrível. Repeti."]]
 ];
 var CONVERSAS9 = {
   cota: [{ se: "fim", f: [["cota", "", "Eu ainda ponho um prato a mais. Não é por medo. É que sempre aparece alguém."]] }],
