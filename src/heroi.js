@@ -35,7 +35,7 @@ export class Heroi extends Vivo {
   }
   pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); if (this === J.heroi) toca('passo', { forca: .32 }); } }
 
-  segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
+  segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
     const e = J.entrada, l = Math.hypot(e.x, e.y); if (J.trava || this.parado) return;
     if (this.ocupado === 'giro') { if (l > .15) this.anda(e.x, e.y, dt, .85); return; } if (this.ocupado) return;
@@ -88,7 +88,7 @@ export class Heroi extends Vivo {
 
   // ---- companheiro: segue a trilha do líder e luta ao lado dele
   pensa(dt) {
-    const L = J.heroi; if (!L || J.cena === 2) return; if (this.parado || (this.ocupado && this.ocupado !== 'golpe')) return; this.espIA -= dt; const dl = dist(this, L); if (dl > 7.5 && !this.ocupado) { this.salta(L); return; }
+    const L = J.heroi; if (!L || J.cena === 2) return; if (this.ficaCena) { if (J.cena && dist(this, L) < 4) return; this.ficaCena = 0; } if (this.parado || (this.ocupado && this.ocupado !== 'golpe')) return; this.espIA -= dt; const dl = dist(this, L); if (dl > 7.5 && !this.ocupado) { this.salta(L); return; }
     let al = null; if (J.combate && !J.trava) { al = this.alvo && !this.alvo.morto && !this.alvo.escondido && distE(L, this.alvo) < 5.6 ? this.alvo : null; if (!al || Math.random() < dt * .3) { let md = 1e9; for (const v of J.inimigos) { if (v.morto || !v.acordado || v.escondido) continue; const d = distE(this, v) + distE(L, v) * .6 + (v === L.alvo ? -.8 : 0); if (distE(L, v) < 5.6 && d < md) { md = d; al = v; } } } }
     // golpe em dupla: alguém jogou um inimigo no ar, quem está livre crava ele no chão
     if (J.combate && !J.trava && !this.ocupado && J.t > (J.dupla || 0) && this.d.golpes[0].tiro === undefined) { const v = J.inimigos.find(q => q.noAr && q.leve && !q.morto && q.a.alt > .35 && distE(this, q) < 3.8); if (v && this.cdC) this.cdC.b = 0; if (v && podeGolpe(this, 'b')) { J.dupla = J.t + 6; J.ui?.golpe?.(this, 'Golpe em dupla!', 1, this.c); this.alvo = v; this.especial('b', 2); return; } }

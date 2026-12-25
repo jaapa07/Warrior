@@ -19,8 +19,8 @@ export const BASES = {
   grimorio_aurora: { n: 'Grimório da Aurora', slot: 'reliquia', unico: { magP: .16, cdP: .1 }, conta: 'As páginas em branco são as mais perigosas.' },
   // os três da vigília: não caem de bicho nenhum, só a história entrega
   aurora_escudo: { n: 'Escudo da Vigília', slot: 'reliquia', historia: 1, unico: { escudoP: .35, hpP: .16, regen: .006 }, conta: 'Ficou anos na parede, de enfeite. Tem marca de dente de lobo na borda de baixo.' },
-  aurora_espada: { n: 'Aurora Partida', slot: 'arma', de: 'guerreiro', historia: 1, unico: { atqP: .12, critDano: .25, supP: .35 }, conta: 'Com ela na mão, a Forma da Aurora dura 4 segundos a mais.' },
-  aurora_livro: { n: 'Livro dos Nomes', slot: 'reliquia', historia: 1, unico: { magP: .18, curaP: .25, cdP: .12 }, conta: 'Cada nome lido em voz alta acende uma linha.' },
+  aurora_espada: { n: 'Aurora Partida', slot: 'arma', de: 'guerreiro', historia: 1, unico: { atqP: .12, critDano: .25, supP: .35 }, conta: 'Rachou na noite da queda. Com ela na mão, a Forma da Aurora dura 4 segundos a mais.' },
+  aurora_livro: { n: 'Livro dos Nomes', slot: 'reliquia', historia: 1, unico: { magP: .18, curaP: .25, cdP: .12 }, conta: 'Veio das estantes do rei. Cada nome lido em voz alta acende uma linha.' },
   bigorna_runica: { n: 'Lasca da Bigorna Rúnica', slot: 'reliquia', unico: { atqP: .14, crit: .06 }, conta: 'Pesa mais à noite.' },
   reliquia_totem: { n: 'Relíquia do Totem', slot: 'reliquia', unico: { regen: .008, hpP: .12 }, conta: 'Alguém ainda canta dentro dela.' },
 };
