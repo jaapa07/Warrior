@@ -20,7 +20,7 @@ export const Q = Object.fromEntries(MISSOES.map(q => [q.id, q]));
 const cond = c => !c || (typeof c === 'function' ? c(J.S, missoes) : [].concat(c).every(k => k[0] === '!' ? !missoes.feita(k.slice(1)) : missoes.feita(k)));
 let ondas = null;
 // figuras de uma etapa: as fixas e as que mudam quando o ponto é usado (gaiola que abre, barricada que fica). `ate`: fica até o fim da conversa
-const figura = (g, z) => g.fogo ? new Chama(g, z) : g.icone ? new Enfeite(g, z) : new Figurante((GENTE[g.quem] || g).arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.quem }, z);
+const figura = (g, z) => g.fogo ? new Chama(g, z) : g.icone ? new Enfeite(g, z) : new Figurante(g.arte || GENTE[g.quem]?.arte || g.quem, g.x, g.y, { ...GENTE[g.quem], ...g, id: g.id || g.quem }, z);
 function peca(r, st, i, z, feito) { const P = r.pc ??= [], fica = (P[i] || []).filter(f => { if (f.o.ate && feito) return 1; f.tira(); }), L = (feito ? st.pecas.depois : st.pecas.antes)?.(i, st.pts[i]) || []; P[i] = [...fica, ...L.map(g => { const f = figura({ x: st.pts[i][0], y: st.pts[i][1], solto: 1, ...g }, z); r.figs.push(f); if (feito) f.a.estica?.(1.25, .75, .35); return f; })]; }
 export const grupoNv = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
 // missões de ordem livre (`terra`) acompanham o grupo; `nivel` no prêmio é a parte de um nível que a missão vale
