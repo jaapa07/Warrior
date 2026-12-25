@@ -19,7 +19,8 @@ export function trava(id) {
   if (J.S.ouro < nv.c.ouro || nv.c.coisas.some(([c, k]) => (J.S.coisas[c] || 0) < k)) return 'Faltam materiais.'; return null;
 }
 
-const rijo = (q, x, y, z, o = {}) => { const a = new Ator('vila', { anim: 'parado' }); a.x = x; a.y = y; a.zona = z; a.pose = q; a.rijo = 1; a.sombraF = 0; Object.assign(a, o); return a; };
+let velho = null;      // a imagem já está na mão: quem é refeito não pode faltar nem um quadro
+const rijo = (q, x, y, z, o = {}) => { const a = new Ator('vila', { anim: 'parado' }); if (velho) { a.m = velho.m; a.tw = velho.tw; a.th = velho.th; a.pronto = true; } a.x = x; a.y = y; a.zona = z; a.pose = q; a.rijo = 1; a.sombraF = 0; Object.assign(a, o); return a; };
 // uma construção vira faixas em pé, cada uma com o pé na borda da frente: quem passa ao lado não é coberto por engano
 function ergue(q, px, py, z, pe) {
   const d = folha('vila').q[q], m = z.m(px, py); return (d.f || [0]).map((f, j) => rijo(d.f && d.f.length > 1 ? `${q}_${j}` : q, m.x, m.y - f, z, { ...(pe ? { peF: 1e3 } : {}), ...(d.l ? { vx0: m.x + d.l[0] + d.w / 216 * j / d.f.length, vx1: m.x + d.l[0] + d.w / 216 * (j + 1) / d.f.length } : {}) }));
@@ -38,7 +39,7 @@ export const vila = {
   },
   refaz(z) {
     if (z.id !== 'vale' || !aberta()) { if (z.id !== this.z?.id) this.v = ''; return; } const S = J.S; estado(); const v = JSON.stringify([S.vila.n, S.sinais.moema, missoes.feita('vl1'), this.obra]); if (v === this.v && objetos.lista.some(o => o.tipo === 'vila')) return; this.v = v; this.z = z; this.bloqueia(z);
-    objetos.lista = objetos.lista.filter(o => o.tipo !== 'vila'); const L = objetos.lista, poe = (ats, o = {}) => ats.forEach((ic, i) => L.push({ tipo: 'vila', x: ic.x, y: ic.y, raio: 0, ic, ...(i ? {} : o) }));
+    velho = objetos.lista.find(o => o.tipo === 'vila' && o.ic?.pronto)?.ic || null; objetos.lista = objetos.lista.filter(o => o.tipo !== 'vila'); const L = objetos.lista, poe = (ats, o = {}) => ats.forEach((ic, i) => L.push({ tipo: 'vila', x: ic.x, y: ic.y, raio: 0, ic, ...(i ? {} : o) }));
     if (nivel('cozinha')) poe([rijo('chao', ...Object.values(z.m(554, 538)), z, { ordem: -99, peF: 1e3 })]);
     for (const id of IDS) this.predio(id, z, poe, L);
     for (const e of ENFEITES) if (e.se(total(), S) && missoes.feita('vl1')) { const A = ergue(e.q, e.x, e.y, z); poe(A, { quadro: this.some(e.q, A) }); }
