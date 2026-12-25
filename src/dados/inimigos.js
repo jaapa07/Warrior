@@ -130,7 +130,7 @@ export const INIMIGOS = {
   vazio: { nome: 'O Sem-Aurora', sub: 'Acendeu a luz e ficou no escuro', chefe: 1, final: 1, poses: 1, arte: 'vazio', tam: 2.3, anim: 'pesado', cor: '#b47cff', hp: 25000, atq: 108, def: 28, vel: 1.8, r: .7, xp: 2000, ouro: [900, 1100], fraco: ['espirito'], resiste: ['sombra'], elem: 'sombra', som: 'sombra',
     ataques: [a('bate', { prep: .6, m: 1.3, r: 2.3, alc: 1.9, cd: 2 }), a('bote', { alc: 6, prep: .7, m: 1.5, r: 5.6, cd: 4, rep: 2 }), a('tiro', { alc: 8, prep: .8, n: 7, m: .9, cd: 4.6, proj: 'roxo' }), a('chuva', { alc: 8, prep: .95, r: 1, n: 9, cd: 6, proj: 'roxo', fase: 2 }), a('onda', { alc: 3, prep: 1, r: 3.4, m: 1.6, cd: 6, fase: 2 }), a('invoca', { alc: 9, prep: 1, cd: 18, t: 'sombra', n: 3, fase: 2 }), a('raizes', { alc: 8, prep: .9, m: 1.5, r: 7, n: 5, cd: 6, cor: '#b47cff', proj: 'roxo', fase: 3 })] },
 };
-export const vidaDe = (d, nv) => Math.round(d.hp * (d.chefe ? 1 : 1.2 * (1 + .27 * (nv - 1) + .013 * (nv - 1) ** 2) * (1 + Math.min(1.3, .3 + (nv - 1) * .11) * Math.min(1, 60 / d.hp))));   // os grandes já aguentam bastante
+export const vidaDe = (d, nv) => Math.round(d.hp * (d.chefe ? 1 : 1.2 / (1 + .025 * Math.max(0, nv - 14)) * (1 + .27 * (nv - 1) + .013 * (nv - 1) ** 2) * (1 + Math.min(1.3, .3 + (nv - 1) * .11) * Math.min(1, 60 / d.hp))));   // os grandes já aguentam bastante
 export const forcaDe = (d, nv) => d.atq * (d.chefe ? 1 : (1 + .115 * (nv - 1)) * (1.2 + Math.min(.85, nv * .043)));   // começa manso e aperta até o nível 10
 export const defesaDe = (d, nv) => d.def * (d.chefe ? 1 : 1 + .07 * (nv - 1));
 export const xpDe = (d, nv) => Math.round(d.xp * (d.chefe ? 1 : 1 + .16 * (nv - 1)));
