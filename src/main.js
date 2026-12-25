@@ -1,6 +1,7 @@
 // Começo: carrega, mostra o título, conta o prólogo e abre o mundo.
 import { viva, ETAPAS } from './etapas.js';
 import { NPCS, MISSOES, CONVERSAS, TRANCAS } from './dados/historia.js';
+import { ETAPASX } from './dados/extras.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { GENTE } from './dados/gente.js';
 import { PORTAS } from './dados/interiores.js';
@@ -15,6 +16,7 @@ import { LUGARES } from './dados/lugares.js';
 import * as salva from './salva.js';
 import * as itens from './dados/itens.js';
 
+Object.assign(ETAPAS, ETAPASX);
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
 const PROLOGO = [
   ['narra', '', 'Durante trezentos anos, a Aurora ardeu sobre a torre mais alta de Valdoro. Com ela acesa, nenhuma sombra ficava de pé.'],
