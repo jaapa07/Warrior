@@ -129,7 +129,10 @@ export const missoes = {
   },
   // a missão marcada (ou outra em curso) pede este item?
   pede(c) { return this.ativas().some(id => { const st = this.etapa(id); return st?.t === 'juntar' && st.q === c; }); },
-  alvo() { const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
+  alvo() { const g = this.alvoGuia(); if (g) return g; const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
+  // caminho pedido no menu: { npc } ou { z, x, y }, com nome para mostrar
+  alvoGuia() { const g = J.S?.guia; if (!g) return null; if (g.npc) { const n = this.onde(NPCS[g.npc]); return n ? { z: n.z, x: n.x, y: n.y, npc: g.npc } : null; } return { z: g.z, x: g.x, y: g.y, semAnel: 1 }; },
+  guia(g) { J.S.guia = g; J.ui.rastro(1); },
   // ponto no lugar atual para onde a seta deve apontar
   seta() { const z = J.mundo.atual, e = this.extra[0]; if (e && z) return { x: e.x, y: e.y }; const a = this.alvo(); if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
   textoEtapa(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return ''; const T = ETAPAS[st.t]; if (T) return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (T.texto?.(this, id, st, s) || ''); const n = st.n || (st.pts || []).length || (st.ondas || []).length; return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (n > 1 && PREM.includes(st.t) ? ` (${Math.min(s.n, n)}/${n})` : '') + (id === J.S.marcada && this.falta ? '. Mais um bando já vem' : ''); },
@@ -137,6 +140,7 @@ export const missoes = {
   // ---- vigia o tempo todo
   quadro(d) {
     for (const id of this.ativas()) { const st = this.etapa(id), r = viva[id], s = J.S.miss[id]; if (r?.B && st?.bocas && !s.indo) respira.quadro(st, r, d); if (r && !s.indo && ETAPAS[st?.t]?.quadro) try { ETAPAS[st.t].quadro(this, id, st, s, r, J.mundo.atual, d); } catch (e) { if (!r.erro) { r.erro = 1; console.error('etapa', id, s.e, e); } } }
+    if (J.S.guia && J.t > (this.gt || 0)) { this.gt = J.t + .3; const a = this.alvoGuia(), z = J.mundo.atual; if (!a) this.guia(null); else if (z && a.z === z.id && !J.trava) { const m = z.m(a.x, a.y); if (dist(m, J.heroi) < 1.7) { const n = J.S.guia.nome; this.guia(null); J.ui.aviso(`Chegou: ${n}`, '#ffe9a8'); toca('ui_abre', { forca: .5 }); } } }
     if (J.t > (this.prx || 0)) { this.prx = J.t + 1; const f = !!this.alvo()?.espera; if (f !== !!this.falta) { this.falta = f; J.ui.rastro(); } }
     const z = J.mundo.atual, h = J.heroi; if ((this._v = (this._v || 0) + 1) % 6 || J.trava) return; for (const id of this.ativas()) {
       const st = this.etapa(id), s = J.S.miss[id]; if (!st || s.indo) continue; if (st.t === 'ir' && st.z === z.id) { const m = z.m(st.x, st.y); if (distE(m, h) < (st.r || .9) + .2) this.avanca(id); } else if (st.t === 'chefe' && st.z === z.id && !J.chefe && !J.cena) { const v = J.inimigos.find(q => q.missao === id && q.chefe && !q.morto); if (v && distE(v, h) < (st.raio || 3.6)) this.abreChefe(id, st, v); }
