@@ -31,7 +31,7 @@ const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 4;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 5;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
@@ -142,7 +142,7 @@ export const missoes = {
     }
   },
   async abreChefe(id, st, v) {
-    J.chefe = v; if (st.fala && !J.S.sinais['viu_' + id]) { J.S.sinais['viu_' + id] = 1; await this.cena(async c => { c.foco(v.x, v.y - v.a.alto * .4, 1.12); if (v.escondido) { v.escondido = false; v.a.alfa = 0; J.fx.fumo(v.x, v.y - .5, v.cor, { n: 10, tam: 1.4, dur: 1.2, espalha: 1 }); toca('sombra'); rel.anima(.8, k => v.a.alfa = k); await c.espera(.7); } await c.fala(st.fala); }); } v.escondido = false; v.a.alfa = 1; toca('rugido'); J.mundo.treme(.08); v.a.estica(1.15, .9, .5); J.ui.chefe(v); v.acorda(1); v.espera = 0; v.surge = .7; J.jogo.musica(); J.ui.nomeGrande(v.nome, v.d.sub, 1);
+    J.chefe = v; for (const b of J.inimigos) if (b !== v && !b.missao && !b.chefe) b.fim = 1;   /* os bichos da vizinhança não entram em briga de chefe */ if (st.fala && !J.S.sinais['viu_' + id]) { J.S.sinais['viu_' + id] = 1; await this.cena(async c => { c.foco(v.x, v.y - v.a.alto * .4, 1.12); if (v.escondido) { v.escondido = false; v.a.alfa = 0; J.fx.fumo(v.x, v.y - .5, v.cor, { n: 10, tam: 1.4, dur: 1.2, espalha: 1 }); toca('sombra'); rel.anima(.8, k => v.a.alfa = k); await c.espera(.7); } await c.fala(st.fala); }); } v.escondido = false; v.a.alfa = 1; toca('rugido'); J.mundo.treme(.08); v.a.estica(1.15, .9, .5); J.ui.chefe(v); v.acorda(1); v.espera = 0; v.surge = .7; J.jogo.musica(); J.ui.nomeGrande(v.nome, v.d.sub, 1);
   },
 
   // ---- quem anda junto, a hora do dia, o tempo e a música que a etapa pede
