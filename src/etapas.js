@@ -77,7 +77,8 @@ export const ETAPAS = {
   // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }
   corre: {
     cria(M, id, st, s, r, z) { if (st.icone || st.icones) { r.I = st.pts.map((p, i) => { const m = ponto(z, p[0], p[1]); return J.objs.icone(st.icones?.[i] || st.icone, m, z, { h: st.tam || .42, cor: st.cor || OURO, brilha: .7, boia: .06, alt: .12 }); }); r.s = s; } r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1); r.vale = 0; s.n = 0; s.p = []; if (st.ja) r.espera = J.t + .8; },
-    comeca(M, id, st, s, r) { r.vale = 1; r.resta = r.max; toca('trompa', { forca: .6 }); st.comeca?.(M, r); J.objs.refaz(); J.ui.rastro(1); },
+    comeca(M, id, st, s, r) { for (const b of J.inimigos) if (!b.missao && !b.chefe) { b.fim = 1; if (b.grupo) J.S.limpos[b.grupo] = J.S.tempo + 60; }   /* os bichos da vizinhança não atrapalham a corrida; voltam um minuto depois */
+      r.vale = 1; r.resta = r.max; toca('trompa', { forca: .6 }); st.comeca?.(M, r); J.objs.refaz(); J.ui.rastro(1); },
     pontos(M, id, st, s, r, z) {
       if (!r.vale) { if (st.ja) return []; const m = ponto(z, st.inicio[0], st.inicio[1]); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.1, anel: 1, cor: '#ff9a5a', rotulo: () => st.rotuloInicio || 'Começar', usa: () => this.comeca(M, id, st, s, r) }]; } if (!st.usa) return [];
       return st.pts.map((p, i) => ({ p, i })).filter(q => !s.p[q.i]).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || 'Usar', usa: () => this.pega(M, id, st, s, r, i, m) }; });
