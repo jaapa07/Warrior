@@ -4,6 +4,8 @@ import { rel } from '../tempo.js';
 import { Figurante } from '../aliado.js';
 import { todos } from '../tropa.js';
 import { bando } from '../etapas.js';
+import { NA_RUA } from './povo.js';
+import { temFolha } from '../ator.js';
 import { forma } from '../forma.js';
 import { outroraNoCais } from './cap4.js';
 
@@ -28,6 +30,9 @@ const POVO = [
 const CONTA = ['Uma!', 'Duas!', 'Três! E uma panela!', 'Quatro!', 'Cinco! Faltam seis!', 'Seis!', 'Sete! E uma cabra!', 'Oito!', 'Nove!', 'Dez! Falta uma!'];
 const passou = () => J.S.miss.m0?.passou || [], quemE = id => J.figuras.find(f => f.id === id && !f.fora);
 const naRua = () => POVO.filter(q => q.ja && !passou().includes(q.q)).map(q => ({ id: 'p_' + q.q, arte: q.q, tam: q.tam, x: q.de[0], y: q.de[1], vira: 1 }));
+const vizinhos = () => NA_RUA.filter(q => temFolha(q[0])).map(([arte, x, y, vira, pose]) => ({ id: 'viz_' + arte, arte, x, y, vira, pose }));
+// a luz racha: quem mora perto larga tudo e corre para dentro de casa
+const paraCasa = async () => { for (const [arte, , , , , x, y] of NA_RUA) { const f = quemE('viz_' + arte); if (!f) continue; rel.espera(Math.random() * .5).then(async () => { if (f.fora) return; f.a.pose = f.a.tem('corre') ? 'corre' : null; f.a.estica(1.1, .9, .2); await f.vai(x, y, 3 + Math.random() * .7); if (!f.fora) await apaga(f); }); } };
 const gente = () => [...guardas(), ...naRua()], base = { z: 'cidade', hora: NOITE, muda: SEM };
 const nova = q => { const v = quemE('p_' + q.q); if (v) return v; const f = new Figurante(q.q, ...q.de, { tam: q.tam, id: 'p_' + q.q }, J.mundo.atual); f.a.alfa = 0; rel.anima(.4, k => { f.a.alfa = k; }); return f; };
 const apaga = async f => { await rel.anima(.35, k => { f.a.alfa = 1 - k; f.a.sombraF = 1 - k; }); f.tira(); };
@@ -84,9 +89,9 @@ const aQueda = async (M, c) => {
   const p = c.ponto(1010, 372); c.foco(p.x, p.y - .5, .98);
   await c.fala([['g_alda', '', 'Capitão! A luz da torre está rachando!']]);
   toca('cristal', { tom: .5 }); c.treme(.16); todos('susto'); for (const f of J.figuras) if (!f.casa) f.a.b?.gesticula('medo');
-  for (const [x, y] of [[720, 330], [900, 560], [640, 420], [860, 340], [780, 590]]) { const m = c.ponto(x, y); J.fx.coluna(m.x, m.y, '#d8f4ff', 1.1, 1.3); toca('raio', { forca: .45 }); await c.espera(.22); }
-  await c.espera(.6); for (const [x, y] of [[880, 430], [866, 356], [900, 520]]) { const m = c.ponto(x, y); J.fx.fumo(m.x, m.y - .3, '#3a3050', { n: 7, tam: 1, dur: 1.6 }); } toca('sombra', { forca: .5 });
-  await c.fala([['g_ivo', '', 'Ela se partiu! Cinco pedaços, e cada um caiu para um lado!'], ['g_raquel', '', 'E, sem a luz, as sombras da praça estão se levantando!'], ['guerreiro', 'serio', 'Quantas pessoas ainda estão na rua?'], ['g_raquel', '', 'Onze, capitão. As sombras cortaram o caminho de casa.'], ['guerreiro', 'grito', 'Então elas saem por aqui! O portão só fecha depois que as onze passarem!']]);
+  const pr = c.ponto(800, 440); c.foco(pr.x, pr.y, .92); await c.espera(.35); paraCasa(); for (const [x, y] of [[720, 330], [900, 560], [640, 420], [860, 340], [780, 590]]) { const m = c.ponto(x, y); J.fx.coluna(m.x, m.y, '#d8f4ff', 1.1, 1.3); toca('raio', { forca: .45 }); await c.espera(.22); }
+  await c.espera(1.1); for (const [x, y] of [[880, 430], [866, 356], [900, 520]]) { const m = c.ponto(x, y); J.fx.fumo(m.x, m.y - .3, '#3a3050', { n: 7, tam: 1, dur: 1.6 }); } toca('sombra', { forca: .5 }); await c.espera(.7); c.foco(p.x, p.y - .5, .98);
+  await c.fala([['g_ivo', '', 'Ela se partiu! Cinco pedaços, e cada um caiu para um lado!'], ['g_raquel', '', 'E, sem a luz, as sombras da praça estão se levantando!'], ['guerreiro', 'serio', 'O povo correu para dentro. Quantas pessoas ficaram na rua?'], ['g_raquel', '', 'Onze, capitão. As sombras cortaram o caminho de casa.'], ['guerreiro', 'grito', 'Então elas saem por aqui! O portão só fecha depois que as onze passarem!']]);
   todos('viva', .8, .2); await c.fala([['g_bento', '', 'Sim, capitão!']]);
 };
 
@@ -132,8 +137,8 @@ const aMesa = async (M, c) => {
 export const M0 = { id: 'm0', antes: 'm1', nome: 'A noite da queda', tipo: 'principal', auto: 1, quieta: 1, nv: 1, resumo: 'A luz da Aurora se partiu e as sombras tomaram a praça. Quem ficou na rua só tem uma saída: o portão.', feito: 'A Aurora se partiu. Dez guardas seguraram o portão para onze pessoas fugirem, e Auren as guiou no escuro.',
   velho: S => { if (S.feitas.includes('m0') && !S.feitas.includes('m1') && !S.miss.m1) { S.lugar = 'vale'; S.pos = null; } },      // fechou o jogo no meio da estrada
   etapas: [
-    { t: 'ir', ...base, get figs() { return gente(); }, ini: chamado, x: 1030, y: 380, r: 1.5, txt: 'Corra até os seus guardas, no portão' },
-    { t: 'cena', ...base, get figs() { return gente(); }, txt: 'O portão de Valdoro', fn: aQueda },
+    { t: 'ir', ...base, get figs() { return [...gente(), ...vizinhos()]; }, ini: chamado, x: 1030, y: 380, r: 1.5, txt: 'Corra até os seus guardas, no portão' },
+    { t: 'cena', ...base, get figs() { return [...gente(), ...vizinhos()]; }, txt: 'O portão de Valdoro', fn: aQueda },
     { t: 'defende', ...base, get figs() { return gente(); }, musica: 'batalha', ja: 1, alvo: { arte: 'bau', invis: 1, x: 1030, y: 360, nome: 'O portão', hp: 4 }, x: 960, y: 390, titulo: 'Segurem o portão!', txt: 'Segure o portão até as onze pessoas passarem', placar: s => `${(s.passou || []).length}/11`, perdeu: 'As sombras chegaram ao portão. Respire e tente de novo!',
       antes: (M, i, r) => { const s = J.S.miss.m0; J.ui.dica('luta'); s.passou ??= []; r.voo ??= {}; r.correm = Promise.all(POVO.filter(q => q.o === i && !s.passou.includes(q.q)).map(q => r.voo[q.q] ??= passa(M, q, s))); if (!i && !s.forno) { s.forno = 1; padeiro(M); } },
       vencida: async (M, i, r) => { if (!i && !J.S.miss.m0?.sombra) { await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (r.on && s) await quemE_a_sombra(M, r, s); if (!r.on) return; } todos('viva'); await Promise.race([r.correm, rel.espera(28)]); const s = J.S.miss.m0; if (s) for (const q of POVO) if (q.o === i && !s.passou.includes(q.q)) s.passou.push(q.q); },

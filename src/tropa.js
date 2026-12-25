@@ -13,10 +13,12 @@ export class Guarda extends Figurante {
   tem() { return 0; }
   get st() { return this._st ??= { ...J.heroi.st, vampiro: 0, espinhos: 0, furia: 0, executa: 0, predador: 0, crit: 0, supP: 0 }; }
   quadro(dt) {
-    this.mv = 0; if (this.cd > 0) this.cd -= dt;
+    this.mv = 0; if (this.cd > 0) this.cd -= dt; this.guarda(dt);
     if (!this.c && !this.fora) { if (J.combate && !J.trava) this.briga(dt); else { this.larga(); if (!this.oc) this.volta(dt); } }
     super.quadro(dt);
   }
+  // com inimigo por perto a lança desce: outra pose pintada, a mesma pessoa
+  guarda(dt) { const a = this.a, p = this.posto ??= a.pose, g = p + '_g'; if (!a.tem(g)) return; const luta = J.combate && !J.trava && !this.c; this.tg = luta ? .9 : Math.max(0, (this.tg || 0) - dt); const q = this.tg > 0 ? g : p; if (a.pose !== q) { a.pose = q; a.estica(1.05, .95, .2); } }
   larga() { const v = this.al; if (!v) return; this.al = null; v.cercado?.delete(this); if (v.quer === this) v.quer = [...(v.cercado || [])][0] || v.quer0 || null; }
   // o inimigo mais perto do posto que ainda não tem dois guardas em cima
   mira() { let m = null, md = 3.3; for (const v of J.inimigos) { if (v.morto || v.escondido || v.surge > .3 || v.zona !== this.zona) continue; const d = distE(this.casa, v) + (v.cercado?.has(this) ? -.6 : (v.cercado?.size || 0) * .7); if (d < md && ((v.cercado?.size || 0) < 2 || v.cercado.has(this))) { md = d; m = v; } } return m; }
@@ -33,7 +35,7 @@ export class Guarda extends Figurante {
   aparta(dt) { for (const g of [...guardas(), J.heroi]) { if (g === this || !g) continue; const dx = this.x - g.x, dy = (this.y - g.y) / YV, d = Math.hypot(dx, dy) || .01, r = g === J.heroi ? .62 : .56; if (d < r) this.passa(dx / d, dy / d, (r - d) * 5, dt); } }
   volta(dt) { const dx = this.casa.x - this.x, dy = (this.casa.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .07) { this.a.vira = this.lado; return; } const v = Math.min(1.8, .5 + d * 2); this.x += dx / d * Math.min(d, v * dt); this.y += dy / d * Math.min(d, v * dt) * YV; this.mv = v; if (Math.abs(dx) > .08) this.a.vira = dx > 0 ? 1 : -1; }
   async golpe(v) {
-    const a = this.a, tk = ++this.tk, ok = () => !this.fora && tk === this.tk; this.oc = 1; this.cd = sorte(1.2, 2.2); a.b?.prepara('bate', .24); await rel.espera(.24); if (!ok()) return; a.b?.solta();
+    const a = this.a, tk = ++this.tk, ok = () => !this.fora && tk === this.tk; this.oc = 1; this.cd = sorte(1.2, 2.2); a.b?.prepara('bate', .24); await rel.espera(.24); if (!ok()) return; a.b?.solta(); a.empurra(Math.cos(angE(this, v)) * .3, Math.sin(angE(this, v)) * .16, .26);
     const w = angE(this, v), cx = Math.cos(w), cy = Math.sin(w); J.fx.corte(this.x + cx * .5, this.y - a.alto * .42 + cy * .3, w, '#dfe9ff', .78, { vira: a.vira, dur: .16 }); toca('golpe_espada', { ar: 1, pan: pan(this.x), forca: .28 });
     if (!v.morto && !v.escondido && distE(this, v) - v.r < 1.3) fere(this, v, v.hp < v.st.hp * .2 ? 1.6 : .32, { ang: w, kb: .2, elem: 'aco' });      // quem já está por um fio, a guarda derruba
     if (J.t > prxGrito && Math.random() < .35) { prxGrito = J.t + sorte(4.5, 7); J.balao?.(this, escolhe(GRITO), 1.7); }

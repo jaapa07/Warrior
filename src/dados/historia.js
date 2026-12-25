@@ -5,6 +5,7 @@ import { NPCS1, CAP1, CONVERSAS1 } from './cap1.js';
 import { M0, DEGRAU, MESA } from './auren.js';
 import { LUGARES } from './lugares.js';
 import { poeVoltam } from './cantos.js';
+import { poePovo } from './povo.js';
 import { NPCS2, CAP2, CONVERSAS2 } from './cap2.js';
 import { NPCS3, CAP3, LADO3, CONVERSAS3 } from './cap3.js';
 import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
@@ -200,4 +201,4 @@ export const CONVERSAS = {
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
 for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8, CONVERSAS9, CONVERSASX]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
-poeVoltam(LUGARES, NPCS, CONVERSAS);
+poeVoltam(LUGARES, NPCS, CONVERSAS); poePovo(LUGARES, NPCS, CONVERSAS);
