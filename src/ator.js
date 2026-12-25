@@ -58,10 +58,10 @@ export class Ator {
   }
   tem(n) { return !!this.d.q[n]; }
   // cada desenho pode ter o seu esqueleto
-  _rig(n) { const q = this.d.q[n]; if (!q?.es) return null; if (this._rd !== this.d) { this._rd = this.d; this._rs = {}; } return this._rs[n] ??= new Boneco(this.d, q); }      // trocou de folha (forma dourada, disfarce): esqueletos novos
+  _rig(n) { const q = this.d.q[n]; if (!q?.es) return null; if (this._rd !== this.d) { this._rd = this.d; this._rs = {}; } const b = this._rs[n] ??= new Boneco(this.d, q); b.dono = this; return b; }      // trocou de folha (forma dourada, disfarce): esqueletos novos
   // escolhe o quadro do momento
   quadroAtual() {
-    const Q = this.d.q; if (this.pose && Q[this.pose]) return this.pose; if (!Q.lado) return Q.u ? (Q.anda && this.andando > .1 && this.passo * 4 % 1 < .5 ? 'anda' : 'u') : Object.keys(Q)[0];
+    const Q = this.d.q; if (this.pose && Q[this.pose]) return this.pose; if (!Q.lado) return Q.u ? (Q.anda && this.andando > .1 && (Q.anda.es || this.passo * 4 % 1 < .5) ? 'anda' : Q.medo && (this.medoT > this.t || this.andando > .1 && this.velo > 1.5 && !Q.anda) ? 'medo' : 'u') : Object.keys(Q)[0];
     if (this.andando > .1 && !(this.dir !== 'lado' && Q[this.dir]?.es)) {
       if (Q.la?.es) return 'la';
       const L = this.dir === 'frente' ? (Q.f1 ? ['f1', 'frente', 'f2', 'frente'] : null) : this.dir === 'costas' ? (Q.c1 ? ['c1', 'costas', 'c2', 'costas'] : null) : Q.la ? ['la', Q.lm ? 'lm' : 'lado', Q.lp ? 'lp' : 'la', 'lado'] : null;
@@ -77,6 +77,7 @@ export class Ator {
   // verdadeiro no quadro em que um pé encosta no chão
   pisou() { if (this.andando < .3 || this.pose) return false; const f = this.b?.c.pernas?.[0]?.fase || 0, m = Math.floor(((this.passo + f) % 1 + 1) % 1 * 2); if (m === this._pe) return false; this._pe = m; return true; }
   passoAnim(dt, vel) {                  // vel: alturas de herói por segundo
+    this.velo = vel;
     this.andando = segue(this.andando, vel > .15 ? 1 : 0, 16, dt); if (this.b) { this.passo = (this.passo + this.b.ritmo(dt, vel, this.tam)) % 1; return; } if (vel > .15) this.passo = (this.passo + dt * vel * .62 / this.tam * this.velPasso) % 1; else this.passo = 0;
   }
   estica(sx, sy, dur = .22) { const n = this._e = (this._e || 0) + 1; return rel.anima(dur, k => { if (n !== this._e) return; const q = 1 - k; this.sx = 1 + (sx - 1) * q; this.sy = 1 + (sy - 1) * q; }, E.mola); }

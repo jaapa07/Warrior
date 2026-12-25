@@ -54,7 +54,7 @@ export class Boneco {
   solta(dur = .13, volta = .32, k, seg = 0) { if (!this.ac || this.ac.f === 2) this.ac = { k: k || 'bate', f: 1, t: 0 }; if (k) this.ac.k = k; Object.assign(this.ac, { f: 1, t: 0, d: dur, v: volta, g: seg }); }      // seg: quanto tempo segura no fim do golpe
   para() { if (this.ac && this.ac.f < 2) Object.assign(this.ac, { f: 2, t: 0, v: .16, de: this.ac.f ? 1 : -lim(this.ac.t / this.ac.d, 0, 1) }); }
   apanha(f = 1) { this.dor = Math.max(this.dor, f); }
-  gesticula(n, f) { return this.c.k === 'gente' && !this.c.f.ch ? comeca(this, n, f) : 0; }      // aceno, susto, viva…: veja gestos.js
+  gesticula(n, f) { const A = this.dono; if (A?.d.q.medo && (n === 'medo' || n === 'susto')) { A.medoT = A.t + (n === 'medo' ? 2.6 : 1.5); return n === 'medo' ? 2.4 : 1.1; } return this.c.k === 'gente' && !this.c.f.ch ? comeca(this, n, f) : 0; }      // aceno, susto, viva…: veja gestos.js
   // outro desenho do mesmo corpo entrou em cena: herda o embalo e solta a capa
   entra(o) { this.zr.fill(0); this.zv.fill(0); this.w0.fill(0); this.ac = null; this.bt = undefined; if (!o) return; this.corre = o.corre; this.dor = o.dor; o.dor = 0; const { c } = this, tras = i => c.O[i].x * c.D < 0, v = o.c.cadeias.find(z => z.tipo === 'capah'), w = v ? o.zr[v.L[0]] - .3 : 0; for (const z of c.cadeias) if (z.tipo === 'capah') z.L.forEach(i => this.zr[i] = o.c.k === 'gente' ? .3 : 0); else if (w && z.tipo === 'capa' && tras(z.L[0])) z.L.forEach(i => this.zr[i] = w); }
 
