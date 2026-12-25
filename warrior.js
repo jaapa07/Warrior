@@ -33,7 +33,7 @@ var init_define_ICONES = __esm({
 var define_TAM_default;
 var init_define_TAM = __esm({
   "<define:__TAM__>"() {
-    define_TAM_default = { "a_afogada.webp": 17538, "a_afogado.webp": 24496, "a_alda.webp": 13900, "a_amaro.webp": 14416, "a_anao.webp": 212380, "a_anselmo.webp": 19314, "a_aranha.webp": 24600, "a_avo.webp": 10954, "a_barbara.webp": 258700, "a_barnabe.webp": 24368, "a_berta.webp": 25992, "a_bigorna.webp": 23256, "a_bram.webp": 21262, "a_brunilda.webp": 25482, "a_cacadora.webp": 13904, "a_capitao.webp": 40750, "a_caranguejo.webp": 18902, "a_cassiano.webp": 17838, "a_cogumelo.webp": 8392, "a_congelado.webp": 27778, "a_cota.webp": 20544, "a_cristal.webp": 11036, "a_critico.webp": 11608, "a_dez.webp": 213734, "a_dito.webp": 25020, "a_dragao.webp": 95562, "a_drone.webp": 24938, "a_edran.webp": 76442, "a_edranj.webp": 77120, "a_elfo.webp": 211934, "a_ent.webp": 54538, "a_eremita.webp": 18332, "a_escriba.webp": 27392, "a_escudo.webp": 16262, "a_esq_arq.webp": 21904, "a_esqueleto.webp": 21346, "a_fantasma.webp": 25154, "a_faroleira.webp": 11152, "a_ferreira.webp": 14410, "a_ferro.webp": 29326, "a_gelo.webp": 217422, "a_geodo.webp": 9512, "a_gladiador.webp": 27334, "a_goblin.webp": 17132, "a_goblin_arq.webp": 17796, "a_golem_c.webp": 28370, "a_grimorio.webp": 23742, "a_grum.webp": 17314, "a_grumete.webp": 17408, "a_guarda.webp": 16708, "a_guardiao.webp": 15654, "a_guerreiro.webp": 252056, "a_hugo.webp": 18412, "a_ines.webp": 13780, "a_javali.webp": 18944, "a_juiza.webp": 16936, "a_laminas.webp": 24002, "a_lampiao.webp": 21236, "a_leao.webp": 51972, "a_lenhador.webp": 19962, "a_leoncio.webp": 57902, "a_lobo.webp": 18228, "a_lobo_c.webp": 20606, "a_lobo_g.webp": 22754, "a_luzia.webp": 13294, "a_madame.webp": 20198, "a_magma.webp": 29152, "a_marujo.webp": 25658, "a_mascara.webp": 13990, "a_menina.webp": 17874, "a_menir.webp": 9370, "a_mineiro.webp": 20654, "a_nhoque.webp": 22058, "a_objetos.webp": 429534, "a_onofre.webp": 21350, "a_orc.webp": 301784, "a_padeiro.webp": 17930, "a_pescador.webp": 19132, "a_polvo.webp": 60600, "a_prefeita.webp": 13780, "a_pulga.webp": 14378, "a_raspador.webp": 19882, "a_rato.webp": 14468, "a_ravena.webp": 22898, "a_rei.webp": 20550, "a_reil.webp": 20780, "a_salamandra.webp": 24182, "a_salustro.webp": 16248, "a_sigrid.webp": 18284, "a_soldado.webp": 24664, "a_sombra.webp": 62328, "a_soneca.webp": 14040, "a_taverneiro.webp": 15826, "a_tentaculo.webp": 19940, "a_tereza.webp": 21046, "a_tibo.webp": 19428, "a_tinta.webp": 16170, "a_tita.webp": 62548, "a_torcedor.webp": 17448, "a_totem.webp": 26824, "a_tronco.webp": 26160, "a_uba.webp": 30096, "a_vazio.webp": 337124, "a_vidente.webp": 14146, "a_vigia.webp": 19214, "a_yeti.webp": 33442, "a_zemare.webp": 16474, "a_zulmira.webp": 17030, "aba.png": 8895, "compartilhar.jpg": 148624, "fechadura.webp": 79530, "fx_investida.webp": 41134, "fx_runas.webp": 52390, "fx_salto.webp": 50562, "fx_totem.webp": 66904, "fx_turbilhao.webp": 59954, "grenze-gotisch-latin-600-normal.woff2": 17104, "grenze-gotisch-latin-700-normal.woff2": 17112, "grenze-latin-400-normal.woff2": 14884, "grenze-latin-600-normal.woff2": 15356, "i_cristais.webp": 17296, "icone-180.png": 54356, "icone-512.png": 86827, "icone-masc.png": 73421, "icones.webp": 502684, "logo.webp": 193460, "mapa.webp": 523474, "o_totem.webp": 18140, "retratos.webp": 1154068, "z_arquivo_00.webp": 36946, "z_arquivo_01.webp": 93714, "z_arquivo_02.webp": 42638, "z_arquivo_10.webp": 87718, "z_arquivo_11.webp": 114456, "z_arquivo_12.webp": 98150, "z_arquivo_20.webp": 95114, "z_arquivo_21.webp": 108756, "z_arquivo_22.webp": 99672, "z_arquivo_30.webp": 46858, "z_arquivo_31.webp": 79522, "z_arquivo_32.webp": 30910, "z_arquivo_b.webp": 18844, "z_arquivo_f.webp": 32, "z_arquivo_m.webp": 520, "z_arquivo_p.webp": 37820, "z_cidade_00.webp": 179640, "z_cidade_01.webp": 224052, "z_cidade_02.webp": 235056, "z_cidade_10.webp": 199382, "z_cidade_11.webp": 252190, "z_cidade_12.webp": 232806, "z_cidade_20.webp": 201148, "z_cidade_21.webp": 265044, "z_cidade_22.webp": 222260, "z_cidade_30.webp": 202828, "z_cidade_31.webp": 215186, "z_cidade_32.webp": 227170, "z_cidade_b.webp": 27548, "z_cidade_f.webp": 32, "z_cidade_m.webp": 5738, "z_cidade_p.webp": 66482, "z_costa_00.webp": 61650, "z_costa_01.webp": 98584, "z_costa_02.webp": 107582, "z_costa_10.webp": 56828, "z_costa_11.webp": 103566, "z_costa_12.webp": 101e3, "z_costa_20.webp": 89542, "z_costa_21.webp": 123782, "z_costa_22.webp": 125096, "z_costa_30.webp": 93290, "z_costa_31.webp": 115162, "z_costa_32.webp": 123324, "z_costa_b.webp": 23052, "z_costa_f.webp": 2376, "z_costa_m.webp": 18942, "z_costa_p.webp": 49514, "z_cristais_00.webp": 90736, "z_cristais_01.webp": 96530, "z_cristais_02.webp": 91330, "z_cristais_10.webp": 82916, "z_cristais_11.webp": 102694, "z_cristais_12.webp": 89730, "z_cristais_20.webp": 90800, "z_cristais_21.webp": 101238, "z_cristais_22.webp": 91694, "z_cristais_30.webp": 93304, "z_cristais_31.webp": 91658, "z_cristais_32.webp": 96402, "z_cristais_b.webp": 26762, "z_cristais_f.webp": 2676, "z_cristais_m.webp": 11034, "z_cristais_p.webp": 50362, "z_floresta_00.webp": 84414, "z_floresta_01.webp": 118930, "z_floresta_02.webp": 98782, "z_floresta_10.webp": 95942, "z_floresta_11.webp": 114742, "z_floresta_12.webp": 109914, "z_floresta_20.webp": 99938, "z_floresta_21.webp": 112272, "z_floresta_22.webp": 109446, "z_floresta_30.webp": 84660, "z_floresta_31.webp": 119896, "z_floresta_32.webp": 101906, "z_floresta_b.webp": 21864, "z_floresta_f.webp": 3910, "z_floresta_m.webp": 31102, "z_floresta_p.webp": 55184, "z_gelo_00.webp": 71438, "z_gelo_01.webp": 104890, "z_gelo_02.webp": 91082, "z_gelo_10.webp": 94808, "z_gelo_11.webp": 92508, "z_gelo_12.webp": 90416, "z_gelo_20.webp": 107682, "z_gelo_21.webp": 92462, "z_gelo_22.webp": 98592, "z_gelo_30.webp": 79836, "z_gelo_31.webp": 99900, "z_gelo_32.webp": 98278, "z_gelo_b.webp": 18622, "z_gelo_f.webp": 32, "z_gelo_m.webp": 962, "z_gelo_p.webp": 57190, "z_gruta_00.webp": 10774, "z_gruta_01.webp": 69430, "z_gruta_02.webp": 37018, "z_gruta_10.webp": 60400, "z_gruta_11.webp": 99422, "z_gruta_12.webp": 100812, "z_gruta_20.webp": 62984, "z_gruta_21.webp": 106996, "z_gruta_22.webp": 79668, "z_gruta_30.webp": 27612, "z_gruta_31.webp": 74400, "z_gruta_32.webp": 17148, "z_gruta_b.webp": 10184, "z_gruta_f.webp": 2976, "z_gruta_m.webp": 7214, "z_gruta_p.webp": 33494, "z_minas_00.webp": 11450, "z_minas_01.webp": 73620, "z_minas_02.webp": 29612, "z_minas_10.webp": 65390, "z_minas_11.webp": 109720, "z_minas_12.webp": 80398, "z_minas_20.webp": 61106, "z_minas_21.webp": 102222, "z_minas_22.webp": 82902, "z_minas_30.webp": 28954, "z_minas_31.webp": 81564, "z_minas_32.webp": 21134, "z_minas_b.webp": 15660, "z_minas_f.webp": 1992, "z_minas_m.webp": 2442, "z_minas_p.webp": 32202, "z_navio_00.webp": 55038, "z_navio_01.webp": 83580, "z_navio_02.webp": 100492, "z_navio_10.webp": 69332, "z_navio_11.webp": 124108, "z_navio_12.webp": 101438, "z_navio_20.webp": 76296, "z_navio_21.webp": 105848, "z_navio_22.webp": 107960, "z_navio_30.webp": 53668, "z_navio_31.webp": 103240, "z_navio_32.webp": 93776, "z_navio_b.webp": 4114, "z_navio_f.webp": 3826, "z_navio_m.webp": 13110, "z_navio_p.webp": 40934, "z_raizes_00.webp": 17466, "z_raizes_01.webp": 69580, "z_raizes_02.webp": 29704, "z_raizes_10.webp": 80242, "z_raizes_11.webp": 118068, "z_raizes_12.webp": 84806, "z_raizes_20.webp": 76808, "z_raizes_21.webp": 106146, "z_raizes_22.webp": 63262, "z_raizes_30.webp": 31126, "z_raizes_31.webp": 78314, "z_raizes_32.webp": 16790, "z_raizes_b.webp": 10602, "z_raizes_f.webp": 3068, "z_raizes_m.webp": 17966, "z_raizes_p.webp": 31716, "z_ruinas_00.webp": 118182, "z_ruinas_01.webp": 123410, "z_ruinas_02.webp": 113132, "z_ruinas_10.webp": 125214, "z_ruinas_11.webp": 115474, "z_ruinas_12.webp": 123706, "z_ruinas_20.webp": 113938, "z_ruinas_21.webp": 122926, "z_ruinas_22.webp": 106476, "z_ruinas_30.webp": 113822, "z_ruinas_31.webp": 121274, "z_ruinas_32.webp": 110726, "z_ruinas_b.webp": 25486, "z_ruinas_f.webp": 4016, "z_ruinas_m.webp": 9834, "z_ruinas_p.webp": 62308, "z_salao_00.webp": 56684, "z_salao_01.webp": 99102, "z_salao_02.webp": 90594, "z_salao_10.webp": 88336, "z_salao_11.webp": 120902, "z_salao_12.webp": 107312, "z_salao_20.webp": 104702, "z_salao_21.webp": 117156, "z_salao_22.webp": 107704, "z_salao_30.webp": 59462, "z_salao_31.webp": 84228, "z_salao_32.webp": 61792, "z_salao_b.webp": 20508, "z_salao_f.webp": 32, "z_salao_m.webp": 2258, "z_salao_p.webp": 52066, "z_subsolo_00.webp": 37446, "z_subsolo_01.webp": 91520, "z_subsolo_02.webp": 24124, "z_subsolo_10.webp": 86120, "z_subsolo_11.webp": 121044, "z_subsolo_12.webp": 101118, "z_subsolo_20.webp": 81894, "z_subsolo_21.webp": 139812, "z_subsolo_22.webp": 80194, "z_subsolo_30.webp": 52220, "z_subsolo_31.webp": 99740, "z_subsolo_32.webp": 32790, "z_subsolo_b.webp": 21814, "z_subsolo_f.webp": 32, "z_subsolo_m.webp": 1154, "z_subsolo_p.webp": 38936, "z_trono_00.webp": 58774, "z_trono_01.webp": 125994, "z_trono_02.webp": 49422, "z_trono_10.webp": 113746, "z_trono_11.webp": 112838, "z_trono_12.webp": 106360, "z_trono_20.webp": 120686, "z_trono_21.webp": 108306, "z_trono_22.webp": 93906, "z_trono_30.webp": 50464, "z_trono_31.webp": 100732, "z_trono_32.webp": 90378, "z_trono_b.webp": 13050, "z_trono_f.webp": 32, "z_trono_m.webp": 738, "z_trono_p.webp": 49732, "z_vale_00.webp": 180636, "z_vale_01.webp": 203314, "z_vale_02.webp": 193848, "z_vale_10.webp": 225504, "z_vale_11.webp": 255906, "z_vale_12.webp": 217602, "z_vale_20.webp": 236510, "z_vale_21.webp": 219004, "z_vale_22.webp": 192620, "z_vale_30.webp": 193116, "z_vale_31.webp": 218730, "z_vale_32.webp": 172318, "z_vale_b.webp": 27042, "z_vale_f.webp": 2912, "z_vale_m.webp": 25216, "z_vale_p.webp": 51338, "z_vulcao_00.webp": 56088, "z_vulcao_01.webp": 93876, "z_vulcao_02.webp": 85924, "z_vulcao_10.webp": 92130, "z_vulcao_11.webp": 106116, "z_vulcao_12.webp": 95652, "z_vulcao_20.webp": 80674, "z_vulcao_21.webp": 109572, "z_vulcao_22.webp": 90556, "z_vulcao_30.webp": 73080, "z_vulcao_31.webp": 84818, "z_vulcao_32.webp": 88862, "z_vulcao_b.webp": 17004, "z_vulcao_f.webp": 3796, "z_vulcao_m.webp": 11168, "z_vulcao_p.webp": 51386 };
+    define_TAM_default = { "a_afogada.webp": 17538, "a_afogado.webp": 24496, "a_alda.webp": 13900, "a_amaro.webp": 14416, "a_anao.webp": 212380, "a_anselmo.webp": 19314, "a_aranha.webp": 24600, "a_avo.webp": 10954, "a_barbara.webp": 258700, "a_barnabe.webp": 24368, "a_berta.webp": 28604, "a_bigorna.webp": 23256, "a_bram.webp": 21262, "a_brunilda.webp": 25482, "a_cacadora.webp": 13904, "a_capitao.webp": 40750, "a_caranguejo.webp": 18902, "a_cassiano.webp": 17838, "a_cogumelo.webp": 8392, "a_congelado.webp": 27778, "a_cota.webp": 20544, "a_cristal.webp": 11036, "a_critico.webp": 11608, "a_dez.webp": 213734, "a_dito.webp": 25020, "a_dragao.webp": 95562, "a_drone.webp": 24938, "a_edran.webp": 76442, "a_edranj.webp": 77120, "a_elfo.webp": 211934, "a_ent.webp": 54538, "a_eremita.webp": 18332, "a_escriba.webp": 27392, "a_escudo.webp": 16262, "a_esq_arq.webp": 21904, "a_esqueleto.webp": 21346, "a_fantasma.webp": 25154, "a_faroleira.webp": 11152, "a_ferreira.webp": 14410, "a_ferro.webp": 29326, "a_gelo.webp": 217422, "a_geodo.webp": 9512, "a_gladiador.webp": 27334, "a_goblin.webp": 17132, "a_goblin_arq.webp": 17796, "a_golem_c.webp": 28370, "a_grimorio.webp": 23742, "a_grum.webp": 17314, "a_grumete.webp": 17408, "a_guarda.webp": 16708, "a_guardiao.webp": 15654, "a_guerreiro.webp": 252056, "a_hugo.webp": 18412, "a_ines.webp": 13780, "a_javali.webp": 18944, "a_juiza.webp": 16936, "a_laminas.webp": 24002, "a_lampiao.webp": 21236, "a_leao.webp": 51972, "a_lenhador.webp": 19962, "a_leoncio.webp": 57902, "a_lobo.webp": 18228, "a_lobo_c.webp": 20606, "a_lobo_g.webp": 22754, "a_luzia.webp": 13294, "a_madame.webp": 20198, "a_magma.webp": 29152, "a_marujo.webp": 25658, "a_mascara.webp": 13990, "a_menina.webp": 17874, "a_menir.webp": 9370, "a_mineiro.webp": 20654, "a_nhoque.webp": 22058, "a_objetos.webp": 429534, "a_onofre.webp": 21350, "a_orc.webp": 301784, "a_padeiro.webp": 17930, "a_pescador.webp": 19132, "a_polvo.webp": 60600, "a_prefeita.webp": 13780, "a_pulga.webp": 14378, "a_raspador.webp": 19882, "a_rato.webp": 14468, "a_ravena.webp": 22898, "a_rei.webp": 20550, "a_reil.webp": 20780, "a_salamandra.webp": 24182, "a_salustro.webp": 16248, "a_sigrid.webp": 18284, "a_soldado.webp": 24664, "a_sombra.webp": 62328, "a_soneca.webp": 14040, "a_taverneiro.webp": 15826, "a_tentaculo.webp": 19940, "a_tereza.webp": 21046, "a_tibo.webp": 19428, "a_tinta.webp": 16170, "a_tita.webp": 62548, "a_torcedor.webp": 17448, "a_totem.webp": 26824, "a_tronco.webp": 26160, "a_uba.webp": 30096, "a_vazio.webp": 337124, "a_vidente.webp": 14146, "a_vigia.webp": 19214, "a_yeti.webp": 33442, "a_zemare.webp": 16474, "a_zulmira.webp": 17030, "aba.png": 8895, "compartilhar.jpg": 148624, "fechadura.webp": 79530, "fx_investida.webp": 41134, "fx_runas.webp": 52390, "fx_salto.webp": 50562, "fx_totem.webp": 66904, "fx_turbilhao.webp": 59954, "grenze-gotisch-latin-600-normal.woff2": 17104, "grenze-gotisch-latin-700-normal.woff2": 17112, "grenze-latin-400-normal.woff2": 14884, "grenze-latin-600-normal.woff2": 15356, "i_cristais.webp": 17296, "icone-180.png": 54356, "icone-512.png": 86827, "icone-masc.png": 73421, "icones.webp": 502684, "logo.webp": 193460, "mapa.webp": 523474, "o_totem.webp": 18140, "retratos.webp": 116e4, "z_arquivo_00.webp": 36946, "z_arquivo_01.webp": 93714, "z_arquivo_02.webp": 42638, "z_arquivo_10.webp": 87718, "z_arquivo_11.webp": 114456, "z_arquivo_12.webp": 98150, "z_arquivo_20.webp": 95114, "z_arquivo_21.webp": 108756, "z_arquivo_22.webp": 99672, "z_arquivo_30.webp": 46858, "z_arquivo_31.webp": 79522, "z_arquivo_32.webp": 30910, "z_arquivo_b.webp": 18844, "z_arquivo_f.webp": 32, "z_arquivo_m.webp": 520, "z_arquivo_p.webp": 37820, "z_cidade_00.webp": 179640, "z_cidade_01.webp": 224052, "z_cidade_02.webp": 235056, "z_cidade_10.webp": 199382, "z_cidade_11.webp": 252190, "z_cidade_12.webp": 232806, "z_cidade_20.webp": 201148, "z_cidade_21.webp": 265044, "z_cidade_22.webp": 222260, "z_cidade_30.webp": 202828, "z_cidade_31.webp": 215186, "z_cidade_32.webp": 227170, "z_cidade_b.webp": 27548, "z_cidade_f.webp": 32, "z_cidade_m.webp": 5738, "z_cidade_p.webp": 66482, "z_costa_00.webp": 61650, "z_costa_01.webp": 98584, "z_costa_02.webp": 107582, "z_costa_10.webp": 56828, "z_costa_11.webp": 103566, "z_costa_12.webp": 101e3, "z_costa_20.webp": 89542, "z_costa_21.webp": 123782, "z_costa_22.webp": 125096, "z_costa_30.webp": 93290, "z_costa_31.webp": 115162, "z_costa_32.webp": 123324, "z_costa_b.webp": 23052, "z_costa_f.webp": 2376, "z_costa_m.webp": 18942, "z_costa_p.webp": 49514, "z_cristais_00.webp": 90736, "z_cristais_01.webp": 96530, "z_cristais_02.webp": 91330, "z_cristais_10.webp": 82916, "z_cristais_11.webp": 102694, "z_cristais_12.webp": 89730, "z_cristais_20.webp": 90800, "z_cristais_21.webp": 101238, "z_cristais_22.webp": 91694, "z_cristais_30.webp": 93304, "z_cristais_31.webp": 91658, "z_cristais_32.webp": 96402, "z_cristais_b.webp": 26762, "z_cristais_f.webp": 2676, "z_cristais_m.webp": 11034, "z_cristais_p.webp": 50362, "z_floresta_00.webp": 84414, "z_floresta_01.webp": 118930, "z_floresta_02.webp": 98782, "z_floresta_10.webp": 95942, "z_floresta_11.webp": 114742, "z_floresta_12.webp": 109914, "z_floresta_20.webp": 99938, "z_floresta_21.webp": 112272, "z_floresta_22.webp": 109446, "z_floresta_30.webp": 84660, "z_floresta_31.webp": 119896, "z_floresta_32.webp": 101906, "z_floresta_b.webp": 21864, "z_floresta_f.webp": 3910, "z_floresta_m.webp": 31102, "z_floresta_p.webp": 55184, "z_gelo_00.webp": 71438, "z_gelo_01.webp": 104890, "z_gelo_02.webp": 91082, "z_gelo_10.webp": 94808, "z_gelo_11.webp": 92508, "z_gelo_12.webp": 90416, "z_gelo_20.webp": 107682, "z_gelo_21.webp": 92462, "z_gelo_22.webp": 98592, "z_gelo_30.webp": 79836, "z_gelo_31.webp": 99900, "z_gelo_32.webp": 98278, "z_gelo_b.webp": 18622, "z_gelo_f.webp": 32, "z_gelo_m.webp": 962, "z_gelo_p.webp": 57190, "z_gruta_00.webp": 10774, "z_gruta_01.webp": 69430, "z_gruta_02.webp": 37018, "z_gruta_10.webp": 60400, "z_gruta_11.webp": 99422, "z_gruta_12.webp": 100812, "z_gruta_20.webp": 62984, "z_gruta_21.webp": 106996, "z_gruta_22.webp": 79668, "z_gruta_30.webp": 27612, "z_gruta_31.webp": 74400, "z_gruta_32.webp": 17148, "z_gruta_b.webp": 10184, "z_gruta_f.webp": 2976, "z_gruta_m.webp": 7214, "z_gruta_p.webp": 33494, "z_minas_00.webp": 11450, "z_minas_01.webp": 73620, "z_minas_02.webp": 29612, "z_minas_10.webp": 65390, "z_minas_11.webp": 109720, "z_minas_12.webp": 80398, "z_minas_20.webp": 61106, "z_minas_21.webp": 102222, "z_minas_22.webp": 82902, "z_minas_30.webp": 28954, "z_minas_31.webp": 81564, "z_minas_32.webp": 21134, "z_minas_b.webp": 15660, "z_minas_f.webp": 1992, "z_minas_m.webp": 2442, "z_minas_p.webp": 32202, "z_navio_00.webp": 55038, "z_navio_01.webp": 83580, "z_navio_02.webp": 100492, "z_navio_10.webp": 69332, "z_navio_11.webp": 124108, "z_navio_12.webp": 101438, "z_navio_20.webp": 76296, "z_navio_21.webp": 105848, "z_navio_22.webp": 107960, "z_navio_30.webp": 53668, "z_navio_31.webp": 103240, "z_navio_32.webp": 93776, "z_navio_b.webp": 4114, "z_navio_f.webp": 3826, "z_navio_m.webp": 13110, "z_navio_p.webp": 40934, "z_raizes_00.webp": 17466, "z_raizes_01.webp": 69580, "z_raizes_02.webp": 29704, "z_raizes_10.webp": 80242, "z_raizes_11.webp": 118068, "z_raizes_12.webp": 84806, "z_raizes_20.webp": 76808, "z_raizes_21.webp": 106146, "z_raizes_22.webp": 63262, "z_raizes_30.webp": 31126, "z_raizes_31.webp": 78314, "z_raizes_32.webp": 16790, "z_raizes_b.webp": 10602, "z_raizes_f.webp": 3068, "z_raizes_m.webp": 17966, "z_raizes_p.webp": 31716, "z_ruinas_00.webp": 118182, "z_ruinas_01.webp": 123410, "z_ruinas_02.webp": 113132, "z_ruinas_10.webp": 125214, "z_ruinas_11.webp": 115474, "z_ruinas_12.webp": 123706, "z_ruinas_20.webp": 113938, "z_ruinas_21.webp": 122926, "z_ruinas_22.webp": 106476, "z_ruinas_30.webp": 113822, "z_ruinas_31.webp": 121274, "z_ruinas_32.webp": 110726, "z_ruinas_b.webp": 25486, "z_ruinas_f.webp": 4016, "z_ruinas_m.webp": 9834, "z_ruinas_p.webp": 62308, "z_salao_00.webp": 56684, "z_salao_01.webp": 99102, "z_salao_02.webp": 90594, "z_salao_10.webp": 88336, "z_salao_11.webp": 120902, "z_salao_12.webp": 107312, "z_salao_20.webp": 104702, "z_salao_21.webp": 117156, "z_salao_22.webp": 107704, "z_salao_30.webp": 59462, "z_salao_31.webp": 84228, "z_salao_32.webp": 61792, "z_salao_b.webp": 20508, "z_salao_f.webp": 32, "z_salao_m.webp": 2258, "z_salao_p.webp": 52066, "z_subsolo_00.webp": 37446, "z_subsolo_01.webp": 91520, "z_subsolo_02.webp": 24124, "z_subsolo_10.webp": 86120, "z_subsolo_11.webp": 121044, "z_subsolo_12.webp": 101118, "z_subsolo_20.webp": 81894, "z_subsolo_21.webp": 139812, "z_subsolo_22.webp": 80194, "z_subsolo_30.webp": 52220, "z_subsolo_31.webp": 99740, "z_subsolo_32.webp": 32790, "z_subsolo_b.webp": 21814, "z_subsolo_f.webp": 32, "z_subsolo_m.webp": 1154, "z_subsolo_p.webp": 38936, "z_trono_00.webp": 58774, "z_trono_01.webp": 125994, "z_trono_02.webp": 49422, "z_trono_10.webp": 113746, "z_trono_11.webp": 112838, "z_trono_12.webp": 106360, "z_trono_20.webp": 120686, "z_trono_21.webp": 108306, "z_trono_22.webp": 93906, "z_trono_30.webp": 50464, "z_trono_31.webp": 100732, "z_trono_32.webp": 90378, "z_trono_b.webp": 13050, "z_trono_f.webp": 32, "z_trono_m.webp": 738, "z_trono_p.webp": 49732, "z_vale_00.webp": 180636, "z_vale_01.webp": 203314, "z_vale_02.webp": 193848, "z_vale_10.webp": 225504, "z_vale_11.webp": 255906, "z_vale_12.webp": 217602, "z_vale_20.webp": 236510, "z_vale_21.webp": 219004, "z_vale_22.webp": 192620, "z_vale_30.webp": 193116, "z_vale_31.webp": 218730, "z_vale_32.webp": 172318, "z_vale_b.webp": 27042, "z_vale_f.webp": 2912, "z_vale_m.webp": 25216, "z_vale_p.webp": 51338, "z_vulcao_00.webp": 56088, "z_vulcao_01.webp": 93876, "z_vulcao_02.webp": 85924, "z_vulcao_10.webp": 92130, "z_vulcao_11.webp": 106116, "z_vulcao_12.webp": 95652, "z_vulcao_20.webp": 80674, "z_vulcao_21.webp": 109572, "z_vulcao_22.webp": 90556, "z_vulcao_30.webp": 73080, "z_vulcao_31.webp": 84818, "z_vulcao_32.webp": 88862, "z_vulcao_b.webp": 17004, "z_vulcao_f.webp": 3796, "z_vulcao_m.webp": 11168, "z_vulcao_p.webp": 51386 };
   }
 });
 
@@ -884,7 +884,7 @@ var PORTAS = [
   { z: "costa", x: 1092, y: 188, para: "navio", px: 1235, py: 335, rotulo: "Entrar na caverna do naufrágio", volta: { x: 1285, y: 312, rotulo: "Sair para a praia" } },
   { z: "ruinas", x: 452, y: 652, para: "subsolo", px: 480, py: 668, rotulo: "Descer ao subsolo", volta: { x: 420, y: 735, rotulo: "Subir para as ruínas" } },
   { z: "vulcao", x: 1318, y: 606, para: "minas", px: 196, py: 446, rotulo: "Seguir os trilhos da mina", volta: { x: 140, y: 398, rotulo: "Voltar para a forja" } },
-  { z: "gelo", x: 858, y: 222, para: "salao", px: 470, py: 545, rotulo: "Entrar no salão do rei", volta: { x: 424, y: 704, rotulo: "Sair do salão" } }
+  { z: "gelo", x: 858, y: 222, para: "salao", cond: "salao", px: 470, py: 545, rotulo: "Entrar no salão do rei", volta: { x: 424, y: 704, rotulo: "Sair do salão" } }
 ];
 var portasDe = (z) => PORTAS.flatMap((p) => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond, oculta: p.oculta }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);
 
@@ -1072,14 +1072,21 @@ var LUGARES = {
     pedra: [640, 480],
     volta: [560, 520],
     abre: [[964, 594, 1004, 557, 7]],
+    // os quatro braseiros queimam azuis e frios até alguém trazer fogo de verdade; o Rei do Degelo volta a apagá-los na luta
+    frio: (S, M) => !M.feita("ne3") ? (i) => !S.sinais["brasa" + i] : M.frias ? (i) => M.frias.has(i) : null,
+    decor: [
+      { q: "panela", x: 1240, y: 640, tam: 0.8, alt: 0.3, se: (S, M) => M.feita("ne1") && !M.feita("g1"), luz: () => "ouro" },
+      { q: "braseiro", x: 1012, y: 578, tam: 0.72, alt: 0.72, se: (S, M) => M.feita("ne2"), luz: (S) => S.sinais.ponte0 ? "ouro" : null },
+      { q: "braseiro", x: 744, y: 446, tam: 0.72, alt: 0.72, se: (S, M) => M.feita("ne2"), luz: (S) => S.sinais.ponte1 ? "ouro" : null }
+    ],
     inimigos: [
       { t: "lobo_g", x: 180, y: 610, n: 3, nv: 15 },
       { t: "yeti", x: 320, y: 560, n: 1, nv: 16 },
       { t: "cristal", x: 420, y: 520, n: 3, nv: 16 },
       { t: "lobo_g", x: 250, y: 120, n: 3, nv: 17 },
       { t: "guardiao", x: 700, y: 370, n: 1, nv: 17, com: "lobo_g" },
-      { t: "yeti", x: 1130, y: 640, n: 1, nv: 18, com: "cristal" },
-      { t: "vigia", x: 1290, y: 680, n: 1, nv: 18 }
+      { t: "yeti", x: 960, y: 620, n: 1, nv: 18, com: "cristal" },
+      { t: "vigia", x: 320, y: 180, n: 1, nv: 18 }
     ],
     baus: [{ id: "g1", x: 110, y: 50, s: "raro" }, { id: "g2", x: 1320, y: 735, s: "raro" }, { id: "g3", x: 20, y: 735, s: "comum" }, { id: "g4", x: 905, y: 365, s: "comum" }],
     ervas: [["gelo", 380, 560], ["gelo", 1060, 600], ["gelo", 90, 640], ["gelo", 330, 200], ["pele", 1180, 720]],
@@ -2910,6 +2917,21 @@ var GENTE = {
   brunilda: { npc: "brunilda", arte: "brunilda", tam: 0.84, nome: "Brunilda", cor: "#ff9a4a", luta: 1, forca: 1, hp: 1.5, som: "golpe_martelo" },
   berta: { npc: "berta", arte: "berta", nome: "Capitã Berta", cor: "#7fb4e8", luta: 1, forca: 1, hp: 1.6, grito: ["Firmes!", "Ninguém recua!"] },
   edran: { arte: "edran", nome: "Edran", cor: "#ffd76a" },
+  // Nevasca
+  sigrid: { npc: "sigrid", arte: "sigrid", tam: 1.04, nome: "Sigrid", cor: "#c8dcf4", luta: 1, forca: 1, hp: 1.6, som: "golpe_machado", espera: ["Ande. Eu espero de costas."], grito: ["Um passo para trás.", "Cotovelo alto, Bryn.", "Menos barulho."] },
+  quim: { npc: "quim", arte: "guarda", nome: "Soldado Quim", cor: "#8ab0e0", luta: 1, forca: 0.6, hp: 1.1, grito: ["Pelo balde!"] },
+  valdo: { npc: "valdo", arte: "guarda", tam: 1.05, nome: "Valdo da Sopa", cor: "#8ab0e0", luta: 1, forca: 0.6, hp: 1.2, grito: ["Sirvam-se!"] },
+  nono: { npc: "nono", arte: "guarda", tam: 0.92, nome: "Nonô", cor: "#8ab0e0", luta: 1, forca: 0.5, hp: 1, grito: ["Dezoito! Eu tenho dezoito!"] },
+  frode: { npc: "frode", arte: "rei", nome: "Frode, o Friorento", cor: "#cfd6e6" },
+  orm: { arte: "rei", nome: "Orm, o Surdo", cor: "#cfd6e6" },
+  sten: { arte: "rei", nome: "Sten, o Mudo", cor: "#cfd6e6" },
+  ketil: { arte: "rei", nome: "Ketil, o Pontual", cor: "#cfd6e6" },
+  rurik: { arte: "rei", nome: "Rurik, o Teimoso", cor: "#cfd6e6" },
+  ulf: { arte: "rei", nome: "Ulf, o Breve", cor: "#cfd6e6" },
+  harald: { arte: "rei", nome: "Harald, o Outro", cor: "#cfd6e6" },
+  congelado: { arte: "congelado", tam: 1.06, nome: "Soldado congelado", cor: "#8fd8ff", fumo: "#bfe8ff" },
+  ivar: { arte: "congelado", tam: 1.06, nome: "Soldado Ivar", cor: "#8fd8ff", fumo: "#bfe8ff" },
+  hrimgar: { arte: "tita", tam: 2.1, nome: "Hrimgar", cor: "#8fe3ff", fumo: "#bfe8ff" },
   // do outro lado
   raspador: { arte: "raspador", nome: "Raspador", cor: "#5a7ad8", fumo: "#28304a" },
   goblin: { arte: "goblin", tam: 0.74, nome: "Goblin", cor: "#8fd05a" },
@@ -3565,6 +3587,26 @@ var INIMIGOS = {
     ataques: [a("tiro", { alc: 4.5, prep: 0.7, cd: 2.6, proj: "gelo", ef: ["lento", 2] }), a("onda", { alc: 1.2, prep: 0.7, r: 1.3, m: 1.1, cd: 4.4, ef: ["lento", 2] })],
     longe: 2.4
   },
+  congelado: {
+    nome: "Soldado congelado",
+    arte: "congelado",
+    tam: 1.06,
+    anim: "agil",
+    cor: "#8fd8ff",
+    hp: 94,
+    atq: 18,
+    def: 15,
+    vel: 1.35,
+    r: 0.34,
+    xp: 28,
+    ouro: [6, 16],
+    fraco: ["fogo", "raio"],
+    resiste: ["gelo"],
+    elem: "gelo",
+    saque: [["gelo", 0.3], ["pocao", 0.06]],
+    som: "golpe_espada",
+    ataques: [a("bate", { prep: 0.62, m: 1.15, r: 1.1, cd: 2.3 }), a("bote", { alc: 3, prep: 0.8, m: 1.3, r: 2.6, cd: 5.5 }), a("onda", { alc: 1.4, prep: 0.9, r: 1.5, m: 1, cd: 7, ef: ["lento", 1.8] })]
+  },
   guardiao: {
     nome: "Guardião de pedra",
     arte: "guardiao",
@@ -3829,6 +3871,26 @@ var INIMIGOS = {
     som: "golpe_adaga",
     ataques: [a("bate", { prep: 0.44, m: 0.9, r: 1.15, cd: 1.7 }), a("bote", { alc: 4, prep: 0.6, m: 1.1, r: 3.4, cd: 4 }), a("tiro", { alc: 5, prep: 0.62, n: 3, m: 0.6, cd: 4.4, proj: "faca" }), a("some", { alc: 6, prep: 0.9, m: 1.25, r: 1.2, cd: 6.5, peso: 1.6 })]
   },
+  duelo_sigrid: {
+    nome: "Sigrid",
+    sub: "A irmã mais velha",
+    chefe: 1,
+    calmo: 1,
+    arte: "sigrid",
+    tam: 1.04,
+    anim: "agil",
+    cor: "#c8dcf4",
+    hp: 2700,
+    atq: 46,
+    def: 12,
+    vel: 2,
+    r: 0.32,
+    xp: 0,
+    ouro: [0, 0],
+    elem: "gelo",
+    som: "golpe_machado",
+    ataques: [a("bate", { prep: 0.5, m: 1, r: 1.3, cd: 1.8 }), a("bote", { alc: 4, prep: 0.68, m: 1.25, r: 3.4, cd: 4.2 }), a("onda", { alc: 1.7, prep: 0.85, r: 1.9, m: 1.15, cd: 5.5 }), a("raizes", { alc: 5, prep: 0.85, m: 0.9, r: 4, n: 1, cd: 6, cor: "#cfe8ff", proj: "gelo" })]
+  },
   escriba: {
     nome: "O Escriba-Mor",
     sub: "Ele corrige pessoas",
@@ -3984,13 +4046,13 @@ var INIMIGOS = {
     tam: 2.6,
     anim: "pesado",
     cor: "#8fe3ff",
-    hp: 21e3,
-    atq: 176,
-    def: 30,
-    vel: 1.2,
+    hp: 7e3,
+    atq: 60,
+    def: 16,
+    vel: 1.15,
     r: 0.9,
-    xp: 980,
-    ouro: [420, 520],
+    xp: 480,
+    ouro: [220, 280],
     fraco: ["fogo", "raio"],
     resiste: ["gelo"],
     elem: "gelo",
@@ -4643,7 +4705,70 @@ var ETAPAS = {
       });
     }
   },
-  // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]] } }
+  // chamar com a trompa e ir atrás de quem responde, sem seta: { pts: [[x, y, rótulo]], voz: [[frases]], tom, uso(M, i) }
+  eco: {
+    cria(M, id, st, s, r, z) {
+      r.P = st.pts.map((p) => ponto(z, p[0], p[1]));
+      r.viu = /* @__PURE__ */ new Set();
+      r.prx = J.t + 1.4;
+      r.t0 = J.t;
+      r.k = 0;
+    },
+    perto(s, r) {
+      let m = -1, md = 1e9;
+      r.P.forEach((p, i) => {
+        const d = distE(p, J.heroi);
+        if (!s.p[i] && d < md) {
+          md = d;
+          m = i;
+        }
+      });
+      return [m, md];
+    },
+    pontos(M, id, st, s, r) {
+      return r.P.flatMap((m, i) => s.p[i] || !r.viu.has(i) ? [] : [{ tipo: "ponto", x: m.x, y: m.y, raio: 1.1, anel: 1, cor: st.cor, rotulo: () => st.pts[i][2] || st.rotulo || "Procurar", usa: async () => {
+        if (r.ocup) return;
+        r.ocup = 1;
+        s.p[i] = 1;
+        s.n++;
+        J.fx.poeira(m.x, m.y, 12);
+        toca(st.som || "item");
+        await st.uso?.(M, i, s, m);
+        if (!r.on) return;
+        r.ocup = 0;
+        r.t0 = J.t;
+        r.prx = J.t + 2;
+        J.objs.refaz();
+        J.ui.rastro(1);
+        if (s.n >= st.pts.length) M.avanca(id);
+      } }]);
+    },
+    quadro(M, id, st, s, r) {
+      if (J.trava || J.combate || r.ocup) return;
+      const [i, d] = this.perto(s, r), h = J.heroi;
+      if (i < 0) return;
+      const m = r.P[i];
+      if (d < 1.7 && !r.viu.has(i)) {
+        r.viu.add(i);
+        toca("item", { forca: 0.5 });
+        J.objs.refaz();
+      }
+      if (J.t < r.prx) return;
+      r.prx = J.t + (st.cada || 3.4);
+      const w = angE(h, m), R = Math.min(d, 1.9), x = h.x + Math.cos(w) * R, y = h.y + Math.sin(w) * R * YV, V3 = st.voz?.[i];
+      toca("trompa", { forca: lim(0.8 - d * 0.05, 0.2, 0.7), tom: st.tom?.[i] || 0.8, pan: pan(m.x) });
+      J.fx.onda(x, y, st.cor || OURO, 0.6 + lim(2.4 / d, 0.1, 1.2), 1);
+      if (V3) balao({ x, y: y + 0.35, a: { alto: 0.5, voa: 0 }, o: { cor: st.cor || OURO } }, V3[r.k++ % V3.length], 1.9);
+    },
+    alvo(M, id, st, s, r) {
+      if (!r?.P || J.mundo.atual?.id !== st.z) return { z: st.z, x: st.pts[0][0], y: st.pts[0][1], semAnel: 1 };
+      if (J.t - r.t0 < (st.espera || 40)) return null;
+      const [i] = this.perto(s, r);
+      return i < 0 ? null : { z: st.z, x: st.pts[i][0], y: st.pts[i][1], semAnel: 1 };
+    },
+    texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`
+  },
+  // levar uma coisa nas mãos: { de: [x, y], x, y, pose ou icone, rotulo, solta, chama: { tempo, pts: [[x, y]], acende(M, i), vento: { cada: [de, até], dur, peso } } }. No vento, quem para fica protegido pela roda
   carrega: {
     cria(M, id, st, s, r, z) {
       r.p = ponto(z, ...s.p[0] || st.de);
@@ -4715,9 +4840,16 @@ var ETAPAS = {
           }
           r.fogo = 1;
           r.ult = { x: h.x, y: h.y };
+          const i = st.chama.pts.indexOf(p);
+          if (!s.v?.[i]) {
+            (s.v ??= [])[i] = 1;
+            st.chama.acende?.(M, i, m);
+            if (r.quem !== h) return;
+          }
         }
       }
-      med(r, { nome: st.chama.nome || "Chama", k: r.fogo, cor: r.fogo < 0.3 ? "#ff6a4a" : "#ffb45a" });
+      if (st.chama.vento) this.vento(st.chama, r, h, dt);
+      med(r, { nome: r.sopra ? "Vento! Fique parado" : st.chama.nome || "Chama", k: r.fogo, cor: r.fogo < 0.3 ? "#ff6a4a" : "#ffb45a" });
       J.mundo.luz(h.x, h.y - 0.8, 1 + 2.4 * r.fogo, [1.1, 0.7, 0.35], 0.9);
       if (r.fogo <= 0) {
         r.fogo = 1;
@@ -4728,6 +4860,41 @@ var ETAPAS = {
         this.larga(M, id, st, s, r, r.ult);
       }
     },
+    // rajadas: andando, a chama some depressa; parado, os companheiros fecham a roda e ela aguenta
+    vento(C3, r, h, dt) {
+      const V3 = C3.vento, [a2, b] = V3.cada || [6, 9];
+      if (J.combate) {
+        r.sopra = r.avisou = 0;
+        r.vp = J.t + 3;
+        return;
+      }
+      r.vp ??= J.t + 4;
+      if (!r.avisou && J.t > r.vp - 1.2) {
+        r.avisou = 1;
+        toca("assobio", { tom: 0.45, forca: 0.5 });
+        balao(h, escolhe(["Lá vem vento!", "Vento! Parem!", "Fechem a roda!"]), 1.5);
+      }
+      if (J.t > r.vp) {
+        r.vt = J.t + (V3.dur || 2.6);
+        r.vp = r.vt + sorte(a2, b);
+        r.avisou = 0;
+        toca("fumaca", { tom: 0.5, forca: 0.6 });
+      }
+      r.sopra = J.t < (r.vt || 0);
+      const quieto = (h.vv || 0) < 0.3, L2 = [...J.grupo.filter((q) => q !== h && !q.caido && !q.fora), ...J.aliados.filter((q) => !q.caido && !q.objeto && q.modo === "segue")];
+      if ((r.sopra || r.avisou) && quieto) L2.forEach((q, i) => {
+        const w = (i - (L2.length - 1) / 2) * 0.85, x = h.x + Math.cos(w) * 0.58, y = h.y + Math.sin(w) * 0.58 * YV;
+        if (Math.hypot(q.x - x, q.y - y) > 3 || !q.zona.livre(x, y)) return;
+        q.x = segue(q.x, x, 9, dt);
+        q.y = segue(q.y, y, 9, dt);
+        q.a.vira = -1;
+      });
+      if (!r.sopra) return;
+      const c = J.mundo.cam;
+      for (let k = 0; k < 3; k++) if (Math.random() < dt * 34) J.fx.par({ x: c.x + sorte(-0.2, 0.7) * c.vw, y: c.y + sorte(-0.6, 0.5) * c.vh, vx: -sorte(6, 9), vy: sorte(0.5, 1.4), tam: sorte(0.1, 0.2), rot: 1.45, c: [0.95, 0.98, 1], a: 0.5, tp: 8, ad: 0.4, dur: sorte(0.5, 0.9), el: 0.8, some: 0 });
+      if (quieto) r.fogo += dt / C3.tempo;
+      else r.fogo -= dt / C3.tempo * (V3.peso || 3);
+    },
     atores: (r) => r.quem && r.ic ? [r.ic] : [],
     alvo(M, id, st, s, r) {
       if (r?.quem) return { z: st.z, x: st.x, y: st.y, semAnel: 1 };
@@ -4735,7 +4902,7 @@ var ETAPAS = {
       return { z: st.z, x: p[0], y: p[1], semAnel: 1 };
     }
   },
-  // um contra um, sem matar: { contra: tipo, quem: figura de antes e depois, x, y, nv, raio, antes, vence: falas|fn(M, c), perde: falas, comLider }
+  // um contra um, sem matar: { contra: tipo, quem: figura de antes e depois, x, y, nv, raio, antes, vence: falas|fn(M, c), perde: falas, comLider, papo: [[fração da vida, quem, frase], …] ditas durante a luta }
   duelo: {
     cria(M, id, st, s, r, z) {
       const g = GENTE[st.quem] || {};
@@ -4770,6 +4937,10 @@ var ETAPAS = {
       if (r.roda || J.trava) return;
       const qi = J.grupo.findIndex((h) => h.id === st.luta && !h.caido);
       if (qi >= 0) J.jogo.troca(qi);
+      else if (st.luta && J.S.herois[st.luta] && !J.S.sozinho) {
+        await M.solo(st.luta);
+        r.solou = 1;
+      }
       r.roda = 1;
       J.objs.refaz();
       const R = st.raio || 3.1, rx = R * z.H, L2 = J.heroi, outros = J.grupo.filter((h) => h !== L2 && !h.caido);
@@ -4852,6 +5023,10 @@ var ETAPAS = {
       L2.invul = 0;
       J.combateT = -9;
       J.jogo.musica();
+      if (r.solou && fim === 1) {
+        r.solou = 0;
+        await M.junta();
+      }
       await M.cena(async (c) => {
         c.foco((L2.x + r.f.x) / 2, Math.min(L2.y, r.f.y) - 0.4, 1.1);
         L2.a.vira = r.f.x > L2.x ? 1 : -1;
@@ -4875,6 +5050,13 @@ var ETAPAS = {
     // a roda segura os dois lá dentro
     quadro(M, id, st, s, r) {
       if (!r.v || J.trava) return;
+      const i = st.papo ? r.papo ??= 0 : 0, p = st.papo?.[i];
+      if (p && r.v.hp < r.v.st.hp * p[0] && J.t > (r.prxP || 0)) {
+        r.papo++;
+        const d = 1.3 + p[2].length * 0.05;
+        r.prxP = J.t + d * 0.8;
+        balao(p[1] === J.heroi.id ? J.heroi : r.v, p[2], d);
+      }
       const R = st.raio || 3.1;
       for (const v of [J.heroi, r.v]) {
         const d = distE(r.c, v);
@@ -5319,14 +5501,14 @@ var embosca = (z, L2, nv) => {
     rel.espera(0.55).then(() => v.acorda(1));
   }
 };
-var lembranca = (letra, L2, depois3) => async (M) => {
+var lembranca = (letra, L2, depois4) => async (M) => {
   if (!M.feita("letra_" + letra)) J.jogo.ganhaCoisa("estilhaco", 1, 1);
   M.sinalPoe("letra_" + letra);
   await M.cena(async (c) => {
     J.musCena = "triste";
     J.jogo.musica();
     await J.ui.memoria?.(letra, L2);
-    if (depois3) await c.fala(depois3);
+    if (depois4) await c.fala(depois4);
     J.musCena = null;
   });
   J.ui.estilhaco?.(letra);
@@ -9788,7 +9970,7 @@ var coro = (M, v) => {
     J.ui.medidor(null);
     if (!v.morto) v.guarda = 0;
   };
-  const chama = async () => {
+  const chama2 = async () => {
     if (fim || v.morto) return acaba();
     let i;
     do
@@ -9821,7 +10003,7 @@ var coro = (M, v) => {
         return;
       }
       J.ui.aviso(n === 1 ? "Uma! Faltam duas!" : "Duas! Falta uma!", "#bfe8ff");
-      rel.espera(1.3).then(chama);
+      rel.espera(1.3).then(chama2);
     } });
     areaTempo({ dur: 6.6, cada: 0.1, fn: (a2) => {
       if (eu !== vez || fim) {
@@ -9843,10 +10025,10 @@ var coro = (M, v) => {
         J.fx.onda(x, y, "#ff7a2a", 2.8, 0.6);
         area(v, x, y, 2.6, 0.9, { elem: "fogo", ef: ["queimar", 2, 0.08] });
       });
-      rel.espera(1.6).then(chama);
+      rel.espera(1.6).then(chama2);
     } });
   };
-  rel.espera(1.2).then(chama);
+  rel.espera(1.2).then(chama2);
   rel.espera(46).then(acaba);
   M.aoSair.push(acaba);
 };
@@ -10606,6 +10788,768 @@ var CONVERSAS6 = {
   n_durgan: [{ f: [["anao", "serio", "Duas pessoas sabem ler esses canos. Uma sou eu. A outra não vem ao caso."]] }]
 };
 
+// src/dados/cap7.js
+init_define_ATORES();
+init_define_ICONES();
+init_define_TAM();
+init_define_ZONAS();
+var NOITE6 = 0.94;
+var MANHA3 = 0.32;
+var TARDE4 = 0.7;
+var CINZA2 = 0.78;
+var S_7 = () => J.S?.sinais || {};
+var NEVASCA = { neve: 11 };
+var CALMA = { neve: 2 };
+var jaViu = () => !!J.S?.feitas.includes("h_barbara");
+var POSTO = [1206, 670];
+var BRASEIROS = [[736, 284], [884, 328], [440, 438], [566, 492]];
+var limpaBichos = (tudo) => {
+  const z = J.mundo.atual;
+  (z.l.inimigos || []).forEach((g, i) => {
+    J.S.limpos[z.id + i] = Math.max(J.S.limpos[z.id + i] || 0, J.S.tempo + 300);
+  });
+  for (const v of J.inimigos) if ((tudo || !v.missao) && !v.chefe) v.fim = 1;
+};
+var batidas = async (n = 3) => {
+  for (let i = 0; i < n; i++) {
+    toca("impacto_pesado", { tom: 0.55, forca: 0.7 });
+    J.mundo.treme(0.03);
+    await rel.espera(0.55);
+  }
+};
+var acendeBraseiro = (M, i) => {
+  M.sinalPoe("brasa" + i);
+  const m = J.mundo.atual.m(...BRASEIROS[i]);
+  J.fx.coluna(m.x, m.y - 0.4, "#ffb45a", 1.3, 1.4);
+  J.fx.faiscas(m.x, m.y - 1, "#ffb45a", 22, 1.4);
+  toca("fogo");
+  J.objs.refaz();
+};
+var chama = (m) => {
+  J.fx.coluna(m.x, m.y - 0.3, "#ffb45a", 1, 1.2);
+  toca("fogo");
+  J.objs.refaz();
+};
+var REIS = [["orm", 500, 500, "Orm, o Surdo"], ["sten", 550, 425, "Sten, o Mudo"], ["ketil", 615, 355, "Ketil, o Pontual"], ["rurik", 690, 300, "Rurik, o Teimoso"], ["ulf", 790, 490, "Ulf, o Breve"], ["harald", 850, 425, "Harald, o Outro"], ["frode", 740, 570, "Frode, o Friorento"], ["hrimgar", 915, 360, "Hrimgar, o Último"]];
+var REINADO = [2, 5, 4, 0, 6, 3, 1, 7];
+var PISTA = ["Frode tosse: “O Pontual não espera ninguém.”", "Frode suspira: “O segundo em tudo foi o segundo.”", "Frode: “O Breve sentou no trono ainda quente do irmão.”", "Frode: “O Surdo não ouviu o aviso do Breve. Que pena.”", "Frode: “O Teimoso veio depois de mim, para me contrariar.”", "Frode: “Contem as batidas do Mudo. Ele contou.”"];
+var barris = [];
+var tiraBarris = () => {
+  for (const t2 of barris.splice(0)) t2();
+};
+var queima = (x, y) => {
+  const z = J.mundo.atual, m = z.m(x, y), ap = z.acende(x, y, 1.3, 170);
+  toca("explosao", { forca: 0.8 });
+  J.mundo.treme(0.09);
+  J.fx.onda(m.x, m.y, "#ffb45a", 2.6, 0.6);
+  J.fx.faiscas(m.x, m.y - 0.3, "#ffb45a", 34, 2);
+  area(J.heroi, m.x, m.y, 2, 1.5, { elem: "fogo", forte: 1, kb: 0.7 });
+  areaTempo({ dur: 7, cada: 0.5, fn: () => {
+    area(J.heroi, m.x, m.y, 1.6, 0.3, { elem: "fogo" });
+    J.fx.faiscas(m.x + (Math.random() - 0.5) * 2, m.y + (Math.random() - 0.5) * 1.2, "#ff9a4a", 4, 0.8);
+  } });
+  rel.espera(7).then(ap);
+};
+var LINHA = [[[690, 350], [775, 345]], [[640, 380], [820, 362]], [[620, 345], [715, 405]]];
+var poeBarris = (M, i) => {
+  const z = J.mundo.atual;
+  for (const [x, y] of LINHA[i] || []) {
+    const m = z.m(x, y), tira2 = M.poePonto({ x: m.x, y: m.y, raio: 1.1, cor: "#ff9a4a", ic: J.objs.icone("oleo", m, z, { h: 0.62, cor: "#7a96e8", brilha: 0.5 }), rotulo: () => "Pôr fogo no barril", usa: () => {
+      tira2();
+      queima(x, y);
+    } });
+    barris.push(tira2);
+  }
+  M.aoSair.push(tiraBarris);
+};
+var armadura = (M, v, fs) => {
+  const z = v.zona, P4 = BRASEIROS.map((p) => z.m(...p)), quer = fs < 3 ? 1 : 2, pontos = [];
+  let fim = 0, vezes = 0, t2 = 0, qual = -1, ate = 0, folga = 0;
+  const tira2 = () => {
+    for (const q of pontos.splice(0)) q();
+  };
+  const veste = (msg) => {
+    if (fim) return;
+    qual = -1;
+    t2 = 0;
+    folga = 0;
+    M.frias = /* @__PURE__ */ new Set([0, 1, 2, 3]);
+    J.objs.refaz();
+    v.guarda = 0.88;
+    J.fx.fumo(v.x, v.y - 1, "#bfe8ff", { n: 14, tam: 1.4, dur: 1.2, espalha: 1.2 });
+    toca("gelo");
+    J.ui.aviso(msg, "#bfe8ff");
+    poe3();
+  };
+  const poe3 = () => {
+    tira2();
+    if (fim) return;
+    P4.forEach((m, i) => pontos.push(M.poePonto({ x: m.x, y: m.y, raio: 1.35, cor: "#ff9a4a", rotulo: () => "Acender o braseiro", usa: () => {
+      tira2();
+      if (fim) return;
+      qual = i;
+      ate = J.t + (fs < 3 ? 17 : 13);
+      M.frias.delete(i);
+      J.objs.refaz();
+      J.fx.coluna(m.x, m.y - 0.4, "#ffb45a", 1.3, 1.4);
+      toca("fogo");
+      J.ui.aviso("Fique perto do fogo e deixe o rei vir!", "#ffd9a0");
+    } })));
+  };
+  const acaba = () => {
+    if (fim) return;
+    fim = 1;
+    tira2();
+    M.frias = null;
+    J.objs?.refaz();
+    v.guarda = 0;
+  };
+  J.mundo.treme(0.12);
+  M.balao(v, fs < 3 ? "VOCÊS NÃO SABEM O QUE É FRIO." : "NINGUÉM VAI ESQUECER OS MEUS!", 2.8);
+  veste("Hrimgar apagou os braseiros e vestiu gelo. Acenda um e atraia o rei!");
+  if (fs > 2) embosca("gelo", [["congelado", 2, 640, 340]], 10);
+  areaTempo({ dur: 60, cada: 0.05, fn: (a2) => {
+    if (fim) {
+      a2.dur = 0;
+      return;
+    }
+    if (v.morto || J.derrota || J.chefe !== v) return acaba();
+    if (folga) {
+      if (J.t > folga) {
+        if (vezes >= quer) return acaba();
+        M.balao(v, "DE NOVO. O FRIO SEMPRE VOLTA.", 2.4);
+        veste("Ele se vestiu de gelo outra vez. Acenda outro braseiro!");
+      }
+      return;
+    }
+    if (qual < 0) return;
+    const m = P4[qual], perto2 = distE(v, m) < 2.5;
+    if (perto2) {
+      t2 += 0.05;
+      if (Math.random() < 0.5) J.fx.faiscas(v.x, v.y - 1.2, "#bfeaff", 3, 0.8);
+    } else t2 = Math.max(0, t2 - 0.02);
+    if (t2 >= 0.9) {
+      vezes++;
+      v.guarda = 0;
+      v.imune = 0;
+      poeEfeito(v, "atordoar", 5.2);
+      poeEfeito(v, "exposto", 5.6);
+      toca("cristal");
+      toca("vapor", { forca: 0.6 });
+      J.mundo.treme(0.1);
+      J.fx.onda(v.x, v.y, "#ffd9a0", 3.2, 0.8);
+      J.fx.faiscas(v.x, v.y - 1.2, "#dff4ff", 40, 2.4);
+      M.balao(v, vezes < 2 ? "QUENTE. Eu… tinha esquecido quente." : "Eles… eles vão derreter…", 2.6);
+      J.ui.aviso("A armadura derreteu. Agora!", "#ffd9a0");
+      folga = J.t + 5.8;
+      return;
+    }
+    if (J.t > ate) {
+      toca("fumaca");
+      M.balao(v, "APAGA.", 1.6);
+      veste("Ele soprou o fogo. Acenda outro e fique por perto!");
+    }
+  } });
+  rel.espera(60).then(acaba);
+  M.aoSair.push(acaba);
+};
+var noiteDoPortao = (M, c) => outroraNoCais(M, c, 812, 300, async () => {
+  const z = J.mundo.atual, k = await c.entra("gelo", 786, 312, { novo: 1, quieto: 1, claro: 0.95, vira: 1 }), e2 = await c.entra("edranj", 842, 296, { novo: 1, quieto: 1, claro: 0.92, vira: -1 }), luz = z.acende(850, 268, 0, 150, 0.8, [1.15, 0.8, 0.4]);
+  await J.ui.cortina(false);
+  await c.espera(0.5);
+  await c.fala([["narra", "", "O mesmo portão, trezentos anos mais novo. Um guarda parte um pão ao meio. As metades não ficam iguais."], ["gelo", "serio", "Pegue a maior. Você vai andar."], ["edranj", "", "O senhor vai ficar. Ficar cansa mais."], ["narra", "", "O pão troca de mão quatro vezes. No fim, ninguém sabe mais qual era a metade maior."], ["edranj", "", "Está horrível."], ["gelo", "riso", "É."], ["edranj", "", "Obrigado."]]);
+  await c.anda(e2, 848, 258, 1.1);
+  await c.fala([["edranj", "", "Quando eu passar, feche por fora. Por favor. Se eu voltar, não me deixe entrar."], ["gelo", "susto", "Por quê?"], ["edranj", "", "Porque pode não ser eu."], ["gelo", "serio", "E como eu vou saber?"], ["edranj", "", "Eu sempre digo por favor."]]);
+  toca("passo");
+  rel.anima(1.6, (q) => {
+    e2.a.alfa = 0.92 * (1 - q);
+  });
+  await c.espera(1.7);
+  luz();
+  toca("impacto_pesado", { tom: 0.5 });
+  J.mundo.treme(0.05);
+  await c.fala([["narra", "", "O portão fecha. Do outro lado, uma luz pequena vai ficando menor."], ["gelo", "susto", "Ei! Eu não perguntei o seu nome!"], ["narra", "", "Ele encosta o ouvido na madeira. Fica assim até amanhecer. Depois, fica mais um pouco."]]);
+  c.tira(k);
+  c.tira(e2);
+});
+var noPosto = (S, M) => (M.feita("ne2") || (S.miss.ne2?.e || 0) >= 2) && !M.feita("g1");
+var depois3 = f("g1");
+var NPCS7 = {
+  berta: { nome: "Capitã Berta", papel: "Posto do norte", z: "gelo", x: 1210, y: 606, arte: "berta", tam: 1, cor: "#8ab0e0", vira: -1, se: (S, M) => M.feita("ne1") && !M.feita("g1") },
+  quim: { nome: "Soldado Quim", papel: "Guardião do balde", z: "gelo", x: 1150, y: 604, arte: "guarda", tam: 1, cor: "#8ab0e0", vira: 1, se: noPosto },
+  valdo: { nome: "Valdo da Sopa", papel: "Cozinheiro do posto", z: "gelo", x: 1282, y: 646, arte: "guarda", tam: 1.05, cor: "#8ab0e0", vira: -1, se: noPosto },
+  nono: { nome: "Nonô", papel: "Dezoito anos, no papel", z: "gelo", x: 1136, y: 640, arte: "guarda", tam: 0.92, cor: "#8ab0e0", vira: 1, se: noPosto },
+  sigrid: { nome: "Sigrid", papel: "Irmã mais velha", z: "gelo", x: 1096, y: 655, arte: "sigrid", tam: 1.04, cor: "#c8dcf4", vira: 1, se: (S, M) => (M.feita("ne2") || M.feita("g1")) && !S.miss.h_barbara && !S.miss.ne5 },
+  frode: { nome: "Frode, o Friorento", papel: "Quinto rei do norte, de pedra", z: "salao", x: 740, y: 570, arte: "rei", invis: 1, tam: 1, cor: "#cfd6e6", se: (S, M) => M.feita("ne4") },
+  hrimgar8: { nome: "Hrimgar, o Último", papel: "Oitavo rei, enfim de pedra", z: "salao", x: 911, y: 367, arte: "tita", invis: 1, tam: 1, cor: "#8fe3ff", se: depois3 },
+  berta2: { nome: "Capitã Berta", papel: "De volta para casa", de: "berta", z: "cidade", x: 930, y: 352, arte: "berta", tam: 1, cor: "#8ab0e0", vira: 1, se: depois3 },
+  lino2: { nome: "Cabo Lino", papel: "Mensageiro, com entrega feita", de: "lino", z: "cidade", x: 1004, y: 372, arte: "guarda", tam: 1, cor: "#8ab0e0", vira: -1, se: depois3 }
+};
+var CAP7 = [
+  // ---------------------------------------------------------------- 1
+  {
+    id: "ne1",
+    terra: 1,
+    antes: "g1",
+    com: ["barbara"],
+    nome: "Pegadas ao contrário",
+    cap: "Nevasca · O portão esqueceu de abrir",
+    tipo: "principal",
+    auto: 1,
+    pre: "c7",
+    nv: 12,
+    resumo: "No norte até o fogo ficou frio. Mas alguém passou pela neve, e passou há pouco.",
+    etapas: [
+      { t: "lugar", z: "gelo", txt: "Chegue a Nevasca, a leste de Lumevivo" },
+      { t: "cena", z: "gelo", hora: CINZA2, x: 306, y: 652, r: 2, txt: "Olhe a neve da estrada", fn: async (M, c) => {
+        limpaBichos();
+        const h = J.heroi;
+        c.foco(h.x + 0.6, h.y - 0.6, 1.06);
+        await c.fala([["narra", "", "Neva de lado. Adiante, os braseiros da estrada estão acesos. O fogo é azul, e a neve cai dentro dele sem derreter."], ["barbara", "sorriso", "Cheiro de casa."], ["guerreiro", "serio", "Cheiro de quê?"], ["barbara", "serio", "De nada. É esse."], ["guerreiro", "serio", "Temos uma carta para o posto do norte. O cabo Lino tentou trazer. Eu disse que terminava."], ["barbara", "serio", "Uma carta, um pedaço de luz e um lanche. Não precisa ser nessa ordem."]]);
+        const m = c.ponto(380, 590);
+        c.foco(m.x, m.y - 0.3, 1.12);
+        await c.fala([["elfo", "serio", "Olhem o chão. Alguém passou por aqui. Uma pessoa só, alta, com peso nas costas."], ["?orc", "serio", "Viva. Os mortos não afundam."], ["guerreiro", "serio", "Se tem gente andando, tem gente viva. Vamos atrás."], ["narra", "", "Brynja olha as pegadas por mais tempo do que precisava."]]);
+      } },
+      { t: "rastro", z: "gelo", hora: CINZA2, clima: { neve: 7 }, de: [380, 590], cor: "#3a4a6e", brilho: "#bfe8ff", txt: "Siga as pegadas na neve", pts: [
+        [470, 500, "Marca funda, passo largo. Quem passou estava com pressa."],
+        [480, 350, [["barbara", "serio", "Ela não parou nem para respirar."], ["elfo", "sorriso", "Ela?"], ["barbara", "medo", "Ele. Ela. A pessoa. O pé. Anda logo."]]],
+        [380, 250, "Nenhum galho quebrado. É gente que cresceu na neve."],
+        [250, 120, [["narra", "", "As pegadas acabam. No meio da neve limpa, sem buraco, sem árvore, sem corda. Só acabam."], ["barbara", "susto", "Voou."], ["elfo", "serio", "Ninguém voa com esse pé."]]]
+      ] },
+      { t: "cena", z: "gelo", hora: CINZA2, x: 236, y: 122, r: 2, txt: "Examine a última pegada", fn: async (M, c) => {
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.2, 1.24);
+        let er = 0;
+        for (; ; ) {
+          const r = await c.escolhe("elfo", "O que está errado nestas pegadas?", [["São fundas demais para uma pessoa só", 0], ["A ponta afundou antes do calcanhar", 1], ["São todas do mesmo pé", 2]]);
+          if (r === 1) break;
+          er++;
+          toca("ui_erro");
+          await c.fala(r ? [["elfo", "serio", "Um saci do norte. Não."], ["barbara", "riso", "Eu ia pagar para ver."]] : [["elfo", "serio", "Peso explica a fundura. Não explica o fim."], ["barbara", "serio", "Olhe de novo, capitão. Mais perto. Sem cair."]]);
+        }
+        toca("memoria", { forca: 0.5 });
+        await c.fala([["elfo", "sorriso", er ? "Agora sim." : "Bom olho, Auren."], ["elfo", "serio", "Quem anda para a frente pisa primeiro com o calcanhar. Aqui foi a ponta. Do começo ao fim."], ["guerreiro", "susto", "Andou de costas."], ["elfo", "serio", "As pegadas não acabam aqui. Elas começam aqui. Nós seguimos tudo ao contrário."], ...jaViu() ? [["barbara", "sorriso", "Eu conheço esse truque. E conheço o pé. A perna dela sarou."], ["guerreiro", "sorriso", "Sigrid?"], ["barbara", "serio", "Só ela faz a gente andar tudo isso para nada."]] : [["barbara", "serio", "…Só conheço uma pessoa que anda assim."], ["guerreiro", "serio", "Quem?"], ["barbara", "serio", "Ninguém. Vamos. Para o outro lado."]], ["narra", "", "Atrás de vocês, a neve rosna. Mais alguém tinha acreditado nas pegadas."]]);
+      } },
+      { t: "matar", z: "gelo", hora: CINZA2, n: 5, txt: "Enfrente a matilha enganada", cria: [{ t: "lobo_g", x: 330, y: 190, n: 2, nv: 11 }, { t: "lobo_g", x: 380, y: 250, n: 2, nv: 11 }, { t: "lobo_g", x: 300, y: 160, n: 1, nv: 12, elite: 1, nome: "Faro-Fino" }] },
+      { t: "ordem", z: "gelo", hora: CINZA2, clima: { neve: 7 }, txt: "Três rastros. Siga o de quem anda de costas", cor: "#bfe8ff", som: "item", raio: 0.9, ajuda: 2, pts: [[610, 470, "Calcanhar fundo, passo largo"], [690, 440, "Passo curto e marca de balde"], [770, 460, "Ponta funda, passo largo"]], certo: [2], errou: (i) => i ? "Esse é alguém carregando água. Reclamando, pelo jeito." : "Calcanhar fundo: esse anda para a frente. E tem fome.", erro: (M, i) => embosca("gelo", [[i ? "cristal" : "lobo_g", 2, i ? 700 : 600, i ? 420 : 440]], 10) },
+      { t: "rastro", z: "gelo", hora: CINZA2, clima: { neve: 7 }, de: [770, 460], cor: "#3a4a6e", brilho: "#bfe8ff", txt: "Siga para onde apontam os calcanhares", pts: [
+        [900, 520, "Ponta funda, a ponte inteira. De costas, no gelo, sem corrimão."],
+        [1e3, 600, 0],
+        [1080, 640, "O rastro some atrás da paliçada. Fresco. Muito fresco."]
+      ], uso: async (M, i) => {
+        if (i !== 1) return;
+        await M.cena(async (c) => {
+          const h = J.heroi;
+          c.foco(h.x, h.y - 0.4, 1.2);
+          await c.fala([["barbara", "serio", "Olhem. Um S riscado no poste. Ao contrário."], ["guerreiro", "serio", "E o que quer dizer?"], ["barbara", "serio", "Quer dizer “cuidado, buraco”."], ["guerreiro", "serio", "Que bur"]]);
+          toca("impacto");
+          J.fx.poeira(h.x, h.y, 26);
+          J.mundo.treme(0.06);
+          h.a.estica?.(1.25, 0.7, 0.4);
+          await c.espera(0.7);
+          await c.fala([["narra", "", "O capitão some na neve até a cintura."], ["barbara", "riso", "Esse aí."], ["elfo", "sorriso", "Uma escrita muito clara. O leitor é que foi lento."]]);
+        });
+      } },
+      { t: "cena", z: "gelo", hora: CINZA2, x: 1096, y: 648, r: 1.5, txt: "Veja onde as pegadas terminam", fn: async (M, c) => {
+        const h = J.heroi, p = J.mundo.atual.p(h.x, h.y);
+        const s = await c.entra("sigrid", p.x + 46, p.y - 8, { fumo: "#dff0ff", vira: -1 });
+        h.a.vira = -1;
+        c.foco(h.x + 0.3, h.y - 0.5, 1.24);
+        await c.fala([["narra", "", "Um monte de neve se levanta sozinho. Um machado encosta na nuca do capitão, com educação."], ["sigrid", "", "Vocês pisaram em cima do meu trabalho."], ["guerreiro", "susto", "As pegadas?"], ["sigrid", "", "Dois dias andando de costas. Os lobos iam parar longe daqui. Agora sabem o caminho do posto."], ["elfo", "serio", "Em nossa defesa, era um trabalho muito bom."], ["sigrid", "", "E você, atrás dele. Machados no chão."]]);
+        c.olha("barbara", s);
+        await c.espera(0.6);
+        await c.fala(jaViu() ? [["barbara", "sorriso", "Oi, Sig."], ["sigrid", "", "Bryn."], ["barbara", "sorriso", "E a perna?"], ["sigrid", "", "Sarou torta. Combina comigo."], ["elfo", "sorriso", "Isso foi um abraço?"], ["barbara", "serio", "Foi."]] : [["narra", "", "Brynja não responde. Brynja, que fala até dormindo, não diz nada."], ["sigrid", "", "…"], ["sigrid", "", "Você cresceu."], ["barbara", "medo", "Você não."], ["guerreiro", "serio", "Vocês se conhecem?"], ["barbara", "serio", "Não."], ["sigrid", "", "Não."]]);
+        await c.fala([["sigrid", "", "O posto fica depois da paliçada. Tem gente com frio lá. Se vieram ajudar, levem lenha."], ["sigrid", "", "Se vieram conversar, levem lenha e fiquem quietos."]]);
+        c.anda(s, p.x - 90, p.y + 4, 1.1);
+        s.a.vira = 1;
+        await c.espera(1.4);
+        await c.fala([["narra", "", "Ela vai embora de costas, sem tirar os olhos do segundo machado de Brynja."], ["guerreiro", "serio", "Brynja. Quem é?"], ["barbara", "serio", jaViu() ? "A minha irmã. A dona do outro machado. Eu carrego, ela finge que não viu." : "A dona do outro machado."]]);
+        M.sinalPoe("viu_sigrid");
+      } }
+    ],
+    premio: { nivel: 0.4, ouro: 100, coisas: [["pocao", 2], ["pele", 3]] }
+  },
+  // ---------------------------------------------------------------- 2
+  {
+    id: "ne2",
+    terra: 1,
+    antes: "g1",
+    com: ["barbara"],
+    nome: "Carta de lacre quebrado",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne1",
+    nv: 12,
+    resumo: "A carta para a capitã Berta saiu de Valdoro antes da primeira neve. Falta entregar.",
+    etapas: [
+      { t: "cena", z: "gelo", hora: TARDE4, x: 1184, y: 662, r: 1.5, txt: "Chegue ao posto do norte", fn: async (M, c) => {
+        const b = c.acha("berta");
+        c.foco((b?.x ?? J.heroi.x) * 0.5 + J.heroi.x * 0.5, J.heroi.y - 0.7, 1.14);
+        await c.fala([["berta", "", "Alto! Senha!"], ["guerreiro", "serio", "Eu não sei a senha."], ["berta", "", "Nem eu. Trocamos no outono e ninguém anotou. Podem entrar."], ["berta", "", "Capitã Berta, posto do norte. Quatro pessoas, uma panela e nenhuma ordem há quarenta dias."], ["guerreiro", "serio", "Auren, de Valdoro. Eu trouxe uma carta para a senhora."], ["narra", "", "A lança dela desce devagar, até a ponta encostar na neve."], ["berta", "", "Carta. …De papel?"], ["barbara", "serio", "O lacre já veio quebrado. Não fomos nós. Desta vez."], ["berta", "", "Guarde. Não me dê ainda."], ["guerreiro", "susto", "Por quê?"], ["berta", "", "Carta de casa se lê com a tropa inteira. Faltam três. Saíram para render a guarda, a neve fechou, e isso foi anteontem."], ["berta", "", "Levem a trompa. Aqui todo mundo responde à trompa. Nem que seja reclamando."], ["?gelo", "serio", "Eu respondo há anos. Vocês é que não escutam."], ["narra", "", "O vento apaga o mundo a dez passos. Vai ser preciso ir pelo ouvido."]]);
+      } },
+      { t: "eco", z: "gelo", hora: CINZA2, clima: NEVASCA, cor: "#ffe0a0", txt: "Siga as respostas da trompa", rotulo: "Cavar a neve", som: "gelo", espera: 45, tom: [0.7, 0.95, 1.15], voz: [["…aqui!…", "…o balde…", "…presente!…"], ["…la la la…", "…falta sal…", "…alguém?…"], ["…", "…mãe?…", "…zzz…"]], pts: [[1040, 690], [1300, 700], [900, 520]], uso: async (M, i) => {
+        const [id, x, y] = [["quim", 1066, 690], ["valdo", 1286, 716], ["nono", 926, 532]][i];
+        await M.cena(async (c) => {
+          const v = await c.entra(id, x, y, { novo: 1, fumo: "#eef8ff", vira: -1 });
+          c.foco((v.x + J.heroi.x) / 2, v.y - 0.5, 1.22);
+          await c.fala([
+            [["narra", "", "Um capacete, um nariz vermelho e uma mão em continência."], ["quim", "", "Soldado Quim! Guardando o balde, capitão!"], ["guerreiro", "susto", "Que balde?"], ["quim", "", "Este. Mandaram guardar o balde. Ninguém mandou parar."], ["barbara", "sorriso", "Gostei dele."], ["quim", "", "Chegou carta?"], ["guerreiro", "serio", "Chegou."], ["narra", "", "Ele olha para o balde. Olha para o posto. Pega o balde no colo e começa a andar."]],
+            [["valdo", "", "Eu não estou perdido. Estou em posição. Só não sei em qual."], ["elfo", "sorriso", "O senhor estava cantando receita."], ["valdo", "", "Quem canta receita não esquece que tem fome. Fome é bom. Quer dizer que ainda é a gente."], ["valdo", "", "Chegou carta?"], ["guerreiro", "serio", "Chegou. Ela está esperando vocês para ler."], ["narra", "", "Valdo passa a luva nos olhos. A luva está congelada. Ele finge que é por isso."]],
+            [["narra", "", "Um rapaz dorme em pé, abraçado à lança. Tem neve nos cílios."], ["barbara", "grito", "EI! ACORDA!"], ["nono", "", "Eu tava sonhando com sopa."], ["barbara", "serio", "Frio que dá sono é mentiroso, menino. Não acredite nele. Quantos anos você tem?"], ["nono", "", "Dezoito, senhora. No papel."], ["nono", "", "Chegou carta?"], ["barbara", "serio", "Chegou. Sobe aí."], ["narra", "", "Brynja põe o rapaz nas costas e atravessa a ponte. Não reclama nenhuma vez."]]
+          ][i]);
+        });
+        if (i < 2) embosca("gelo", [[["lobo_g", 3, 1e3, 640]], [["cristal", 2, 1240, 690], ["lobo_g", 1, 1180, 700]]][i], 10);
+      } },
+      { t: "cena", z: "gelo", hora: TARDE4, clima: { neve: 3 }, x: POSTO[0], y: POSTO[1], r: 1.6, txt: "Entregue a carta à capitã", fn: async (M, c) => {
+        const p = c.ponto(1215, 636);
+        c.foco(p.x, p.y - 0.5, 1.08);
+        J.musCena = "triste";
+        J.jogo.musica();
+        await c.fala([["berta", "", "Quim. Valdo. Nonô. Todos. Pode me dar."], ["narra", "", "Ela tira a luva para segurar o papel. Fica olhando o próprio nome escrito do lado de fora."], ["berta", "", "A minha mão está tremendo. É frio. Alguém lê."]]);
+        const q = await c.escolhe("berta", "Quem lê a carta?", [["Auren lê, devagar", "guerreiro"], ["Brynja lê, alto", "barbara"], ["Vesper lê, sem pular uma vírgula", "elfo"]]), l = (t2) => [q, "serio", t2];
+        await c.fala([l("“Capitã Berta. O rei não responde quando eu bato. Então quem escreve sou eu, Elenor, e depois eu me entendo com a lei.”"), l("“Voltem para casa. Todos. Antes da primeira neve.”"), l("“Berta. Valdo. Quim. Nonô. Escrevi os nomes para ninguém dizer que não era com ele.”"), l("“Deixei a luz da cozinha acesa. A de vocês também.”"), ["narra", "", "Ninguém fala. O vento tenta, e desiste."], ["quim", "", "Ela escreveu o meu nome."], ["valdo", "", "O meu veio antes."], ["berta", "", "A primeira neve foi há quarenta dias."], ["guerreiro", "serio", "A carta saiu a tempo. O cabo Lino vinha trazendo. Pegaram a carta, e ele passou trinta e dois dias numa gaiola."], ["guerreiro", "serio", "Ele pediu para dizer que tentou."], ["narra", "", "Berta dobra a carta em quatro, com o cuidado de quem embrulha um ovo."], ["berta", "", "Quarenta dias eu achei que tinham esquecido da gente. Eu não contei para eles. Eles também não me contaram."], ["berta", "", "Ele não tentou, capitão. Ele entregou. Só demorou."]]);
+        J.musCena = null;
+        J.jogo.musica();
+        await c.fala([["elfo", "serio", "Capitã. Posso ver a margem?"], ["narra", "", "Um risco de pena fina, em tinta azul: “Lido. Arquive-se.”"], ["barbara", "furia", "Alguém LEU isso e GUARDOU?"], ["berta", "", "Azul. Igual ao selo do óleo."], ["guerreiro", "serio", "Que óleo?"], ["berta", "", "Todo mês chegam quatro barris. Bota, não vem. Pão, não vem. Óleo, vem. Selo azul, com uma pena. Tudo pago."], ["valdo", "", "O recibo diz que está pago há trezentos anos. Eu achei que era erro de conta."], ["elfo", "serio", "Quem não manda buscar os vivos, mas nunca atrasa o óleo?"]]);
+        const r = await c.escolhe("berta", "Escreva aí para o Lino, capitão. O que a gente diz?", [["“Chegou.”", "chegou"], ["“Chegou. Tem um prato de sopa seu aqui.”", "sopa"], ["“Chegou. O senhor é o melhor mensageiro do reino.”", "melhor"]]);
+        M.sinalPoe("resposta_lino", r);
+        await c.fala([["berta", "", { chegou: "Só isso. Ele vai entender. É a palavra que mensageiro quer ouvir.", sopa: "Valdo, separe um prato. Se congelar, melhor. Dura até ele chegar.", melhor: "E é verdade. Um só veio pelo caminho todo. O resto do reino mandou óleo." }[r]]]);
+        await c.fala([["nono", "", "Então a gente vai para casa?"], ["berta", "", "Vai. Mas não hoje. Na noite da luz, o portão rachou. Tem alguém batendo do outro lado. Se eu desço com vocês, aquilo desce atrás."], ["quim", "", "Então a gente fica?"], ["berta", "", "Ontem a gente ficava porque ninguém chamou. Hoje a gente fica porque quer. É outra coisa, Quim."], ["quim", "", "Posso soltar o balde?"], ["berta", "", "Pode."], ["narra", "", "Ele não solta."]]);
+        M.sinalPoe("carta_berta");
+      } }
+    ],
+    premio: { nivel: 0.4, ouro: 90, coisas: [["pocao", 3], ["elixir", 1]] }
+  },
+  // ---------------------------------------------------------------- 3
+  {
+    id: "ne3",
+    terra: 1,
+    antes: "g1",
+    com: ["barbara"],
+    nome: "Fogo emprestado",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne2",
+    nv: 12,
+    resumo: "O único fogo quente do norte mora numa panela. Os braseiros do portão precisam dele.",
+    etapas: [
+      { t: "cena", z: "gelo", hora: TARDE4, clima: CALMA, x: POSTO[0], y: POSTO[1], r: 1.7, muda: { sigrid: ["gelo", 1104, 676, 1] }, txt: "Fale com Berta e Valdo junto da panela", fn: async (M, c) => {
+        const p = c.ponto(1220, 634);
+        c.foco(p.x, p.y - 0.5, 1.1);
+        await c.fala([["valdo", "", "Capitão, apresento o Fogareiro. Veio de Valdoro numa panela, há onze invernos. Nunca apagou."], ["guerreiro", "serio", "É o primeiro fogo laranja que eu vejo aqui."], ["valdo", "", "É o único. Desde a noite da queda, os outros queimam frio. O fogo está lá, mas esqueceu para que serve."], ["berta", "", "São quatro braseiros em volta do portão. Era o calor deles que segurava o que bate do outro lado."], ["berta", "", "Tem um homem lá. Nunca pediu nada. Nem água. Levem fogo para ele."]]);
+        const s = c.acha("sigrid");
+        if (s) c.foco((s.x + p.x) / 2, p.y - 0.5, 1.06);
+        await c.fala([["sigrid", "", "Vão perder a chama na ponte."], ["barbara", "serio", "Boa noite para você também."], ["sigrid", "", "O vento daqui vem em rajada. Quem corre, perde o fogo. Quando ele chegar, pare. Os outros fecham a roda."], ["barbara", "serio", "Eu sei como faz."], ["sigrid", "", "Sabe. Você tinha seis anos, ficava no meio e ria do vento."], ["narra", "", "Brynja abre a boca. Fecha. Vai buscar a panela."], ["berta", "", "Os soldados deixaram dois braseiros velhos na ponte. Passe perto e eles pegam. Dali o fogo descansa."]]);
+      } },
+      { t: "carrega", z: "gelo", hora: TARDE4, clima: NEVASCA, de: [1228, 664], x: 884, y: 328, icone: "orbe_fogo", tam: 0.44, cor: "#ffb45a", rotulo: "Pegar uma brasa", solta: "Acender o braseiro", som: "fogo", raio: 1.3, txt: "Leve o fogo até o portão. No vento, pare", pegou: () => J.ui.aviso("Quando o vento vier, fique parado: o grupo fecha a roda em volta do fogo.", "#ffd9a0"), chama: { tempo: 11, nome: "Fogareiro", pts: [[1e3, 594], [762, 458]], acende: (M, i, m) => {
+        M.sinalPoe("ponte" + i);
+        chama(m);
+      }, vento: { cada: [4.5, 6.5], dur: 2.4, peso: 3.4 }, apagou: "O vento levou a chama. Recomece do último fogo e pare na rajada." }, uso: (M) => acendeBraseiro(M, 1) },
+      { t: "cena", z: "gelo", hora: TARDE4, clima: { neve: 6 }, x: 808, y: 362, r: 1.6, txt: "Fale com o homem do portão", fn: async (M, c) => {
+        const S = J.S, velho = !!S.herois.gelo, g = velho ? c.acha("gelo") || await c.entra("gelo", 788, 312, { vira: 1 }) : c.acha("n_skaldur") || await c.entra("gelo", 788, 312, { quieto: 1 });
+        c.foco((g.x + J.heroi.x) / 2, g.y - 0.6, 1.16);
+        if (velho) await c.fala([["gelo", "serio", "O meu posto. Está do jeito que eu deixei. Frio."], ["guerreiro", "serio", "Você guardou este portão trezentos anos sem saber por ordem de quem."], ["gelo", "bravo", "Eu sei. Só faz tempo."]]);
+        else await c.fala([["gelo", "serio", "Alto. Ninguém passa."], ["guerreiro", "serio", "Por ordem de quem?"], ["gelo", "serio", "…"], ["gelo", "susto", "Um momento."], ["elfo", "sorriso", "Ele não sabe."], ["gelo", "bravo", "Sei. Só faz tempo."], ["gelo", "serio", "Skaldur. Guardo este portão há trezentos anos. Parei de contar os domingos."]]);
+        await c.fala([["guerreiro", "serio", "E o que tem do outro lado?"], ["gelo", "serio", "O salão do rei Hrimgar. E alguém que bate. Três batidas, sempre na mesma hora."]]);
+        await batidas(3);
+        await c.fala([["gelo", "serio", "Essa hora."], ["barbara", "susto", "E você nunca abriu para ver quem é?"], ["gelo", "serio", "Mandaram fechar. Ninguém mandou ficar curioso."], ["narra", "", "Ele olha para o braseiro aceso. Chega perto. Chega mais perto do que devia."], ["gelo", "susto", "Isso faz luz. Eu lembrava que fazia mais alguma coisa."], ["guerreiro", "sorriso", "Esquenta."], ["gelo", "riso", "Isso."], ["gelo", "serio", "Faltam três. Leve deste para os outros. Se vier briga, solte a brasa no chão e lute. Ela espera."]]);
+      } },
+      { t: "carrega", z: "gelo", hora: NOITE6, clima: NEVASCA, de: [860, 344], x: 440, y: 438, icone: "orbe_fogo", tam: 0.44, cor: "#ffb45a", rotulo: "Pegar uma brasa", solta: "Acender o braseiro", som: "fogo", raio: 1.3, txt: "Acenda os outros três braseiros, na nevasca", com: ["gelo", "barbara"], chama: { tempo: 10, nome: "Fogareiro", pts: [[736, 296], [571, 480]], acende: (M, i) => {
+        acendeBraseiro(M, i ? 3 : 0);
+        if (i) {
+          embosca("gelo", [["lobo_g", 2, 480, 400], ["cristal", 2, 640, 470]], 10);
+          J.ui.aviso("Bichos! Atacar põe a brasa no chão. Depois é só pegar de novo.", "#ffd9a0");
+        }
+      }, vento: { cada: [4.5, 6.5], dur: 2.4, peso: 3.4 }, apagou: "O vento levou a chama. Recomece do último braseiro." }, uso: (M) => acendeBraseiro(M, 2) },
+      { t: "matar", z: "gelo", hora: NOITE6, clima: NEVASCA, com: ["gelo", "barbara"], musica: "batalha", n: 3, ini: () => limpaBichos(), txt: "Derrube o que o calor acordou", cria: [{ t: "vigia", x: 560, y: 400, n: 1, nv: 11, nome: "Sentinela do Degelo" }, { t: "cristal", x: 640, y: 430, n: 2, nv: 10 }] },
+      { t: "cena", z: "gelo", hora: MANHA3, clima: CALMA, x: 808, y: 350, r: 1.8, ini: () => limpaBichos(1), com: ["gelo", "barbara"], txt: "Volte com Skaldur ao portão", fn: async (M, c) => {
+        const g = c.acha("gelo") || await c.entra("gelo", 788, 312, { quieto: 1 }), velho = !!J.S.herois.gelo;
+        await c.anda("gelo", 836, 268);
+        const p = c.ponto(830, 290);
+        c.foco(p.x, p.y - 0.6, 1.08);
+        g.a.vira = 1;
+        await c.fala([["narra", "", "Os quatro braseiros queimam laranja. A neve em volta afunda um dedo, com um suspiro."], ...velho ? [["gelo", "riso", "Quente. O portão nunca esteve quente comigo do lado de fora."]] : [["gelo", "riso", "Quente. Eu tinha esquecido quente."]], ["gelo", "susto", "Lembrei de uma coisa. Quem deu a ordem não era general. Era um homem de avental. Ele pediu por favor."], ["gelo", "serio", "“Feche por fora”, ele disse. “Se eu voltar, não me deixe entrar.”"], ["guerreiro", "serio", "Quem pede para ficar do lado de fora?"], ["gelo", "serio", "Quem tem medo do que vai virar."]]);
+        await batidas(3);
+        await c.fala([["guerreiro", "serio", "Skaldur. Você quer saber quem bate?"], ["gelo", "serio", "Faz trezentos anos que eu quero."], ["narra", "", "Ele encosta o ombro no portão e empurra. Trezentos anos de força. O portão nem range."], ["gelo", "bravo", "Não abre."], ["barbara", "serio", "Dá licença."], ["narra", "", "Brynja olha o portão. Olha a argola. Puxa."]]);
+        toca("impacto_pesado", { tom: 0.7 });
+        J.mundo.treme(0.07);
+        J.fx.fumo(c.ponto(852, 240).x, c.ponto(852, 240).y - 0.5, "#dff0ff", { n: 14, tam: 1.3, dur: 1.4, espalha: 1.2 });
+        await c.espera(0.8);
+        await c.fala([["narra", "", "O portão abre."], ["gelo", "susto", "…"], ["gelo", "serio", "Eu só tinha fechado."], ["elfo", "sorriso", "Ninguém vai contar isso para ninguém."], ["barbara", "riso", "EU VOU CONTAR PARA TODO MUNDO."], ...velho ? [] : [["gelo", "serio", "Eu vou com vocês. Um guarda sem portão é só um sujeito parado na neve."]]]);
+      }, ao: (M) => M.recruta("gelo", 12) }
+    ],
+    premio: { nivel: 0.45, ouro: 140, coisas: [["pocao", 2]], equip: [["manto", 3]] }
+  },
+  // ---------------------------------------------------------------- 4
+  {
+    id: "ne4",
+    terra: 1,
+    antes: "g1",
+    nome: "Oito reis, sete vozes",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne3",
+    nv: 12,
+    resumo: "Atrás do portão tem um salão com oito reis de pedra. Um deles reclama do vento.",
+    etapas: [
+      { t: "cena", z: "salao", x: 530, y: 516, r: 1.7, com: ["gelo", "barbara"], txt: "Entre no salão do rei", fn: async (M, c) => {
+        const p = c.ponto(640, 470);
+        c.foco(p.x, p.y - 0.6, 0.86);
+        await c.fala([["narra", "", "Oito reis de pedra, quatro de cada lado. O gelo subiu até o joelho deles e parou ali, com respeito."], ["gelo", "serio", "Trezentos anos na porta. Nunca entrei."], ["voz", "", "Então fechem a porta."], ["barbara", "susto", "A ESTÁTUA FALOU!"]]);
+        const q = c.ponto(770, 560);
+        c.foco(q.x, q.y - 0.9, 1.08);
+        await c.fala([["frode", "", "A estátua está com frio. É diferente."], ["elfo", "sorriso", "Tem uma lá fora que também reclama."], ["frode", "", "Meu primo. Ele exagera. Lá bate sol."], ["gelo", "serio", "Majestade. Quem bate no portão?"], ["frode", "", "Gente do oitavo. Meu sucessor de sucessor. Ele não atende qualquer um."], ["frode", "", "Tem etiqueta. Cumprimentem os reis na ordem em que reinaram. Rei fora de ordem finge que é estátua."], ["guerreiro", "serio", "E qual é a ordem?"], ["frode", "", "Perguntem a eles. Pedra fala baixo: encostem o ouvido. Eu sou Frode, o Friorento. O quinto. Essa eu dou de graça."]]);
+      } },
+      { t: "usar", z: "salao", ini: () => limpaBichos(), com: ["gelo", "barbara"], txt: "Encoste o ouvido em cada rei", cor: "#cfe4ff", som: "espirito", gesto: 0, raio: 0.95, pts: REIS.filter((r) => r[0] !== "frode").map(([, x, y, n]) => [x, y, "Escutar " + n.split(",")[0]]), uso: async (M, i) => {
+        await M.cena(async (c) => {
+          const h = J.heroi;
+          c.foco(h.x, h.y - 0.7, 1.2);
+          if (i === 1) {
+            await c.fala([["narra", "", "Nada. Nem vento. Você já vai embora quando a pedra responde."]]);
+            for (let k = 0; k < 7; k++) {
+              toca("golpe_martelo", { tom: 1.5, forca: 0.45 });
+              await rel.espera(0.34);
+            }
+            await c.fala([["narra", "", "Sete batidas, bem de leve, lá no fundo."], ["barbara", "sorriso", "Educado."], ["elfo", "serio", "E preciso."]]);
+            return;
+          }
+          await c.fala([
+            [["orm", "", "HEIN?"], ["guerreiro", "serio", "Majestade, quando foi que o senhor reinou?"], ["orm", "", "FRANGO? NÃO, OBRIGADO."], ["orm", "", "O BREVE PASSOU POR MIM GRITANDO ALGUMA COISA SOBRE O GELO DA ESCADA. EU NÃO OUVI. FOI ASSIM QUE EU VIREI REI."]],
+            null,
+            [["ketil", "", "Cheguei primeiro. Eu sempre chego primeiro."], ["ketil", "", "Vocês estão trezentos anos atrasados. Vou anotar."]],
+            [["rurik", "", "Disseram que depois do Friorento não vinha mais ninguém."], ["rurik", "", "Vim."], ["elfo", "serio", "E por quê?"], ["rurik", "", "Porque disseram."]],
+            [["ulf", "", "Reinei numa terça-feira."], ["barbara", "susto", "Só uma?"], ["ulf", "", "Até o almoço. Meu irmão, o Outro, deixou o trono ainda quentinho. Aí eu fui descer a escada."]],
+            [["harald", "", "Segundo filho. Segundo no trono. Segundo pedaço do bolo."], ["guerreiro", "serio", "E o seu nome?"], ["harald", "", "Harald. Mas a minha mãe só me chamava de “o outro”. Pegou."]],
+            [["narra", "", "A pedra está vazia. Não é silêncio. É falta de alguém."], ["gelo", "serio", "Este não está em casa."], ["frode", "", "O oitavo nunca veio ocupar o lugar. Deixamos o escudo dele aí, para ninguém sentar."]]
+          ][i]);
+        });
+      } },
+      { t: "ordem", z: "salao", com: ["gelo", "barbara"], txt: "Cumprimente os reis na ordem em que reinaram", cor: "#cfe4ff", som: "cristal", raio: 0.95, ajuda: 4, x: 690, y: 440, pts: REIS.map(([, x, y, n]) => [x, y, n]), certo: REINADO, errou: (i, e2) => PISTA[(e2 - 1) % PISTA.length], erro: (M, i, e2) => {
+        if (e2 === 2) embosca("salao", [["cristal", 2, 640, 440]], 11);
+      }, uso: (M, i, s, m) => {
+        if (s.n < 8) M.balao({ x: m.x, y: m.y - 0.5, a: { alto: 1.1, voa: 0 }, o: { cor: "#cfe4ff" } }, { orm: "HEIN?", sten: "(uma batida)", ketil: "Na hora.", rurik: "Não fiz questão.", ulf: "Boa terça.", harald: "Lembraram!", frode: "Agora fechem a porta." }[REIS[i][0]] || "", 1.8);
+      } },
+      { t: "cena", z: "salao", com: ["gelo", "barbara"], x: 850, y: 320, r: 1.6, txt: "Suba a escada do trono", fn: async (M, c) => {
+        limpaBichos();
+        toca("terremoto", { forca: 0.6 });
+        J.mundo.treme(0.1);
+        const p = c.ponto(850, 250);
+        c.foco(p.x, p.y - 0.6, 1.04);
+        const v = await c.entra("congelado", 880, 240, { vira: -1 }), w = await c.entra("congelado", 820, 236, { novo: 1, vira: 1 });
+        await c.fala([["narra", "", "O gelo da escada racha. De dentro dele, alguém dá um passo. Depois outro alguém."], ["congelado", "", "Troca da guarda?"], ["gelo", "susto", "Essa voz. É a das três batidas."], ["congelado", "", "Chegou carta?"], ["narra", "", "Brynja olha para Auren. Auren olha para o chão."], ["guerreiro", "serio", "…Ainda não."], ["congelado", "", "Então ninguém passa."], ["gelo", "serio", "Eu dizia igualzinho."]]);
+        c.tira(v);
+        c.tira(w);
+      } },
+      { t: "matar", z: "salao", com: ["gelo", "barbara"], musica: "batalha", n: 6, txt: "Enfrente a guarda do rei", cria: [{ t: "congelado", x: 880, y: 240, n: 3, nv: 11 }, { t: "congelado", x: 800, y: 290, n: 2, nv: 11 }, { t: "congelado", x: 850, y: 230, n: 1, nv: 12, elite: 1, nome: "Sargento Geada" }] },
+      { t: "cena", z: "salao", com: ["gelo", "barbara"], x: 890, y: 236, r: 1.3, txt: "Leia o que está riscado no trono", fn: async (M, c) => {
+        const p = c.ponto(890, 215);
+        c.foco(p.x, p.y - 0.5, 1.12);
+        await c.fala([["narra", "", "As costas do trono quebrado estão cobertas de riscos. Fileiras e fileiras, um por dia."], ["elfo", "serio", "Cento e nove mil e tantos. Parei de contar antes de ficar triste."], ["narra", "", "Embaixo de cada fileira, a mesma linha, na mesma letra: “Sem ordem. Esperar.”"], ["gelo", "serio", "A guarnição do rei. Trezentos e doze. Subiram para segurar o escuro na passagem."], ["guerreiro", "serio", "E ninguém mandou descer."], ["barbara", "serio", "Que nem a Berta."], ["elfo", "serio", "A Berta esperou quarenta dias."]]);
+        const q = c.ponto(780, 540);
+        c.foco(q.x, q.y - 0.8, 1);
+        await c.fala([["frode", "", "O oitavo não quis virar estátua enquanto tivesse soldado esperando. Pediu ao inverno que guardasse o rosto deles."], ["frode", "", "Pedra guarda a pose. Gelo guarda a cara. Só que a luz caiu, e o gelo está rachando."], ["guerreiro", "serio", "E quando derreter?"], ["frode", "", "Rosto de gelo não volta. Por isso ele quer sair. Quer levar todo mundo para casa antes."], ["gelo", "serio", "Onde ele está?"], ["frode", "", "Embaixo dos seus pés. E o senhor pisa forte."]]);
+        toca("terremoto");
+        J.mundo.treme(0.14);
+        await c.espera(0.9);
+        await c.fala([["narra", "", "O chão se ajeita, como quem vira de lado na cama."], ["barbara", "serio", "Capitão. Hoje a gente dorme no posto?"], ["guerreiro", "serio", "Dorme."], ["barbara", "medo", "Bom. Eu tenho que devolver uma coisa."]]);
+        M.sinalPoe("reis_norte");
+      } }
+    ],
+    premio: { nivel: 0.45, ouro: 160, coisas: [["elixir", 1], ["gelo", 3]], equip: [["anel_runas", 3]] }
+  },
+  // ---------------------------------------------------------------- 5
+  {
+    id: "ne5",
+    terra: 1,
+    antes: "g1",
+    nome: "Dois machados",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne4",
+    nv: 12,
+    resumo: "Um machado é de Brynja. O outro ela carrega há dez anos para devolver.",
+    etapas: [
+      { t: "cena", z: "gelo", hora: NOITE6, clima: CALMA, x: 1190, y: 664, r: 1.8, com: ["gelo", "barbara", { id: "sigrid", modo: "fica", x: 1100, y: 655 }], txt: "Passe a noite no posto", fn: async (M, c) => {
+        limpaBichos();
+        await M.acampa(c, {
+          x: 1146,
+          y: 660,
+          raio: 1.55,
+          gente: ["berta", "quim", "valdo", "nono", "sigrid"],
+          quantas: 3,
+          abre: [["valdo", "", "Sopa de neve. A de ontem era de gelo. Estamos melhorando."], ["narra", "", "Sigrid se senta fora da roda, de costas para o fogo. De costas para Brynja também."], ["nono", "", "Ela sempre senta assim?"], ["berta", "", "Come, Nonô."]],
+          conversas: [
+            { de: "barbara", t: "Brynja, qual é a história do machado?", f: [["barbara", "serio", "O clã do Urso queria uma chefe só e tinha duas irmãs. Marcaram para a gente lutar de manhã. Até sobrar uma."], ["guerreiro", "susto", "E vocês lutaram?"], ["barbara", "serio", "De noite eu peguei o machado dela e fui embora. Sem machado, sem luta. Achei genial. Eu tinha dezoito anos."], ["guerreiro", "serio", "E ela?"], ["barbara", "serio", "Acordou sem machado e sem irmã. Dez anos, capitão. Nunca mandou pedir de volta."], ["barbara", "medo", "Nem o machado."]] },
+            { de: "sigrid", t: "Sigrid, por que você anda de costas?", f: [["sigrid", "", "Tinha uma menina que me seguia para todo lado. Caçada. Rio. Banheiro."], ["sigrid", "", "Eu saía de casa andando de costas. Ela achava as pegadas, seguia com muita coragem, e ia parar na cozinha."], ["guerreiro", "sorriso", "Funcionava?"], ["sigrid", "", "Ela chegava furiosa. E viva."], ["narra", "", "Do outro lado do fogo, alguém para de mastigar."]] },
+            { de: "berta", t: "Capitã, o que vai fazer quando chegar em casa?", f: [["berta", "", "Dormir numa cama que não range de frio. Depois, procurar um cabo e apertar a mão dele até doer."], ["guerreiro", "sorriso", "E depois?"], ["berta", "", "Apagar a luz da cozinha. Eu quero ser a pessoa que apaga."]] },
+            { de: "gelo", t: "Skaldur, como era o homem de avental?", f: [["gelo", "serio", "Mão queimada. Uma vara comprida no ombro. Não usava como arma."], ["guerreiro", "serio", "Ele tinha medo?"], ["gelo", "serio", "Tinha. Conferiu o meu cachecol antes de ir. Quem confere o cachecol dos outros está com medo."]] },
+            { de: "nono", t: "Nonô, quantos anos você tem de verdade?", f: [["nono", "", "Dezesseis. Dezoito no papel."], ["berta", "", "EU OUVI ISSO."], ["nono", "", "DEZOITO, CAPITÃ!"], ["berta", "", "Eu soube no primeiro dia. Fiquei com medo de mandar sozinho para casa."]] }
+          ],
+          fecha: [["narra", "", "O fogo baixa. Um por um, todos dormem."], ["narra", "", "Quase todos."]],
+          manha: NOITE6
+        });
+        await J.ui.cortina(true);
+        await M.solo("barbara");
+        await J.ui.cortina(false);
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.5, 1.2);
+        await c.fala([["barbara", "serio", "Ela levantou. Sem fazer barulho. Eu sempre odiei isso."], ["narra", "", "Brynja pega os dois machados e sai sozinha."]]);
+      } },
+      { t: "rastro", z: "gelo", solo: 1, ini: () => limpaBichos(), hora: NOITE6, clima: { neve: 4 }, muda: { sigrid: 0, valdo: 0, nono: 0 }, de: [1120, 650], cor: "#2a3658", brilho: "#bfe8ff", espera: 20, txt: "Brynja: siga para onde apontam os calcanhares", pts: [
+        [1e3, 600, [["barbara", "serio", "Ponta funda. Passo largo. Desta vez eu sei ler, Sig."]]],
+        [830, 490, [["barbara", "sorriso", "Quando eu tinha seis anos, eu seguia isto e ia parar na cozinha."], ["barbara", "serio", "Eu chorava de raiva. Tinha sempre um pão na mesa. Eu achava que era castigo."]]],
+        [780, 340, [["barbara", "medo", "Quem deixa um pão na mesa não está fugindo de ninguém."]]],
+        [846, 250, [["barbara", "serio", "Não era para me largar. Era para eu chegar."]]]
+      ] },
+      { t: "cena", z: "salao", solo: 1, x: 500, y: 524, r: 1.9, figs: [{ quem: "sigrid", x: 688, y: 470, vira: -1 }], txt: "Entre no salão sozinha", fn: async (M, c) => {
+        limpaBichos();
+        await c.anda("barbara", 592, 470, 1);
+        const p = c.ponto(640, 470);
+        c.foco(p.x, p.y - 0.6, 1.08);
+        await c.fala([["sigrid", "", "Demorou. Eu deixei a ponta bem funda."], ["barbara", "susto", "Você QUERIA que eu viesse?"], ["sigrid", "", "Queria que viesse sozinha. Com plateia, você faz piada."], ["barbara", "serio", "Toma. É seu."], ["narra", "", "Brynja estende o segundo machado. O braço treme. Em dez anos, ele nunca pesou tanto."], ["sigrid", "", "Não."], ["barbara", "susto", "Como, NÃO?"], ["sigrid", "", "Dez anos atrás tinha uma luta marcada. Você não foi."], ["barbara", "furia", "ERA PARA A GENTE SE MATAR!"], ["sigrid", "", "Era. Hoje não é. Hoje eu só quero ver se você aprendeu a segurar isso."], ...jaViu() ? [["barbara", "serio", "A gente já se viu, Sig. Você estava com a perna quebrada."], ["sigrid", "", "Por isso não valeu."]] : [], ["frode", "", "Eu não estou ouvindo nada."], ["barbara", "grito", "NINGUÉM PERGUNTOU!"]]);
+      } },
+      { t: "duelo", z: "salao", solo: 1, contra: "duelo_sigrid", quem: "sigrid", luta: "barbara", x: 640, y: 470, nv: 12, raio: 2.7, txt: "Aceite a luta que ficou marcada", rotulo: "Dez anos depois", titulo: "Sigrid e Brynja", regra: "Sem matar. Podem falar enquanto batem", papo: [[0.97, "sigrid", "Cotovelo alto."], [0.86, "barbara", "EU SEI!"], [0.76, "sigrid", "Não sabe."], [0.64, "barbara", "Por que você nunca foi atrás de mim?"], [0.52, "sigrid", "Eu fui."], [0.42, "barbara", "…O quê?"], [0.31, "sigrid", "Três dias. De costas. Na neve."], [0.16, "barbara", "MENTIRA!"]], perde: [["sigrid", "", "De novo. Cotovelo alto."], ["barbara", "furia", "EU SEI ONDE FICA O MEU COTOVELO!"]], vence: async (M, c) => {
+        await c.fala([["narra", "", "Sigrid está sentada no chão, rindo sem som. Faz dez anos que ninguém ouve isso."], ["sigrid", "", "Boa."], ["barbara", "serio", "Como assim, três dias?"], ["sigrid", "", "Você tropeçou no balde, Bryn. Eu estava acordada. Eu ouvi tudo."], ["barbara", "susto", "E me deixou ir?"], ["sigrid", "", "O clã ia atrás de você. Então eu fui na frente deles, pisando por cima do seu rastro. De costas. Foram parar no mar."], ["narra", "", "Brynja se senta também. Os dois machados ficam no chão, no meio."]]);
+        J.musCena = "triste";
+        J.jogo.musica();
+        await c.fala([["barbara", "medo", "Por que você nunca pediu de volta?"], ["sigrid", "", "Porque você é honesta. Se eu pedisse, você mandava pelo correio."], ["sigrid", "", "Enquanto o machado estivesse com você, você tinha que voltar."], ["narra", "", "Brynja chora do jeito que luta: alto e sem técnica nenhuma."], ["sigrid", "", "Respira."], ["barbara", "furia", "ESTOU RESPIRANDO!"], ["frode", "", "Entrou neve no olho da estátua."]]);
+        const r = await c.escolhe("barbara", "O que Brynja faz com o segundo machado?", [["Devolve. A dívida acabou.", "devolveu"], ["Fica com ele. Assim tem que voltar sempre.", "ficou"], ["Troca: o meu pelo seu.", "trocou"]]);
+        M.sinalPoe("machado", r);
+        await c.fala({
+          devolveu: [["barbara", "serio", "Toma. Agora é de verdade."], ["sigrid", "", "E se você não voltar?"], ["barbara", "sorriso", "Eu volto. Agora é porque eu quero. A Berta explicou a diferença."], ["narra", "", "Sigrid passa o dedo no fio. Está melhor cuidado do que quando saiu dali."]],
+          ficou: [["barbara", "serio", "Não vou devolver."], ["sigrid", "", "Não?"], ["barbara", "sorriso", "Não. Vou ter que voltar, e voltar, e voltar. Uma dívida horrível."], ["sigrid", "", "Terrível. Quinta-feira tem jantar."]],
+          trocou: [["barbara", "serio", "Você fica com o meu. Eu fico com o seu. As duas devem."], ["sigrid", "", "O seu está todo lascado."], ["barbara", "riso", "Eu uso."], ["sigrid", "", "…Dá para ver."], ["narra", "", "Ela prende o machado lascado nas costas como quem prende uma medalha."]]
+        }[r]);
+        J.musCena = null;
+        J.jogo.musica();
+      } },
+      { t: "cena", z: "salao", com: ["gelo", "sigrid", "barbara"], txt: "Descubra quem espirrou", fn: async (M, c) => {
+        await J.ui.cortina(true);
+        await M.junta();
+        await J.ui.cortina(false);
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.5, 1.06);
+        await c.fala([["narra", "", "Atrás da estátua do quinto rei, alguém espirra."], ["elfo", "calmo", "Saúde, capitão."], ["guerreiro", "susto", "Nós acabamos de chegar."], ["barbara", "furia", "DESDE QUANDO vocês estão aí?"], ["gelo", "serio", "Desde o balde."], ["elfo", "sorriso", "Skaldur chorou."], ["gelo", "bravo", "Derreti um pouco. É diferente."]]);
+        for (let i = 0; i < 3; i++) {
+          toca("trompa", { forca: 0.5, tom: 0.8 });
+          await c.espera(0.8);
+        }
+        await c.fala([["sigrid", "", "A trompa da Berta. Três toques."], ["guerreiro", "serio", "O que quer dizer?"], ["sigrid", "", "“Todo mundo aqui.”"], ["frode", "", "Ele acordou, moço do portão. E chamou os outros. Todos os outros."], ["barbara", "serio", "Você vem, Sig?"], ["sigrid", "", "Vou na frente."], ["barbara", "sorriso", "De frente?"], ["sigrid", "", "Não abuse."]]);
+      } }
+    ],
+    premio: { nivel: 0.45, ouro: 120, equip: [["b_machado", 4]], coisas: [["pocao", 2]] }
+  },
+  // ---------------------------------------------------------------- 6
+  {
+    id: "ne6",
+    terra: 1,
+    antes: "g1",
+    nome: "Troca da guarda",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne5",
+    nv: 12,
+    resumo: "A guarnição de Hrimgar levantou da neve. Trezentos anos depois, quer abrir o portão.",
+    etapas: [
+      { t: "cena", z: "gelo", hora: MANHA3, clima: { neve: 6 }, x: 800, y: 326, r: 2.1, com: ["gelo", "sigrid", "barbara"], muda: { berta: ["gelo", 736, 322, 1], quim: ["gelo", 690, 350, 1], valdo: ["gelo", 742, 372, 1], nono: ["gelo", 672, 312, 1] }, txt: "Junte-se a Berta no portão", fn: async (M, c) => {
+        limpaBichos();
+        const p = c.ponto(770, 330);
+        c.foco(p.x, p.y - 0.5, 1.02);
+        await c.fala([["berta", "", "Levantaram da neve. O vale inteiro. Estavam embaixo da gente esse tempo todo."], ["quim", "", "Eu guardei o balde em cima de um sargento, capitã."], ["sigrid", "", "Vêm para o portão. Querem soltar o rei."], ["gelo", "serio", "O portão fecha por fora."]]);
+        await c.anda("gelo", 846, 252);
+        toca("impacto_pesado", { tom: 0.5 });
+        J.mundo.treme(0.08);
+        M.sinalPoe("portao");
+        J.fx.poeira(c.ponto(852, 240).x, c.ponto(852, 240).y, 16);
+        await c.fala([["narra", "", "Skaldur empurra. O portão se fecha com o barulho de um assunto encerrado."], ["gelo", "serio", "Da outra vez, fechei sem perguntar por quê."], ["valdo", "", "Capitão, sobraram quatro barris do óleo azul no caminho. Nunca soube para que serviam."], ["elfo", "sorriso", "Hoje servem para derreter visita."], ["berta", "", "Quim, Valdo, Nonô: vocês jogam corda e puxam os barris. A Sigrid escolhe onde fica."]]);
+        const r = await c.escolhe("sigrid", "Onde vocês me querem?", [["Na frente, perto da ponte", "ponte"], ["Na escada, com a Brynja", "escada"]]);
+        M.sinalPoe("posto_sigrid", r);
+        await c.fala(r === "ponte" ? [["sigrid", "", "Bom. Eu atraso. Vocês terminam."], ["barbara", "serio", "Se você morrer, eu fico com o seu machado."], ["sigrid", "", S_7().machado === "devolveu" ? "De novo?" : "Que susto."]] : [["sigrid", "", "Na escada. Do lado esquerdo."], ["barbara", "susto", "O esquerdo é o meu."], ["sigrid", "", "Era. Quando você tinha seis anos."], ["barbara", "sorriso", "…Fica com o esquerdo."]]);
+      } },
+      { t: "corre", z: "gelo", hora: MANHA3, clima: { neve: 6 }, com: ["gelo", "sigrid", "barbara"], muda: { berta: ["gelo", 736, 322, 1], quim: ["gelo", 690, 350, 1], valdo: ["gelo", 742, 372, 1], nono: ["gelo", 672, 312, 1] }, tempo: 26, nome: "A coluna chega", inicio: [800, 330], rotuloInicio: "Buscar os barris", txt: "Solte os quatro barris antes da coluna chegar", icones: ["oleo", "oleo", "oleo", "oleo"], tam: 0.62, cor: "#7a96e8", som: "golpe_martelo", raio: 1.05, pts: [[1e3, 600], [830, 490], [610, 470], [480, 350]], comeca: (M) => {
+        limpaBichos();
+        J.ui.aviso("Encoste em cada barril. Os soldados puxam com a corda.", "#ffd9a0");
+      }, uso: (M, i, s, m) => {
+        J.fx.poeira(m.x, m.y, 10);
+        M.balao(J.heroi, ["Esse vai!", "Puxa!", "Cuidado com o pé!", "Último!"][Math.min(3, s.n - 1)], 1.3);
+      }, perdeu: "A coluna chegou antes. Voltem para o portão e tentem de novo." },
+      { t: "defende", z: "gelo", hora: MANHA3, clima: { neve: 6 }, musica: "batalha", get com() {
+        return ["gelo", "barbara", S_7().posto_sigrid === "ponte" ? { id: "sigrid", modo: "fica", x: 680, y: 420 } : { id: "sigrid", modo: "fica", x: 800, y: 290 }, { id: "berta", modo: "fica", x: 740, y: 320 }];
+      }, alvo: { arte: "menir", x: 846, y: 262, nome: "O grande portão", hp: 2.4, invis: 1 }, x: 806, y: 318, titulo: "Troca da guarda", rotulo: "Dar o sinal a Berta", txt: "Segure o portão. Ponha fogo nos barris", perdeu: "O portão quase cedeu. Empurrem de volta e tentem outra vez.", antes: poeBarris, comeca: (M) => M.cena(async (c) => {
+        limpaBichos();
+        const p = c.ponto(720, 390);
+        c.foco(p.x, p.y - 0.3, 0.96);
+        toca("trompa", { tom: 0.5 });
+        await c.fala([["narra", "", "Eles vêm em fila, no passo, com o gelo estalando nos joelhos. Ninguém grita. É pior."], ["berta", "", "Eles marcham igual à gente."], ["quim", "", "Marcham MELHOR que a gente, capitã."], ["berta", "", "Firmes!"]]);
+      }), ondas: [
+        [{ t: "congelado", n: 3, nv: 10, x: 640, y: 420 }, { t: "lobo_g", n: 2, nv: 10, x: 600, y: 370, depois: 5 }],
+        [{ t: "congelado", n: 2, nv: 10, x: 700, y: 440 }, { t: "cristal", n: 2, nv: 10, x: 900, y: 372, depois: 3 }, { t: "congelado", n: 2, nv: 10, x: 600, y: 400, depois: 5 }],
+        [{ t: "congelado", n: 1, nv: 11, x: 660, y: 410, elite: 1, nome: "Capitão da Geada" }, { t: "congelado", n: 1, nv: 10, x: 710, y: 440, depois: 3 }, { t: "vigia", n: 1, nv: 10, x: 600, y: 390, depois: 6 }]
+      ], ao: tiraBarris },
+      { t: "cena", z: "gelo", hora: MANHA3, clima: CALMA, com: ["gelo", "sigrid", "barbara"], muda: { berta: ["gelo", 760, 330, -1], quim: ["gelo", 700, 312, 1], valdo: ["gelo", 800, 376, -1], nono: ["gelo", 730, 392, -1] }, txt: "Veja o último soldado", fn: async (M, c) => {
+        const v = await c.entra("ivar", 690, 366, { de: [610, 400], vel: 0.9, fica: 1 });
+        v.a.vira = 1;
+        const p = c.ponto(725, 350);
+        c.foco(p.x, p.y - 0.5, 1.12);
+        await c.fala([["narra", "", "O último não ataca. Para na frente de Berta e junta os calcanhares."], ["ivar", "", "Soldado Ivar. Apresento-me para a troca da guarda."], ["berta", "", "Descansar, soldado."], ["ivar", "", "Chegou carta?"], ["narra", "", "Berta leva a mão ao bolso, onde está a dela."], ["berta", "", "…Ainda não."], ["ivar", "", "Eu espero."], ["narra", "", "O gelo sobe devagar pelas botas dele e para no peito, como um cobertor."], ["nono", "", "Capitã. Ele tem a minha idade."], ["berta", "", "Eu vi, Nonô."]]);
+        await batidas(3);
+        await c.fala([["tita", "", "GUARDA."], ["gelo", "serio", "Agora é comigo."]]);
+        v.tira();
+      } }
+    ],
+    premio: { nivel: 0.5, ouro: 200, coisas: [["elixir", 1], ["pocao", 2]], equip: [["placa", 3]] }
+  },
+  // ---------------------------------------------------------------- 7
+  {
+    id: "g1",
+    terra: 1,
+    nome: "O portão que não abre",
+    tipo: "principal",
+    auto: 1,
+    pre: "ne6",
+    nv: 12,
+    resumo: "Do outro lado do portão, um rei pede para sair. Skaldur sempre disse não. Nunca disse por quê.",
+    velho: (S, c) => {
+      const q = S.miss.g1;
+      if (c > 7 || !q) return;
+      if (q.e >= 5 || q.e === 4 && q.n) {
+        q.e = 3;
+        q.n = 0;
+        q.p = [];
+        return;
+      }
+      delete S.miss.g1;
+      delete S.sinais.viu_g1;
+      delete S.sinais.caiu_g1;
+      S.feitas = S.feitas.filter((k) => !/^ne\d$/.test(k));
+      S.miss.ne1 = { e: 0, n: 0, p: [] };
+      if (S.marcada === "g1") S.marcada = "ne1";
+    },
+    etapas: [
+      { t: "cena", z: "gelo", hora: MANHA3, clima: CALMA, x: 814, y: 306, r: 1.7, com: ["gelo", "sigrid", "barbara"], figs: [{ quem: "ivar", x: 690, y: 366, vira: 1 }], muda: { berta: ["gelo", 752, 336, 1], quim: ["gelo", 700, 300, 1], valdo: ["gelo", 810, 384, 1], nono: ["gelo", 740, 392, -1] }, txt: "Vá até o portão com Skaldur", fn: async (M, c) => {
+        limpaBichos();
+        await c.anda("gelo", 838, 268);
+        const p = c.ponto(836, 280);
+        c.foco(p.x, p.y - 0.7, 1.08);
+        toca("terremoto", { forca: 0.6 });
+        J.mundo.treme(0.08);
+        await c.fala([["tita", "", "GUARDA. ABRA O PORTÃO."], ["gelo", "serio", "Não."], ["tita", "", "TREZENTOS ANOS E É SÓ ISSO QUE VOCÊ SABE DIZER."], ["gelo", "riso", "Fiquei bom nisso."], ["guerreiro", "serio", "Hrimgar! O que você quer do lado de cá?"], ["tita", "", "LEVAR OS MEUS PARA CASA. O GELO RACHOU. QUANDO ELES DERRETEREM, NINGUÉM MAIS VAI SABER QUE CARA TINHAM."], ["elfo", "serio", "A casa fica no sul. Se ele descer, o inverno desce junto."], ["berta", "", "E vai encontrar o quê? Faz trezentos anos."], ["guerreiro", "serio", "Skaldur. O portão é seu."], ["gelo", "serio", "Fechei uma vez sem perguntar. Fiquei trezentos anos na dúvida."], ["gelo", "bravo", "Hoje eu quero ver a cara dele."], ["narra", "", "Ele puxa o portão. Desta vez, sabe para que lado."]]);
+        delete J.S.sinais.portao;
+        toca("impacto_pesado", { tom: 0.6 });
+        J.mundo.treme(0.14);
+        J.fx.fumo(c.ponto(852, 240).x, c.ponto(852, 240).y - 0.5, "#dff0ff", { n: 20, tam: 1.6, dur: 1.6, espalha: 1.6 });
+        await c.espera(1);
+      } },
+      { t: "chefe", z: "gelo", hora: MANHA3, clima: { neve: 8 }, com: ["gelo", "barbara"], muda: { berta: 0, quim: 0, valdo: 0, nono: 0, sigrid: 0 }, q: "tita", x: 640, y: 405, nv: 11, raio: 4.6, surge: 1, txt: "Enfrente Hrimgar, Rei do Degelo", fala: [["tita", "", "SAIA DA FRENTE, GUARDA."], ["gelo", "serio", "Saio. Quando o senhor me ouvir."], ["tita", "", "FALE ANDANDO."], ["barbara", "serio", "Ele é maior do que a voz."], ["elfo", "serio", "E a voz já era grande."]], fase: armadura },
+      { t: "cena", z: "gelo", hora: MANHA3, clima: { neve: 1 }, com: ["gelo", "sigrid", "barbara"], figs: [{ quem: "hrimgar", x: 640, y: 400, vira: 1 }, { quem: "ivar", x: 700, y: 360, vira: -1 }, { quem: "congelado", x: 560, y: 392, vira: 1 }, { quem: "congelado", x: 600, y: 344, vira: 1 }, { quem: "congelado", x: 560, y: 452, vira: 1 }], muda: { berta: ["gelo", 716, 404, -1], quim: ["gelo", 756, 372, -1], valdo: ["gelo", 776, 420, -1], nono: ["gelo", 746, 330, -1] }, x: 660, y: 432, r: 3.4, txt: "Fale com o rei", fn: async (M, c) => {
+        const p = c.ponto(650, 400);
+        c.foco(p.x, p.y - 0.8, 0.98);
+        J.musCena = "triste";
+        J.jogo.musica();
+        await c.fala([["narra", "", "A armadura cai em pedaços. Dentro dela tem um velho enorme, cansado, com a coroa torta."], ["hrimgar", "", "Acabou. Vão derreter. E ninguém vai lembrar de nenhum."], ["narra", "", "Berta tira a luva. Tira a carta do bolso. A dela."], ["berta", "", "Majestade. Chegou carta."], ["narra", "", "Trezentas e doze cabeças de gelo se viram ao mesmo tempo."], ["berta", "", "“Voltem para casa. Todos.”"], ["berta", "", "“Escrevi os nomes para ninguém dizer que não era com ele.”"], ["berta", "", "Só que eu não sei os nomes de vocês. Vão ter que me dizer."], ["ivar", "", "Ivar."], ["voz", "", "Torvald."], ["voz", "", "Halla, da cozinha."], ["voz", "", "Os irmãos Lund. Os dois. Põe junto, por favor."], ["narra", "", "Quim escreve. Valdo escreve. Quando o papel acaba, Nonô escreve nas costas da receita da sopa."], ["gelo", "serio", "Trezentos e doze. Confere. Eu contei as batidas."], ["berta", "", "Estão todos aqui, majestade. No papel. Papel não derrete."]]);
+        await c.fala([["hrimgar", "", "…Quem mandou essa carta?"], ["berta", "", "Uma pessoa que deixou a luz da cozinha acesa."], ["narra", "", "O rei se levanta. Endireita a coroa. Não adianta muito."], ["hrimgar", "", "Guarnição do norte."], ["hrimgar", "", "Dispensados."]]);
+        toca("memoria");
+        const F4 = J.figuras.filter((v) => v.id === "congelado");
+        for (const v of F4) {
+          J.fx.coluna(v.x, v.y, "#dff4ff", 1, 1.6);
+          toca("cristal", { forca: 0.5 });
+          const a0 = v.a.alfa;
+          rel.anima(1.2, (k2) => {
+            v.a.alfa = a0 * (1 - k2);
+            v.a.sombraF = 0;
+          });
+          await c.espera(0.6);
+        }
+        await c.fala([["narra", "", "O que cai agora não é neve. É água. Morna."], ["ivar", "", "Capitã. Obrigado pela carta."]]);
+        const i = c.acha("ivar");
+        if (i) {
+          J.fx.coluna(i.x, i.y, "#ffe9b0", 1.1, 1.8);
+          toca("espirito");
+          const a0 = i.a.alfa;
+          await rel.anima(1.3, (k2) => {
+            i.a.alfa = a0 * (1 - k2);
+            i.a.sombraF = 0;
+          });
+        }
+        await c.fala([["nono", "", "…Dispensado, Ivar."], ["hrimgar", "", "Guarda. Como é o seu nome?"], ["gelo", "serio", "Skaldur."], ["hrimgar", "", "Trezentos anos do outro lado da mesma porta, e eu nunca perguntei."], ["gelo", "serio", "Eu também não."], ["hrimgar", "", "Um rapaz passou por mim, indo para o escuro, com uma vara no ombro. Disse que ia na frente para a gente não precisar ir."], ["hrimgar", "", "Eu estava com frio. Ele me deu o cachecol. A MIM. Eu sou o rei do inverno."], ["guerreiro", "serio", "Ele disse o nome?"], ["hrimgar", "", "Disse “com licença”. O que ele deixou está na porta. É de vocês."], ["narra", "", "O rei sobe a escada, entra no salão e ocupa o lugar vazio na fila."]]);
+        J.musCena = null;
+        J.jogo.musica();
+        const k = c.acha("hrimgar");
+        if (k) {
+          const a0 = k.a.alfa;
+          await rel.anima(1.2, (q) => {
+            k.a.alfa = a0 * (1 - q);
+            k.a.sombraF = 0;
+          });
+        }
+      } },
+      { t: "usar", z: "gelo", hora: MANHA3, clima: { neve: 1 }, com: ["gelo", "barbara"], txt: "Pegue o pedaço da Aurora no portão", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[846, 246]], ao: async (M) => {
+        delete J.S.sinais.portao;
+        await M.cena((c) => noiteDoPortao(M, c));
+        await lembranca("N", ["Pedi que fechassem o portão atrás de mim. Se eu esquecesse quem sou, que ninguém me deixasse voltar.", "Fazia frio. O guarda me deu metade do pão dele."], [["gelo", "serio", "Era um pão ruim. Ele agradeceu assim mesmo."], ["guerreiro", "serio", "Ele foi segurar o escuro sozinho."], ["elfo", "serio", "E pediu que trancassem a porta."], ["barbara", "serio", "Por favor."]])(M);
+      } },
+      { t: "cena", z: "gelo", hora: 0.3, clima: { neve: 0.8 }, x: 800, y: 330, r: 1.9, com: ["gelo", "sigrid", "barbara"], muda: { berta: ["gelo", 752, 326, 1], quim: ["gelo", 700, 312, 1], valdo: ["gelo", 772, 384, 1], nono: ["gelo", 706, 372, 1] }, txt: "Despeça-se da capitã Berta", fn: async (M, c) => {
+        const p = c.ponto(780, 335);
+        c.foco(p.x, p.y - 0.5, 1.04);
+        await c.fala([["nono", "", "Capitã! Olha o que tinha debaixo do trono. A bolsa de um mensageiro. Estava no gelo."], ["narra", "", "Dentro da bolsa, uma carta só. O papel tem trezentos anos. O lacre está quebrado."], ["elfo", "serio", "“Rei Hrimgar: a guerra acabou. Voltem para casa.”"], ["narra", "", "Na margem, em tinta azul, com pena fina: “Lido. Arquive-se.”"], ["berta", "", "Não. É igual à minha."], ["elfo", "serio", "É a mesma letra, capitã. O mesmo “q”. A mesma mão, com trezentos anos de diferença."], ["guerreiro", "serio", "Ninguém vive trezentos anos."], ["gelo", "serio", "Com licença."], ["guerreiro", "susto", "…Quase ninguém."], ["elfo", "serio", "O óleo, as cartas, o selo com a pena. Tudo sai do mesmo prédio. Valdoro. O Arquivo Real."], ["berta", "", "Eu guardei os recibos, capitão. Todos. Vou levar comigo."]]);
+        await c.fala([["berta", "", "Posto do norte! Quim, Valdo, Nonô!"], ["quim", "", "Capitã?"], ["berta", "", "Para casa."], ["narra", "", "Quim leva o balde. Dentro do balde vai o Fogareiro, aceso."], ["sigrid", "", "Eu levo eles até a estrada. Vou na frente."], ["barbara", "sorriso", "De costas?"], ["sigrid", "", "…"], ["sigrid", "", "De frente."], ["narra", "", "As pegadas dela, pela primeira vez em dez anos, apontam para onde ela vai."], ["barbara", "grito", "QUINTA TEM JANTAR?"], ["sigrid", "", "TODA QUINTA!"], ["gelo", "susto", "O portão ficou aberto."], ["guerreiro", "sorriso", "Quer fechar?"], ["gelo", "serio", "Não. Deixe. Pode chegar alguém."]]);
+        M.sinalPoe("selo_norte");
+      } }
+    ],
+    premio: { nivel: 0.7, ouro: 260, coisas: [["gelo", 3], ["elixir", 1]], sorte: 0.45 }
+  }
+];
+var LADO7 = [
+  {
+    id: "g_queijo",
+    nome: "O queijo do Mudo",
+    tipo: "lado",
+    de: "frode",
+    pre: "ne4",
+    nv: 12,
+    resumo: "No enterro do rei Sten, sumiu um queijo. Os reis de pedra discutem isso até hoje.",
+    oferta: [["frode", "", "Você tem boca e pernas. É mais do que eu tenho."], ["frode", "", "Tem um assunto parado aqui há séculos. No enterro do Sten, sumiu um queijo. Inteiro. Daquela mesa ali."], ["frode", "", "Todo mundo acha que foi o Orm. O Orm não se defende, porque ninguém consegue explicar para ele do que é acusado."], ["barbara", "serio", "Capitão. Isto é mais urgente que o Vazio."]],
+    etapas: [
+      { t: "cena", z: "salao", com: ["gelo", "barbara"], x: 500, y: 500, r: 1.2, txt: "Interrogue Orm, o Surdo", fn: async (M, c) => {
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.7, 1.18);
+        const r = await c.escolhe("guerreiro", "Como perguntar do queijo a um rei surdo?", [["Com jeito: “Alguém viu um queijo?”", 0], ["Na lata: “FOI O SENHOR?”", 1], ["Deixar a Brynja gritar", 2]]);
+        await c.fala([[["guerreiro", "serio", "Majestade, por acaso alguém viu um queijo?"], ["orm", "", "UM BEIJO? NUM ENTERRO? QUE FALTA DE RESPEITO."]], [["guerreiro", "grito", "FOI O SENHOR?"], ["orm", "", "FUI EU, SIM. GANHEI A GUERRA SOZINHO. OBRIGADO POR PERGUNTAR."]], [["barbara", "grito", "O QUEIJO! QUEM COMEU O QUEIJO?"], ["orm", "", "NÃO PRECISA GRITAR."], ["barbara", "susto", "…"]]][r]);
+        await c.fala([["orm", "", "QUEIJO EU NÃO COMO. FAZ MAL PARA O OUVIDO."], ["elfo", "sorriso", "É um álibi. Péssimo, mas é."]]);
+        M.sinalPoe("queijo_orm", r + 1);
+      } },
+      { t: "cena", z: "salao", com: ["gelo", "barbara"], x: 790, y: 490, r: 1.2, txt: "Interrogue Ulf, o Breve", fn: async (M, c) => {
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.7, 1.18);
+        await c.fala([["ulf", "", "O queijo? Eu vi. Vi tudo."], ["guerreiro", "susto", "E por que nunca contou?"], ["ulf", "", "Ninguém perguntou. Estátua que se oferece é feio."], ["ulf", "", "Foi um guarda. Comprido, barbudo. Olhou para um lado, olhou para o outro, pôs o queijo dentro do elmo e saiu assobiando."], ["elfo", "sorriso", "Um guarda comprido e barbudo."], ["barbara", "riso", "Do portão."], ["narra", "", "Todos olham para Skaldur. Skaldur olha para o teto."], ["gelo", "serio", "Bonito teto."]]);
+      } },
+      { t: "cena", z: "salao", com: ["gelo", "barbara"], x: 550, y: 428, r: 1.2, txt: "Leve Skaldur até Sten, o Mudo", fn: async (M, c) => {
+        const h = J.heroi;
+        c.foco(h.x, h.y - 0.7, 1.18);
+        await c.fala([["gelo", "serio", "Majestade. Eu era novo. O portão é longe da cozinha."], ["gelo", "serio", "Era o seu enterro. Todo mundo comeu, menos quem estava de guarda. Achei injusto. Depois achei feio. Aí já tinha comido."], ["gelo", "susto", "Peço desculpa. Com trezentos anos de juros."], ["narra", "", "Silêncio. Uma batida, lá no fundo da pedra. Depois outra. Depois várias, rápidas, fora de ritmo."]]);
+        for (let k = 0; k < 6; k++) {
+          toca("golpe_martelo", { tom: 1.4 + Math.random() * 0.4, forca: 0.45 });
+          await rel.espera(0.12 + Math.random() * 0.12);
+        }
+        await c.fala([["guerreiro", "susto", "Ele está bravo?"], ["gelo", "riso", "Não. Ele está rindo."]]);
+      } },
+      { t: "falar", npc: "frode", com: ["gelo", "barbara"], txt: "Conte a verdade a Frode", fala: [["frode", "", "O Mudo RIU? Eu ouvi daqui. Nunca ouvi isso. Ele não ria nem em vida."], ["gelo", "serio", "Fui eu, majestade."], ["frode", "", "Séculos desconfiando do Orm. Alguém precisa pedir desculpa a ele."], ["frode", "", "ORM! NÃO FOI VOCÊ!"], ["orm", "", "HEIN?"], ["frode", "", "NÃO FOI VOCÊ! O QUEIJO!"], ["orm", "", "NÃO, OBRIGADO! FAZ MAL PARA O OUVIDO!"], ["frode", "", "…Deixa. Fique com isto. Era do tesouro. Ninguém aqui tem bolso."]] }
+    ],
+    premio: { nivel: 0.3, ouro: 110, equip: [["i_pingentes", 4]], coisas: [["pocao", 2]] }
+  }
+];
+var CONVERSAS7 = {
+  berta: [{ se: "!ne2", f: [["berta", "", "Faltam três. Eu não leio nada enquanto faltarem três."]] }, { se: "ne2", f: [["berta", "", "Li a carta mais quatro vezes. Na terceira, reparei que ela sublinhou “todos”."]] }, { se: "ne3", f: [["berta", "", "Fogo laranja. Os meninos ficaram olhando até doer a vista. Eu também."]] }],
+  quim: [{ f: [["quim", "", "O balde está bem. Obrigado por perguntar. Ninguém pergunta."]] }, { f: [["quim", "", "A Elenor escreveu o meu nome com Q. Muita gente põe K."]] }],
+  valdo: [{ f: [["valdo", "", "O segredo da sopa de neve é não contar que é de neve."]] }, { se: "ne3", f: [["valdo", "", "O Fogareiro teve quatro filhos ontem. Estou emocionado."]] }],
+  nono: [{ f: [["nono", "", "Dezoito. No papel. O papel está com a capitã. Não peça para ver."]] }, { se: "ne6", f: [["nono", "", "Eu levei um cobertor para o Ivar. Não faz diferença. Mas eu levei."]] }],
+  sigrid: [{ se: "!ne5", f: [["sigrid", "", "Vocês pisam como um armário caindo da escada."]] }, { se: "!ne5", f: [["sigrid", "", "Ela dorme bem? …Não responda. Não perguntei."]] }, { se: "ne5", f: [["sigrid", "", "O cotovelo dela melhorou. Se contar, eu nego."]] }, { se: "g1", f: [["sigrid", "", "Levei todos até a estrada. Voltei. Alguém tem que deixar pegada para quem chega."]] }, { se: "g1", f: [["sigrid", "", "Andar de frente é estranho. Dá para ver aonde a gente vai."]] }],
+  frode: [{ f: [["frode", "", "Fecharam a porta? Não fecharam. Eu sinto no joelho."]] }, { f: [["frode", "", "Reinei vinte anos perto da lareira. O povo dizia: “O rei nunca sai de lá.” Foi um reinado muito estável."]] }, { se: "g_queijo", f: [["frode", "", "O Orm perguntou do que a gente está falando. Já é um progresso."]] }, { se: "g1", f: [["frode", "", "O oitavo chegou. Ronca. Uma estátua que ronca. Trezentos anos de sossego, acabaram."]] }],
+  hrimgar8: [{ f: [["hrimgar8", "", "Trezentos e doze. Digo todos os nomes antes de dormir. Demora. É a melhor parte do dia."]] }, { f: [["hrimgar8", "", "O guarda veio me visitar. Bateu três vezes antes de entrar. Bom rapaz."]] }],
+  berta2: [{ f: [["berta2", "", "Apaguei a luz da cozinha. Eu mesma. Fiquei uns dez minutos com a mão no lampião, só para demorar."]] }, { f: [["berta2", "", "Trezentos anos de recibos, capitão, e a mesma assinatura. Quando for ao Arquivo, me chame."]] }],
+  lino2: [{ f: (S) => [["lino2", "", { chegou: "“Chegou.” Eu mandei emoldurar. É a melhor carta que eu já li.", sopa: "Tinha um prato de sopa me esperando. Congelado. Eu comi com martelo. Estava perfeito.", melhor: "Melhor mensageiro do reino. Está escrito. Eu fui um dia inteiro para casa pelo caminho comprido." }[S.sinais.resposta_lino || "chegou"]]] }, { f: [["lino2", "", "A capitã apertou a minha mão. Ainda está doendo. Eu não quero que passe."]] }]
+};
+
 // src/dados/historia.js
 var NPCS = {
   // Vale do Trigo
@@ -10640,7 +11584,7 @@ var NPCS = {
   estatua: { nome: "Estátua do Norte", papel: "Pedra, com opiniões", z: "gelo", x: 566, y: 338, arte: "vigia", invis: 1, tam: 1, cor: "#cfd6e6", fala: "…" }
 };
 Object.assign(NPCS, NPCS1, NPCS2);
-for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS9]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS9, NPCS7]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 var PRINCIPAL = [
   ...CAP1,
@@ -10649,26 +11593,7 @@ var PRINCIPAL = [
   ...CAP4,
   ...CAP5,
   ...CAP6,
-  {
-    id: "g1",
-    terra: 1,
-    nome: "O portão que não abre",
-    cap: "Nevasca · O portão esqueceu de abrir",
-    tipo: "principal",
-    auto: 1,
-    pre: "c7",
-    nv: 17,
-    resumo: "Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.",
-    etapas: [
-      { t: "lugar", z: "gelo", txt: "Chegue a Nevasca, a leste de Lumevivo" },
-      { t: "falar", npc: "n_skaldur", txt: "Fale com o guardião do portão", fala: [["gelo", "serio", "Alto. Ninguém passa."], ["guerreiro", "serio", "Por ordem de quem?"], ["gelo", "serio", "…"], ["gelo", "susto", "Um momento."], ["?elfo", "sorriso", "Ele não sabe."], ["gelo", "bravo", "Sei. Só faz tempo."], ["gelo", "serio", "Skaldur. Guardo este portão. Do outro lado dormia o rei Hrimgar. Caiu uma luz, o gelo rachou e ele acordou com fome."], ["gelo", "serio", "Quatro braseiros mantêm o frio do lado de lá. O fogo deles virou só cor. Façam queimar de verdade."]] },
-      { t: "usar", z: "gelo", txt: "Alimente os quatro braseiros", rotulo: "Alimentar o braseiro", cor: "#ff9a4a", som: "fogo", dur: 0.8, pts: [[440, 438], [566, 492], [736, 284], [884, 328]], uso: (M, i) => embosca("gelo", [[["lobo_g", 3, 340, 470]], [["cristal", 3, 640, 520]], [["lobo_g", 2, 660, 320], ["cristal", 1, 700, 250]], [["yeti", 1, 820, 370]]][i], 16) },
-      { t: "falar", npc: "n_skaldur", txt: "Volte até Skaldur", fala: [["gelo", "riso", "Quente. Eu tinha esquecido quente."], ["gelo", "susto", "Lembrei de uma coisa. Quem deu a ordem não era general. Era um homem de avental. Ele pediu por favor."], ["gelo", "serio", "“Feche por fora”, ele disse. “Se eu voltar, não me deixe entrar.”"], ["guerreiro", "serio", "Quem pede para ficar do lado de fora?"], ["gelo", "bravo", "Quem tem medo do que vai virar. Abram espaço. Hrimgar vem vindo."]], ao: (M) => M.recruta("gelo", 17) },
-      { t: "chefe", z: "gelo", q: "tita", x: 640, y: 405, nv: 19, raio: 4.2, surge: 1, txt: "Enfrente Hrimgar, Rei do Degelo", fala: [["tita", "", "GUARDA. ABRA O PORTÃO."], ["gelo", "serio", "Não."], ["tita", "", "TREZENTOS ANOS E É SÓ ISSO QUE VOCÊ SABE DIZER."], ["gelo", "riso", "Fiquei bom nisso."]] },
-      { t: "usar", z: "gelo", txt: "Pegue o pedaço da Aurora no portão", rotulo: "Pegar o pedaço da Aurora", cor: "#ffd76a", som: "cristal", raio: 1.3, pts: [[846, 246]], ao: lembranca("N", ["Pedi que fechassem o portão atrás de mim. Se eu esquecesse quem sou, que ninguém me deixasse voltar.", "Fazia frio. O guarda me deu metade do pão dele."], [["gelo", "serio", "Era um pão ruim. Ele agradeceu assim mesmo."]]) }
-    ],
-    premio: { xp: 1950, ouro: 520, coisas: [["gelo", 3], ["elixir", 1]], sorte: 0.45 }
-  },
+  ...CAP7,
   ...CAP9
 ];
 var PESSOAL = [
@@ -10748,23 +11673,24 @@ var PESSOAL = [
     ],
     premio: { xp: 1300, ouro: 300, equip: [["martelo_runas", 5]] }
   },
+  // depois do capítulo 7 as irmãs já se reencontraram; quem tinha esta missão em curso antes dele ouve a versão antiga
   {
     id: "h_barbara",
     nome: "Carta do norte",
     heroi: "barbara",
     tipo: "lado",
     auto: 1,
-    pre: (S) => quantos(S) >= 2 && !!S.herois.barbara,
+    pre: (S) => S.feitas.includes("g1") && !!S.herois.barbara,
     nv: 17,
     resumo: "Chegou uma carta para Brynja na taverna. Ela disse que não sabe ler. Ela sabe.",
     etapas: [
-      { t: "falar", npc: "olavo", txt: "Fale com Olavo sobre a carta de Brynja", fala: [["olavo", "", "Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca."], ["barbara", "serio", "É da minha irmã. Sigrid."], ["guerreiro", "serio", "O que diz?"], ["barbara", "serio", "Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos."], ["barbara", "medo", "Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia."]] },
-      { t: "usar", z: "gelo", txt: "Siga as estacas do clã em Nevasca", rotulo: "Ler a marca", som: "pagina", gesto: 0, dur: 0.3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => {
+      { t: "falar", npc: "olavo", txt: "Fale com Olavo sobre a carta de Brynja", fala: (S) => S.feitas.includes("g1") ? [["olavo", "", "Chegou ontem. Ela leu, virou de costas e pediu outra caneca."], ["barbara", "serio", "É da Sigrid. Três linhas. Para ela, isso é um livro."], ["guerreiro", "serio", "O que diz?"], ["barbara", "serio", "“Tem um bicho comendo gente perto do posto. Vou atrás. O jantar de quinta fica para depois.”"], ["guerreiro", "susto", "Hoje é sábado."], ["barbara", "medo", "Ela nunca faltou a um jantar, capitão. Nem aos ruins."]] : [["olavo", "", "Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca."], ["barbara", "serio", "É da minha irmã. Sigrid."], ["guerreiro", "serio", "O que diz?"], ["barbara", "serio", "Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos."], ["barbara", "medo", "Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia."]] },
+      { t: "usar", z: "gelo", txt: "Siga as marcas de Sigrid em Nevasca", rotulo: "Ler a marca", som: "pagina", gesto: 0, dur: 0.3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => {
         await M.cena((c) => c.fala([[["barbara", "serio", "Marca de caça. “Um só. Grande. Come de noite.”"]], [["barbara", "serio", "“Levou três.” A letra é dela. Sempre fez o S ao contrário."]], [["barbara", "susto", "“Se eu não voltar, o machado é da Bryn.”"], ["barbara", "furia", "Volta, sim."]]][i]));
       } },
       { t: "matar", z: "gelo", n: 1, elite: 1, cria: [{ t: "yeti", x: 1130, y: 660, n: 1, nv: 18, elite: 1, nome: "Come-Clã" }, { t: "lobo_g", x: 1200, y: 690, n: 2, nv: 17 }], txt: "Derrube o Come-Clã" },
       { t: "usar", z: "gelo", txt: "Procure Sigrid atrás da neve caída", rotulo: "Cavar", som: "gelo", dur: 0.8, pts: [[1190, 715]], uso: async (M) => {
-        await M.cena((c) => c.fala([["voz", "", "Você demorou dez anos."], ["barbara", "susto", "Sigrid. Você está… inteira?"], ["voz", "", "Quebrei a perna e a paciência. O bicho achou que eu era pedra."], ["barbara", "riso", "Eu também sempre achei."], ["voz", "", "O clã é seu, se quiser."], ["barbara", "sorriso", "Quero nada. Mas o jantar eu aceito."], ["voz", "", "Então leve o machado. Para lembrar de vir."]]));
+        await M.cena((c) => c.fala(J.S.feitas.includes("g1") ? [["sigrid", "", "Você demorou dois dias."], ["barbara", "susto", "Sig. Você está inteira?"], ["sigrid", "", "Quebrei a perna e a paciência. O bicho achou que eu era pedra."], ["barbara", "riso", "Eu também sempre achei."], ["sigrid", "", "A sopa ficou no fogo. Desde quinta."], ["barbara", "medo", "Então já é carvão."], ["sigrid", "", "É a sua receita. Ninguém vai notar."], ["narra", "", "Brynja põe a irmã nas costas. Deixa para trás um rastro só, fundo, apontando para casa."], ["sigrid", "", "E leve este machado aqui. Agora são três. Uma pessoa com três dívidas volta sempre."]] : [["sigrid", "", "Você demorou dez anos."], ["barbara", "susto", "Sigrid. Você está… inteira?"], ["sigrid", "", "Quebrei a perna e a paciência. O bicho achou que eu era pedra."], ["barbara", "riso", "Eu também sempre achei."], ["sigrid", "", "O clã é seu, se quiser."], ["barbara", "sorriso", "Quero nada. Mas o jantar eu aceito."], ["sigrid", "", "Então leve o machado. Para lembrar de vir."]]));
       } }
     ],
     premio: { xp: 1500, ouro: 300, equip: [["machado_selvagem", 5]] }
@@ -10861,7 +11787,7 @@ var F2 = (z, cap, x, y, L2, chefe) => ({ id: "fresta_" + z, nome: "Fresta do Vaz
   J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1;
 } });
 var FRESTAS = [F2("vale", "m4", 1190, 420, [["lobo_c", 3], ["goblin_arq", 2]], "javali"), F2("floresta", "f1", 1160, 560, [["aranha", 2], ["cogumelo", 3]], "aranha"), F2("costa", "k1", 640, 430, [["caranguejo", 2], ["afogado", 2]], "caranguejo"), F2("ruinas", "r1", 1220, 260, [["esqueleto", 3], ["esq_arq", 2]], "escudo"), F2("vulcao", "l1", 1060, 640, [["salamandra", 3], ["drone", 2]], "magma"), F2("gelo", "g1", 200, 600, [["lobo_g", 3], ["cristal", 2]], "yeti"), F2("cristais", "x1", 330, 600, [["geodo", 3], ["laminas", 2]], "golem_c")];
-var MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+var MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...LADO7, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 var TRANCAS = {
   cidade: { abre: "v6", txt: (S) => S.chefes.includes("gorbak") ? "A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir." : "A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa." },
   floresta: { abre: "c7", txt: (S) => S.feitas.includes("m4") ? "Olavo juntou as mesas. Ninguém parte de barriga vazia." : "A trilha para Lumevivo some na névoa. Primeiro, Valdoro." },
@@ -10869,6 +11795,7 @@ var TRANCAS = {
   gruta: { abre: (S, M) => M.feita("v5") || !!S.miss.v5, txt: "Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder." },
   oco: { abre: (S, M) => M.feita("fl4") || !!S.miss.fl4, txt: "As raízes fecharam o oco. Alguém assobia lá dentro." },
   arquivo: { abre: (S, M) => M.feita("arquivo") || M.feita("m4"), txt: "O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha." },
+  salao: { abre: (S, M) => M.feita("ne3") && !S.sinais.portao, txt: (S) => S.sinais.portao ? "O portão está fechado por fora. Do outro lado, alguém bate." : "O portão não abre. Do outro lado, três batidas. Depois, silêncio." },
   trono: { abre: (S) => quantos(S) >= 3, txt: "A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave." },
   cristais: { abre: "x0", txt: "O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa." }
 };
@@ -10897,7 +11824,7 @@ var CONVERSAS = {
   n_morga: [{ f: [["orc", "serio", "Os altares primeiro. Conversa, depois."]] }],
   n_skaldur: [{ f: [["gelo", "serio", "Quatro braseiros. Eu contei. Tive tempo."]] }]
 };
-for (const C3 of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS9]) for (const k in C3) CONVERSAS[k] = [...CONVERSAS[k] || [], ...C3[k]];
+for (const C3 of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS9, CONVERSAS7]) for (const k in C3) CONVERSAS[k] = [...CONVERSAS[k] || [], ...C3[k]];
 
 // src/jogo.js
 init_define_ATORES();
@@ -16720,9 +17647,10 @@ async function acampa(M, c, o) {
     }
   }
   for (const a2 of J.aliados) {
-    some2.push([a2.a, a2.a.alfa, a2.a.sombraF]);
+    some2.push([a2.a, 1, a2.a.sombraF]);
     a2.a.alfa = 0;
     a2.a.sombraF = 0;
+    a2.a.sumido = 1;
   }
   roda.forEach((id, i) => {
     const w = -Math.PI * 0.5 + 0.5 + i / n * 6.283, p = z.p(m.x + Math.cos(w) * r, m.y + Math.sin(w) * r * YV), q = z.perto(p.x, p.y, 12), g = z.m(q.x, q.y), h = J.grupo.find((v2) => v2.id === id), v = Math.cos(w) > 0 ? -1 : 1, d = Math.sin(w) < -0.4 ? "frente" : Math.sin(w) > 0.55 ? "costas" : "lado";
@@ -16773,6 +17701,7 @@ async function acampa(M, c, o) {
   for (const [a2, v, s] of some2) {
     a2.alfa = v;
     a2.sombraF = s;
+    a2.sumido = 0;
   }
   for (const [h, x, y] of volta2) {
     h.poeXY(x, y);
@@ -17452,7 +18381,9 @@ var missoes = {
         a2.a.vira = u.a.vira;
       } else {
         a2.a.alfa = 0;
-        rel.anima(0.4, (q) => a2.a.alfa = q);
+        rel.anima(0.4, (q) => {
+          if (!a2.a.sumido) a2.a.alfa = q;
+        });
       }
       J.aliados.push(a2);
     }

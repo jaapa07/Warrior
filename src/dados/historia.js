@@ -8,6 +8,7 @@ import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
 import { NPCS5, CAP5, LADO5, CONVERSAS5 } from './cap5.js';
 import { NPCS9, CAP9, CONVERSAS9 } from './cap9.js';
 import { NPCS6, CAP6, LADO6, CONVERSAS6 } from './cap6.js';
+import { NPCS7, CAP7, LADO7, CONVERSAS7 } from './cap7.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -42,7 +43,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS9]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS9, NPCS7]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -58,14 +59,7 @@ const PRINCIPAL = [
 
   ...CAP6,
 
-  { id: 'g1', terra: 1, nome: 'O portão que não abre', cap: 'Nevasca · O portão esqueceu de abrir', tipo: 'principal', auto: 1, pre: 'c7', nv: 17, resumo: 'Um guardião defende um portão há trezentos anos. Só não lembra por ordem de quem.', etapas: [
-    { t: 'lugar', z: 'gelo', txt: 'Chegue a Nevasca, a leste de Lumevivo' },
-    { t: 'falar', npc: 'n_skaldur', txt: 'Fale com o guardião do portão', fala: [['gelo', 'serio', 'Alto. Ninguém passa.'], ['guerreiro', 'serio', 'Por ordem de quem?'], ['gelo', 'serio', '…'], ['gelo', 'susto', 'Um momento.'], ['?elfo', 'sorriso', 'Ele não sabe.'], ['gelo', 'bravo', 'Sei. Só faz tempo.'], ['gelo', 'serio', 'Skaldur. Guardo este portão. Do outro lado dormia o rei Hrimgar. Caiu uma luz, o gelo rachou e ele acordou com fome.'], ['gelo', 'serio', 'Quatro braseiros mantêm o frio do lado de lá. O fogo deles virou só cor. Façam queimar de verdade.']] },
-    { t: 'usar', z: 'gelo', txt: 'Alimente os quatro braseiros', rotulo: 'Alimentar o braseiro', cor: '#ff9a4a', som: 'fogo', dur: .8, pts: [[440, 438], [566, 492], [736, 284], [884, 328]], uso: (M, i) => embosca('gelo', [[['lobo_g', 3, 340, 470]], [['cristal', 3, 640, 520]], [['lobo_g', 2, 660, 320], ['cristal', 1, 700, 250]], [['yeti', 1, 820, 370]]][i], 16) },
-    { t: 'falar', npc: 'n_skaldur', txt: 'Volte até Skaldur', fala: [['gelo', 'riso', 'Quente. Eu tinha esquecido quente.'], ['gelo', 'susto', 'Lembrei de uma coisa. Quem deu a ordem não era general. Era um homem de avental. Ele pediu por favor.'], ['gelo', 'serio', '“Feche por fora”, ele disse. “Se eu voltar, não me deixe entrar.”'], ['guerreiro', 'serio', 'Quem pede para ficar do lado de fora?'], ['gelo', 'bravo', 'Quem tem medo do que vai virar. Abram espaço. Hrimgar vem vindo.']], ao: M => M.recruta('gelo', 17) },
-    { t: 'chefe', z: 'gelo', q: 'tita', x: 640, y: 405, nv: 19, raio: 4.2, surge: 1, txt: 'Enfrente Hrimgar, Rei do Degelo', fala: [['tita', '', 'GUARDA. ABRA O PORTÃO.'], ['gelo', 'serio', 'Não.'], ['tita', '', 'TREZENTOS ANOS E É SÓ ISSO QUE VOCÊ SABE DIZER.'], ['gelo', 'riso', 'Fiquei bom nisso.']] },
-    { t: 'usar', z: 'gelo', txt: 'Pegue o pedaço da Aurora no portão', rotulo: 'Pegar o pedaço da Aurora', cor: '#ffd76a', som: 'cristal', raio: 1.3, pts: [[846, 246]], ao: lembranca('N', ['Pedi que fechassem o portão atrás de mim. Se eu esquecesse quem sou, que ninguém me deixasse voltar.', 'Fazia frio. O guarda me deu metade do pão dele.'], [['gelo', 'serio', 'Era um pão ruim. Ele agradeceu assim mesmo.']]) }],
-    premio: { xp: 1950, ouro: 520, coisas: [['gelo', 3], ['elixir', 1]], sorte: .45 } },
+  ...CAP7,
 
   ...CAP9,
 ];
@@ -94,11 +88,12 @@ const PESSOAL = [
     { t: 'matar', z: 'vulcao', n: 1, cria: [{ t: 'bigorna', x: 1070, y: 190, n: 1, nv: 16, elite: 1, nome: 'Primeira Obra' }], txt: 'Acalme a Primeira Obra na forja de cima' },
     { t: 'usar', z: 'vulcao', txt: 'Conserte a Primeira Obra', rotulo: 'Consertar', cor: '#43d9ff', som: 'golpe_martelo', dur: 1, pts: [[1070, 206]], uso: async M => { await M.cena(c => c.fala([['anao', 'serio', 'Tem uma coisa gravada embaixo. “Para o papai não ficar sozinho na forja.”'], ['anao', 'medo', 'Eu escrevi torto.'], ['guerreiro', 'sorriso', 'Dá para ler.'], ['anao', 'serio', 'Dá. Bom. Chega. Tenho óleo no olho.']])); } }],
     premio: { xp: 1300, ouro: 300, equip: [['martelo_runas', 5]] } },
-  { id: 'h_barbara', nome: 'Carta do norte', heroi: 'barbara', tipo: 'lado', auto: 1, pre: S => quantos(S) >= 2 && !!S.herois.barbara, nv: 17, resumo: 'Chegou uma carta para Brynja na taverna. Ela disse que não sabe ler. Ela sabe.', etapas: [
-    { t: 'falar', npc: 'olavo', txt: 'Fale com Olavo sobre a carta de Brynja', fala: [['olavo', '', 'Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca.'], ['barbara', 'serio', 'É da minha irmã. Sigrid.'], ['guerreiro', 'serio', 'O que diz?'], ['barbara', 'serio', 'Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos.'], ['barbara', 'medo', 'Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia.']] },
-    { t: 'usar', z: 'gelo', txt: 'Siga as estacas do clã em Nevasca', rotulo: 'Ler a marca', som: 'pagina', gesto: 0, dur: .3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => { await M.cena(c => c.fala([[['barbara', 'serio', 'Marca de caça. “Um só. Grande. Come de noite.”']], [['barbara', 'serio', '“Levou três.” A letra é dela. Sempre fez o S ao contrário.']], [['barbara', 'susto', '“Se eu não voltar, o machado é da Bryn.”'], ['barbara', 'furia', 'Volta, sim.']]][i])); } },
+  // depois do capítulo 7 as irmãs já se reencontraram; quem tinha esta missão em curso antes dele ouve a versão antiga
+  { id: 'h_barbara', nome: 'Carta do norte', heroi: 'barbara', tipo: 'lado', auto: 1, pre: S => S.feitas.includes('g1') && !!S.herois.barbara, nv: 17, resumo: 'Chegou uma carta para Brynja na taverna. Ela disse que não sabe ler. Ela sabe.', etapas: [
+    { t: 'falar', npc: 'olavo', txt: 'Fale com Olavo sobre a carta de Brynja', fala: S => S.feitas.includes('g1') ? [['olavo', '', 'Chegou ontem. Ela leu, virou de costas e pediu outra caneca.'], ['barbara', 'serio', 'É da Sigrid. Três linhas. Para ela, isso é um livro.'], ['guerreiro', 'serio', 'O que diz?'], ['barbara', 'serio', '“Tem um bicho comendo gente perto do posto. Vou atrás. O jantar de quinta fica para depois.”'], ['guerreiro', 'susto', 'Hoje é sábado.'], ['barbara', 'medo', 'Ela nunca faltou a um jantar, capitão. Nem aos ruins.']] : [['olavo', '', 'Faz uma semana que essa carta está aqui. Ela olha, vira de costas e pede outra caneca.'], ['barbara', 'serio', 'É da minha irmã. Sigrid.'], ['guerreiro', 'serio', 'O que diz?'], ['barbara', 'serio', 'Que o clã queria uma chefe só, e que mandaram a gente lutar para decidir. Isso foi há dez anos.'], ['barbara', 'medo', 'Eu fui embora. Ela foi quem ficou. Agora ela pede ajuda, então a coisa é feia.']] },
+    { t: 'usar', z: 'gelo', txt: 'Siga as marcas de Sigrid em Nevasca', rotulo: 'Ler a marca', som: 'pagina', gesto: 0, dur: .3, pts: [[112, 540], [290, 622], [972, 690]], uso: async (M, i) => { await M.cena(c => c.fala([[['barbara', 'serio', 'Marca de caça. “Um só. Grande. Come de noite.”']], [['barbara', 'serio', '“Levou três.” A letra é dela. Sempre fez o S ao contrário.']], [['barbara', 'susto', '“Se eu não voltar, o machado é da Bryn.”'], ['barbara', 'furia', 'Volta, sim.']]][i])); } },
     { t: 'matar', z: 'gelo', n: 1, elite: 1, cria: [{ t: 'yeti', x: 1130, y: 660, n: 1, nv: 18, elite: 1, nome: 'Come-Clã' }, { t: 'lobo_g', x: 1200, y: 690, n: 2, nv: 17 }], txt: 'Derrube o Come-Clã' },
-    { t: 'usar', z: 'gelo', txt: 'Procure Sigrid atrás da neve caída', rotulo: 'Cavar', som: 'gelo', dur: .8, pts: [[1190, 715]], uso: async M => { await M.cena(c => c.fala([['voz', '', 'Você demorou dez anos.'], ['barbara', 'susto', 'Sigrid. Você está… inteira?'], ['voz', '', 'Quebrei a perna e a paciência. O bicho achou que eu era pedra.'], ['barbara', 'riso', 'Eu também sempre achei.'], ['voz', '', 'O clã é seu, se quiser.'], ['barbara', 'sorriso', 'Quero nada. Mas o jantar eu aceito.'], ['voz', '', 'Então leve o machado. Para lembrar de vir.']])); } }],
+    { t: 'usar', z: 'gelo', txt: 'Procure Sigrid atrás da neve caída', rotulo: 'Cavar', som: 'gelo', dur: .8, pts: [[1190, 715]], uso: async M => { await M.cena(c => c.fala(J.S.feitas.includes('g1') ? [['sigrid', '', 'Você demorou dois dias.'], ['barbara', 'susto', 'Sig. Você está inteira?'], ['sigrid', '', 'Quebrei a perna e a paciência. O bicho achou que eu era pedra.'], ['barbara', 'riso', 'Eu também sempre achei.'], ['sigrid', '', 'A sopa ficou no fogo. Desde quinta.'], ['barbara', 'medo', 'Então já é carvão.'], ['sigrid', '', 'É a sua receita. Ninguém vai notar.'], ['narra', '', 'Brynja põe a irmã nas costas. Deixa para trás um rastro só, fundo, apontando para casa.'], ['sigrid', '', 'E leve este machado aqui. Agora são três. Uma pessoa com três dívidas volta sempre.']] : [['sigrid', '', 'Você demorou dez anos.'], ['barbara', 'susto', 'Sigrid. Você está… inteira?'], ['sigrid', '', 'Quebrei a perna e a paciência. O bicho achou que eu era pedra.'], ['barbara', 'riso', 'Eu também sempre achei.'], ['sigrid', '', 'O clã é seu, se quiser.'], ['barbara', 'sorriso', 'Quero nada. Mas o jantar eu aceito.'], ['sigrid', '', 'Então leve o machado. Para lembrar de vir.']])); } }],
     premio: { xp: 1500, ouro: 300, equip: [['machado_selvagem', 5]] } },
   { id: 'h_gelo', nome: 'Metade do pão', heroi: 'gelo', tipo: 'lado', auto: 1, pre: 'g1', nv: 17, resumo: 'Skaldur quer refazer um pão ruim de trezentos anos atrás.', etapas: [
     { t: 'falar', npc: 'olavo', txt: 'Peça a Olavo um pão ruim', fala: [['gelo', 'serio', 'Quero um pão ruim.'], ['olavo', '', 'Aqui só tem pão bom.'], ['gelo', 'serio', 'Duro. Escuro. Com gosto de saco.'], ['olavo', '', 'O senhor está me ofendendo e eu nem sei como.'], ['?barbara', 'riso', 'Faz o que ele quer, Olavo. É por saudade.'], ['olavo', '', 'Então tragam trigo do Vale. Do velho, que passou da hora.']] },
@@ -157,7 +152,7 @@ const CACADAS = [C('goblin', 6, 'vale', 4, 'Seis goblins a menos no Vale', 'gobl
 const F = (z, cap, x, y, L, chefe) => ({ id: 'fresta_' + z, nome: 'Fresta do Vazio', tipo: 'fresta', auto: 1, repete: 1, oculta: 1, pre: S => S.feitas.includes(cap) && (S.sinais['frT_' + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: 'Uma rachadura escura. O que sai dela é sempre mais forte que você.', etapas: [{ t: 'ondas', z, x, y, txt: 'Feche a fresta', titulo: 'Fresta', rotulo: 'Entrar na fresta', fenda: 1, ondas: [L.map(([t, n]) => ({ t, n, nv: 0 })), [{ t: 'sombra', n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: 'Guardião da fresta' }, { t: L[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: M => { J.S.sinais['frT_' + z] = J.S.tempo + 1500; J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1; } });
 const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 'javali'), F('floresta', 'f1', 1160, 560, [['aranha', 2], ['cogumelo', 3]], 'aranha'), F('costa', 'k1', 640, 430, [['caranguejo', 2], ['afogado', 2]], 'caranguejo'), F('ruinas', 'r1', 1220, 260, [['esqueleto', 3], ['esq_arq', 2]], 'escudo'), F('vulcao', 'l1', 1060, 640, [['salamandra', 3], ['drone', 2]], 'magma'), F('gelo', 'g1', 200, 600, [['lobo_g', 3], ['cristal', 2]], 'yeti'), F('cristais', 'x1', 330, 600, [['geodo', 3], ['laminas', 2]], 'golem_c')];
 
-export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...LADO6, ...LADO7, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
@@ -166,6 +161,7 @@ export const TRANCAS = {
   gruta: { abre: (S, M) => M.feita('v5') || !!S.miss.v5, txt: 'Tem ar frio atrás da água. Sem quem conheça o caminho, é só um jeito molhado de se perder.' },
   oco: { abre: (S, M) => M.feita('fl4') || !!S.miss.fl4, txt: 'As raízes fecharam o oco. Alguém assobia lá dentro.' },
   arquivo: { abre: (S, M) => M.feita('arquivo') || M.feita('m4'), txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
+  salao: { abre: (S, M) => M.feita('ne3') && !S.sinais.portao, txt: S => S.sinais.portao ? 'O portão está fechado por fora. Do outro lado, alguém bate.' : 'O portão não abre. Do outro lado, três batidas. Depois, silêncio.' },
   trono: { abre: S => quantos(S) >= 3, txt: 'A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. Sem os cinco pedaços e sem um nome, ninguém atravessa.' },
 };
@@ -193,4 +189,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS9]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS9, CONVERSAS7]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
