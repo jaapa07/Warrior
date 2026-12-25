@@ -9,6 +9,7 @@ import { NPCS5, CAP5, LADO5, CONVERSAS5 } from './cap5.js';
 import { NPCS6, CAP6, LADO6, CONVERSAS6 } from './cap6.js';
 import { NPCS7, CAP7, LADO7, CONVERSAS7 } from './cap7.js';
 import { CAP8, LADO8, NPCS8, CONVERSAS8 } from './cap8.js';
+import { NPCS9, CAP9, CONVERSAS9 } from './cap9.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -43,7 +44,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7, NPCS8]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7, NPCS8, NPCS9]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -63,39 +64,10 @@ const PRINCIPAL = [
 
   // Valdoro: o Rei Lembrado
   ...CAP8,
-  { id: 'x0', nome: 'Um nome em cinco letras', cap: 'Capítulo final · O coração do Vazio', tipo: 'principal', auto: 1, pre: 'rl8', nv: 19, resumo: 'Os cinco pedaços estão juntos. Falta saber de quem era a luz.', etapas: [
-    { t: 'falar', npc: 'elenor', txt: 'Leve os cinco pedaços à prefeita', fala: [['elenor', '', 'Cinco pedaços. Vocês conseguiram.'], ['guerreiro', 'serio', 'Falta uma coisa. Quem acendeu a Aurora não foi o rei Leôncio.'], ['elenor', '', 'Cuidado, capitão. Tem uma estátua lá embaixo que discorda.'], ['guerreiro', 'serio', 'Foi um acendedor de lampiões. Ele deu o próprio nome em troca da luz. Enquanto alguém lembrasse dele, a luz ficava.'], ['elenor', '', 'E naquela noite…'], ['guerreiro', 'serio', 'Morreu a última pessoa que lembrava.'], ['elenor', '', 'Há uma menina na praça que não sai de perto da fonte. A avó dela morreu na noite em que a Aurora caiu.']] },
-    { t: 'falar', npc: 'nina2', txt: 'Fale com Nina, na praça', fala: [['nina2', '', 'Minha avó contava a história do homem da lâmpada toda noite. Eu dormia antes do fim.'], ['guerreiro', 'serio', 'Ela dizia o nome dele?'], ['nina2', '', 'Dizia, bem no fim. Eu nunca cheguei acordada no fim.'], ['nina2', '', 'Mas eu desenhei! Ela me ajudou a escrever em cima.'], ['narra', '', 'No papel, um homem magro segura uma vara com fogo na ponta. A chuva soltou as letras do lugar. Dá para ler um N, um A, um D, um R e um E.'], ['nina2', '', 'Se vocês acharem ele, entregam? É dele.']], ao: () => J.jogo.ganhaCoisa('desenho', 1) },
-    { t: 'falar', npc: 'zaira', txt: 'Pergunte a Zaíra o caminho', fala: [['zaira', '', 'O Vazio não é um monstro, capitão. É o buraco onde ficava alguém.'], ['zaira', '', 'Ele vai perguntar quem é. Todo esquecido pergunta. Junte as letras antes de ir.'], ['?anao', 'serio', 'No contrato, a primeira letra era a mais funda. Um E, com certeza.'], ['zaira', '', 'O caminho sai da costa. Depois do píer, pela estrada que ninguém usa.']] }],
-    premio: { xp: 1200, ouro: 400, coisas: [['elixir', 2], ['fenix', 2], ['pocao', 4]] },
-    // partidas de antes do capítulo 8: quem ainda estava em Valdoro com os cinco pedaços vive a cerimônia; quem já pegou a estrada segue nela
-    velho(S, c) { const m = S.miss.x0; if (c > 8 || !m || m.e > 1) return; delete S.miss.x0; S.feitas = S.feitas.filter(k => !/^rl\d$/.test(k)); S.miss.rl1 = { e: 0, n: 0, p: [] }; if (S.marcada === 'x0') S.marcada = 'rl1'; } },
 
-  { id: 'x1', nome: 'O coração do Vazio', tipo: 'principal', auto: 1, pre: 'x0', nv: 21, resumo: 'No lugar onde a Aurora nasceu, alguém espera que digam o nome dele.', etapas: [
-    { t: 'lugar', z: 'cristais', txt: 'Siga a estrada além do píer, na Costa do Farol' },
-    { t: 'matar', z: 'cristais', n: 6, cria: [{ t: 'sombra', x: 820, y: 500, n: 3, nv: 20 }, { t: 'golem_c', x: 640, y: 520, n: 1, nv: 20 }, { t: 'laminas', x: 520, y: 510, n: 2, nv: 20 }], txt: 'Abra caminho até o círculo de pedra' },
-    { t: 'usar', z: 'cristais', txt: 'Coloque os cinco pedaços no círculo', rotulo: 'Colocar o pedaço', cor: '#ffd76a', som: 'cristal', dur: .5, raio: .8, pts: [[624, 352], [722, 352], [624, 408], [722, 408], [672, 380]], uso: (M, i, s) => { if (s.n === 3) embosca('cristais', [['sombra', 3, 680, 430]], 20); } },
-    { t: 'chefe', z: 'cristais', q: 'vazio', x: 672, y: 372, nv: 23, raio: 6, surge: 1, txt: 'Enfrente O Sem-Aurora', fala: [['vazio', '', 'Cinco luzes. E nenhuma é minha.'], ['guerreiro', 'serio', 'Todas são.'], ['vazio', '', 'Eu segurei a porta trezentos anos. Quem acendeu? O rei. Quem guardou? O rei. De quem é a estátua?'], ['vazio', '', 'Se ninguém sabe quem eu sou, posso ser qualquer coisa. Escolhi ser grande.']], ao: finalDoVazio }],
-    premio: { xp: 3600, ouro: 1500, equip: [['grimorio_aurora', 5]] }, fim: M => M.sinalPoe('fim') },
-
-  { id: 'z1', nome: 'A primeira noite clara', cap: 'Epílogo', tipo: 'principal', auto: 1, pre: 'x1', nv: 20, resumo: 'Valdoro quer comemorar. Uma menina quer saber se entregaram o desenho.', etapas: [
-    { t: 'falar', npc: 'nina2', txt: 'Conte a Nina', fala: S => S.sinais.final_todos ? [['nina2', '', 'Vocês entregaram?'], ['guerreiro', 'sorriso', 'Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo.'], ['nina2', '', 'Ele está aqui! Está acendendo a lâmpada da taverna! A vara é comprida mesmo!'], ['nina2', '', 'Vou desenhar de novo. Agora eu sei o fim.']] : [['nina2', '', 'Vocês entregaram?'], ['guerreiro', 'sorriso', 'Entregamos. Ele se chama Edran. E disse que você exagerou no cabelo.'], ['nina2', '', 'E ele foi embora?'], ['guerreiro', 'serio', 'Não. Olhe para cima.'], ['nina2', '', 'Oi, Edran! Está bonito daqui!']] },
-    { t: 'falar', npc: 'elenor', txt: 'Fale com a prefeita', fala: [['elenor', '', 'Tiraram o rei do pedestal hoje de manhã. Pesava mais do que merecia.'], ['guerreiro', 'sorriso', 'Quem vai no lugar?'], ['elenor', '', 'Um homem magro com uma vara. O escultor reclamou que é fino demais. Eu disse que se vire.'], ['elenor', '', 'As sombras não acabaram, capitão. Ficaram frestas em cada terra. Quando cansar da festa, elas esperam por você.']] }],
-    premio: { xp: 1500, ouro: 800, coisas: [['elixir', 3], ['fenix', 3]] } },
+  // o Vazio
+  ...CAP9,
 ];
-
-// ---- o fim: dizer o nome e escolher o destino da luz
-async function finalDoVazio(M) {
-  await M.cena(async c => {
-    J.musCena = 'triste'; J.jogo.musica(); const z = J.mundo.atual, p = z.m(672, 372); c.foco(p.x, p.y - .6, 1.2); await c.fala([['vazio', '', 'Ainda… de pé.'], ['vazio', '', 'Digam, então. Quem sou eu?']]);
-    let r = 0; while (r !== 1) { r = await J.ui.escolhe({ d: { nome: 'O Sem-Aurora' }, id: 'vazio' }, 'As letras que você encontrou: E, D, R, A, N', [['Leôncio', 2], ['Nadre', 3], ['Edran', 1], ['Arden', 4]]); if (r !== 1) { J.mundo.treme(.1); await c.fala([[['vazio', '', 'Não. Esse era o rei.'], ['vazio', '', 'Não. Mas chegou perto de doer.'], ['vazio', '', 'Tentem de novo. Eu também errei muitas vezes.']][r - 2], ['guerreiro', 'serio', 'A primeira letra é a que a árvore guardou.']]); } }
-    await c.fala([['guerreiro', 'serio', 'Edran.'], ['vazio', '', '…'], ['vazio', '', 'De novo.'], ['guerreiro', 'sorriso', 'Edran. Acendedor de lampiões de Valdoro.'], ['narra', '', 'A sombra afina. Sobram um avental, duas mãos sujas de óleo e um rosto que ninguém via há trezentos anos.'], ['guerreiro', 'sorriso', 'Uma menina mandou isto.'], ['narra', '', 'Ele abre o papel e demora.'], ['edran', '', 'Ela me deu cabelo demais.'], ['?gelo', 'serio', 'Eu lembro de você. O pão era ruim.'], ['?gelo', 'riso', 'Desculpe o pão.'], ['edran', '', 'Foi o melhor pão da minha vida.'], ['edran', '', 'A porta ainda está aberta. Alguém tem que ser a luz.']]);
-    const q = await J.ui.escolhe({ d: { nome: 'Edran' }, id: 'edran' }, 'O que acontece com a luz?', [['Volte para o céu. Desta vez, com o seu nome.', 'luz'], ['Ninguém segura isso sozinho. Vamos dividir.', 'todos']]);
-    delete J.S.sinais.final_luz; delete J.S.sinais.final_todos; M.sinalPoe('final_' + q); J.S.coisas.estilhaco = 0; J.S.coisas.desenho = 0;
-    await c.fala(q === 'luz' ? [['edran', '', 'Com o meu nome. É só isso que muda, e é tudo.'], ['?barbara', 'serio', 'Não tenho nada no olho. É poeira.'], ['narra', '', 'Ele sobe sem pressa, como quem conhece a escada. Lá em cima, a Aurora acende.']] : [['edran', '', 'Dividir?'], ['guerreiro', 'sorriso', 'Um pedaço em cada terra. E cada rua acende a própria lâmpada.'], ['?anao', 'joinha', 'Eu faço as lanternas. Desta vez, sem cobrar nome.'], ['edran', '', 'Então eu posso… voltar para casa?'], ['narra', '', 'Cinco riscos cruzam o céu, agora de volta. Nas ruas de Valdoro, uma por uma, as janelas acendem.']]);
-    await J.ui.final?.(q); J.musCena = null;
-  }); J.mundo.hora = .3;
-}
 
 // ---- histórias dos companheiros
 const PESSOAL = [
@@ -222,4 +194,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8, CONVERSAS9]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
