@@ -167,7 +167,8 @@ export const missoes = {
   async solo(id) { const S = J.S; if (S.sozinho) { if (S.grupo.length === 1 && S.grupo[0] === id) return; S.grupo = S.sozinho.g; } S.sozinho = { g: S.grupo.slice(), a: S.ativo }; const h = J.heroi; S.grupo = [id]; S.ativo = id; await J.jogo.montaGrupo(); const n = J.heroi; if (n !== h) n.poeXY(h.x, h.y); J.trilha.length = 0; J.ui.grupo(); },
   async junta() { const S = J.S, q = S.sozinho; if (!q) return; delete S.sozinho; const h = J.heroi; S.grupo = q.g.filter(i => S.herois[i]); S.ativo = S.grupo.includes(q.a) ? q.a : S.grupo[0]; await J.jogo.montaGrupo(); J.grupo.forEach((v, i) => { const z = J.mundo.atual, p = z.p(h.x + (i ? .5 * (i % 2 ? 1 : -1) : 0), h.y + (i ? .3 : 0)), l = z.perto(p.x, p.y), m = z.m(l.x, l.y); v.zona = z; v.poeXY(m.x, m.y); }); J.trilha.length = 0; J.ui.grupo(); },
   // salvamentos de antes de uma missão existir: quem já passou daquele ponto não volta atrás
-  antigas() { const S = J.S, passou = id => S.feitas.includes(id) || !!S.miss[id]; for (let i = MISSOES.length; i--;) { const q = MISSOES[i]; if (q.antes && !passou(q.id) && [].concat(q.antes).some(passou)) S.feitas.push(q.id); } for (const q of MISSOES) q.velho?.(S, S.cont || 1); S.cont = CONTEUDO; },
+  // (se a missão só abre depois daquela, como a ceia do c7 depois do Carrasco, aquela em curso não conta: só pronta)
+  antigas() { const S = J.S, passou = id => S.feitas.includes(id) || !!S.miss[id]; for (let i = MISSOES.length; i--;) { const q = MISSOES[i]; if (q.antes && !passou(q.id) && [].concat(q.antes).some(k => S.feitas.includes(k) || S.miss[k] && ![].concat(q.pre || []).includes(k))) S.feitas.push(q.id); } for (const q of MISSOES) q.velho?.(S, S.cont || 1); S.cont = CONTEUDO; },
   bando(id, L, x, y, o) { return bando(id, L, x, y, o); }, balao, dispersa(L) { for (const v of L) some(v); },
   acampa(c, o) { return acampa(this, c, o); },
 
