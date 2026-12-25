@@ -6,7 +6,7 @@ import { Mundo, LARG, ALT, temArte } from './mundo.js';
 import { preparaAtores, Ator, temFolha, carregaAtor, soltaAtor } from './ator.js';
 import { Fx } from './fx.js';
 import { Som } from './som.js';
-import { Heroi, novoHeroi, calcula } from './heroi.js';
+import { Heroi, novoHeroi, descansou, calcula } from './heroi.js';
 import { Inimigo, zeraFichas } from './inimigo.js';
 import { atualizaCampo, passaEfeitos, passaCorpo, passaProj, passaAreas, separa, distE, YV, cura, poeEfeito } from './combate.js';
 import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
@@ -44,7 +44,7 @@ function ajustaAltura(ja) {
 export const jogo = {
   // ---- começo de partida
   async comeca(S) {
-    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); missoes.antigas();
+    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas();
     J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z); if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); }
   },
   async montaGrupo() {

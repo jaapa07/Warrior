@@ -8,7 +8,7 @@ import { LUGARES, rota } from './dados/lugares.js';
 import { entrega, recebe } from './dados/cantos.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { HEROIS, xpPara } from './dados/herois.js';
-import { novoHeroi } from './heroi.js';
+import { novoHeroi, descansou } from './heroi.js';
 import { caminho } from './caminho.js';
 import { ETAPAS, respira, viva, abre, limpaEtapa, limpaTudo, some, bando } from './etapas.js';
 import { Aliado, Figurante, Chama, Enfeite } from './aliado.js';
@@ -77,7 +77,7 @@ export const missoes = {
   },
   // mochila cheia não engole prêmio de missão: sai a peça mais fraca
   espaco() { const S = J.S, L = S.mochila; if (L.length < 90) return; let i = 0; L.forEach((q, k) => { if (valorDe(q) < valorDe(L[i])) i = k; }); const [q] = L.splice(i, 1), v = valorDe(q); J.jogo.ganhaOuro(v, 1); J.ui.aviso(`Mochila cheia: ${q.nome} virou ${v} moedas.`); },
-  xpGrupo(n, quieto) { for (const id in J.S.herois) { const h = J.grupo.find(q => q.id === id); if (h) h.ganhaXp(n); else { const s = J.S.herois[id]; s.reserva = (s.reserva || 0) + n * .7; } } if (!quieto && n > 0) J.ui.xp?.(n); },
+  xpGrupo(n, quieto) { for (const id in J.S.herois) { const h = J.grupo.find(q => q.id === id); if (h) h.ganhaXp(n); else { descansou(J.S.herois[id], n * .7); } } if (!quieto && n > 0) J.ui.xp?.(n); },
 
   autos() {
     const L = MISSOES.filter(n => n.auto && this.podePegar(n)), T = L.filter(n => n.terra); for (const n of L) this.pega(n.id, T.length > 2 && n.terra);

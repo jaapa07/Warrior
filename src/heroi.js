@@ -16,6 +16,8 @@ export function calcula(id, s) {       // atributos finais a partir do salvament
   const L = (J.S?.lascas?.length || 0); m.hpP += Math.floor(L / 5) * .02; m.atqP += Math.floor(L / 5) * .015; m.magP += Math.floor(L / 5) * .015; const lc = (J.S?.lacos?.[id] || 0) * .01; m.hpP += lc; m.atqP += lc; m.magP += lc;   // laço de quem conversou na fogueira
   return { ...m, hp: Math.round((d.base.hp + d.cresce.hp * n + m.hp) * (1 + m.hpP)), atq: (d.base.atq + d.cresce.atq * n + m.atq) * (1 + m.atqP), mag: (d.base.mag + d.cresce.mag * n + m.mag) * (1 + m.magP), def: (d.base.def + d.cresce.def * n + m.def) * (1 + m.defP), crit: Math.min(.75, d.base.crit + m.crit), vel: d.base.vel * (1 + m.velP) };
 }
+// quem fica fora do grupo (ou ficou para trás numa missão de um só) também sobe de nível, com o que juntou descansando
+export function descansou(s, n = 0) { s.xp += Math.round(n + (s.reserva || 0)); s.reserva = 0; if (s.nv >= NIVEL_MAX) { s.xp = 0; return; } while (s.nv < NIVEL_MAX && s.xp >= xpPara(s.nv)) { s.xp -= xpPara(s.nv); s.nv++; s.pt++; } }
 export const novoHeroi = (id, nv = 1) => ({ id, nv, xp: 0, pt: Math.max(0, nv - 1), tal: [0, 0, 0, 0, 0, 0], eq: {} });
 
 export class Heroi extends Vivo {
