@@ -7,9 +7,10 @@
   --cima: max(10px, env(safe-area-inset-top)); --baixo: max(12px, env(safe-area-inset-bottom)); --esq: max(12px, env(safe-area-inset-left)); --dir: max(12px, env(safe-area-inset-right)); --goti: "Grenze Gotisch", Georgia, serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { touch-action: pan-x pan-y; } input[type=range] { touch-action: pan-y; }   /* o dedo só rola listas: nada de zoom com dois toques ou com pinça */
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--couro2); overscroll-behavior: none; }
 body { font: 400 18px/1.32 Grenze, Georgia, serif; color: var(--tinta); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; position: fixed; inset: 0; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3, h4, p, ul, dl, dd { margin: 0; padding: 0; } ul { list-style: none; } [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
 #tela, #area { position: fixed; inset: 0; width: 100%; height: 100%; display: block; } #area { touch-action: none; }
@@ -114,7 +115,7 @@ body.falando #dicas, body.cinema #dicas { visibility: hidden; } body.cinema::bef
 .cola { gap: 8px; } .cola > span { justify-self: center; padding: 3px 14px 4px; border-radius: 4px; background: #14201cd9; }
 @media (orientation: portrait) and (max-width: 719px) { #faixas { top: calc(var(--cima) + 154px); } .faixando .rastro, .faixando .canto .ouro, .lugando .rastro, .lugando .canto .ouro, .dicando .rastro { opacity: 0; } #lugar { top: calc(var(--cima) + 164px); } .avisos, .faixando .avisos, .dicando .avisos, .lugando .avisos { top: auto; bottom: calc(var(--baixo) + 270px); } .rastro { top: calc(var(--cima) + 150px); } #hud.solo .rastro { max-width: calc(100vw - 186px); } #dicas { top: calc(var(--cima) + 188px); } .final dl { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 34px !important; } }
 /* conversa em pé: o retrato fica em cima da caixa e o texto usa a largura toda */
-@media (max-width: 719px) and (min-height: 481px) { #fala .cx { padding: 15px 18px 19px; min-height: 112px; } #fala .ret { position: absolute; left: 14px; bottom: calc(100% - 9px); margin: 0; z-index: -1; } #fala .cx { transform: none; left: 10px; } #fala.narra .cx { padding: 18px 22px; } }
+@media (max-width: 719px) and (min-height: 481px) { #fala .cx { padding: 15px 18px 19px; min-height: 112px; } #fala .ret { position: absolute; left: 14px; bottom: calc(100% - 9px); margin: 0; z-index: -1; -webkit-mask-image: linear-gradient(90deg, #0000, #000 13%, #000 87%, #0000); mask-image: linear-gradient(90deg, #0000, #000 13%, #000 87%, #0000); } #fala .cx { transform: none; left: 10px; } #fala.narra .cx { padding: 18px 22px; } }
 @media (max-width: 719px) and (min-height: 481px) and (max-height: 720px) { .faixa { padding-block: 9px 10px; } .faixa > .ret { width: 66px !important; height: 66px !important; } .ganhos p { font-size: 16px; } }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 481px) { #faixas { top: 8%; } }
 @media (max-width: 1100px) { body:not(.toque) .ganhos { bottom: calc(var(--baixo) + 104px); } }

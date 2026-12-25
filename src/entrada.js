@@ -10,6 +10,7 @@ export function armado(gasta) { const T = ent.tq; if (T.n < 2 || performance.now
 const rumoDe = (x, y) => Math.abs(x) > Math.abs(y) ? (x > 0 ? 'd' : 'e') : y > 0 ? 'b' : 'c'; let puxado = null;
 function sente(x, y) { const f = Math.hypot(x, y); if (f < .36) puxado = null; else if (f > .62) { const ax = Math.abs(x), ay = Math.abs(y), q = Math.max(ax, ay) > Math.min(ax, ay) * 1.3 ? rumoDe(x, y) : puxado; if (q && q !== puxado) { puxado = q; toque(q); } } }
 export function preparaEntrada(area, alav) {
+  semZoom();
   let id = null, x0 = 0, y0 = 0; const bola = alav.firstElementChild;
   const solta = () => { id = null; ent.jx = ent.jy = 0; alav.classList.remove('on'); bola.style.transform = ''; };
   area.addEventListener('pointerdown', e => {
@@ -27,6 +28,18 @@ export function preparaEntrada(area, alav) {
   addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select')) return; if (K[e.code]) { if (!e.repeat && !ent.teclas.has(e.code)) toque(rumoDe(...K[e.code])); ent.teclas.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); return; } const a = AC[e.code]; if (!a) return; if (document.activeElement?.closest?.('.painel,.fala,.titulo') && (e.code === 'Enter' || e.code === 'Space')) return; e.preventDefault(); if (!e.repeat) ent.ao[a]?.(1); });
   addEventListener('keyup', e => { ent.teclas.delete(e.code); const a = AC[e.code]; if (a) ent.ao[a]?.(0); });
   addEventListener('blur', () => { ent.teclas.clear(); ent.mouse = 0; ent.ao.atq?.(0); solta(); });
+}
+// o navegador do celular amplia a página com dois toques rápidos ou com pinça e corta as falas: aqui isso não existe
+export function semZoom() {
+  const no = e => { if (e.cancelable) e.preventDefault(); }, d = document, o = { passive: false }; let t = -999, dedos = 0, tm = 0, vezes = 0;
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) d.addEventListener(n, no, o);
+  d.addEventListener('touchstart', e => { dedos = e.touches.length; if (dedos > 1 && !e.target.closest?.('button,input')) no(e); }, o);
+  d.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) no(e); }, o);
+  d.addEventListener('touchend', e => { dedos = e.touches.length; const a = e.timeStamp; if (a - t < 420 && !e.target.closest?.('button,a,input,label,#painel')) no(e); t = a; }, o); d.addEventListener('touchcancel', e => { dedos = e.touches.length; });
+  // se mesmo assim a página abrir ampliada, volta sozinha ao tamanho certo
+  const v = window.visualViewport, m = d.querySelector('meta[name=viewport]'); if (!v || !m) return; const certo = m.content;
+  const volta = () => { if (v.scale < 1.02) { vezes = 0; return; } if (dedos) return confere(); if (++vezes > 6) return; m.content = certo.replace(', user-scalable=no', '').replace('maximum-scale=1', 'maximum-scale=1.001'); setTimeout(() => { m.content = certo; scrollTo(0, 0); confere(); }, 60); }, confere = () => { clearTimeout(tm); tm = setTimeout(volta, 180); };
+  v.addEventListener('resize', confere); v.addEventListener('scroll', confere); d.addEventListener('visibilitychange', () => { vezes = 0; confere(); }); addEventListener('pageshow', confere); addEventListener('orientationchange', () => { vezes = 0; confere(); }); confere();
 }
 let bp = [];
 export function leEntrada() {
