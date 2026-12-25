@@ -31,7 +31,7 @@ const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
 export function resolve(id) { if (existe(NPCS[id])) return id; for (const k in NPCS) if (NPCS[k].de === id && existe(NPCS[k])) return k; return NPCS[id]?.de && existe(NPCS[NPCS[id].de]) ? NPCS[id].de : id; }
 const mesmo = (id, n) => id === n.id || id === n.d.de;
-const CONTEUDO = 5;      // versão da história: jogos salvos antes dela passam por `velho`
+const CONTEUDO = 6;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
 export const missoes = {
@@ -88,7 +88,7 @@ export const missoes = {
     if (J.S.sozinho && !this.ativas().some(id => this.etapa(id)?.t === 'furtivo' || this.etapa(id)?.solo)) this.junta(); this.autos(); this.acerta(); for (const id of this.ativas()) {
       const s = J.S.miss[id], st = this.etapa(id); delete s.indo; delete s.ocup; if (!st) continue;   /* gravado no meio de uma conversa ou de um gesto */ this.conta(st, s); if (st.t === 'ondas' && s.n < st.ondas.length) s.n = 0;   // o desafio recomeça da primeira rodada
       if (st.t === 'chefe' && s.n || st.t === 'falar' && J.S.herois[NPCS[st.npc]?.heroi]) { this.avanca(id); continue; }      // o jogo fechou entre a queda do chefe, ou a entrada do herói no grupo, e a etapa seguinte
-      this.cria(id); this.confere(id);
+      if (st.viva) st.ini?.(this, s); this.cria(id); this.confere(id);   // viva: o que a etapa mostra o tempo todo volta com o salvamento
     } J.objs?.refaz(); J.ui.rastro();
   },
   // ponto de uso que uma cena ou um chefe põe no mapa por um tempo; e o que desfazer se o grupo sair dali

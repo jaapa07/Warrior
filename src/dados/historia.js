@@ -5,6 +5,7 @@ import { NPCS1, CAP1, CONVERSAS1 } from './cap1.js';
 import { NPCS2, CAP2, CONVERSAS2 } from './cap2.js';
 import { NPCS3, CAP3, LADO3, CONVERSAS3 } from './cap3.js';
 import { NPCS4, CAP4, LADO4, CONVERSAS4 } from './cap4.js';
+import { NPCS5, CAP5, LADO5, CONVERSAS5 } from './cap5.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
 export const NPCS = {
@@ -39,7 +40,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -51,14 +52,7 @@ const PRINCIPAL = [
 
  ...CAP4,
 
-  { id: 'r1', terra: 1, nome: 'O coliseu dos esquecidos', cap: 'Ruínas de Eldrath · Quem lutou aqui ainda luta', tipo: 'principal', auto: 1, pre: 'c7', nv: 11, resumo: 'Há um arauto sem público, uma arena sem dono e um campeão que ninguém enterrou.', etapas: [
-    { t: 'lugar', z: 'ruinas', txt: 'Chegue às Ruínas de Eldrath, a leste do Vale' },
-    { t: 'falar', npc: 'cassiano', txt: 'Fale com o arauto na escada da arena', fala: [['cassiano', '', 'Senhoras e senhores! Depois de três séculos sem público… público!'], ['?barbara', 'sorriso', 'Um fantasma animado. Que alívio.'], ['cassiano', '', 'Cassiano, arauto do Coliseu de Eldrath. Morto em serviço, ainda sem substituto.'], ['guerreiro', 'serio', 'Procuramos um pedaço da Aurora.'], ['cassiano', '', 'Está com o campeão. Caiu no meio da arena e ele engoliu. Para falar com o campeão, vençam três rodadas. Regras da casa.'], ['guerreiro', 'bravo', 'E se a gente simplesmente entrar?'], ['cassiano', '', 'Aí são três rodadas e eu fico chateado.']] },
-    { t: 'ondas', z: 'ruinas', x: 455, y: 380, txt: 'Vença as três rodadas da arena', titulo: 'Rodada', rotulo: 'Entrar na arena', ondas: [[{ t: 'esqueleto', n: 3, nv: 10 }], [{ t: 'esqueleto', n: 2, nv: 10 }, { t: 'esq_arq', n: 2, nv: 10 }], [{ t: 'escudo', n: 1, nv: 11 }, { t: 'laminas', n: 2, nv: 11 }, { t: 'esq_arq', n: 1, nv: 11 }]] },
-    { t: 'falar', npc: 'cassiano', txt: 'Fale com Cassiano', fala: [['cassiano', '', 'Que noite! Que plateia! Que… ah. Sou só eu.'], ['cassiano', '', 'Antes que entrem de novo: o leão não era fera. Era homem. O melhor que pisou nessa pedra.'], ['cassiano', '', 'O rei mandou que ele matasse um prisioneiro. Um sujeito magro, de mãos sujas de óleo. O campeão largou a espada. Disse que não luta contra quem acende a luz dos outros.'], ['guerreiro', 'bravo', 'E o rei?'], ['cassiano', '', 'Mandou fechar a arena. Com o campeão dentro.']] },
-    { t: 'chefe', z: 'ruinas', q: 'leao', x: 455, y: 372, nv: 13, raio: 3.8, surge: 1, txt: 'Enfrente o Leão de Eldrath na arena', fala: [['leao', '', 'NÃO. LUTO. CONTRA. ELE.'], ['guerreiro', 'serio', 'Nós também não. Descanse, campeão.']] },
-    { t: 'usar', z: 'ruinas', txt: 'Pegue o pedaço da Aurora no centro da arena', rotulo: 'Pegar o pedaço da Aurora', cor: '#ffd76a', som: 'cristal', pts: [[455, 380]], ao: lembranca('R', ['O rei queria a luz com o nome dele. Eu disse que podia ficar com o nome.', 'Só um homem naquela arena achou que isso era errado.'], [['guerreiro', 'susto', 'A estátua da praça. O rei Leôncio, que acendeu a Aurora.'], ['?elfo', 'mau', 'Bela estátua. Pena que é mentira.']]) }],
-    premio: { xp: 1000, ouro: 320, equip: [['anel_runas', 4]], sorte: .35 } },
+  ...CAP5,
 
   { id: 'l1', terra: 1, nome: 'A forja que não dorme', cap: 'Brasafunda · A forja que nunca dorme', tipo: 'principal', auto: 1, pre: 'c7', nv: 14, resumo: 'Os anões fizeram um coração de ferro para aquecer a montanha. Agora ele tem asas.', etapas: [
     { t: 'lugar', z: 'vulcao', txt: 'Desça até Brasafunda, a leste das Ruínas' },
@@ -197,7 +191,7 @@ const CACADAS = [C('goblin', 6, 'vale', 4, 'Seis goblins a menos no Vale', 'gobl
 const F = (z, cap, x, y, L, chefe) => ({ id: 'fresta_' + z, nome: 'Fresta do Vazio', tipo: 'fresta', auto: 1, repete: 1, oculta: 1, pre: S => S.feitas.includes(cap) && (S.sinais['frT_' + z] || 0) <= S.tempo, nv: 0, lugar: z, resumo: 'Uma rachadura escura. O que sai dela é sempre mais forte que você.', etapas: [{ t: 'ondas', z, x, y, txt: 'Feche a fresta', titulo: 'Fresta', rotulo: 'Entrar na fresta', fenda: 1, ondas: [L.map(([t, n]) => ({ t, n, nv: 0 })), [{ t: 'sombra', n: 4, nv: 0 }], [{ t: chefe, n: 1, nv: 0, elite: 1, nome: 'Guardião da fresta' }, { t: L[0][0], n: 2, nv: 0 }]] }], premio: { fresta: 1 }, fim: M => { J.S.sinais['frT_' + z] = J.S.tempo + 1500; J.S.sinais.frestas = (J.S.sinais.frestas || 0) + 1; } });
 const FRESTAS = [F('vale', 'm4', 1190, 420, [['lobo_c', 3], ['goblin_arq', 2]], 'javali'), F('floresta', 'f1', 1160, 560, [['aranha', 2], ['cogumelo', 3]], 'aranha'), F('costa', 'k1', 640, 430, [['caranguejo', 2], ['afogado', 2]], 'caranguejo'), F('ruinas', 'r1', 1220, 260, [['esqueleto', 3], ['esq_arq', 2]], 'escudo'), F('vulcao', 'l1', 1060, 640, [['salamandra', 3], ['drone', 2]], 'magma'), F('gelo', 'g1', 200, 600, [['lobo_g', 3], ['cristal', 2]], 'yeti'), F('cristais', 'x1', 330, 600, [['geodo', 3], ['laminas', 2]], 'golem_c')];
 
-export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...PROCURADOS, ...CACADAS, ...FRESTAS];
+export const MISSOES = [...PRINCIPAL, ...PESSOAL, ...LADO, ...LADO3, ...LADO4, ...LADO5, ...PROCURADOS, ...CACADAS, ...FRESTAS];
 
 export const TRANCAS = {
   cidade: { abre: 'v6', txt: S => S.chefes.includes('gorbak') ? 'A estrada está livre, mas ninguém viaja de barriga vazia. Passe a noite no acampamento antes de partir.' : 'A barricada dos goblins fecha a estrada. Enquanto Gorbak mandar, ninguém passa.' },
@@ -233,4 +227,4 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'O outro, do lado de lá da ponte, está com inveja. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_durgan: [{ f: [['anao', 'serio', 'Três válvulas. Não é tão difícil contar até três.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
