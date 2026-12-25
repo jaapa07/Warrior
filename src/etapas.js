@@ -1,5 +1,7 @@
 // Tipos de etapa que pedem mais do que falar, matar e juntar: seguir pegadas, escoltar, defender, correr, perseguir, acertar a ordem, repetir notas, carregar e entrar escondido.
+import { disfarce } from './disfarce.js';
 import { J, vivos, toca, pan, atras } from './ctx.js';
+import { LUZES } from './luzes.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
 import { distE, angE, visao, move, fere, YV } from './combate.js';
 import { Aliado, Figurante } from './aliado.js';
@@ -48,6 +50,11 @@ export const respira = {
 };
 
 export const ETAPAS = {
+  // acender o lampião de um canto do mundo (src/luzes.js): { z, ch: 'vale0' }
+  luz: {
+    quadro(M, id, st, s) { if (J.S.luzes[st.ch] && !J.trava && !s.indo) M.avanca(id); },
+    alvo(M, id, st) { const q = LUZES[st.z].find(l => l.ch === st.ch); return { z: st.z, x: q.x, y: q.y + 14, r: 1 }; },
+  },
   // pegadas: vão aparecendo na frente do herói; a seta só ajuda depois de um tempo
   // { pts: [[x, y, texto ou falas], …], de: [x, y], cor, uso }
   rastro: {
@@ -95,7 +102,8 @@ export const ETAPAS = {
   // contra o relógio: { tempo, pts: [[x, y, rótulo]], usa: 1, rotulo, inicio: [x, y], rotuloInicio, ordem: 1, uso }
   corre: {
     cria(M, id, st, s, r, z) { if (st.icone || st.icones) { r.I = st.pts.map((p, i) => { const m = ponto(z, p[0], p[1]); return J.objs.icone(st.icones?.[i] || st.icone, m, z, { h: st.tam || .42, cor: st.cor || OURO, brilha: .7, boia: .06, alt: .12 }); }); r.s = s; } r.max = r.resta = st.tempo * (J.dific < 1 ? 1.35 : 1); r.vale = 0; s.n = 0; s.p = []; if (st.ja) r.espera = J.t + .8; },
-    comeca(M, id, st, s, r) { r.vale = 1; r.resta = r.max; toca('trompa', { forca: .6 }); st.comeca?.(M, r); J.objs.refaz(); J.ui.rastro(1); },
+    comeca(M, id, st, s, r) { for (const b of J.inimigos) if (!b.missao && !b.chefe) { b.fim = 1; if (b.grupo) J.S.limpos[b.grupo] = J.S.tempo + 60; }   /* os bichos da vizinhança não atrapalham a corrida; voltam um minuto depois */
+      r.vale = 1; r.resta = r.max; toca('trompa', { forca: .6 }); st.comeca?.(M, r); J.objs.refaz(); J.ui.rastro(1); },
     pontos(M, id, st, s, r, z) {
       if (!r.vale) { if (st.ja) return []; const m = ponto(z, st.inicio[0], st.inicio[1]); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.1, anel: 1, cor: '#ff9a5a', rotulo: () => st.rotuloInicio || 'Começar', usa: () => this.comeca(M, id, st, s, r) }]; } if (!st.usa) return [];
       return st.pts.map((p, i) => ({ p, i })).filter(q => !s.p[q.i]).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || 1, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || 'Usar', usa: () => this.pega(M, id, st, s, r, i, m) }; });
@@ -265,19 +273,19 @@ export const ETAPAS = {
   // com pts: [[x, y, rótulo]] é preciso passar em cada um antes do fim; encurta: quanto a vista dos guardas diminui a cada ponto; o que já foi feito não se perde
   furtivo: {
     async cria(M, id, st, s, r, z) {
-      r.sus = 0; r.G = st.guardas.map((g, i) => { const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z); f.dd = c.s * (g.k ?? i * .37 % 1); f.c0 = c; f.g = g; f.w = 0; f.vel0 = g.vel || .95; r.figs.push(f); return f; }); r.fim = () => { if (!st.segueSolo) M.junta(); };
-      if (st.heroi) { await M.solo(st.heroi); if (!r.on) return; } if (st.inicio && !s.p[0]) { s.p[0] = 1; const m = ponto(z, ...st.inicio); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); } r.pronto = 1;
+      r.sus = 0; r.G = st.guardas.map((g, i) => { const d = GENTE[g.quem] || {}, c = mede(z, trilha(z, [...g.rota, g.rota[0]])), f = new Figurante(d.arte || g.quem, ...g.rota[0], { ...d, solto: 1 }, z); f.dd = c.s * (g.k ?? i * .37 % 1); f.c0 = c; f.g = g; f.w = 0; f.vel0 = g.vel || .95; r.figs.push(f); return f; }); r.fim = () => { disfarce.desliga(J.heroi); if (!st.segueSolo) M.junta(); };
+      if (st.heroi) { await M.solo(st.heroi); if (!r.on) return; } if (st.disfarce) { await disfarce.liga(J.heroi, st.disfarce); if (!r.on) return disfarce.desliga(J.heroi); } if (st.inicio && !s.p[0]) { s.p[0] = 1; const m = ponto(z, ...st.inicio); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); } r.deixa = i => { if (st.deixa?.[i]) r.figs.push(new Figurante(st.deixa[i], st.pts[i][0], st.pts[i][1], { objeto: 1, solto: 1, deitado: 1 }, z)); }; (s.v || []).forEach((v, i) => v && r.deixa(i)); if (st.antes && !s.p[1]) { s.p[1] = 1; await M.cena(c => { c.foco(J.heroi.x, J.heroi.y - .3, 1.2); return c.fala(st.antes); }); if (!r.on) return; } r.pronto = 1;
     },
     quadro(M, id, st, s, r, z, dt) {
       if (!r.pronto) return; for (const v of J.inimigos) if (!v.missao && !v.morto) v.fim = 1; /* sozinho e escondido: os bichos soltos da terra ficam fora disso */ const h = J.heroi, menos = (st.encurta || 0) * s.n; let ve = 0; for (const f of r.G) {
         const c = f.c0; if (!J.trava && !f.desconfia) { f.dd = (f.dd + f.vel0 * dt) % c.s; f.mv = f.vel0; } else f.mv = 0; const m = em(c, f.dd), w = Math.atan2(Math.sin(m.ang) / YV, Math.cos(m.ang)); if (!f.desconfia) { f.w += Math.atan2(Math.sin(w - f.w), Math.cos(w - f.w)) * Math.min(1, dt * 5); f.x = m.x; f.y = m.y; } else { const q = angE(f, h); f.w += Math.atan2(Math.sin(q - f.w), Math.cos(q - f.w)) * Math.min(1, dt * 3); } if (Math.abs(Math.cos(f.w)) > .1) f.a.vira = Math.cos(f.w) > 0 ? 1 : -1;
-        const alc = f.alc = segue(f.alc || f.g.alc || 3, (f.g.alc || 3) - menos, 3, dt), d = distE(f, h), a = Math.abs(Math.atan2(Math.sin(angE(f, h) - f.w), Math.cos(angE(f, h) - f.w))), on = !h.tem('furtivo') && (d < alc && a < (f.g.ab || .5) || d < .75) && visao(z, f.x, f.y, h.x, h.y); if (on) { ve = Math.max(ve, 1.7 - d / alc); if (!f.desconfia) { f.desconfia = 1; balao(f, escolhe(['Hein?', 'Quem está aí?', 'Ouvi um passo.']), 1.3); toca('ui_erro', { forca: .4 }); } } else if (f.desconfia && r.sus < .05) f.desconfia = 0; f.on = on;
+        const alc = f.alc = segue(f.alc || f.g.alc || 3, (f.g.alc || 3) - menos, 3, dt), d = distE(f, h), a = Math.abs(Math.atan2(Math.sin(angE(f, h) - f.w), Math.cos(angE(f, h) - f.w))), on = !h.tem('furtivo') && (d < alc && a < (f.g.ab || .5) || d < .75) && visao(z, f.x, f.y, h.x, h.y); if (on) { ve = Math.max(ve, 1.7 - d / alc); if (!f.desconfia) { f.desconfia = 1; balao(f, escolhe(st.hein || ['Hein?', 'Quem está aí?', 'Ouvi um passo.']), 1.3); toca('ui_erro', { forca: .4 }); } } else if (f.desconfia && r.sus < .05) f.desconfia = 0; f.on = on;
       }
-      if (J.trava) return; r.sus = lim(r.sus + (ve ? ve * dt * 1.05 : -dt * .55), 0, 1); if (r.sus > .01) med(r, { nome: 'Atenção dos guardas', k: r.sus, cor: r.sus > .6 ? '#ff5a4a' : '#ffc66a' }); else if (r.med) { r.med = 0; J.ui.medidor(null); }
+      if (J.trava) return; r.sus = lim(r.sus + (ve ? ve * dt * 1.05 : -dt * .55), 0, 1); if (r.sus > .01) med(r, { nome: st.medo || 'Atenção dos guardas', k: r.sus, cor: r.sus > .6 ? '#ff5a4a' : '#ffc66a' }); else if (r.med) { r.med = 0; J.ui.medidor(null); }
       if (r.sus >= 1) { r.sus = 0; s.q = (s.q || 0) + 1; this.pego(M, id, st, s, r, z); } else if ((!st.pts || s.n >= st.pts.length) && distE(z.m(st.x, st.y), h) < (st.r || 1)) M.avanca(id);
     },
     pontos(M, id, st, s, r, z) {
-      if (!st.pts) return []; s.v ??= []; return st.pts.map((p, i) => ({ p, i })).filter(q => !s.v[q.i]).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || .95, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || 'Usar', usa: () => { if (s.v[i]) return; s.v[i] = 1; s.n++; J.fx.onda(m.x, m.y, st.cor || OURO, 1.1, .45); toca(st.som || 'item', { forca: .6 }); st.uso?.(M, i, s, z.m(p[0], p[1])); J.objs.refaz(); J.ui.rastro(1); } }; });
+      if (!st.pts) return []; s.v ??= []; return st.pts.map((p, i) => ({ p, i })).filter(q => !s.v[q.i]).map(({ p, i }) => { const m = ponto(z, p[0], p[1]); return { tipo: 'ponto', x: m.x, y: m.y, raio: st.raio || .95, anel: 1, cor: st.cor, rotulo: () => p[2] || st.rotulo || 'Usar', usa: () => { if (s.v[i]) return; s.v[i] = 1; s.n++; r.deixa?.(i); J.fx.onda(m.x, m.y, st.cor || OURO, 1.1, .45); toca(st.som || 'item', { forca: .6 }); st.uso?.(M, i, s, z.m(p[0], p[1])); J.objs.refaz(); J.ui.rastro(1); } }; });
     },
     texto: (M, id, st, s) => st.pts && s.n < st.pts.length ? ` (${s.n}/${st.pts.length})` : '',
     async pego(M, id, st, s, r, z) { J.trava = 1; toca('trompa', { forca: .6 }); const f = pertoDe(r.G, J.heroi); balao(f, st.pego || 'Ali! Nas estantes!', 2); await rel.espera(1.1); await J.ui.cortina(true); if (!r.on) return; const p = st.volta?.(s) || st.inicio, m = ponto(z, ...p); J.heroi.poeXY(m.x, m.y); J.mundo.corta(m.x, m.y - .4); for (const g of r.G) g.desconfia = 0; await J.ui.cortina(false); J.trava = 0; J.ui.aviso(st.perdeu || 'Visto. Vesper sumiu na fumaça e voltou para a entrada.', '#c9a0ff'); },

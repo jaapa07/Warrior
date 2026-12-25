@@ -17,7 +17,7 @@ export const HEROIS = {
       { id: 'orbe_fogo', nome: 'Orbe de Fogo', icone: 'orbe_fogo', cd: 6, desc: 'Explode em chamas e deixa queimando.', nv: 3 },
       { id: 'muralha', nome: 'Muralha do Leão', icone: 'amuleto_leao', cd: 17, desc: 'O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.', nv: 6 },
     ],
-    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da Aurora atravessa o campo e protege o grupo.' },
+    supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da Aurora atravessa o campo e protege o grupo. Com cinco lampiões acesos, Auren assume a Forma da Aurora.' },
     talentos: [['Juba de ferro', '+8% de vida', { hpP: .08 }], ['Lâmina acesa', 'O terceiro golpe queima (+25% por nível)', { queimaForte: .25 }], ['Bastião', 'Barreiras 20% maiores', { escudoP: .2 }], ['Orbes gêmeos', 'Orbe de Fogo 25% mais forte', { h_orbe_fogo: .25 }], ['Aparo perfeito', 'Esquivar no último instante reflete dano (+60%)', { aparo: .6 }], ['Coração do leão', '+5% de ataque e defesa', { atqP: .05, defP: .05 }]],
   },
   barbara: {
@@ -84,4 +84,4 @@ export const HEROIS = {
 // poder das habilidades (multiplica ataque ou magia)
 export const PODER = { investida: 1.9, orbe_fogo: 2.3, carga_leao: 6.2, quebra_cranio: 2.7, turbilhao: .95, facas: .85, danca: 1.5, salto: 3.2, lobo_esp: 2.5, lamento: 1.35, furia_anc: 4.6, cadeia: 1.7, drone: .42, runaforja: 5.6, fenda: 2.2, vortice: .5, era_gelo: 4.8 };
 export const xpPara = n => Math.round(42 + 24 * Math.pow(n, 1.62));
-export const NIVEL_MAX = 40;
+export const NIVEL_MAX = 50;

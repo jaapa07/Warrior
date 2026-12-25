@@ -10,6 +10,7 @@ import { COISAS, BASES, sorteiaEquip, gera, LENDARIOS, COR_RARO, sorteiaRaro } f
 import { LUGARES } from './dados/lugares.js';
 import { portasDe } from './dados/interiores.js';
 import { missoes, NPCS } from './missoes.js';
+import { luzes } from './luzes.js';
 
 const UI = __ICONES__;
 // ícone que substitui o que ainda não tem desenho próprio
@@ -54,7 +55,7 @@ export const objetos = {
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
     if (l.pedra) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Despertar a pedra das runas', usa: () => this.usaPedra(z) }); }
-    for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
+    this.lista.push(...luzes.lista(z)); for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
     for (const d of Object.values(NPCS)) { const q = missoes.onde(d); if (q && q.z === z.id) J.npcs.push(new Npc(q, z)); } this.desenfeita(); this.refaz();
   },
   // pontes e estradas que ficaram fechadas por um fiapo na medição do chão
@@ -116,7 +117,7 @@ export const objetos = {
     if (o.tipo === 'erva') { S.colhidos[o.ch] = S.tempo + 420; J.jogo.ganhaCoisa(o.coisa, 1); toca('item', { forca: .6 }); J.fx.faiscas(o.x, o.y - .2, '#9dff8a', 12, .8, { tp: 2, ad: 0 }); missoes.xpGrupo(2 + J.mundo.atual.l.nivel[0], 1); }
     else if (o.tipo === 'lasca') { S.lascas.push(o.id); toca('nivel'); J.fx.coluna(o.x, o.y, '#ffc66a', 1, 1.3); J.fx.onda(o.x, o.y, '#ffc66a', 1.8, .8); J.fx.faiscas(o.x, o.y - .4, '#ffd9a0', 34, 1.6, { tp: 5 }); const n = S.lascas.length; J.ui.aviso(n % 5 ? `Lasca da Aurora ${n} de 40` : `${n} lascas da Aurora! O grupo ficou mais forte: +2% de vida, +1,5% de ataque e magia.`, '#ffd9a0'); for (const h of J.grupo) h.recalcula(); missoes.usou('lasca', o.id); J.jogo.salva(); }
   },
-  maisPerto() { const h = J.heroi; if (!h || h.caido || J.combate && !J.podeUsar) return null; let m = null, md = 9; for (const o of [...this.lista, ...J.npcs]) { if (o.auto || !o.raio) continue; let d = distE(o, h) / o.raio; if (d >= 1) continue; if (o.tipo === 'ponto' || o.anel || o.d && missoes.sinal(o.id)) d -= 1; /* o que é da missão vem antes de conversa solta */ if (d < md) { md = d; m = o; } } return m; },
+  maisPerto() { const h = J.heroi; if (!h || h.caido || J.combate && !J.podeUsar) return null; let m = null, md = 9; for (const o of h.disfarce ? this.lista : [...this.lista, ...J.npcs]) { if (o.auto || !o.raio || h.disfarce && o.tipo !== 'ponto') continue; let d = distE(o, h) / o.raio; if (d >= 1) continue; if (o.tipo === 'ponto' || o.anel || o.d && missoes.sinal(o.id)) d -= 1; /* o que é da missão vem antes de conversa solta */ if (d < md) { md = d; m = o; } } return m; },
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },
 
   // ---- desenho

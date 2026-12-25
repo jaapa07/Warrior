@@ -2,7 +2,6 @@
 import { J, toca } from '../ctx.js';
 import { rel, escolhe, lim } from '../tempo.js';
 import { distE, YV } from '../combate.js';
-import { ETAPAS } from '../etapas.js';
 import { cor } from '../gl.js';
 import { balao } from '../balao.js';
 import { GENTE } from './gente.js';
@@ -49,7 +48,7 @@ Object.assign(INIMIGOS, {
 //   quente: palpites enquanto anda, som: apito que acelera perto, rotulo, gesto, ajuda: erros até a seta, espera: segundos até a seta }
 const noChao = (z, x, y) => { const q = z.perto(x, y); return z.m(q.x, q.y); };
 const LONGE = { quente: ['Quente! Quase pisei em cima.', 'Está fervendo. É por aqui.', 'Aqui do lado!'], morno: ['Morno.', 'Hum. Não está longe.', 'Está esquentando.'], frio: ['Frio.', 'Aqui só tem chão.', 'Gelado. Leia a pista de novo.'] };
-ETAPAS.cava = {
+export const cava = {
   cria(M, id, st, s, r, z) { r.t0 = J.t; r.mal = 0; r.furo = []; r.f = {}; r.A = st.pts.map(p => noChao(z, p[0], p[1])); r.prx = 0; r.dd = null; },
   // o buraco que se procura agora: o próximo da lista ou, nas de ordem livre, o mais perto
   perto(st, s, r, h) { let m = null, md = 1e9; r.A.forEach((a, i) => { if (s.p.includes(i) || !st.livre && i !== s.n) return; const d = distE(a, h); if (d < md) { md = d; m = i; } }); return [m, md]; },

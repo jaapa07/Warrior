@@ -2,7 +2,6 @@
 import { J, toca } from '../ctx.js';
 import { rel, dist, lim } from '../tempo.js';
 import { distE, YV } from '../combate.js';
-import { ETAPAS } from '../etapas.js';
 import { mede, trilha, em } from '../caminho.js';
 import { Figurante } from '../aliado.js';
 import { cor } from '../gl.js';
@@ -11,7 +10,7 @@ import { quantos, embosca } from './ajudas.js';
 import { NOITE, MANHA, TARDE, POENTE, S_, pista, comenta, laco, enfeita } from './extras0.js';
 
 // ---- acompanhar quem dorme andando: perto demais acorda, longe demais perde. { quem, via, perto, longe, vel, papo: [[parte, texto]], acorda, perdeu }
-ETAPAS.acompanha = {
+export const acompanha = {
   cria(M, id, st, s, r, z) { const g = GENTE[st.quem] || {}; r.c = mede(z, trilha(z, st.via)); r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, id: st.quem, solto: 1 }, z); r.figs.push(r.f); r.d = 0; r.ja = 0; r.sus = 0; r.v = {}; },
   quadro(M, id, st, s, r, z, dt) {
     const f = r.f, h = J.heroi, d = distE(f, h); if (J.trava || J.combate) { f.mv = 0; return; } if (!r.ja) { if (d < 3) { r.ja = 1; M.balao(f, 'Zzz… com licença…', 2); } return; }

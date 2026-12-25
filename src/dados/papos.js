@@ -23,7 +23,7 @@ export const PAPOS = [
   { id: 'gb1', q: ['guerreiro', 'barbara'], f: [['barbara', 'Oito pratas.'], ['guerreiro', 'Eu sei.'], ['barbara', 'Não estou cobrando. Só gosto de dizer.']] },
   { id: 'gb2', q: ['guerreiro', 'barbara'], f: [['barbara', 'Você sempre anda na frente?'], ['guerreiro', 'Alguém tem que levar a primeira flecha.'], ['barbara', 'Eu ia dizer que você é lento, mas agora ficou feio.']] },
   { id: 'gb3', q: ['guerreiro', 'barbara'], f: [['guerreiro', 'Quantos trabalhos você já teve?'], ['barbara', 'Pagos ou aceitos?']] },
-  { id: 'gb4', q: ['guerreiro', 'barbara'], se: f('m4'), f: [['barbara', 'Capitão de quê, se a guarda tem dez pessoas?'], ['guerreiro', 'De dez pessoas.'], ['barbara', '…Resposta melhor do que eu esperava.']] },
+  { id: 'gb4', q: ['guerreiro', 'barbara'], se: f('m4'), f: [['barbara', 'Capitão de quê, se a guarda tem três pessoas?'], ['guerreiro', 'De três pessoas.'], ['barbara', '…Resposta melhor do que eu esperava.']] },
   { id: 'gb5', q: ['guerreiro', 'barbara'], se: noite, f: [['barbara', 'De onde eu venho, a noite dura dois meses.'], ['guerreiro', 'E o que vocês fazem?'], ['barbara', 'Bebemos até ela ficar com vergonha e ir embora.']] },
   { id: 'gb6', q: ['guerreiro', 'barbara'], z: 'gelo', f: [['barbara', 'Isto é o frio de casa. Está vendo? Ele morde, mas lambe depois.'], ['guerreiro', 'Eu só senti a mordida.']], ...novo },
   { id: 'gb7', q: ['guerreiro', 'barbara'], z: 'vale', se: f('m4'), f: [['barbara', 'Aqui cheira a pão.'], ['guerreiro', 'É a Dona Cota.'], ['barbara', 'Se eu sumir hoje à noite, procure perto do forno.']] },
