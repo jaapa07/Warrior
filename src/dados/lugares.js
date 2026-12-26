@@ -2,6 +2,7 @@
 import { INTERIORES, PORTAS } from './interiores.js';
 import { BANDOSB } from './bichos.js';
 // fecha: o que é baixo e parece chão (canteiros) [x0, y0, x1, y1]
+// anda: escadas e patamares que a medição do chão deixou de fora, pelo contorno [x, y, x, y, …]
 // abre: trechos de ponte e estrada que a medição do chão fechou sem motivo [x0, y0, x1, y1, meia largura]
 export const LUGARES = {
   vale: {
@@ -42,7 +43,9 @@ export const LUGARES = {
   costa: {
     nome: 'Costa do Farol', sub: 'Vila de pescadores', nivel: [8, 11], musica: 'costa', ambiente: 'mar', cor: '#5cc4e0',
     noite: [.33, .43, .74], dia: [1.02, 1.01, .98], clima: { maresia: .6, folhas: .12 }, nuvem: .2, brilhoAgua: [.9, 1, 1], fundo: [.16, .36, .48],
-    pedra: [1010, 460], volta: [960, 580], abre: [[1178, 428, 1204, 414, 8], [1182, 431, 1224, 419, 10]],
+    pedra: [1010, 460], volta: [960, 580],
+    anda: [[650, 222, 677, 203, 702, 203, 703, 227, 717, 240, 757, 242, 773, 248, 787, 263, 760, 252, 730, 252, 683, 243, 657, 233], [767, 250, 807, 287, 833, 280, 787, 230], [763, 243, 785, 242, 793, 233, 777, 220], [793, 203, 833, 203, 847, 230, 787, 230]],   // a escada e o patamar do farol
+     abre: [[1178, 428, 1204, 414, 8], [1182, 431, 1224, 419, 10]],
     inimigos: [
       { t: 'caranguejo', x: 520, y: 480, n: 2, nv: 8 }, { t: 'caranguejo', x: 640, y: 430, n: 1, nv: 9 }, { t: 'afogado', x: 330, y: 370, n: 2, nv: 9 }, { t: 'afogado', x: 250, y: 575, n: 2, nv: 9 },
       { t: 'caranguejo', x: 1080, y: 215, n: 2, nv: 10 }, { t: 'afogado', x: 860, y: 285, n: 2, nv: 10 }, { t: 'lobo_c', x: 1280, y: 260, n: 3, nv: 9 },
@@ -55,6 +58,7 @@ export const LUGARES = {
     nome: 'Ruínas de Eldrath', sub: 'O coliseu dos gladiadores mortos', nivel: [10, 13], musica: 'ruinas', ambiente: 'sombrio', cor: '#c9b27a',
     noite: [.34, .4, .66], dia: [1.02, 1, .95], clima: { folhas: .7, vagalumes: .8 }, nuvem: .22, brilhoAgua: [.85, .95, 1],
     pedra: [590, 565], volta: [470, 540],
+    anda: [[420, 637, 403, 663, 387, 687, 387, 700, 447, 727, 450, 717, 488, 668, 488, 650]],   // a escada do muro de baixo
     inimigos: [
       { t: 'esqueleto', x: 170, y: 200, n: 3, nv: 10 }, { t: 'esq_arq', x: 560, y: 230, n: 2, nv: 10, com: 'esqueleto' }, { t: 'escudo', x: 330, y: 540, n: 2, nv: 11 }, { t: 'esqueleto', x: 700, y: 520, n: 3, nv: 11 },
       { t: 'grimorio', x: 180, y: 620, n: 2, nv: 11 }, { t: 'laminas', x: 1010, y: 300, n: 2, nv: 12 }, { t: 'esq_arq', x: 1230, y: 300, n: 2, nv: 12, com: 'esqueleto' }, { t: 'escudo', x: 1200, y: 480, n: 2, nv: 12 },

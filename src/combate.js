@@ -20,16 +20,28 @@ export const doGrupo = k => { let s = 0; for (const h of J.grupo) if (!h.caido) 
 export const distE = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / YV);     // distância no chão, corrigindo a perspectiva
 export const angE = (a, b) => Math.atan2((b.y - a.y) / YV, b.x - a.x);
 
+// procura dos dois lados, até 14 pontos da pintura, a abertura mais perto na direção de quem anda
+function beira(v, z, ux, uy, L) {
+  const q = z.un * 2, vivo = [1, 1];
+  for (let k = 1; k <= 7; k++) for (let i = 0; i < 2; i++) {
+    if (!vivo[i]) continue; const s = i ? -1 : 1, x = v.x - uy * s * q * k, y = v.y + ux * s * q * k; if (!z.livre(x, y)) { vivo[i] = 0; continue; }
+    if (z.livre(x + ux * q, y + uy * q)) { const m = Math.min(L * .85, q * k), nx = v.x - uy * s * m, ny = v.y + ux * s * m; if (!z.livre(nx, ny)) { vivo[i] = 0; continue; } v.x = nx; v.y = ny; return 1; }
+  }
+  return 0;
+}
 // anda deslizando pelos obstáculos
 export function move(v, dx, dy, livre = 0) {
   const z = v.zona, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (z.un * 2.5))); dx /= n; dy /= n; let andou = 0;
   for (let i = 0; i < n; i++) {
     const x = v.x, y = v.y; if (livre || z.livre(x + dx, y + dy)) { v.x += dx; v.y += dy; andou = 1; continue; }
     if (!z.livre(x, y)) { const p = z.p(x, y), q = z.perto(p.x, p.y), m = z.m(q.x, q.y); v.x = m.x; v.y = m.y; continue; }
-    if (Math.abs(dx) > 1e-5 && z.livre(x + dx, y)) { v.x += dx; andou = 1; continue; }
-    if (Math.abs(dy) > 1e-5 && z.livre(x, y + dy)) { v.y += dy; andou = 1; continue; }
+    const L = Math.hypot(dx, dy), ax = Math.abs(dx), ay = Math.abs(dy), eixo = m => ax > 1e-5 && ax >= m && z.livre(x + dx, y) ? (v.x += dx, 1) : ay > 1e-5 && ay >= m && z.livre(x, y + dy) ? (v.y += dy, 1) : 0;
+    if (eixo(L * .6)) { andou = 1; continue; }
+    // acompanha corrimão e parede torta: vai de lado até onde o caminho abre (senão empurrar para cima trava na escada, que é na diagonal)
+    if (L > 1e-6 && beira(v, z, dx / L, dy / L, L)) { andou = 1; continue; }
+    if (eixo(0)) { andou = 1; continue; }
     // contorna quinas: tenta desviar para os lados
-    const L = Math.hypot(dx, dy), a = Math.atan2(dy, dx); let ok = 0;
+    const a = Math.atan2(dy, dx); let ok = 0;
     for (const g of [.5, -.5, .95, -.95, 1.25, -1.25]) { const nx = Math.cos(a + g) * L * .8, ny = Math.sin(a + g) * L * .8; if (z.livre(x + nx, y + ny)) { v.x += nx; v.y += ny; ok = andou = 1; break; } } if (!ok) break;
   }
   return andou;

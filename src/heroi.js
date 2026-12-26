@@ -11,6 +11,7 @@ import { cor } from './gl.js';
 import { golpeEspecial, podeGolpe } from './combos.js';
 import { movimento, ritmo, uma } from './ritmo.js';
 import { forma } from './forma.js';
+import { guia } from './escadas.js';
 import { bonusEmb } from './dados/emblemas.js';
 
 const MOD0 = () => ({ hpP: 0, atqP: 0, magP: 0, defP: 0, velP: 0, crit: 0, critDano: 0, vampiro: 0, supP: 0, cdP: 0, xpP: 0, ouroP: 0, escudoP: 0, curaP: 0, regen: 0, regenG: 0, furia: 0, executa: 0, predador: 0, fraqP: 0, espinhos: 0, aura: 0, queimaForte: 0, aparo: 0, veneno: 0, esqP: 0, giroMais: 0, fumacaMais: 0, totemMais: 0, droneP: 0, geleiraCura: 0, alcForte: 0, atq: 0, mag: 0, def: 0, hp: 0 });
@@ -51,7 +52,7 @@ export class Heroi extends Vivo {
 
   segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
-    const e = J.entrada, l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : 0; if (oc && oc !== 'giro' && oc !== 'golpe') { this.mx = this.my = 0; return; }
+    const e = guia(this, J.entrada), l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : 0; if (oc && oc !== 'giro' && oc !== 'golpe') { this.mx = this.my = 0; return; }
     if (!f) return this.embala(0, 0, 17, dt); const v = this.velAtual() * f * Math.min(1, l), dx = e.x / l, dy = e.y / l; if (!oc) { this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); }
     if (!oc && this.mx * dx + this.my * dy < -.8) J.fx.poeira(this.x, this.y, 3, this.zona.l.poeira);   // deu meia-volta correndo
     this.embala(dx * v, dy * v, 15, dt);
