@@ -2,6 +2,7 @@
 import { J, vivos, toca, pan } from './ctx.js';
 import { rel, E, sorte, lim } from './tempo.js';
 import { move, fere, area, areaTempo, atira, maisPerto, distE, angE, poeEfeito, poeEscudo, cura, YV, alvosDe, lanca, derruba } from './combate.js';
+import { movimento } from './ritmo.js';
 import { GOLPES, temGolpe, CUSTO_FORTE } from './dados/golpes.js';
 
 const RECARGA = { b: 3.4, c: 3.2, l: 2.8 };
@@ -14,7 +15,7 @@ export const podeGolpe = (h, d) => { const k = lado(d); return temGolpe(J.S, h.s
 export const temForte = h => temGolpe(J.S, h.s, 'forte') && h.sup >= CUSTO_FORTE;
 
 export async function golpeEspecial(h, d, n = 2) {
-  if (!podeGolpe(h, d)) return false; const k = lado(d), q = GOLPES[h.id][k], F = n > 2 && temForte(h) ? 1 : 0, tk = ++h.tk, a = h.a; if (F) h.sup -= CUSTO_FORTE; h.ocupado = 'hab'; h.fila = 0; h.ultGolpe = -9; h.cdC ??= {}; h.cdC[k] = RECARGA[k] * (F ? 1.25 : 1);
+  if (!podeGolpe(h, d)) return false; const k = lado(d), q = GOLPES[h.id][k], F = n > 2 && temForte(h) ? 1 : 0, tk = ++h.tk, a = h.a; if (F) h.sup -= CUSTO_FORTE; h.ocupado = 'hab'; h.fila = 0; h.ultGolpe = -9; h.cad = 0; h.cert = 0; movimento(h, k); h.cdC ??= {}; h.cdC[k] = RECARGA[k] * (F ? 1.25 : 1);
   const L = alvosDe(h), voando = k === 'b' ? L.filter(v => v.noAr && distE(h, v) < 4.2) : []; let al = null;
   if (k === 'l') { const w = d === 'd' ? 0 : Math.PI, e = J.entrada, m = h === J.heroi && Math.hypot(e.x, e.y) > .3 ? Math.atan2(e.y / YV, e.x) : d === 'livre' ? h.ang : w; let md = 9; for (const v of L) { const s = distE(h, v), g = Math.abs(((angE(h, v) - m + 9.4248) % 6.2832) - 3.1416); if (s < q.d + 1.2 && g < .75 && s + g * 1.5 < md) { md = s + g * 1.5; al = v; } } h.ang = al ? angE(h, al) : m; } else { al = maisPerto(h, q.longe || 3.4, voando.length ? voando : undefined, v => !v.escondido); if (al) h.ang = angE(h, al); }
   a.golpe = k === 'c' ? -1 : 1; if (al) h.alvo = al; if (Math.abs(Math.cos(h.ang)) > .08) a.vira = Math.cos(h.ang) > 0 ? 1 : -1; a.dir = 'lado'; J.ui?.golpe?.(h, q.nome, F, q.cor, k); if (F) { J.fx.circulo(h.x, h.y, q.cor, 1.1, .7); J.fx.sobe(h.x, h.y, q.cor, 18, .5); toca('buff', { forca: .5 }); }

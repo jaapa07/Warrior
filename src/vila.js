@@ -2,13 +2,14 @@
 import { J, toca } from './ctx.js';
 import { rel, sorte } from './tempo.js';
 import { Ator, folha } from './ator.js';
+import { MAIOR } from './mundo.js';
 import { objetos } from './objetos.js';
 import { missoes, NPCS } from './missoes.js';
 import { OBRAS, IDS, PEDE, RODAS, RODA, nivel, total, porte } from './dados/vila.js';
 import { COISAS } from './dados/itens.js';
 import { LUGARES } from './dados/lugares.js';
 
-const H = 76;
+const H = 76, U = 216 / MAIOR;      // as construções crescem junto com o mundo
 export const aberta = () => missoes.ativa('vl1') || missoes.feita('vl1');
 const estado = () => J.S.vila ??= { n: {}, col: {} };
 export const pronta = id => { const o = OBRAS[id]; return !!o.cada && nivel(id) > 0 && (J.S.vila.col?.[id] || 0) <= J.S.tempo; };
@@ -20,10 +21,10 @@ export function trava(id) {
 }
 
 let velho = null;      // a imagem já está na mão: quem é refeito não pode faltar nem um quadro
-const rijo = (q, x, y, z, o = {}) => { const a = new Ator('vila', { anim: 'parado' }); if (velho) { a.m = velho.m; a.tw = velho.tw; a.th = velho.th; a.pronto = true; } a.x = x; a.y = y; a.zona = z; a.pose = q; a.rijo = 1; a.sombraF = 0; Object.assign(a, o); return a; };
+const rijo = (q, x, y, z, o = {}) => { const a = new Ator('vila', { anim: 'parado', tam: MAIOR }); if (velho) { a.m = velho.m; a.tw = velho.tw; a.th = velho.th; a.pronto = true; } a.x = x; a.y = y; a.zona = z; a.pose = q; a.rijo = 1; a.sombraF = 0; Object.assign(a, o); return a; };
 // uma construção vira faixas em pé, cada uma com o pé na borda da frente: quem passa ao lado não é coberto por engano
 function ergue(q, px, py, z, pe) {
-  const d = folha('vila').q[q], m = z.m(px, py); return (d.f || [0]).map((f, j) => rijo(d.f && d.f.length > 1 ? `${q}_${j}` : q, m.x, m.y - f, z, { ...(pe ? { peF: 1e3 } : {}), ...(d.l ? { vx0: m.x + d.l[0] + d.w / 216 * j / d.f.length, vx1: m.x + d.l[0] + d.w / 216 * (j + 1) / d.f.length } : {}) }));
+  const d = folha('vila').q[q], m = z.m(px, py); return (d.f || [0]).map((f, j) => rijo(d.f && d.f.length > 1 ? `${q}_${j}` : q, m.x, m.y - f * MAIOR, z, { ...(pe ? { peF: 1e3 } : {}), ...(d.l ? { vx0: m.x + d.l[0] * MAIOR + d.w / U * j / d.f.length, vx1: m.x + d.l[0] * MAIOR + d.w / U * (j + 1) / d.f.length } : {}) }));
 }
 const ENFEITES = [       // aparecem sozinhos conforme a vila soma níveis
   { q: 'madeira', x: 806, y: 470, se: t => t < 11 }, { q: 'casa2', x: 803, y: 470, se: t => t >= 11, fecha: 1 }, { q: 'casa1', x: 400, y: 165, se: (t, S) => !!S.sinais.moema, fecha: 1 },
@@ -49,14 +50,14 @@ export const vila = {
     const S = J.S, o = OBRAS[id], n = nivel(id), p = z.perto(o.px, o.py), m = z.m(p.x, p.y), b = z.m(o.x, o.y), so = id === 'cozinha' || missoes.feita('vl1');
     if (this.obra === id) poe(ergue('andaime', o.x, o.y, z, o.campo)); else if (n) {
       const A = ergue(id + n, o.x, o.y, z, o.campo), sm = this.some(id + n, A); const chama = id === 'cozinha' || id === 'forja', alt = { cozinha: [-.45, 2.5], forja: [.2, 2.4] }[id];
-      poe(A, { quadro: dt => { sm(dt); if (alt && n > 1 && Math.random() < dt * 1.6) J.fx.fumo(b.x + alt[0] * (n > 2 ? 1 : .8), b.y - alt[1] * (n > 2 ? 1 : .8), '#d8d0c8', { n: 1, tam: .34, dur: 1.8 }); } });
-      if (chama || n > 2) L.push({ tipo: 'vila', x: b.x, y: b.y - (id === 'torre' ? 2.2 : .5), raio: 0, get luz() { const e = 1 - (J.mundo.sol ?? 1); return e > .25 ? [1.1 * e, .66 * e, .3 * e, id === 'torre' ? 2.4 : 2.9] : null; } });
+      poe(A, { quadro: dt => { sm(dt); if (alt && n > 1 && Math.random() < dt * 1.6) J.fx.fumo(b.x + MAIOR * alt[0] * (n > 2 ? 1 : .8), b.y - MAIOR * alt[1] * (n > 2 ? 1 : .8), '#d8d0c8', { n: 1, tam: .34, dur: 1.8 }); } });
+      if (chama || n > 2) L.push({ tipo: 'vila', x: b.x, y: b.y - (id === 'torre' ? 2.2 * MAIOR : .5), raio: 0, get luz() { const e = 1 - (J.mundo.sol ?? 1); return e > .25 ? [1.1 * e, .66 * e, .3 * e, id === 'torre' ? 2.4 : 2.9] : null; } });
     } else if (so) poe([rijo('lote', b.x, b.y - (o.campo ? .1 : 0), z, { ordem: -1, ...(o.campo ? { peF: 1e3 } : {}) })]);
     if (!so || this.obra === id) return;
     L.push({ tipo: 'vila', obra: id, x: m.x, y: m.y, get raio() { return J.combate || J.chefe ? 0 : 1.2; }, get anel() { return !n && !missoes.feita('vl1') || pronta(id); }, cor: '#9dff8a', rotulo: () => pronta(id) ? o.pronta : n ? o.usa : 'Ver o terreno: ' + o.nome, usa: () => pronta(id) ? this.colhe(id, m) : id === 'forja' && n ? J.ui.servico('forja', { id: 'dalva' }) : J.ui.servico('vila', { id }) });
   },
   // a construção clareia quando o herói está atrás dela
-  some(q, A) { const d = folha('vila').q[q], w = d.w / 216, h = d.h / 216, x0 = A[0].x + d.l[0], n = A.length; return dt => { const t = J.heroi; if (!t) return; const j = Math.floor((t.x - x0) / w * n), c = j >= 0 && j < n && t.y < A[j].y - .02 && t.y > A[0].y + (d.f?.[0] || 0) - h - .1, k = c ? .42 : 1; for (const a of A) a.alfa += (k - a.alfa) * Math.min(1, dt * 7); }; },
+  some(q, A) { const d = folha('vila').q[q], w = d.w / U, h = d.h / U, x0 = A[0].x + d.l[0] * MAIOR, n = A.length; return dt => { const t = J.heroi; if (!t) return; const j = Math.floor((t.x - x0) / w * n), c = j >= 0 && j < n && t.y < A[j].y - .02 && t.y > A[0].y + (d.f?.[0] || 0) * MAIOR - h - .1, k = c ? .42 : 1; for (const a of A) a.alfa += (k - a.alfa) * Math.min(1, dt * 7); }; },
 
   async constroi(id) {
     if (trava(id) || J.trava || this.obra) return; const S = J.S, o = OBRAS[id], n = nivel(id), c = o.nv[n].c, z = J.mundo.atual, b = z.m(o.x, o.y), antes = porte(); estado(); S.ouro -= c.ouro; for (const [k, q] of c.coisas) S.coisas[k] -= q; J.ui.ouro(0); S.vila.n[id] = n + 1; S.sinais['ob_' + id] = 1; if (o.cada) S.vila.col[id] = S.tempo + 60; J.jogo.salva();

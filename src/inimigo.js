@@ -5,6 +5,7 @@ import { J, vivos, presas, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, lim, escolhe, segue } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
 import { INIMIGOS, vidaDe, forcaDe, defesaDe, xpDe } from './dados/inimigos.js';
+import { guardaDe, guarda } from './ritmo.js';
 import { Vivo, move, fere, arco, area, areaTempo, atira, distE, angE, rumo, visao, YV, cura, poeEfeito, TIROS } from './combate.js';
 import { cor } from './gl.js';
 import { perigo } from './medida.js';
@@ -23,12 +24,12 @@ export class Inimigo extends Vivo {
     super(); const d = this.d = INIMIGOS[id]; this.id = id; this.nv = nv; this.time = 1; this.zona = zona; this.elite = !!o.elite; this.chefe = !!d.chefe; this.nome = (this.elite ? (o.nome || d.nome + ' veterano') : o.nome || d.nome); this.grupo = o.grupo || null; this.missao = o.missao || null; const el = this.elite;
     this.a = new Ator(temFolha(d.arte) ? d.arte : 'sombra', { tam: d.tam * (el ? 1.24 : 1), cor: d.cor, anim: d.anim, voa: d.voa || 0, eco: temFolha(d.arte) ? 0 : 1 }); if (el) { this.a.contC = cor('#ffb43a'); this.a.contorno = .55; }
     const hp = Math.round(vidaDe(d, nv) * (el ? 2.6 : 1) * (o.vida || 1)), fo = forcaDe(d, nv) * (el ? 1.2 : 1) * (o.forca || 1); this.mult = { vida: o.vida || 1, forca: o.forca || 1 }; this.st = { hp, atq: fo, mag: fo, def: defesaDe(d, nv), crit: .05, critDano: 0, vel: d.vel }; this.hp = this.hpV = hp; this.r = d.r * (el ? 1.2 : 1); this.fraco = d.fraco; this.resiste = d.resiste; this.elem = d.elem || 'aco'; this.fixo = !!d.fixo; this.peso = d.chefe ? 9 : d.anim === 'pesado' ? 2.6 : d.tam > 1.2 ? 2 : 1;
-    this.casa = { x, y }; this.poeXY(x, y); this.a.zona = zona; this.a.vira = Math.random() < .5 ? 1 : -1; this.est = 'calmo'; this.acordado = false; this.cds = d.ataques.map(q => q.cd * sorte(.15, .8)); this.pens = sorte(0, 1); this.alvo = null; this.vv = 0; this.fase = 1; this.lado = Math.random() < .5 ? 1 : -1; this.barraT = 0; this.surge = 0; this.dorme = !!d.dorme && !o.desperto; if (this.dorme) { this.a.claro = .72; if (d.bicho && this.a.tem('dorme')) this.a.pose = 'dorme'; } this.pazT = 0;
+    this.casa = { x, y }; this.poeXY(x, y); this.a.zona = zona; this.a.vira = Math.random() < .5 ? 1 : -1; this.est = 'calmo'; this.acordado = false; this.cds = d.ataques.map(q => q.cd * sorte(.15, .8)); this.pens = sorte(0, 1); this.alvo = null; this.vv = 0; this.fase = 1; this.lado = Math.random() < .5 ? 1 : -1; this.barraT = 0; this.surge = 0; this.dorme = !!d.dorme && !o.desperto; if (this.dorme) { this.a.claro = .72; if (d.bicho && this.a.tem('dorme')) this.a.pose = 'dorme'; } this.pazT = 0; this.gM = this.gd = guardaDe(this); this.gdV = 0; this.aberto = 0;
   }
   get cor() { return this.d.cor; }
   // ---- cada quadro
   quadro(dt) {
-    this.vv = 0; if (this.morto) return this.pos(dt); if (this.barraT > 0) this.barraT -= dt; if (this.pazT > 0 && (this.pazT -= dt) <= 0) { this.ocupado = null; this.a.pose = null; this.surge = .3; this.grita('acorda', 1); } this.hpV = segue(this.hpV, this.hp, 6, dt); for (let i = 0; i < this.cds.length; i++) if (this.cds[i] > 0) this.cds[i] -= dt;
+    this.vv = 0; if (this.morto) return this.pos(dt); if (this.gM) guarda(this); if (this.barraT > 0) this.barraT -= dt; if (this.pazT > 0 && (this.pazT -= dt) <= 0) { this.ocupado = null; this.a.pose = null; this.surge = .3; this.grita('acorda', 1); } this.hpV = segue(this.hpV, this.hp, 6, dt); for (let i = 0; i < this.cds.length; i++) if (this.cds[i] > 0) this.cds[i] -= dt;
     if (!this.parado && !this.ocupado && !J.trava && this.surge <= 0) this.pensa(dt); else if (this.surge > 0) this.surge -= dt; this.pos(dt);
   }
   pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; const d = this.tem('congelar') || this.dorme ? 0 : dt; a.quadro(d); a.passoAnim(d, this.vv); if (this.peso >= 2 && this.d.anim !== 'flutua' && a.pisou() && J.heroi && dist(this, J.heroi) < 6.5) toca('passo', { ch: pisoEm(this), peso: lim(this.d.tam * .8, .8, 2), pan: pan(this.x), forca: lim(this.d.tam * .3, .25, .6) }); }
@@ -52,7 +53,7 @@ export class Inimigo extends Vivo {
     }
     if (this.foge > 0) { this.foge -= dt; const w = angE(L, this); if (dl < 6) { this.anda(Math.cos(w), Math.sin(w), dt, 1.15); return; } }
     if (this.est === 'volta') { const dx = this.casa.x - this.x, dy = this.casa.y - this.y, d = Math.hypot(dx, dy); this.hp = Math.min(this.st.hp, this.hp + this.st.hp * dt * .35); if (d < .3 || (this.voltaT -= dt) < 0) { this.est = 'calmo'; this.acordado = false; this.invul = 0; if (d > .6) this.poeXY(this.casa.x, this.casa.y); } else this.anda(dx / d, dy / d / YV, dt, 1.3); return; }
-    if (!this.chefe && !this.persegue && dist(this, this.casa) > 8.5 && !(dl < 1.6)) { this.est = 'volta'; this.voltaT = 5; this.invul = 5; return; }
+    if (!this.chefe && !this.persegue && dist(this, this.casa) > 10.5 && !(dl < 1.6)) { this.est = 'volta'; this.voltaT = 5; this.invul = 5; return; }
     this.pens -= dt; if (!this.alvo || this.alvo.caido || this.pens <= 0) { this.alvo = this.escolheAlvo(); this.pens = sorte(.6, 1.3); } const al = this.alvo; if (!al) return; J.combateT = J.t; const d = distE(this, al) - al.r, ve = visao(this.zona, this.x, this.y, al.x, al.y);
     if (this.chefe && !this.d.calmo) { const f = this.hp < this.st.hp * .33 ? 3 : this.hp < this.st.hp * .66 ? 2 : 1; if (f > this.fase) { this.mudaFase(f); return; } }
     // escolhe um golpe que dê para usar agora
@@ -102,7 +103,9 @@ export class Inimigo extends Vivo {
   cai1(p, g, T, luz, r) { const o = J.fx.add({ tipo: g.proj === 'raiz' ? 4 : 7, x: p.x, y: p.y - 3, w: r * .9, h: r * (g.proj === 'raiz' ? 2 : 1.2), cor: T.cor, k: g.proj === 'raiz' ? .5 : 1 }); rel.anima(.16, k => { o.y = p.y - .3 - (1 - k) * (g.proj === 'raiz' ? .3 : 2.6); if (g.proj === 'raiz') o.k = k * .5; }, E.entra).then(() => J.fx.tira(o)); }
 
   // ---- apanhar e cair
-  apanhou(de, d, o) { this.barraT = 5; if (this.hp > 0) this.grita('dor', o.forte ? .5 : .25); this.acorda(1); if (this.d.bicho && !this.missao && !this.zonzo && this.hp > 0 && this.hp < this.st.hp * .3) return this.tonteia(); if (this.pazT > 0) return; if (de?.time === 0) this.alvo = Math.random() < .5 ? de : this.alvo || de; if (this.chefe) { if (o.forte) this.a.empurra(Math.cos(angE(de, this)) * .05, 0); if (!this.ocupado) this.a.b?.apanha(.4); return; } this.a.empurra(Math.cos(angE(de, this)) * .07, 0); if (this.a.b) this.a.b.apanha(o.forte ? 1 : .6); else this.a.estica(1.08, .94, .16); if (o.forte && !this.fixo && this.peso < 2 && this.ocupado === 'prep') { this.tk++; this.ocupado = null; this.surge = .28; this.a.b?.para(); } else if (!this.ocupado && this.peso < 2) this.surge = Math.max(this.surge, .12); }
+  apanhou(de, d, o) { this.barraT = 5; if (this.hp > 0) this.grita('dor', o.forte ? .5 : .25); this.acorda(1); if (this.d.bicho && !this.missao && !this.zonzo && this.hp > 0 && this.hp < this.st.hp * .3) return this.tonteia(); if (this.pazT > 0) return; if (de?.time === 0) this.alvo = Math.random() < .5 ? de : this.alvo || de; if (this.chefe) { if (o.forte) this.a.empurra(Math.cos(angE(de, this)) * .05, 0); if (!this.ocupado) this.a.b?.apanha(.4); return; } this.a.empurra(Math.cos(angE(de, this)) * .07, 0); if (this.a.b) this.a.b.apanha(o.forte ? 1 : .6); else this.a.estica(1.08, .94, .16); if (o.forte && !this.fixo && this.peso < 2 && !(this.gd > 0) && this.ocupado === 'prep') { this.tk++; this.ocupado = null; this.surge = .28; this.a.b?.para(); } else if (!this.ocupado && this.peso < 2 && !(this.gd > 0)) this.surge = Math.max(this.surge, .12); }
+  // a guarda quebrou: o golpe que vinha para no meio e ele fica sem reação
+  zonzeia(t) { if (this.ocupado === 'fase' || this.invul > 0 || this.escondido || this.d.calmo && this.ocupado) return; this.imune = 0; poeEfeito(this, 'atordoar', this.chefe ? t * 2 : t); }
   // bicho com pouca vida: cambaleia uns segundos, e quem joga escolhe entre acalmar e derrotar
   tonteia() {
     this.zonzo = 1; this.pazT = 5; this.invul = .9; this.tk++; this.ocupado = 'paz'; this.atravessa = 0; this.ef = {}; this.foge = 0; const a = this.a; this.aviso(); a.sx = a.sy = 1; a.pose = a.tem('tonto') ? 'tonto' : null; a.estica(1.1, .92, .3); J.fx.numero(['Zonzo'], this.x, this.y - a.alto, '#ffe9a8', .8, { dur: 1.2 }); toca('ui_erro', { forca: .35, tom: .8 });

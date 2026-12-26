@@ -40,10 +40,11 @@ const F_LUZ = `in vec2 v;uniform vec3 c;out vec4 o;void main(){float k=max(0.,1.
 
 const CORES_LUZ = { fogo: [1.15, .62, .24], azul: [.28, .72, 1.05], roxo: [.72, .32, 1.05], ciano: [.35, .9, 1.05], verde: [.3, 1, .55], branco: [.9, .9, .85] };
 
+export const MAIOR = globalThis.__maior || 1.5;      // quanto o mundo cresce em relação a quem anda nele
 export class Zona {
   constructor(id) {
-    this.id = id; const d = this.d = DZ[id], l = this.l = LUGARES[id]; this.H = d.H; this.un = 1 / d.H; this.ox = 0; this.oy = 0; this.w = LARG / d.H; this.h = ALT / d.H;
-    const q = l.quadro || [0, 0, LARG, ALT]; this.q = { x: q[0] / d.H, y: q[1] / d.H, w: (q[2] - q[0]) / d.H, h: (q[3] - q[1]) / d.H };   // até onde a câmera vai
+    this.id = id; const d = this.d = DZ[id], l = this.l = LUGARES[id], H = this.H = d.H / (l.cresce ?? MAIOR); this.un = 1 / H; this.ox = 0; this.oy = 0; this.w = LARG / H; this.h = ALT / H;
+    const q = l.quadro || [0, 0, LARG, ALT]; this.q = { x: q[0] / H, y: q[1] / H, w: (q[2] - q[0]) / H, h: (q[3] - q[1]) / H };   // até onde a câmera vai
     const b = Uint8Array.from(atob(d.chao), c => c.charCodeAt(0)); this.g = new Uint8Array(GX * GY); let i = 0, v = 0;
     for (let k = 0; k < b.length; k += 2) { const n = b[k] | b[k + 1] << 8; if (v) this.g.fill(1, i, i + n); i += n; v ^= 1; }  // faixas alternadas
     for (const f of l.fecha || []) this.bloqueia(...f); this.semBolsao(); this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = (d.fogo || []).slice(); this.f0 = this.fogos.slice(); this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 }))); this.lf = this.luzes.slice(this.luzes.length - this.f0.length);
