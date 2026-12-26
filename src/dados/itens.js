@@ -37,13 +37,19 @@ const SUFIXO_G = { f: { crit: 'Certeira', vampiro: 'Sedenta', cdP: 'Ligeira' }, 
 const r2 = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k, F_RARO = [0, 1, 1.2, 1.45, 1.75, 2.1];
 let seq = 1;
 export const novoId = () => Date.now().toString(36) + (seq++).toString(36);
+const batiza = (base, x) => { const b = BASES[base]; return b.unico || !x ? b.n : b.n + ' ' + (SUFIXO_G[b.g]?.[x] || SUFIXO[x]); };
+// o nome vai gravado no save: quem troca de idioma ganha os nomes de novo. Peça antiga não guardava a qualidade, então ela sai da ordem dos atributos
+export function renomeia(S) {
+  const L = [...S.mochila]; for (const h in S.herois) for (const k in S.herois[h].eq || {}) L.push(S.herois[h].eq[k]);
+  for (const it of L) { if (!it || (it.l || 'pt') === __IDIOMA__ || !BASES[it.b]) continue; const b = BASES[it.b]; if (!it.x && it.r > 1) it.x = Object.keys(it.m).slice(b.slot === 'armadura' ? 2 + (b.extra ? 1 : 0) : 1).find(k => SUFIXO[k]) || (b.extra && it.nome !== b.n ? b.extra : undefined); it.nome = batiza(it.b, it.x); it.l = __IDIOMA__; }
+}
 export function gera(base, nv, raro, sorteia = Math.random) {
-  const b = BASES[base]; raro = b.unico ? 5 : raro; const pw = (4 + nv * 1.15) * F_RARO[raro], m = {}; let suf = '';
+  const b = BASES[base]; raro = b.unico ? 5 : raro; const pw = (4 + nv * 1.15) * F_RARO[raro], m = {}; let x;
   if (b.slot === 'arma') { const k = b.de === 'orc' ? 'mag' : 'atq'; m[k] = Math.round(pw * .82); if (b.de !== 'orc') m.mag = Math.round(pw * .3); }
   else if (b.slot === 'armadura') { m.def = Math.max(1, Math.round(pw * .55 * b.def)); m.hp = Math.round(pw * 3.4 * b.hp); if (b.extra) m[b.extra] = r2(.02 + raro * .008); }
   else { const q = ['atq', 'mag', 'def', 'hp'][Math.floor(sorteia() * 4)]; m[q] = Math.round(q === 'hp' ? pw * 3 : pw * (q === 'def' ? .4 : .42)); }
-  if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); suf ||= SUFIXO_G[b.g]?.[k] || SUFIXO[k]; }
-  return { id: novoId(), b: base, r: raro, n: nv, m, p: 0, nome: b.unico || !suf ? b.n : b.n + ' ' + suf };
+  if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); x ||= k; }
+  return { id: novoId(), b: base, r: raro, n: nv, m, p: 0, x, l: __IDIOMA__, nome: batiza(base, x) };
 }
 export function sorteiaRaro(q = 0, rnd = Math.random) { const v = rnd() - q; return v < .03 ? 4 : v < .16 ? 3 : v < .48 ? 2 : 1; }
 export function sorteiaEquip(nv, q = 0, grupo = null) {

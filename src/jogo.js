@@ -14,7 +14,7 @@ import { atualizaCampo, passaEfeitos, passaCorpo, passaProj, passaAreas, separa,
 import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, LIGACOES, ORDEM_LUGARES } from './dados/lugares.js';
-import { COISAS, CD_POCAO, sorteiaEquip, gera, LENDARIOS, BASES, valorDe } from './dados/itens.js';
+import { COISAS, CD_POCAO, sorteiaEquip, gera, LENDARIOS, BASES, valorDe, renomeia } from './dados/itens.js';
 import { podeGolpe, temForte } from './combos.js';
 import { forma } from './forma.js';
 import { ent, leEntrada, preparaEntrada, armado } from './entrada.js';
@@ -46,7 +46,7 @@ function ajustaAltura(ja) {
 export const jogo = {
   // ---- começo de partida
   async comeca(S) {
-    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas();
+    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas(); renomeia(S);
     J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z); if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); }
   },
   async montaGrupo() {

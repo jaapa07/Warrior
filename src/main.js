@@ -43,7 +43,8 @@ function menuInicial() {
   const L = salva.todos(), u = salva.ultimo(L), livre = L.find(v => !v.S); T.classList.add('pronto'); T.classList.remove('cod', 'vagas');
   I.innerHTML = u ? `<button type="button" class="bt pri gr" data-i="cont"><strong>Continuar</strong>${falta(u.S)}<small>${resumo(u.S)}</small></button><button type="button" class="bt" data-i="novo">Novo jogo</button><button type="button" class="bt" data-i="saves">Jogos salvos <small>${L.filter(v => v.S).length} de 3</small></button>`
     : '<button type="button" class="bt pri gr" data-i="novo"><strong>Começar</strong></button><button type="button" class="lk" data-i="traz">Tenho um código</button>';
-  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); const i = b.dataset.i; if (i === 'cont') abreVaga(u.n, u.S); else if (i === 'traz') codigo(); else if (i === 'saves') saves(); else if (livre) abreVaga(livre.n, null); else saves('Os 3 saves estão ocupados. Apague um para começar outro jogo.'); };
+  I.innerHTML += `<div class="idi" role="group" aria-label="Idioma">${salva.IDIOMAS.map(([l, n]) => `<button type="button" lang="${l}" data-l="${l}" aria-pressed="${l === __IDIOMA__}">${n}</button>`).join('')}</div>`;
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); if (b.dataset.l) return salva.trocaIdioma(b.dataset.l); const i = b.dataset.i; if (i === 'cont') abreVaga(u.n, u.S); else if (i === 'traz') codigo(); else if (i === 'saves') saves(); else if (livre) abreVaga(livre.n, null); else saves('Os 3 saves estão ocupados. Apague um para começar outro jogo.'); };
 }
 // os três saves: tocar abre, vazio começa um jogo novo, apagar pede confirmação
 function saves(aviso = '') {

@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="arte/aba.png">
 <link rel="apple-touch-icon" href="arte/icone-180.png">
-<link rel="stylesheet" href="estilo.css?v=47c55145">
+<link rel="stylesheet" href="estilo.css?v=5bb844bc">
 </head>
 <body>
 <canvas id="tela" aria-label="Mundo do jogo"></canvas>
@@ -41,7 +41,14 @@
   <div class="ini" id="ini"><div class="barra" role="progressbar" aria-label="Carregando"><i></i></div><p class="est">Abrindo o mapa</p></div>
 </div>
 <div id="cortina"></div>
-<noscript><p class="semjs">Este jogo precisa de JavaScript ligado.</p></noscript>
-<script type="module" src="warrior.js?v=19cec9a2"></script>
+<noscript><p class="semjs">Este jogo precisa de JavaScript ligado. This game needs JavaScript turned on.</p></noscript>
+<script>
+(function () {
+  var A = { pt: "warrior.js?v=28b8b363", en: "warrior.en.js?v=2f2b50fd" }, g = null; try { g = localStorage.getItem("warrior-idioma"); } catch (e) {}
+  var l = A[g] ? g : /^pt/i.test(navigator.language || "") ? "pt" : "en", s = document.createElement("script");
+  if (l === "en") { document.documentElement.lang = "en"; document.title = "Warrior: the Broken Aurora"; document.querySelector(".marca p").textContent = "The Broken Aurora"; document.querySelector(".est").textContent = "Opening the map"; document.querySelector(".barra").setAttribute("aria-label", "Loading"); [["tela", "Game world"], ["fala", "Conversation"], ["painel", "Menu"]].forEach(function (q) { document.getElementById(q[0]).setAttribute("aria-label", q[1]); }); }
+  s.type = "module"; s.src = A[l]; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>

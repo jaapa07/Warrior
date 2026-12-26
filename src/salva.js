@@ -12,3 +12,6 @@ export function grava(S) { try { S.quando = Date.now(); localStorage.setItem(CH(
 export function apaga(n) { try { localStorage.removeItem(CH(n)); } catch { /* sem armazenamento */ } }
 export const exporta = S => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 export function importa(t) { try { const s = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); return s && s.v === 1 && s.herois ? s : null; } catch { return null; } }
+// idioma do jogo: a página abre o código certo (index.html); trocar guarda a escolha e abre de novo
+export const IDIOMAS = [['pt', 'Português'], ['en', 'English']];
+export function trocaIdioma(l) { if (l === __IDIOMA__) return; try { localStorage.setItem('warrior-idioma', l); } catch { /* sem armazenamento */ } location.reload(); }

@@ -39,7 +39,8 @@ O progresso fica salvo no próprio aparelho, em até 3 saves separados. Em Ajust
 - `src/dados/`: história, heróis, inimigos, itens e lugares.
 - `arte/`: pinturas dos lugares em pedaços, quadros dos personagens, ícones e fontes.
 - `medidas/`: onde cada quadro começa, por onde dá para andar e o que passa na frente do herói.
-- `warrior.js`: o código já juntado, que a página usa.
+- `warrior.js` e `warrior.en.js`: o código já juntado, em português e em inglês. A página escolhe pelo idioma do aparelho ou pelo botão da abertura.
+- `idiomas/en.json`: o dicionário português → inglês. Texto novo sem tradução aparece em português; a montagem avisa os que sobraram sem uso.
 
 Para mudar algo no código e juntar de novo:
 
