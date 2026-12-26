@@ -47,7 +47,7 @@ export const jogo = {
   // ---- começo de partida
   async comeca(S) {
     J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas(); renomeia(S);
-    J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z); if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); }
+    J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z, 1); if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); }
   },
   async montaGrupo() {
     const S = J.S, L = []; for (const id of S.grupo) { S.herois[id] ??= novoHeroi(id); let h = J.grupo.find(q => q.id === id); if (!h) { h = new Heroi(id, S.herois[id]); await h.a._p.catch(() => {}); } h.recalcula(); L.push(h); }
@@ -63,7 +63,7 @@ export const jogo = {
     J.trilha.length = 0; J.S.lugar = id; ajustaAltura(1); M.corta(g.x, g.y - .4); M.medidas(); M.clima(0); this.povoa(z); z.fluxo(M.cam, 1); await z.primeiros?.(); ui.cortina?.(false); this.chegou(z, inicio); J.trava = 0;
   },
   chegou(z, inicio) {
-    const S = J.S, id = z.id; if (!S.visitados.includes(id)) { S.visitados.push(id); toca('nivel', { forca: .6 }); ui.aviso('Lugar descoberto: ' + z.l.nome, '#ffd76a'); missoes.xpGrupo(30 + z.l.nivel[0] * 12, 1); } if (!inicio || S.tempo > 5) ui.nomeLugar(z); J.som.ambiente(z.l.ambiente); this.musica(); for (const s of z.sai || []) J.mundo.zona(s.para).carrega().catch(() => {}); missoes.entrou(id); objetos.povoa(z); ui.mapinha?.(z); this.salva();
+    const S = J.S, id = z.id, volta = S.visitados.includes(id); if (!volta) { S.visitados.push(id); toca('nivel', { forca: .6 }); missoes.xpGrupo(30 + z.l.nivel[0] * 12, 1); } if (!inicio || S.tempo > 5) ui.nomeLugar(z, volta); J.som.ambiente(z.l.ambiente); this.musica(); for (const s of z.sai || []) J.mundo.zona(s.para).carrega().catch(() => {}); missoes.entrou(id); objetos.povoa(z); ui.mapinha?.(z); this.salva();
   },
   musica() { const z = J.mundo.atual; if (!z || J.modo !== 'jogo') return; J.som.musica(J.musCena || (J.chefe ? (J.chefe.d.final ? 'final' : 'chefe') : J.combate && !z.l.seguro ? (J.eliteViva ? 'elite' : 'batalha') : J.musEtapa || z.l.musica)); },
 

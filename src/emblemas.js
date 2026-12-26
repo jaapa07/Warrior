@@ -14,9 +14,9 @@ export const emblemas = {
   // chamada a cada monstro caído e a cada salvamento: avisa só o que subiu de grau
   confere() {
     const S = J.S, E = est(), novo = !E.v, V = E.v ??= {}; let n = 0; for (const e of TODOS) { const g = grau(e, S); if (g > (V[e.id] || 0)) { V[e.id] = g; n++; if (!novo) this.avisa(e, g); } }
-    if (novo && n) J.ui.faixa(`<small>Novidade</small><strong>Você já tem ${n} ${n > 1 ? 'emblemas' : 'emblema'}</strong><p>Tudo o que o grupo já derrotou conta. Troque por força em Missões, Emblemas.</p>`, 5200);
+    if (novo && n) J.ui.nota(J.ui.svg('estrela'), 'Emblemas para trocar em Missões');
   },
-  avisa(e, g) { toca('vitoria', { forca: .5 }); J.ui.faixa(`${medalha(e, g, 92, J.ui.icone)}<small>${GRAUS[g - 1]}</small><strong>${e.nome}</strong><p>${e.bicho ? `${e.meta[g - 1]} derrotados: ${e.bicho}` : `${e.txt}: ${e.meta[g - 1]}`}</p><p class="pg">+${e.val[g - 1]} para trocar em Missões, Emblemas</p>`, 3600, 'nivel'); },
+  avisa(e, g) { toca('item', { forca: .5 }); J.ui.nota(medalha(e, g, 28, J.ui.icone), `${e.nome}: ${GRAUS[g - 1].toLowerCase()}`); },
   forca(id) { const S = J.S, E = est(), n = E.f[id] || 0; if (n >= F_MAX || saldo(S) < custoF(n)) return false; E.gasto += custoF(n); E.f[id] = n + 1; for (const h of J.grupo) h.recalcula(); toca('nivel'); J.ui.grupo(); J.jogo.salva(); return true; },
   peca(id, heroi) {
     const S = J.S, E = est(), p = PECAS.find(q => q.id === id); if (!p || saldo(S) < p.c) return null; const serve = k => !BASES[k].de || S.herois[BASES[k].de]; let L;

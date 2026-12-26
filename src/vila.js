@@ -61,7 +61,7 @@ export const vila = {
   async constroi(id) {
     if (trava(id) || J.trava || this.obra) return; const S = J.S, o = OBRAS[id], n = nivel(id), c = o.nv[n].c, z = J.mundo.atual, b = z.m(o.x, o.y), antes = porte(); estado(); S.ouro -= c.ouro; for (const [k, q] of c.coisas) S.coisas[k] -= q; J.ui.ouro(0); S.vila.n[id] = n + 1; S.sinais['ob_' + id] = 1; if (o.cada) S.vila.col[id] = S.tempo + 60; J.jogo.salva();
     J.trava = 1; this.obra = id; J.foco = { x: b.x, y: b.y - .7 }; J.mundo.cam.alvoZoom = 1.1; try { this.refaz(z); for (let i = 0; i < 6; i++) { toca('golpe_martelo', { forca: .5, tom: .9 + Math.random() * .25 }); J.fx.poeira(b.x + sorte(-.9, .9), b.y - sorte(.1, .7), 7); J.fx.faiscas(b.x + sorte(-.7, .7), b.y - sorte(.3, 1.1), '#ffd9a0', 6, .7); await rel.espera(.36); } }
-    finally { this.obra = null; objetos.refaz(); } toca('vitoria', { forca: .7 }); J.fx.poeira(b.x, b.y - .2, 24); J.fx.coluna(b.x, b.y, '#ffd76a', 1.4, 1.3); J.fx.onda(b.x, b.y, '#ffe9a8', 2.6, .8); J.ui.nomeGrande(o.nv[n].n, porte() !== antes ? `Agora isto é: ${porte()}` : `${porte()}. ${total()} de 18`);
+    finally { this.obra = null; objetos.refaz(); } toca('vitoria', { forca: .7 }); J.fx.poeira(b.x, b.y - .2, 24); J.fx.coluna(b.x, b.y, '#ffd76a', 1.4, 1.3); J.fx.onda(b.x, b.y, '#ffe9a8', 2.6, .8); J.ui.nota(J.ui.svg('casa'), porte() !== antes ? `${o.nv[n].n}. Agora isto é: ${porte()}` : `${o.nv[n].n}, obra ${total()} de 18`, 2400);
     await rel.espera(1.5); J.foco = null; J.mundo.cam.alvoZoom = J.zoomBase; J.trava = 0; for (const h of J.grupo) h.recalcula(); missoes.usou('obra', id); J.jogo.salva(); J.ui.rastro();
   },
   colhe(id, m) {
