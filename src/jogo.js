@@ -1,4 +1,5 @@
 // O jogo: laço principal, grupo, travessia entre lugares, inimigos, itens no chão e salvamento.
+import { emblemas } from './emblemas.js';
 import { lampada } from './lampada.js';
 import { G, inicia, zeraEstado, mistura, noAlvo } from './gl.js';
 import { rel, E, lim, dist, sorte, escolhe, segue } from './tempo.js';
@@ -121,11 +122,11 @@ export const jogo = {
   ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { if (it.r >= 3) missoes.espaco(); else { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
   usavel() { return objetos.maisPerto(); },
   usa() { if (J.trava || J.modo !== 'jogo') return; objetos.usa(); },
-  salva() { const S = J.S; if (!S || J.modo !== 'jogo' || J.derrota) return; const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); S.pos = [Math.round(p.x), Math.round(p.y)]; S.hora = J.mundo.hora; for (const v of J.grupo) v.s.hp = v.caido ? 1 : Math.round(v.hp); salva.grava(S); salvou = J.t; },
+  salva() { const S = J.S; if (!S || J.modo !== 'jogo' || J.derrota) return; const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); S.pos = [Math.round(p.x), Math.round(p.y)]; S.hora = J.mundo.hora; for (const v of J.grupo) v.s.hp = v.caido ? 1 : Math.round(v.hp); emblemas.confere(); salva.grava(S); salvou = J.t; },
 };
 
 J.aoMorrer = (v, de) => {
-  const S = J.S, z = v.zona; S.estat.mortes++; S.bestas[v.id] = (S.bestas[v.id] || 0) + 1; if (!v.servo) { missoes.xpGrupo(v.xp); objetos.solta(v); } if (v.missao) missoes.caiu(v); missoes.matou(v.id, v); if (v.chefe) { if (J.chefe === v) { J.chefe = null; ui.chefe(null); toca('vitoria', { atraso: 1 }); } if (!S.chefes.includes(v.id)) S.chefes.push(v.id); }
+  const S = J.S, z = v.zona; S.estat.mortes++; S.bestas[v.id] = (S.bestas[v.id] || 0) + 1; emblemas.confere(); if (!v.servo) { missoes.xpGrupo(v.xp); objetos.solta(v); } if (v.missao) missoes.caiu(v); missoes.matou(v.id, v); if (v.chefe) { if (J.chefe === v) { J.chefe = null; ui.chefe(null); toca('vitoria', { atraso: 1 }); } if (!S.chefes.includes(v.id)) S.chefes.push(v.id); }
   if (v.grupo && !J.inimigos.some(q => q !== v && q.grupo === v.grupo && !q.morto)) S.limpos[v.grupo] = S.tempo + 240;
 };
 J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera(.4).then(() => { if (J.heroi === h && !o.caido) { J.trava = 0; jogo.troca(J.grupo.indexOf(o)); } }); ui.aviso(`${h.nome} caiu. ${o.nome} assume.`, '#ff9a8a'); } } else ui.aviso(`${h.nome} caiu.`, '#ff9a8a'); if (!vivos().length) jogo.caiuTodos(); ui.grupo(); };

@@ -10,13 +10,14 @@ import { Vivo, move, fere, arco, area, areaTempo, atira, maisPerto, distE, angE,
 import { cor } from './gl.js';
 import { golpeEspecial, podeGolpe } from './combos.js';
 import { forma } from './forma.js';
+import { bonusEmb } from './dados/emblemas.js';
 
 const MOD0 = () => ({ hpP: 0, atqP: 0, magP: 0, defP: 0, velP: 0, crit: 0, critDano: 0, vampiro: 0, supP: 0, cdP: 0, xpP: 0, ouroP: 0, escudoP: 0, curaP: 0, regen: 0, regenG: 0, furia: 0, executa: 0, predador: 0, fraqP: 0, espinhos: 0, aura: 0, queimaForte: 0, aparo: 0, veneno: 0, esqP: 0, giroMais: 0, fumacaMais: 0, totemMais: 0, droneP: 0, geleiraCura: 0, alcForte: 0, atq: 0, mag: 0, def: 0, hp: 0 });
 const MALHA = new Set(['guerreiro', 'anao', 'gelo']);      // armadura que tilinta ao andar
 export function calcula(id, s) {       // atributos finais a partir do salvamento do herói
   const d = HEROIS[id], n = s.nv - 1, m = MOD0(); const soma = o => { for (const k in o) m[k] = (m[k] || 0) + o[k]; };
   d.talentos.forEach((t, i) => { const q = s.tal[i] || 0; for (const k in t[2]) m[k] = (m[k] || 0) + t[2][k] * q; }); for (const k of ['arma', 'armadura', 'rel1', 'rel2']) if (s.eq[k]) soma(bonusDe(s.eq[k]));
-  const L = (J.S?.lascas?.length || 0); m.hpP += Math.floor(L / 5) * .02; m.atqP += Math.floor(L / 5) * .015; m.magP += Math.floor(L / 5) * .015; const lc = (J.S?.lacos?.[id] || 0) * .01; m.hpP += lc; m.atqP += lc; m.magP += lc; soma(bonusVila());   // jantar e escola da vila; laço de quem conversou na fogueira
+  const L = (J.S?.lascas?.length || 0); m.hpP += Math.floor(L / 5) * .02; m.atqP += Math.floor(L / 5) * .015; m.magP += Math.floor(L / 5) * .015; const lc = (J.S?.lacos?.[id] || 0) * .01; m.hpP += lc; m.atqP += lc; m.magP += lc; soma(bonusVila()); soma(bonusEmb(J.S));   // jantar e escola da vila; laço de quem conversou na fogueira
   return { ...m, hp: Math.round((d.base.hp + d.cresce.hp * n + m.hp) * (1 + m.hpP)), atq: (d.base.atq + d.cresce.atq * n + m.atq) * (1 + m.atqP), mag: (d.base.mag + d.cresce.mag * n + m.mag) * (1 + m.magP), def: (d.base.def + d.cresce.def * n + m.def) * (1 + m.defP), crit: Math.min(.75, d.base.crit + m.crit), vel: d.base.vel * (1 + m.velP) };
 }
 // quem fica fora do grupo (ou ficou para trás numa missão de um só) também sobe de nível, com o que juntou descansando
