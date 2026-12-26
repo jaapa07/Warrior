@@ -1,6 +1,7 @@
 // Quem pode andar com o grupo, fugir dele ou aparecer numa cena. luta: ajuda na briga; tiro: ataca de longe; forca e hp são frações das do herói.
 import { J } from '../ctx.js';
 const afogado = (id, antes, nome) => J.S?.sinais['nome_' + id] || J.S?.feitas.includes('co2') ? nome : antes;
+import { GENTEB } from './bichos.js';
 export const GENTE = {
   // heróis (quando aparecem fora do grupo)
   // quando a etapa pede um herói que ficou descansando, ele vem junto e luta
@@ -56,5 +57,6 @@ export const GENTE = {
   ines: { npc: 'ines8', arte: 'ines', tam: 1, nome: 'Inês', cor: '#8fb0ff', fumo: '#26348a', luta: 1, tiro: 'roxo', forca: .7, hp: 1.2, espera: ['Pode ir. Eu conheço os corredores.'], grito: ['Com licença, colega.', 'Isso é meu!', 'Eu copio isto depois.'] },
   // a vila do Vale
   dalva: { npc: 'dalva', arte: 'dalva', nome: 'Dalva', cor: '#e06a4a' }, anisio: { npc: 'anisio', arte: 'mestre', tam: .97, nome: 'Professor Anísio', cor: '#7aa85a' }, moema: { npc: 'moema', arte: 'viajante', tam: .98, nome: 'Moema', cor: '#b89a6a' },
+  ...GENTEB,
   padeiro: { arte: 'padeiro', nome: 'Seu Bento, padeiro', cor: '#e8c890' }, alda: { arte: 'alda', nome: 'Dona Alda', cor: '#d8a86a' }, oleo: { arte: 'mineiro', tam: .92, nome: 'Entregador de óleo', cor: '#caa46a' }, leoncio: { arte: 'leoncio', tam: 2.2, nome: 'Rei Leôncio', cor: '#ffd98a' },
 };

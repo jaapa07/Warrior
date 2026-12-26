@@ -46,7 +46,7 @@ export const etapaPossuidos = bando => ({
     lampada.falta = J.combate ? 0 : 1; if (!lampada.on && !J.trava && !J.combate && J.t - (r.lem ?? r.t0) > 7) { r.lem = J.t + 18; J.ui.dica('lampada'); if (J.S.vistos.includes('lampada')) J.ui.aviso('Erga a lamparina e chegue perto de cada pessoa.', '#ffe9a8'); }
   },
   async livra(M, id, st, s, r, q) {
-    const { g, f, i } = q, z = f.zona; q.ocup = 1; q.sai = 1; toca('morte', { tom: 1.2, forca: .6 }); J.mundo.treme(.08); f.a.lampeja('#ffe9b0', 1, .5); J.fx.onda(f.x, f.y, ROXO, 2.2, .6); J.fx.fumo(f.x, f.y - .7, '#4a2f7a', { n: 10, tam: 1.1, dur: 1.1 }); f.a.pose = null; f.a.b?.gesticula?.('susto');
+    const { g, f, i } = q, z = f.zona; q.ocup = 1; q.sai = 1; toca('morte', { tom: 1.2, forca: .6 }); J.mundo.treme(.08); f.a.lampeja('#ffe9b0', 1, .5); J.fx.onda(f.x, f.y, ROXO, 2.2, .6); J.fx.fumo(f.x, f.y - .7, '#4a2f7a', { n: 10, tam: 1.1, dur: 1.1 }); f.a.pose = g.fica || null; f.a.b?.gesticula?.('susto');
     s.p.push(i); s.v[i] = 1; s.n++; J.ui.rastro(1); J.S.estat.possuidos = (J.S.estat.possuidos || 0) + 1; const p = z.p(f.x + (f.x > J.heroi.x ? 1 : -1) * .9, f.y), V = bando(id, [[g.mau.q || 'sombra', g.mau.n || 1, g.mau.nv, p.x, p.y, { nome: g.mau.nome }]]);
     await rel.espera(1.1); if (!r.on) return; balao(f, g.salvo || 'O que… onde eu estava?', 3.6); while (r.on && V.some(v => !v.morto)) await rel.espera(.3); if (!r.on) return; q.ocup = 0; r.t0 = J.t; f.a.b?.gesticula?.('viva');
     if (s.p.length >= st.gente.filter(o => o.mau).length) { r.fecho = 1; await rel.espera(1.6); if (r.on) M.avanca(id); }

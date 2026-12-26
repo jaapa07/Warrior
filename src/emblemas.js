@@ -5,7 +5,7 @@ import { BASE } from './carga.js';
 import { TODOS, POR, GRAUS, grau, saldo, FORCAS, F_MAX, custoF, PECAS } from './dados/emblemas.js';
 import { BASES, LENDARIOS, gera } from './dados/itens.js';
 
-const COL = 8, LIN = 5;
+const COL = 8, LIN = 6;
 export const medalha = (e, g, tam, svIcone) => `<i class="med g${g}" style="--t:${tam}px">${e.i === undefined ? svIcone(e.ic, Math.round(tam * .62)) : `<b style="background-image:url(${BASE}emblemas.webp);background-size:${COL * 100}% ${LIN * 100}%;background-position:${e.i % COL / (COL - 1) * 100}% ${Math.floor(e.i / COL) / (LIN - 1) * 100}%"></b>`}</i>`;
 const est = () => J.S.emb ??= { gasto: 0, f: {} };
 const nvG = () => Math.max(...J.grupo.map(h => h.s.nv));

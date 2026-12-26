@@ -18,6 +18,7 @@ import { balao, calaBaloes } from './balao.js';
 import { minijogo } from './jogos.js';
 import { acampa } from './acampa.js';
 import { GENTE } from './dados/gente.js';
+import { ESTUDO, nivel } from './dados/vila.js';
 export { NPCS };
 export const Q = Object.fromEntries(MISSOES.map(q => [q.id, q]));
 const cond = c => !c || (typeof c === 'function' ? c(J.S, missoes) : [].concat(c).every(k => k[0] === '!' ? !missoes.feita(k.slice(1)) : missoes.feita(k)));
@@ -79,7 +80,7 @@ export const missoes = {
   },
   // mochila cheia não engole prêmio de missão: sai a peça mais fraca
   espaco() { const S = J.S, L = S.mochila; if (L.length < 90) return; let i = 0; L.forEach((q, k) => { if (valorDe(q) < valorDe(L[i])) i = k; }); const [q] = L.splice(i, 1), v = valorDe(q); J.jogo.ganhaOuro(v, 1); J.ui.aviso(`Mochila cheia: ${q.nome} virou ${v} moedas.`); },
-  xpGrupo(n, quieto) { for (const id in J.S.herois) { const h = J.grupo.find(q => q.id === id); if (h) h.ganhaXp(n); else { descansou(J.S.herois[id], n * .7); } } if (!quieto && n > 0) J.ui.xp?.(n); },
+  xpGrupo(n, quieto) { for (const id in J.S.herois) { const h = J.grupo.find(q => q.id === id); if (h) h.ganhaXp(n); else { descansou(J.S.herois[id], n * .7); } } if (!quieto && n > 0) { J.ui.xp?.(n); const k = J.S.sinais && ESTUDO[nivel('escola', J.S)] || 0, g = Math.round(n * k); if (g > 3 && J.heroi && J.t > (this.tEsc || 0)) { this.tEsc = J.t + 25; J.fx.numero(['+' + g + ' da escolinha'], J.heroi.x, J.heroi.y - J.heroi.a.alto * 1.15, '#bfe8a0', .62, { dur: 1.4, sobe: .4 }); } } },
 
   autos() {
     const L = MISSOES.filter(n => n.auto && this.podePegar(n)), T = L.filter(n => n.terra); for (const n of L) this.pega(n.id, T.length > 2 && n.terra);

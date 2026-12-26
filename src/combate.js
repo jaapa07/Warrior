@@ -49,7 +49,7 @@ export function rumo(z, x, y) {              // direção que diminui a distânc
 
 // ---- efeitos
 const COR_EF = { queimar: '#ff8a3a', veneno: '#8be05a', sangrar: '#ff4a5a', regen: '#6dffa8' };
-export function poeEfeito(v, nome, dur, val = 0, de = null) {
+export function poeEfeito(v, nome, dur, val = 0, de = null) { if (v.pazT > 0) return;
   if (v.caido || v.morto) return; if (v.chefe && (nome === 'congelar' || nome === 'atordoar')) { if ((v.imune || 0) > J.t) { J.fx.numero(['Imune'], v.x, v.y - v.a.alto, '#cfd6e6', .55); return; } dur *= .5; v.imune = J.t + 7; } if (v.time === 0 && (nome === 'lento' || nome === 'veneno' || nome === 'queimar' || nome === 'congelar') && J.t < (J.efeitosGrupo.antidoto || 0)) return;
   const e = v.ef[nome]; if (e && e.t > 0) { e.t = Math.max(e.t, dur); e.v = Math.max(e.v, val); e.de = de || e.de; } else v.ef[nome] = { t: dur, v: val, ac: 0, de }; if (nome === 'congelar' || nome === 'atordoar') { v.tk++; v.ocupado = null; v.prep = null; if (v.a) { v.a.pose = null; v.a.rot = 0; v.a.incl = 0; } v.aviso?.(); }
 }
@@ -65,7 +65,7 @@ function perde(v, d, de, c, tam, mudo) { if (v.morto || v.caido) return; d = Mat
 
 const somElem = { fogo: 'fogo', gelo: 'gelo', raio: 'raio', sombra: 'sombra', espirito: 'espirito' };
 export function fere(de, em, m, o = {}) {
-  if (!em || em.morto || em.caido || em.intocavel) return 0; if (em.invul > 0) { em.esquivou?.(de, o); return 0; }
+  if (!em || em.morto || em.caido || em.intocavel) return 0; if (em.pazT > 0 && de !== J.heroi) return 0;   /* zonzo: só quem joga decide */ if (em.invul > 0) { em.esquivou?.(de, o); return 0; }
   const D = de.st, S = em.st, el = o.elem || de.elem || 'aco'; let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem('forca') ? de.ef.forca.v : 0)); const df = S.def * (em.tem('exposto') ? .65 : 1); d *= 100 / (100 + df * 2.1);
   if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2); if (D.executa && em.hp < em.st.hp * .35) d *= 1 + D.executa; if (D.predador && (em.tem('lento') || em.tem('congelar'))) d *= 1 + D.predador;
   const cr = o.certo || Math.random() < D.crit; if (cr) d *= 1.6 + (D.critDano || 0); let fr = 0; if (em.fraco?.includes(el)) { fr = 1; d *= 1.4 * (1 + (D.fraqP || 0)); } else if (em.resiste?.includes(el)) { fr = -1; d *= .6; }

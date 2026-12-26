@@ -12,6 +12,7 @@ export const ESPECIES = [
   ['salamandra', 'da Salamandra', 'vulcao'], ['magma', 'do Magma', 'vulcao', 'g'], ['drone', 'do Drone', 'vulcao'], ['bigorna', 'da Bigorna', 'vulcao'], ['ferro', 'do Ferro', 'vulcao'],
   ['lobo_g', 'da Geada', 'gelo'], ['yeti', 'do Yeti', 'gelo', 'g'], ['cristal', 'do Broto', 'gelo'], ['congelado', 'do Congelado', 'gelo'], ['vigia', 'do Vigia', 'gelo', 'g'],
   ['geodo', 'do Geodo', 'cristais'], ['golem_c', 'do Golem', 'cristais', 'g'], ['guardiao', 'do Guardião', 'gelo', 'g'],
+  ['gralha', 'da Gralha', 'vale'], ['espantalho', 'do Espantalho', 'vale'], ['trol', 'do Trol', 'vale', 'g'], ['ursa', 'da Ursa', 'vale', 'g'],
 ].map(([id, de, z, g], i) => ({ id, i, z, nome: 'Emblema ' + de, bicho: INIMIGOS[id].nome, meta: g ? [10, 25, 50] : [20, 50, 100], val: [1, 2, 3], conta: S => S.bestas[id] || 0 }));
 
 const f = (id, ic, nome, txt, meta, conta) => ({ id: 'f_' + id, ic, nome, txt, meta, val: [2, 3, 5], conta });
@@ -23,6 +24,7 @@ export const FEITOS = [
   f('lascas', 'lasca', 'Catador de luz', 'Lascas da Aurora', [5, 20, 40], S => S.lascas.length),
   f('missoes', 'pergaminho', 'Palavra dada', 'Missões cumpridas', [15, 45, 90], S => S.feitas.length),
   f('vila', 'a_martelo', 'Mestre de obras', 'Níveis de obra na vila', [3, 9, 18], S => obras(S)),
+  f('amigos', 'maca', 'Amigo dos bichos', 'Bichos acalmados sem matar', [3, 12, 30], S => S.estat.amigos || 0),
   f('roda', 'cachimbo', 'Bom de conversa', 'Conversas na fogueira da vila', [3, 7, 12], S => S.vila?.rodas?.length || 0),
 ];
 export const GRAUS = ['Bronze', 'Prata', 'Ouro'];

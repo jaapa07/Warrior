@@ -1,5 +1,6 @@
 // Os oito lugares: clima, música, moradores, baús, runas e quem anda por lá. Coordenadas na pintura (1344 x 756).
 import { INTERIORES, PORTAS } from './interiores.js';
+import { BANDOSB } from './bichos.js';
 // fecha: o que é baixo e parece chão (canteiros) [x0, y0, x1, y1]
 // abre: trechos de ponte e estrada que a medição do chão fechou sem motivo [x0, y0, x1, y1, meia largura]
 export const LUGARES = {
@@ -9,7 +10,7 @@ export const LUGARES = {
     pedra: [594, 385], volta: [600, 650], abre: [[1176, 505, 1224, 513, 8]],
     inimigos: [
       { t: 'goblin', x: 390, y: 235, n: 2, nv: 1 }, { t: 'goblin', x: 250, y: 215, n: 2, nv: 2, com: 'goblin_arq' }, { t: 'javali', x: 260, y: 560, n: 1, nv: 2 }, { t: 'javali', x: 470, y: 470, n: 1, nv: 2 },
-      { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 },
+      { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 }, ...BANDOSB,
     ],
     baus: [{ id: 'v1', x: 790, y: 40, s: 'comum' }, { id: 'v2', x: 1310, y: 470, s: 'raro' }, { id: 'v3', x: 30, y: 215, s: 'comum' }, { id: 'v4', x: 1000, y: 135, s: 'comum' }],
     ervas: [['erva', 320, 255], ['erva', 480, 300], ['erva', 1160, 340], ['erva', 90, 555], ['erva', 560, 120], ['erva', 1090, 640]],
