@@ -70,7 +70,7 @@ function alvo(h) {
 // a cópia: lê o que o outro faz, escolhe os golpes na proporção de quem mandou o desafio
 function pensa(h, dt) {
   const b = h.ia ??= { e: PADRAO, q: .55 }, al = alvo(h); if (!al || J.trava || al.caido) { h.embala(0, 0, 14, dt); return; } if (h.parado) return; const e = i => +b.e[i], q = b.q, d = distE(h, al) - al.r, w = angE(h, al), tiro = !!h.d.golpes[0].tiro;
-  b.t = (b.t || 0) - dt; b.lado ??= 1; if ((b.tl = (b.tl || 0) - dt) < 0) { b.tl = sorte(.8, 2.2); if (Math.random() < .5) b.lado *= -1; }
+  b.t = (b.t || 0) - dt; b.vai = (b.vai || 0) - dt; b.lado ??= 1; if ((b.tl = (b.tl || 0) - dt) < 0) { b.tl = sorte(.8, 2.2); if (Math.random() < .5) b.lado *= -1; }
   // foge do golpe que está vindo (cada golpe é olhado uma vez só)
   if (h.cdEsq <= 0 && (!h.ocupado || h.ocupado === 'golpe')) {
     const pg = al.ocupado && !al.d.golpes[0].tiro && d < 1.7 && al.tk !== b.vi, pr = J.proj.find(p => p.time !== h.time && !p.vi && distE(p, h) < 1.8 && Math.abs(((angE(p, h) - p.ang + 9.4248) % 6.2832) - 3.1416) < .5);
@@ -82,19 +82,20 @@ function pensa(h, dt) {
     b.t = sorte(.12, .5) * (1.7 - q) * (zonzo ? .4 : 1); if (h.sup >= 100 && d < (tiro ? 3.6 : 2) && Math.random() < .4 + q * .4) { h.usa(3); return; }
     const L = []; for (let i = 0; i < 3; i++) { const v = h.d.habs[i]; if (!h.podeHab(i) || d > alcance(v)) continue; if (CURA.has(v.id) && vida > .7) continue; L.push([e(i + 1) * (CURA.has(v.id) ? 2.5 : 1), () => h.usa(i)]); }
     if (h.podeClasse() && d < 3) L.push([e(4), () => h.usaClasse()]); for (const [k, i] of [['b', 5], ['c', 6], ['l', 7]]) if (!(h.cdC?.[k] > 0) && d < (tiro ? 4 : 2.3)) L.push([e(i) * .7, () => h.especial(k === 'l' ? 'livre' : k, h.sup > 60 && h.sup < 85 && Math.random() < q * .5 ? 3 : 2)]);
-    if (d < (tiro ? 4.4 : .9)) L.push([e(0) * (tiro ? 1.5 : 1.8), () => { b.seq = 1 + (Math.random() * (2 + q * 3) | 0) + (tiro ? 0 : 1); }]); let s = L.reduce((a, v) => a + v[0], 0) + (1 - q) * 9; s *= Math.random(); for (const v of L) if ((s -= v[0]) < 0) { v[1](); break; } if (h.ocupado) return;
+    if (d < (tiro ? 4.4 : .9)) L.push([e(0) * (tiro ? 1.5 : 1.8), () => { b.seq = 1 + (Math.random() * (2 + q * 3) | 0) + (tiro ? 0 : 1); }]); if (!L.length && !tiro && d < 3.4 && Math.random() < .35 + q * .5) b.vai = .9;      /* sem golpe à mão: parte para cima */ let s = L.reduce((a, v) => a + v[0], 0) + (1 - q) * 9; s *= Math.random(); for (const v of L) if ((s -= v[0]) < 0) { v[1](); break; } if (h.ocupado) return;
   }
   if (b.seq > 0 && d < (tiro ? 5 : 1.35)) { b.seq--; h.ataca(al); return; } b.seq = 0;
   // anda: chega perto, guarda distância ou rodeia
-  const quer = tiro ? 2.1 + e(9) * .17 : zonzo || b.t < .15 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < RAIO - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
+  const quer = tiro ? 2.1 + e(9) * .17 : zonzo || b.t < .15 || b.vai > 0 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < RAIO - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
   if (dc > RAIO - .5) { const k = angE(h, x1.c); vx += Math.cos(k) * .8; vy += Math.sin(k) * .8; } const l = Math.hypot(vx, vy); if (l > .1) h.passeia(vx / l, vy / l * YV, dt, Math.min(1, l) * (.72 + q * .28)); h.a.olha(Math.cos(w), 0); if (d < 4) h.ang = w;
 }
 
 // ---- duelo dentro da campanha: a força do rival parte das contas de quem joga e se ajusta um pouco a cada resultado (perto de 7 vitórias em 10)
 export const campanha = {
-  get f() { return J.S.duelo?.f ?? .9; },
+  // medido com robô: a força que dá umas 7 vitórias em 10 cresce com o nível (talentos e equipamento somam o que a conta não vê)
+  get f() { return (J.S.duelo?.f ?? 1) * (1.1 + lim((J.heroi.s.nv - 4) / 20, 0, 1) ** 1.4 * 1.02 + lim(J.heroi.s.nv - 24, 0, 40) * .016); },
   pensa,
-  aprende(g) { const d = J.S.duelo ??= { f: .9, v: 0, p: 0 }; d.f = lim(d.f + (g ? .035 : -.08), .45, 1.6); d[g ? 'v' : 'p']++; },
+  aprende(g) { const d = J.S.duelo ??= { f: 1, v: 0, p: 0 }; d.f = lim(d.f * (g ? 1.05 : .88), .5, 1.9); d[g ? 'v' : 'p']++; },
   async desafiante(st, z, L, r) {
     const F = LUTADORES[st.lut], s = { ...ficha(F), nv: L.s.nv }, v = new Rival(F, s); v.nome = st.titulo; v.ia = { e: PADRAO, q: [.4, .55, .7][J.S.op.dif ?? 1] ?? .55 }; await v.a._p.catch(() => {}); for (let i = 0; i < 100 && v.a.arte !== v.d.arte && v.temRoupa(); i++) await new Promise(ok => setTimeout(ok, 40));
     const B = calcula('guerreiro', { id: 'guerreiro', nv: s.nv, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: 'campeao' }), forca = q => Math.max(q.atq, q.mag) * (1 + q.crit * (.6 + (q.critDano || 0))) * (1 + (q.golpeP || 0)), casca = q => q.hp * (100 + q.def * 2.1), k = this.f;

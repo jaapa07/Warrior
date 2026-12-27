@@ -1,7 +1,7 @@
 // Desafios da Roda: guerreiros de passagem que chamam o grupo para um contra um, durante a campanha.
 // O costume: círculo de giz, sem poção, e quem perde guarda o nome de quem venceu. Num tempo em que sombra rouba nome, isso vale muito.
 const L = [
-  { id: 'dz_kaio', lut: 'verde', nome: 'Kaio', papel: 'Caçador de passagem', z: 'vale', x: 308, y: 120, cor: '#8be05a', pre: 'm3', nv: 4, mis: 'Um círculo de giz na grama', prem: ['a_roda', 90],
+  { id: 'dz_kaio', lut: 'verde', nome: 'Kaio', papel: 'Caçador de passagem', z: 'vale', x: 332, y: 210, cor: '#8be05a', pre: 'm3', nv: 4, mis: 'Um círculo de giz na grama', prem: ['a_roda', 90],
     resumo: 'Um caçador riscou um círculo de giz no Vale e chama quem passa para um duelo. É um contra um, sem poção.', feito: 'Você venceu Kaio e aprendeu o costume da Roda: quem perde guarda o nome de quem venceu.',
     oferta: [['dz_kaio', '', 'Cuidado com o giz! Eu levei a manhã toda para fazer redondo.'], ['guerreiro', 'serio', 'Para que serve o círculo?'], ['dz_kaio', '', 'Para a Roda. É um costume antigo de quem vive na estrada: um contra um, sem poção e sem raiva.'], ['dz_kaio', '', 'Quem perde guarda o nome de quem venceu, para sempre. Com tanta sombra levando nome, é bom ter o seu guardado por aí.'], ['guerreiro', 'sorriso', 'E se eu perder?'], ['dz_kaio', '', 'Aí você guarda o meu. É curto. Cabe em qualquer lugar.']],
     antes: [['dz_kaio', '', 'Fique dentro do giz. E não olhe para a flecha: olhe para o meu ombro. Isso é de graça.']],
@@ -25,7 +25,7 @@ const L = [
     antes: [['dz_iracema', '', 'Se nascer flor no lugar onde você cair, ela é sua.']],
     vence: [['dz_iracema', '', 'Escute. A clareira parou de reclamar.'], ['guerreiro', 'sorriso', 'O que ela disse?'], ['dz_iracema', '', 'O seu nome. Eu pus numa semente. Vai ter uma árvore aqui que sabe quem você é.']],
     perde: [['dz_iracema', '', 'Fique deitado mais um pouco. O chão está gostando. Depois tente de novo.']], depois: 'Já brotou. Tem duas folhas e é teimosa. Combina.' },
-  { id: 'dz_barto', lut: 'canhao', nome: 'Bartô', papel: 'Canhoneiro aposentado', z: 'costa', x: 1120, y: 694, cor: '#ffb04a', pre: 'co1', nv: 9, mis: 'O último navio do Bartô', prem: ['', 150],
+  { id: 'dz_barto', lut: 'canhao', nome: 'Bartô', papel: 'Canhoneiro aposentado', z: 'costa', x: 750, y: 606, cor: '#ffb04a', pre: 'co1', nv: 9, mis: 'O último navio do Bartô', prem: ['', 150],
     resumo: 'O navio do Bartô afundou, mas ele salvou o canhão. Agora ele sente falta de ter em quem mirar.', feito: 'Bartô tirou o pó do canhão e guardou o seu nome no lugar do nome do navio.',
     oferta: [['dz_barto', '', 'QUEM VEM LÁ? Desculpe. É o ouvido. Trinta anos do lado deste aqui.'], ['guerreiro', 'serio', 'Isso é um canhão de navio?'], ['dz_barto', '', 'O navio afundou. Eu só pude salvar uma coisa. A tripulação sabia nadar.'], ['dz_barto', '', 'Mas gaivota não tem graça, e barco eu não atiro mais. O senhor parece resistente. Topa a Roda?'], ['guerreiro', 'susto', 'O senhor vai atirar em mim com um canhão?'], ['dz_barto', '', 'COM CARINHO!']],
     antes: [['dz_barto', '', 'Quando eu gritar “fogo”, saia da frente. Se eu esquecer de gritar, saia também.']],
@@ -61,7 +61,7 @@ const L = [
     antes: [['dz_caua', '', 'Se um espírito correr atrás de você, é o meu avô. Ele sempre foi assim.']],
     vence: [['dz_caua', '', '…Estão em silêncio. Os sete.'], ['guerreiro', 'susto', 'Eu fiz alguma coisa errada?'], ['dz_caua', '', 'Não. Eles estão guardando o seu nome. Vão contar para os outros que já foram. É muita gente, capitão.']],
     perde: [['dz_caua', '', 'Minha avó diz para você comer e tentar de novo. O avô é rápido, mas faz curva aberta.']], depois: 'Dormi a noite inteira. A avó mandou um abraço. É gelado, não repare.' },
-  { id: 'dz_gaspar', lut: 'viking', nome: 'Gaspar', papel: 'Machado do porto gelado', z: 'gelo', x: 560, y: 446, cor: '#ff7a5a', pre: 'ne1', nv: 14, mis: 'Para esquentar', prem: ['', 210],
+  { id: 'dz_gaspar', lut: 'viking', nome: 'Gaspar', papel: 'Machado do porto gelado', z: 'gelo', x: 486, y: 496, cor: '#ff7a5a', pre: 'ne1', nv: 14, mis: 'Para esquentar', prem: ['', 210],
     resumo: 'No norte ninguém acende fogueira à toa. Gaspar tem outro jeito de esquentar.', feito: 'Todo mundo ficou aquecido. Gaspar guardou o seu nome na barba, segundo ele.',
     oferta: [['dz_gaspar', '', 'ESTÁ FRIO!'], ['guerreiro', 'serio', 'Está.'], ['dz_gaspar', '', 'Lenha acabou! Sopa acabou! Sabe o que não acabou?'], ['guerreiro', 'sorriso', 'O giz?'], ['dz_gaspar', '', 'O GIZ! Eu gostei deste!']],
     antes: [['dz_gaspar', '', 'Quem cair primeiro paga a sopa!']],
