@@ -3,6 +3,7 @@ import { pisoEm } from './piso.js';
 import { J, vivos, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, segue, escolhe } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
+import { defende, emDuelo } from './defesa.js';
 import { dDe, kitDe } from './dados/kits.js';
 import { toca_ } from './kits.js';
 import { bonusVila } from './dados/vila.js';
@@ -58,13 +59,13 @@ export class Heroi extends Vivo {
   quadro(dt) {
     this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
     for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdK > 0) this.cdK -= dt * (1 + this.st.cdP); if (this.cdC) for (const k in this.cdC) if (this.cdC[k] > 0) this.cdC[k] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + (this.rival ? 0 : doGrupo('regenG')); if (rg) cura(this, this.st.hp * rg * dt, 1);
-    if (this.vaiA) this.segueCena(dt); else if (this === J.heroi && !J.x1?.auto && !(J.x1c.auto && J.duelo?.lut)) this.controla(dt); else if (J.x1) J.x1.pensa(this, dt); else if (this.rival || (J.x1c.auto && this === J.heroi)) J.x1c.pensa(this, dt); else this.pensa(dt); this.pos(dt);
+    if (emDuelo()) defende(this, dt); if (this.vaiA) this.segueCena(dt); else if (this === J.heroi && !J.x1?.auto && !(J.x1c.auto && J.duelo?.lut)) this.controla(dt); else if (J.x1) J.x1.pensa(this, dt); else if (this.rival || (J.x1c.auto && this === J.heroi)) J.x1c.pensa(this, dt); else this.pensa(dt); this.pos(dt);
   }
   pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); if (this === J.heroi && a.pisou() && !this.oculto) toca('passo', { ch: pisoEm(this), malha: MALHA.has(this.id), forca: J.combate ? .3 : lim(this.vv * .19, .25, .48) }); a.pende = segue(a.pende, this.ocupado || a.dir !== 'lado' ? 0 : lim((this.vv || 0) * .02, 0, .075), 9, dt); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); } }
 
   segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
-    const e = guia(this, J.entrada), l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : 0; if (oc && oc !== 'giro' && oc !== 'golpe') { this.mx = this.my = 0; return; }
+    const e = guia(this, J.entrada), l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : oc === 'defesa' ? .38 : 0; if (oc && oc !== 'giro' && oc !== 'golpe' && oc !== 'defesa') { this.mx = this.my = 0; return; }
     if (!f) return this.embala(0, 0, 17, dt); const v = this.velAtual() * f * Math.min(1, l), dx = e.x / l, dy = e.y / l; if (!oc) { this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); }
     if (!oc && this.mx * dx + this.my * dy < -.8) J.fx.poeira(this.x, this.y, 3, this.zona.l.poeira);   // deu meia-volta correndo
     this.embala(dx * v, dy * v, 15, dt);

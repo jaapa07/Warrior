@@ -1,5 +1,6 @@
 // Combate em tempo real: dano, efeitos, movimento, projéteis e áreas.
 import { materia, armaDe } from './gravado.js';
+import { CORTA, segurou } from './defesa.js';
 import { J, vivos, presas, toca, pan } from './ctx.js';
 import { rel, E, dist, sorte, lim, segue } from './tempo.js';
 import { ELEM } from './dados/herois.js';
@@ -83,16 +84,17 @@ export function fere(de, em, m, o = {}) {
   if (!o.ef && o.forte && de.efBasico && (de.mov === 'b' || de.mov === 'c' || de.mov === 'l')) { const e = de.efBasico(1); if (e) o = { ...o, ef: e }; } const D = de.st, S = em.st, el = o.elem || de.elem || 'aco'; let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem('forca') ? de.ef.forca.v : 0)); const df = S.def * (em.tem('exposto') ? .65 : 1); d *= 100 / (100 + df * 2.1);
   if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2); if (D.executa && em.hp < em.st.hp * .35) d *= 1 + D.executa; if (D.predador && (em.tem('lento') || em.tem('congelar'))) d *= 1 + D.predador;
   const cr = o.certo || Math.random() < D.crit; if (cr) d *= 1.6 + (D.critDano || 0); let fr = 0; if (em.fraco?.includes(el)) { fr = 1; d *= 1.4 * (1 + (D.fraqP || 0)); } else if (em.resiste?.includes(el)) { fr = -1; d *= .6; }
-  d *= pesa(de, em, o); if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (em.guarda) d *= 1 - em.guarda; if (em.time === 0) d *= 1 - doGrupo('aura'); if (J.x1) d *= J.x1.pesa(de, em); else if (de.rival) d *= de.fx || 1; if (em.atordoadoMais && em.parado) d *= 1.25; if (em.noAr) { d *= 1.2; if (em.leve && em.vz < 2.2 && (em.jg = (em.jg || 0) + 1) < 7) em.vz = 2.4 - em.jg * .3; } if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
+  d *= pesa(de, em, o); if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (em.guarda) d *= 1 - em.guarda; if (em.df) d *= CORTA; if (em.time === 0) d *= 1 - doGrupo('aura'); if (J.x1) d *= J.x1.pesa(de, em); else if (de.rival) d *= de.fx || 1; if (em.atordoadoMais && em.parado) d *= 1.25; if (em.noAr) { d *= 1.2; if (em.leve && em.vz < 2.2 && (em.jg = (em.jg || 0) + 1) < 7) em.vz = 2.4 - em.jg * .3; } if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
+  if (em.df) segurou(em, d / CORTA);
   let abs = 0; if (em.escudo > 0) { abs = Math.min(em.escudo, d); em.escudo -= abs; d -= abs; if (em.escudo <= 0) { J.fx.faiscas(em.x, em.y - em.a.alto * .5, '#8fd0ff', 16, 1, { tp: 7 }); toca('bloqueio', { pan: pan(em.x) }); } }
   if (her0(em) && de.cg) de.cg.bateu = 1; em.hp -= d; const px = em.x, py = em.y - (em.a.voa + em.a.alto * .5), a = o.ang ?? angE(de, em), ce = ELEM[el]?.cor || '#fff', her = em.time === 0;
   if (d > 0) J.fx.numero(d, px, em.y - em.a.voa - em.a.alto * .95, her ? '#ff6a5a' : cr ? '#ffd24a' : fr > 0 ? '#ffb07a' : '#ffffff', (cr ? 1.35 : 1) * (o.forte ? 1.15 : .95) * (her && em !== J.heroi ? .65 : 1)); else if (abs) J.fx.numero(abs, px, em.y - em.a.voa - em.a.alto, '#9fd4ff', .7);
   if (cr && !her) J.fx.numero(['Crítico'], px, em.y - em.a.voa - em.a.alto * 1.2, '#ffd24a', .55); if (fr > 0 && !her && Math.random() < .5) J.fx.numero(['Fraqueza'], px, em.y - em.a.voa - em.a.alto * .6, ce, .5); else if (fr < 0 && !her && Math.random() < .3) J.fx.numero(['Resistiu'], px, em.y - em.a.voa - em.a.alto * .6, '#a8b0c0', .5);
   J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14);
   toca(cr ? 'critico' : o.forte ? 'impacto_pesado' : 'impacto', { mat: materia(em), arma: armaDe(de, o), pan: pan(em.x), forca: de === J.heroi || em === J.heroi ? .9 : .4 }); if (o.som !== 0 && somElem[el] && (o.forte || Math.random() < .3)) toca(somElem[el], { curto: 1, pan: pan(em.x), forca: .5 });
-  const kb = (o.kb ?? (o.forte ? .5 : .16)) * (em.peso ? 1 / em.peso : 1) * (em.chefe ? .12 : 1); if (kb && !em.fixo) { em.kx += Math.cos(a) * kb * 7; em.ky += Math.sin(a) * kb * 7 * YV; }
+  const kb = (o.kb ?? (o.forte ? .5 : .16)) * (em.peso ? 1 / em.peso : 1) * (em.chefe ? .12 : 1) * (em.df ? .3 : 1); if (kb && !em.fixo) { em.kx += Math.cos(a) * kb * 7; em.ky += Math.sin(a) * kb * 7 * YV; }
   if (de === J.heroi || em === J.heroi) { rel.congela(o.forte || cr ? .055 : .022); J.mundo.treme(o.forte || cr ? .05 : her ? .045 : .016); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
-  if (o.ef) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
+  if (o.ef && !em.df) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
   if (D.vampiro && (de.time === 0 || de.rival)) cura(de, d * D.vampiro, 1); if (o.suga) cura(de, d * o.suga, 1); if (S.espinhos && !o.volta && (her || em.rival)) { perde(de, d * S.espinhos + 1, em, '#ffd0a0', .6); }
   if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival || J.x1 ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
   em.apanhou?.(de, d, o); if (em.hp <= 0) { em.hp = 0; em.cai(de, o); } return d;
