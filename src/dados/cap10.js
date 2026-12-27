@@ -6,13 +6,13 @@ import { f } from './ajudas.js';
 import { GENTE } from './gente.js';
 import { NOITE, MANHA, TARDE, POENTE, S_ } from './extras0.js';
 import { nuvem, breu } from '../etapas10.js';
+import { voaMae } from '../etapas11.js';
 import { montaria, folhaCervo, tamCervo, novaGalhada } from '../montaria.js';
-import { temFolha } from '../ator.js';
 
 const CASA = () => !!S_().final_todos, nomeC = () => montaria.nome() || 'o cervo', FUNDO = .97;
 const casaOu = (a, b) => CASA() ? a : b;
 Object.assign(GENTE, {
-  noa: { npc: 'noa', get arte() { return temFolha('noa') ? 'noa' : 'desenhista'; }, tam: .76, nome: 'Noa', cor: '#a8b4e8' },
+  noa: { npc: 'noa', get arte() { return S_().noa_ve ? 'noas' : 'noa'; }, tam: .76, nome: 'Noa', cor: '#a8b4e8' },
   quiteria: { npc: 'quiteria', arte: 'tecela', tam: .98, nome: 'Quitéria', cor: '#c8b0d8' },
   cervo: { get arte() { return folhaCervo(); }, get tam() { return tamCervo(); }, anim: 'agil', nome: 'O cervo', cor: '#ffd9a0' },
 });
@@ -180,7 +180,7 @@ export const CAP10 = [
       const p = c.ponto(100, 48), z = J.mundo.atual; breu(1); c.foco(p.x, p.y - .5, 1.2); await c.fala([['narra', '', 'Não tem porta. Tem um arco de pedra, uma corda e um buraco no vento.'], ['noa', '', 'Aqui não se bate. Toca e diz quem é.']]); toca('cristal', { tom: .9, forca: .9 }); J.fx.onda(p.x, p.y, '#ffd76a', 1.6, 1); await c.espera(.7); await c.fala([['guerreiro', 'serio', 'Auren. Capitão. Eu… fui eu que deixei a luz acesa.'], ['narra', '', 'Silêncio. Do outro lado, alguém puxa a corda. Uma vez. Duas. Bem devagar.'], ['voz', '', 'Esse sino.'], ['voz', '', 'Eu conheço esse sino. Minha bisavó ensinou o som dele, e a bisavó dela ensinou para ela.'], ['voz', '', 'É do menino que saiu para buscar fogo. A gente deixa a corda esticada até hoje.'], ['barbara', 'susto', '(Trezentos anos.)'], ['voz', '', 'Ele está com vocês?'],
         ...casaOu([['guerreiro', 'serio', 'Está vivo. Está em Valdoro. Ficou com vergonha de chegar sem avisar.'], ['voz', '', 'Vergonha! Trezentos anos de corda esticada, e ele com vergonha.'], ['narra', '', 'A voz ri. Ou chora. No escuro é parecido.']], [['guerreiro', 'serio', 'Ele… é a luz. A que está no céu. Ele escolheu ficar lá, com o nome dele.'], ['narra', '', 'A corda para.'], ['voz', '', 'Então é ele que está doendo.'], ['voz', '', 'Pobre do menino. Ninguém avisou que a gente estava dormindo.']])]);
       breu(.5); J.mundo.filtro = [.55, .58, .78]; J.mundo.treme(.08); toca('sombra', { forca: .8 }); const s = J.fx.add({ tipo: 19, x: p.x + 9, y: p.y + 2, w: 10, h: 5, cor: [0, 0, .02], k: .78, g: 2, chao: 1 }), s2 = J.fx.add({ tipo: 19, x: p.x + 14, y: p.y + 2, w: 10, h: 5, cor: [0, 0, .02], k: .78, g: 2, chao: 1 }); await c.fala([['noa', '', 'Abaixa.']]);
-      rel.anima(4.6, k => { const b = 1 + .3 * Math.sin(k * 12); for (const [q, d] of [[s, 0], [s2, 5]]) { q.x = p.x + 9 + d - k * 24; q.w = 10 * b; } }).then(() => { J.fx.tira(s); J.fx.tira(s2); }); toca('uivo', { forca: .5, tom: .4 }); await c.espera(2.6); await c.fala([['narra', '', 'Uma asa passa por cima de vocês. Leva um tempo enorme para acabar de passar.'], ['noa', '', 'A Mãe não é ruim. Ela punha os ovos no escuro. Acenderam o escuro dela.'], ['narra', '', 'Lá no alto, a Mariposa-Mãe encosta na Aurora e bebe. Um gole só.']]); await rel.anima(1.8, k => { J.mundo.filtro = [.55 + .5 * k, .58 + .2 * k, .78 + .3 * k]; }); toca('memoria', { tom: .6 });
+      rel.anima(4.6, k => { const b = 1 + .3 * Math.sin(k * 12); for (const [q, d] of [[s, 0], [s2, 5]]) { q.x = p.x + 9 + d - k * 24; q.w = 10 * b; } }).then(() => { J.fx.tira(s); J.fx.tira(s2); }); { const q = z.p(p.x, p.y); voaMae(z, [q.x + 640, q.y + 40], [q.x - 700, q.y - 10], 4.6, 4.6, 1.9, .2); } toca('uivo', { forca: .5, tom: .4 }); await c.espera(2.6); await c.fala([['narra', '', 'Uma asa passa por cima de vocês. Leva um tempo enorme para acabar de passar.'], ['noa', '', 'A Mãe não é ruim. Ela punha os ovos no escuro. Acenderam o escuro dela.'], ['narra', '', 'Lá no alto, a Mariposa-Mãe encosta na Aurora e bebe. Um gole só.']]); await rel.anima(1.8, k => { J.mundo.filtro = [.55 + .5 * k, .58 + .2 * k, .78 + .3 * k]; }); toca('memoria', { tom: .6 });
       await c.fala([['elfo', 'susto', 'Capitão. O verde.'], ['narra', '', 'A Aurora continua lá, vermelha, dourada, azul. O verde sumiu, como se nunca tivesse existido.'], ['barbara', 'serio', 'De que cor era a floresta?'], ['narra', '', 'Ninguém responde na hora. Isso é o pior.'], casaOu(['guerreiro', 'serio', 'Era… Era da cor dos olhos da Nina quando ela ri. Eu anoto. Eu anoto agora.'], ['guerreiro', 'serio', 'Aguenta, Edran. A gente já vai perguntar direito desta vez.']), ['noa', '', 'Amanhã ela volta para outra cor. Vocês entram ou não? A sopa é boa, e ninguém vai ver a cara de vocês comendo.'], ['guerreiro', 'sorriso', 'A gente entra. Obrigado por perguntar.']]); J.mundo.filtro = [1, 1, 1];
     } }],
     premio: { nivel: .5, ouro: 500, coisas: [['elixir', 2], ['pocao', 3]] }, fim: M => { M.sinalPoe('cap10'); } },
@@ -199,5 +199,5 @@ export const CONVERSAS10 = {
   rolf: [{ se: 'p4', f: [['rolf', '', 'Regra nova: lampião com tampa. Quem quer dormir, fecha. Recebi trinta e uma flores e uma torta.']] }],
   quiteria: [{ f: [['quiteria', '', 'Dormiu a noite toda. Agora sou eu que acordo para ver se ele está respirando.']] }, { f: [['quiteria', '', 'O nome dele é Simão. O senhor quer segurar? Está escuro, ninguém vai ver o senhor sorrir.']] }],
   berta2: [{ se: 'p6', f: [['berta2', '', 'Porteira aberta desde aquela noite. Um lobo dorme na minha bota. Não uso mais aquela bota.']] }],
-  noa: [{ f: [['noa', '', 'Eu fico na corda, para avisar quem chega. Você pisa mais leve hoje.']] }, { f: [['noa', '', 'Qual é a cor do seu cavalo de chifre? Não diz. Deixa eu adivinhar pela orelha.']] }, { f: [['noa', '', 'A porta ainda está fechada para vocês. A minha avó está arrumando a casa. No escuro, demora.']] }],
+  noa: [{ se: '!b1', f: [['noa', '', 'Eu fico na corda, para avisar quem chega. Você pisa mais leve hoje.']] }, { f: [['noa', '', 'Qual é a cor do seu cavalo de chifre? Não diz. Deixa eu adivinhar pela orelha.']] }, { se: '!b1', f: [['noa', '', 'A porta ainda está fechada para vocês. A minha avó está arrumando a casa. No escuro, demora.']] }],
 };

@@ -47,7 +47,7 @@ export class Zona {
     const q = l.quadro || [0, 0, LARG, ALT]; this.q = { x: q[0] / H, y: q[1] / H, w: (q[2] - q[0]) / H, h: (q[3] - q[1]) / H };   // até onde a câmera vai
     const b = Uint8Array.from(atob(d.chao), c => c.charCodeAt(0)); this.g = new Uint8Array(GX * GY); let i = 0, v = 0;
     for (let k = 0; k < b.length; k += 2) { const n = b[k] | b[k + 1] << 8; if (v) this.g.fill(1, i, i + n); i += n; v ^= 1; }  // faixas alternadas
-    for (const f of l.anda || []) this.libera(f); for (const f of l.fecha || []) this.bloqueia(...f); this.semBolsao(); this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = (d.fogo || []).slice(); this.f0 = this.fogos.slice(); this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 }))); this.lf = this.luzes.slice(this.luzes.length - this.f0.length);
+    for (const f of l.anda || []) this.libera(f); for (const f of l.fecha || []) this.bloqueia(...f); this.semBolsao(); this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = (d.fogo || []).slice(); this.f0 = this.fogos.slice(); this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, frio: q[3] === 'ciano', f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 }))); this.lf = this.luzes.slice(this.luzes.length - this.f0.length);
   }
   m(x, y) { return { x: this.ox + x * this.un, y: this.oy + y * this.un }; }
   p(x, y) { return { x: (x - this.ox) * this.H, y: (y - this.oy) * this.H }; }
@@ -144,7 +144,7 @@ export class Mundo {
   pintaLuz() {
     const gl = G.gl, a = this.amb; noAlvo(this.lz); gl.clearColor(a[0] * .5, a[1] * .5, a[2] * .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('soma'); poe(this.pl, { C: this.cam.C });
     const k = (1.05 - this.sol * .72) * (J.breu ? .07 : 1), c = this.cam, um = (x, y, r, q, f) => { if (Math.abs(x - c.x) > c.vw / 2 + r || Math.abs(y - c.y) > c.vh / 2 + r) return; poe(this.pl, { L: [x, y, r, r * .8], c: [q[0] * f, q[1] * f, q[2] * f] }); desenha(); };
-    for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
+    for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) if (!(l.frio && J.tinta?.[2] < .7)) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
     for (const [x, y, r, q, f] of this.luzes) um(x, y, r, q, f); this.luzes.length = 0; noAlvo(null);
   }
   pintaZona(z, alfa, bd) {

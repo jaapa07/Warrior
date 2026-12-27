@@ -80,7 +80,7 @@ export const INTERIORES = {
     nome: 'Breu', sub: 'A vila que não está no mapa', nivel: [23, 26], musica: 'cristais', ambiente: 'ruinas', cor: '#8fa8ff', seguro: 1, interno: 1, so: 'p8',
     dia: [1.34, 1.32, 1.3], escuro: .5, vazio: [.012, .014, .045], clima: { luzes: 1.6, corLuz: [[.35, .75, 1], [.45, .9, 1], [.6, .7, 1]] }, nuvem: 0, brilhoAgua: [.55, .7, 1],
     pedra: [292, 658], volta: [262, 700],
-    inimigos: [], baus: [{ id: 'be1', x: 520, y: 166, s: 'raro' }, { id: 'be2', x: 1290, y: 560, s: 'raro' }, { id: 'be3', x: 272, y: 402, s: 'comum' }], ervas: [['erva', 430, 395], ['erva', 935, 225], ['erva', 1010, 731]], lascas: [],
+    inimigos: [], baus: [{ id: 'be1', x: 780, y: 712, s: 'raro' }, { id: 'be2', x: 1290, y: 560, s: 'raro' }, { id: 'be3', x: 740, y: 340, s: 'comum' }], ervas: [['erva', 900, 340], ['erva', 935, 225], ['erva', 480, 744]], lascas: [],
   },
   ninho: {
     nome: 'O Ninho', sub: 'Onde a Mariposa-Mãe põe os ovos', nivel: [24, 26], musica: 'triste', ambiente: 'caverna', cor: '#ffd9a0', interno: 1, pai: 'breu',

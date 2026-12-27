@@ -91,7 +91,7 @@ export const INIMIGOS = {
     ataques: [a('onda', { alc: 1.6, prep: .85, r: 1.8, m: 1.4, cd: 3.2 }), a('chuva', { alc: 5, prep: .95, r: .8, n: 4, cd: 5.5, proj: 'roxo' }), a('bote', { alc: 3.6, prep: .85, m: 1.5, r: 3.4, cd: 6 })] },
 
   // Breu: gotas da luz que caiu no dia em que a Aurora acendeu
-  respingo: { nome: 'Respingo de Aurora', arte: 'cristal', tam: .78, anim: 'mola', cor: '#ffd76a', hp: 96, atq: 24, def: 15, vel: 1.5, r: .32, xp: 34, ouro: [6, 14], fraco: ['sombra', 'aco'], resiste: ['raio', 'fogo'], elem: 'raio', saque: [['essencia', .3]], som: 'cristal',
+  respingo: { nome: 'Respingo de Aurora', arte: 'respingo', tam: .78, anim: 'mola', cor: '#ffd76a', hp: 96, atq: 24, def: 15, vel: 1.5, r: .32, xp: 34, ouro: [6, 14], fraco: ['sombra', 'aco'], resiste: ['raio', 'fogo'], elem: 'raio', saque: [['essencia', .3]], som: 'cristal',
     ataques: [a('tiro', { alc: 4.5, prep: .75, cd: 3, proj: 'luz' }), a('bote', { alc: 3, prep: .7, m: 1.2, r: 2.8, cd: 5 }), a('onda', { alc: 1.2, prep: .75, r: 1.4, m: 1.1, cd: 5 })], longe: 2.2 },
 
   // ---- chefes
