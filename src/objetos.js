@@ -14,6 +14,7 @@ import { portasDe } from './dados/interiores.js';
 import { missoes, NPCS } from './missoes.js';
 import { luzes } from './luzes.js';
 import { vila } from './vila.js';
+import { TOTENS } from './dados/totens.js';
 
 const UI = __ICONES__;
 // ícone que substitui o que ainda não tem desenho próprio
@@ -57,6 +58,7 @@ export const objetos = {
     for (const b of l.baus || []) this.lista.push(this.bau(z, b, S.baus.includes(b.id)));
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
+    if (!missoes.ativa('m0')) (TOTENS[z.id] || []).forEach(([x, y], i) => this.totem(z, x, y, z.id + i));
     if (l.pedra && !missoes.ativa('m0')) { const m = z.m(l.pedra[0], l.pedra[1]), q = z.perto(l.pedra[0], l.pedra[1] + 12), g = z.m(q.x, q.y); this.lista.push({ tipo: 'pedra', x: g.x, y: g.y, px: m.x, py: m.y, raio: 1.05, rotulo: () => S.pedras.includes(z.id) ? 'Usar a pedra das runas' : 'Acender a pedra das runas', usa: () => this.usaPedra(z) }); }
     this.lista.push(...luzes.lista(z)); for (const p of portasDe(z.id)) if (J.mundo.z[p.para]) this.lista.push(this.porta(z, p));
     for (const d of Object.values(NPCS)) { const q = missoes.onde(d); if (q && q.z === z.id) J.npcs.push(new Npc(q, z)); } this.desenfeita(); this.refaz();
@@ -93,6 +95,13 @@ export const objetos = {
     const L = []; if (o.s === 'comum') { L.push({ c: 'pocao', n: 1 + (Math.random() < .4 ? 1 : 0) }); if (Math.random() < .55) L.push({ it: sorteiaEquip(nv, .05, S.grupo) }); else L.push({ c: escolhe(['minerio', 'erva', 'antidoto']), n: 2 }); } else { L.push({ it: sorteiaEquip(nv + 1, .3, S.grupo) }); L.push({ c: escolhe(['elixir', 'fenix', 'pergaminho']), n: 1 }); L.push({ c: 'minerio', n: 2 + (nv / 6 | 0) }); } L.forEach((q, i) => this.cai(o.x, o.y, q, i)); missoes.usou('bau', o.id); J.jogo.salva();
   },
   nv(o) { const m = Math.max(...J.grupo.map(h => h.s.nv)), l = J.mundo.atual.l.nivel; return lim(m, l[0], l[1] + 6); },
+  // totem de salvar: grava, cura e vira o lugar onde o grupo acorda se cair por aqui
+  totem(z, x, y, id) {
+    const S = J.S, q = z.perto(x, y), m = z.m(q.x, q.y), a = new Ator('marco', { anim: 'parado', tam: .92 }), on = () => S.totens?.includes(id); a.x = m.x; a.y = m.y; a.zona = z; a.claro = on() ? 1 : .55;
+    this.lista.push({ tipo: 'totem', tid: id, x: m.x, y: m.y + .12, raio: 1.05, ic: a, get luz() { return on() ? [1.1, .8, .32, 1.9] : null; }, rotulo: () => 'Salvar o jogo', usa: () => {
+      const novo = !on(); if (novo) (S.totens ??= []).push(id); S.volta = { z: z.id, x: q.x, y: q.y + 16 }; J.jogo.descansa(); J.jogo.salva(); toca(novo ? 'nivel' : 'cura', { forca: .6 }); rel.anima(.5, k => { a.claro = Math.max(a.claro, .55 + .45 * k); }); a.estica(.94, 1.08, .3); J.fx.coluna(m.x, m.y, '#ffd76a', .9, 1); J.fx.onda(m.x, m.y, '#ffe9a8', 1.5, .5); for (const h of J.grupo) J.fx.sobe(h.x, h.y, '#ffd76a', 8, .3); J.ui.nota('<b>✓</b>', 'Jogo salvo e vida cheia', 1700, 1);
+    } });
+  },
   usaPedra(z) { const S = J.S; if (!S.pedras.includes(z.id)) { S.pedras.push(z.id); toca('portal'); const l = z.l.pedra, m = z.m(l[0], l[1]); J.fx.coluna(m.x, m.y, '#7fd8ff', 1.3, 1.4); J.fx.circulo(m.x, m.y, '#7fd8ff', 1.6, 1.6); J.ui.aviso(`Pedra das runas acesa: agora dá para viajar até ${z.l.nome} pelo mapa.`, '#9fe4ff'); missoes.usou('pedra', z.id); } else toca('cura', { forca: .6 }); J.jogo.descansa(); for (const h of J.grupo) J.fx.sobe(h.x, h.y, '#7fd8ff', 8, .3); J.jogo.salva(); rel.espera(.6).then(() => J.ui.abre('mapa', { viaja: 1 })); },
 
   // ---- coisas que caem

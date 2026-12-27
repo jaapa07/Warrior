@@ -11,6 +11,7 @@ import { Som } from './som.js';
 import { Heroi, novoHeroi, descansou, calcula } from './heroi.js';
 import { Inimigo, zeraFichas } from './inimigo.js';
 import { atualizaCampo, passaEfeitos, passaCorpo, passaProj, passaAreas, separa, distE, YV, cura, poeEfeito } from './combate.js';
+import { amizade } from './amizade.js';
 import { HEROIS, ORDEM, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { LUGARES, LIGACOES, ORDEM_LUGARES } from './dados/lugares.js';
@@ -81,7 +82,7 @@ export const jogo = {
     });
     if ((z.l.ervas || []).some(([, x, y], i) => { const t = S.colhidos[z.id + '.' + i]; return t && t <= S.tempo && dista(x, y) > 8.5 && !J.objs.lista.some(o => o.ch === z.id + '.' + i); })) J.objs.refaz();
   },
-  nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); return Math.max(nv, Math.min(m - 2, nv + 12)); },
+  nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); return Math.max(nv, Math.min(m - 2, nv + Math.max(12, m - 24))); },
   criaGrupo(z, g, ch, o = {}) {
     const R = []; for (let i = 0; i < g.n + (g.com ? 1 : 0); i++) { const t = i < g.n ? g.t : g.com, w = i / Math.max(1, g.n) * 6.28 + 1, e = i ? 26 + 8 * i : 0, q = z.perto(g.x + Math.cos(w) * e, g.y + Math.sin(w) * e * .7), m = z.m(q.x, q.y); const elite = o.elite || (!o.missao && i === 0 && g.n > 1 && Math.random() < .07); const nv = o.fixoNv ? g.nv : this.nivelDe(g.nv || 1, z), v = new Inimigo(t, nv, m.x, m.y, z, { grupo: ch, ...perigo(nv), ...o, elite }); R.push(v); J.inimigos.push(v); } return R;
   },
@@ -107,10 +108,10 @@ export const jogo = {
   async entra(p) { const tr = J.heroi.disfarce ? 'Por ali não. Sozinha, Nina só conhece este caminho.' : J.S.miss.m0 ? 'Trancado por dentro. Tem gente escondida aí.' : p.cond && missoes.trancado(p); if (tr) { ui.aviso(tr, '#ffb07a'); toca('ui_erro'); return; } if (J.trava || J.combate || J.chefe) return; J.trava = 1; toca('porta', { forca: .8 }); try { await ui.cortina(true); await this.poeEm(p.para, p.px, p.py); } catch (e) { console.warn('porta', p.para, e.message); J.trava = 0; ui.cortina(false); ui.aviso('Não deu para abrir este lugar agora. Tente de novo.', '#ffb07a'); } },
 
   // ---- vida, queda e descanso
-  descansa(tudo = 1) { for (const h of J.grupo) { if (h.caido) h.levanta(1); h.hp = h.st.hp; h.ef = {}; if (tudo) h.cd = [0, 0, 0]; } },
+  descansa(tudo = 1) { for (const h of J.grupo) { if (h.caido) h.levanta(1); h.hp = h.st.hp; h.ef = {}; if (tudo) { h.cd = [0, 0, 0]; h.cdK = 0; } } },
   async caiuTodos() {
     if (J.derrota) return; J.derrota = 1; calaBaloes(); J.S.estat.quedas++; J.trava = 1; toca('derrota'); rel.lento = .35; await rel.espera(1.4, 1); rel.lento = 1; await ui.derrota(); const ch = J.chefe; if (ch?.missao) { const k = 'caiu_' + ch.missao; J.S.sinais[k] = (J.S.sinais[k] || 0) + 1; } J.chefe = null; J.inimigos.length = 0; ui.chefe(null); const z = J.mundo.atual, S = J.S, per = Math.round(S.ouro * .06); S.ouro -= per; const id = missoes.volta() || z.id, l = LUGARES[id];
-    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } await this.poeEm(id, l.volta[0], l.volta[1]); missoes.depoisDaQueda(ch); if (ch?.missao) { const n = 3 - (S.coisas.pocao || 0); if (n > 0) { S.coisas.pocao = 3; rel.espera(3.4).then(() => ui.aviso(`Alguém deixou ${n === 1 ? 'uma poção' : n + ' poções'} na sua bolsa.`, '#c8f0a8')); } } J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
+    for (const h of J.grupo) { h.caido = 1; h.levanta(.7); h.a.rot = 0; h.a.claro = 1; h.ocupado = null; h.a.pose = null; } const tv = S.volta?.z === id ? S.volta : null; await this.poeEm(id, tv ? tv.x : l.volta[0], tv ? tv.y : l.volta[1]); missoes.depoisDaQueda(ch); if (ch?.missao) { const n = 3 - (S.coisas.pocao || 0); if (n > 0) { S.coisas.pocao = 3; rel.espera(3.4).then(() => ui.aviso(`Alguém deixou ${n === 1 ? 'uma poção' : n + ' poções'} na sua bolsa.`, '#c8f0a8')); } } J.derrota = 0; J.trava = 0; if (per) ui.aviso(`Você acordou ${tv ? 'no último totem' : l.interno ? 'na entrada' : 'na pedra das runas'}. Perdeu ${per} moedas.`, '#ffb07a');
   },
   pocao(id = 'pocao') {
     const S = J.S, d = COISAS[id]; if (J.trava || J.derrota) return false; if (!(S.coisas[id] > 0)) { ui.aviso(`Você não tem ${d.n.toLowerCase()}.`, '#ffb07a'); toca('ui_erro'); return false; } if (id === 'pocao' && J.grupo.every(h => h.caido || h.hp >= h.st.hp)) { ui.aviso('O grupo já está com a vida cheia.'); return false; } if (id === 'fenix' && !J.grupo.some(h => h.caido)) { ui.aviso('Ninguém do grupo está caído.'); return false; } if (J.t < (J.cdPocao || 0)) return false; J.cdPocao = J.t + (id === 'pocao' ? CD_POCAO : 1.6); S.coisas[id]--;
@@ -128,6 +129,7 @@ export const jogo = {
 
 J.aoMorrer = (v, de) => {
   const S = J.S, z = v.zona; S.estat.mortes++; S.bestas[v.id] = (S.bestas[v.id] || 0) + 1; emblemas.confere(); if (!v.servo) { missoes.xpGrupo(v.xp); objetos.solta(v); } if (v.levou) { S.ouro += v.levou; ui.ouro(1); } if (v.missao) missoes.caiu(v); missoes.matou(v.id, v); if (v.chefe) { if (J.chefe === v) { J.chefe = null; ui.chefe(null); toca('vitoria', { atraso: 1 }); } if (!S.chefes.includes(v.id)) S.chefes.push(v.id); }
+  if (v.missao || de || v.paz) amizade.lutou(v);
   if (v.grupo && !J.inimigos.some(q => q !== v && q.grupo === v.grupo && !q.morto)) S.limpos[v.grupo] = S.tempo + 240;
 };
 J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera(.4).then(() => { if (J.heroi === h && !o.caido) { J.trava = 0; jogo.troca(J.grupo.indexOf(o)); } }); ui.aviso(`${h.nome} caiu. ${o.nome} assume.`, '#ff9a8a'); } } else ui.aviso(`${h.nome} caiu.`, '#ff9a8a'); if (!vivos().length) jogo.caiuTodos(); ui.grupo(); };
@@ -136,7 +138,7 @@ J.aoCair = h => { if (h === J.heroi) { const o = vivos()[0]; if (o) { rel.espera
 Object.assign(ent.ao, {
   atq: v => { atqBotao = J.atqSeguro = v; if (v && J.modo === 'jogo' && !J.trava) { const g = armado(); if (g && J.heroi?.especial(g.d, g.n)) { armado(1); return; } miraMouse(); J.heroi?.ataca(null, 1); } },
   // já estava com o ataque apertado, ou puxou o botão de ataque numa direção
-  lampada: v => { if (v && J.modo === 'jogo') lampada.troca(); }, direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, podeForte: d => J.modo === 'jogo' && !J.trava && podeGolpe(J.heroi, d) && temForte(J.heroi), puxa: (d, n = 2) => { const v = puxadas = puxadas + 1, t = J.t, h = J.heroi, vai = () => { if (v !== puxadas || J.modo !== 'jogo' || J.trava || h !== J.heroi || h.especial(d, n) || J.t - t > .6) return; rel.espera(.04).then(vai); }; if (J.modo === 'jogo' && !J.trava && h) vai(); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
+  lampada: v => { if (v && J.modo === 'jogo') lampada.troca(); }, direcao: (d, n) => { if (atqBotao && J.modo === 'jogo' && !J.trava && J.heroi.especial(d, n)) armado(1); }, podeForte: d => J.modo === 'jogo' && !J.trava && podeGolpe(J.heroi, d) && temForte(J.heroi), puxa: (d, n = 2) => { const v = puxadas = puxadas + 1, t = J.t, h = J.heroi, vai = () => { if (v !== puxadas || J.modo !== 'jogo' || J.trava || h !== J.heroi || h.especial(d, n) || J.t - t > .6) return; rel.espera(.04).then(vai); }; if (J.modo === 'jogo' && !J.trava && h) vai(); }, esq: v => { if (v && J.modo === 'jogo' && !J.trava) J.heroi.esquiva(J.entrada.x, J.entrada.y); }, h0: v => v && usaHab(0), h1: v => v && usaHab(1), h3: v => v && usaHab(4), h2: v => v && usaHab(2), sup: v => v && usaHab(3), pocao: v => v && J.modo === 'jogo' && jogo.pocao(), usar: v => v && jogo.usa(), troca: v => v && J.modo === 'jogo' && jogo.troca(), g0: v => v && J.modo === 'jogo' && jogo.troca(0), g1: v => v && J.modo === 'jogo' && jogo.troca(1), g2: v => v && J.modo === 'jogo' && jogo.troca(2),
   mapa: v => v && ui.abre('mapa'), mochila: v => v && ui.abre('mochila'), missoes: v => v && ui.abre('missoes'), grupo: v => v && ui.abre('grupo'), menu: v => v && ui.menu(),
 });
 const usaHab = i => { if (J.modo === 'jogo' && !J.trava) { miraMouse(); J.heroi.usa(i); } };

@@ -34,7 +34,10 @@ export const IDS = Object.keys(OBRAS);
 export const nivel = (id, S = J.S) => S?.vila?.n?.[id] || 0;
 export const total = (S = J.S) => IDS.reduce((a, i) => a + nivel(i, S), 0);
 export const PORTE = [[14, 'Vila do Vale'], [8, 'Aldeia do Vale'], [3, 'Povoado do Vale'], [0, 'Acampamento do Vale']];
-export const porte = (S = J.S) => PORTE.find(([n]) => total(S) >= n)[1];
+// o nome que quem joga escolheu para a vila
+export const NOMES = { onze: 'Vila dos Onze', volta: 'Volta', alecrim: 'Alecrim' };
+export const batismo = (S = J.S) => NOMES[S?.sinais?.nomevila] || '';
+export const porte = (S = J.S) => batismo(S) || PORTE.find(([n]) => total(S) >= n)[1];
 // quantos níveis a vila inteira precisa ter antes de uma obra passar para o 2 e para o 3
 export const PEDE = [0, 3, 8];
 export const DESCONTO = [0, 0, .15, .3], ESTUDO = [0, .04, .07, .1];
@@ -46,7 +49,9 @@ export const PRATOS = [
 ];
 export const jantou = (S = J.S) => S?.vila?.janta && S.vila.janta.ate > S.tempo ? PRATOS.find(p => p.id === S.vila.janta.q) : null;
 // o que a vila soma aos heróis
-export const bonusVila = (S = J.S) => ({ ...jantou(S)?.b, ...(nivel('escola', S) ? { xpP: ESTUDO[nivel('escola', S)] } : {}) });
+// cada decisão deixa um bônus pequeno para o grupo
+const ESCOLHAS = [['casa', 'juvencio', { defP: .04 }], ['casa', 'jurema', { curaP: .1 }], ['preso', 'solto', { ouroP: .08 }], ['preso', 'guarda', { atqP: .03 }]];
+export const bonusVila = (S = J.S) => ({ ...jantou(S)?.b, ...(nivel('escola', S) ? { xpP: ESTUDO[nivel('escola', S)] } : {}), ...ESCOLHAS.reduce((a, [k, v, b]) => { if (S?.sinais?.[k] === v) for (const q in b) a[q] = (a[q] || 0) + b[q]; return a; }, {}) });
 
 // ---- quem mora
 const f = id => (S, M) => M.feita(id);
@@ -54,6 +59,11 @@ export const NPCSV = {
   dalva: { nome: 'Dalva', papel: 'Ferreira da vila', z: 'vale', x: 496, y: 206, arte: 'dalva', tam: 1, cor: '#e06a4a', vira: 1, se: S => nivel('forja', S) > 0 },
   anisio: { nome: 'Professor Anísio', papel: 'Dá aula para quem quiser', z: 'vale', x: 476, y: 372, arte: 'mestre', tam: .97, cor: '#7aa85a', vira: 1, se: S => nivel('escola', S) > 0 },
   moema: { nome: 'Moema', papel: 'Andava sem parar. Parou aqui', z: 'vale', x: 420, y: 196, arte: 'viajante', tam: .98, cor: '#b89a6a', vira: 1, se: S => !!S.sinais.moema },
+  juvencio: { nome: 'Juvêncio', papel: 'Faz corda para a vila', z: 'vale', x: 758, y: 560, arte: 'cordeiro', tam: 1, cor: '#d8b070', vira: -1, se: S => !!S.miss.vl_casa || S.sinais.casa === 'juvencio' },
+  jurema: { nome: 'Jurema', papel: 'Cuida das ervas da vila', z: 'vale', x: 700, y: 540, arte: 'erveira', tam: 1, cor: '#8fc06a', vira: 1, se: S => !!S.miss.vl_casa || S.sinais.casa === 'jurema' },
+  toco: { nome: 'Toco', papel: 'Goblin que se perdeu do bando', z: 'vale', x: 840, y: 650, arte: 'goblin', tam: .74, cor: '#8fd05a', vira: -1, se: S => !!S.miss.vl_preso && S.sinais.preso !== 'guarda' || S.sinais.preso === 'solto' },
+  graveto: { nome: 'Graveto', papel: 'Primo de Toco', z: 'vale', x: 790, y: 672, arte: 'goblin', tam: .66, cor: '#8fd05a', vira: 1, se: S => S.sinais.preso === 'solto' },
+  elias: { nome: 'Cabo Elias', papel: 'Guarda da vila', z: 'vale', x: 840, y: 650, arte: 'guarda', tam: 1, cor: '#8ab0e0', vira: -1, se: S => S.sinais.preso === 'guarda' },
 };
 
 // ---- visitas: três ou quatro pessoas pedem abrigo; alguém pode ter uma sombra dentro
@@ -104,9 +114,41 @@ export const MISSV = [
       { t: 'defende', z: 'vale', hora: NOITE, musica: 'elite', get ondas() { return levas(); }, com: [{ id: 'ilva', modo: 'fica', x: 610, y: 640 }], alvo: { arte: 'barricada', invis: 1, objeto: 1, x: 712, y: 640, nome: 'A vila', hp: 3 }, txt: 'Defenda a vila', titulo: 'Defenda a vila', rotulo: 'Tocar o alarme', perdeu: 'Eles chegaram ao fogo, mas ninguém se feriu. O grupo respira e tenta de novo.' },
       { t: 'falar', npc: 'ilva', hora: MANHA, txt: 'Fale com Ilva', get fala() { return [['ilva', '', 'Contei telha por telha. Estão todas lá.'], ['guerreiro', 'sorriso', 'E as pessoas?'], ['ilva', '', ['Também. Comecei pelas pessoas. As telhas foram por hábito.', 'Todas. A Cota já está gritando com alguém. Bom sinal.', 'Todas. O Osmar dormiu a briga inteira.'][vez('vl_ataque') % 3]]]; } }],
     fim: () => daqui('vl_at', 1800), premio: { nivel: .22, ouro: 110, coisas: [['presa', 2], ['minerio', 2]] } },
+  { id: 'vl_casa', nome: 'A última casa', tipo: 'lado', de: 'cota', segue: 1, pre: (S, M) => M.feita('vl1') && M.feita('m3') && total(S) >= 4, nv: 6, resumo: 'Sobrou uma casa e duas pessoas querem morar nela. Escute as duas antes de decidir.', feito: 'A última casa da vila ganhou dono, e a outra pessoa voltou para o lugar dela sem mágoa.',
+    oferta: [['cota', '', 'Capitão, tenho uma casa e duas malas na porta.'], ['guerreiro', 'serio', 'Não cabem os dois?'], ['cota', '', 'Um guarda corda até o teto. A outra guarda planta. Já tentei. Espirraram a noite inteira.'], ['cota', '', 'Eu gosto dos dois, então não posso escolher. Escute cada um e me diga.']],
+    etapas: [
+      { t: 'falar', npc: 'juvencio', txt: 'Escute Juvêncio', fala: [['juvencio', '', 'Puxo corda desde menino, capitão. Do outro lado nunca tem ninguém.'], ['juvencio', '', 'Aqui precisam de corda para a cerca, a torre, o poço. Pela primeira vez, alguém ia puxar de volta.'], ['guerreiro', 'serio', 'E se não der?'], ['juvencio', '', 'Volto para o pátio. Lá eu já conheço as pedras.']] },
+      { t: 'falar', npc: 'jurema', txt: 'Escute Jurema', fala: [['jurema', '', 'Eu colho erva na floresta e vendo na estrada. Quando alguém adoece, eu sempre chego depois.'], ['jurema', '', 'Se eu morar aqui, chego antes. Só isso.'], ['guerreiro', 'serio', 'E se não der?'], ['jurema', '', 'A floresta me aguenta. Ela reclama menos do que gente.']] },
+      { t: 'falar', npc: 'cota', txt: 'Conte a Dona Cota quem fica', fala: [['cota', '', 'E então? Quem eu mando desfazer a mala?'], { t: 'Quem fica com a casa?', op: [
+        ['Juvêncio. A vila precisa de corda.', () => { J.S.sinais.casa = 'juvencio'; return [['juvencio', '', 'Eu? De verdade? Alguém segura a outra ponta, que eu preciso sentar!'], ['jurema', '', 'Merecido. Deixo um chá para a primeira noite. Casa nova range.'], ['cota', '', 'Pronto. E o senhor não esmagou ninguém. Isso é raro em capitão.']]; }],
+        ['Jurema. A vila precisa de cura.', () => { J.S.sinais.casa = 'jurema'; return [['jurema', '', 'Então vou plantar hortelã na porta. Hortelã espanta tristeza e formiga.'], ['juvencio', '', 'Boa escolha. Eu amarro a cerca dela antes de ir. Nó de três voltas.'], ['cota', '', 'Pronto. E o senhor não esmagou ninguém. Isso é raro em capitão.']]; }]] }] }],
+    fim: () => J.S.herois && J.grupo.forEach(h => h.recalcula()), premio: { nivel: .15, ouro: 80, coisas: [['erva', 3], ['pele', 2]] } },
+  { id: 'vl_preso', nome: 'O goblin da corda', tipo: 'lado', de: 'ilva', segue: 1, pre: (S, M) => M.feita('vl1') && vez('vl_ataque') > 0, nv: 6, resumo: 'Ilva pegou um goblin perto da cozinha. Ele não lutou. Alguém precisa decidir o que fazer com ele.', feito: 'Auren decidiu o destino do goblin. A vila inteira ainda comenta.',
+    oferta: [['ilva', '', 'Peguei um goblin ontem, capitão. Estava perto da cozinha.'], ['guerreiro', 'serio', 'Atacou alguém?'], ['ilva', '', 'Atacou um pão. Está amarrado perto da estrada. Não sei o que fazer com ele, e não gosto de não saber.']],
+    etapas: [
+      { t: 'falar', npc: 'toco', com: ['nhoque'], txt: 'Fale com o goblin amarrado', fala: [['toco', '', 'Toco não ia brigar! O bando correu, Toco tropeçou. Toco sempre tropeça.'], ['nhoque', '', 'Nhoque conhece Toco. Toco chora quando pisa em flor.'], ['toco', '', 'Era uma flor boa.'], ['ilva', '', 'O bando dele queria queimar a vila. Se ele fugir, conta onde a gente dorme.'], { t: 'O que fazer com Toco?', op: [
+        ['Soltar. Ele pode ficar, se trabalhar.', () => { J.S.sinais.preso = 'solto'; return [['toco', '', 'Toco fica? Toco carrega lenha! Toco carrega Nhoque!'], ['toco', '', 'Toco tem um primo. Um só. Pequeno. Come pouco. Quase pouco.'], ['ilva', '', 'Vou ficar de olho nos dois.'], ['guerreiro', 'sorriso', 'Eu sei. Por isso eu consigo dormir.']]; }],
+        ['Mandar para Valdoro, com um guarda.', () => { J.S.sinais.preso = 'guarda'; return [['toco', '', 'Em Valdoro tem comida?'], ['guerreiro', 'serio', 'Tem. E ninguém vai te bater. Eu escrevo isso na carta.'], ['ilva', '', 'O sargento Rolf manda um guarda no lugar dele. Um que saiba ficar acordado.'], ['nhoque', '', 'Nhoque vai mandar bolo. Com lima dentro. Lima de fruta.']]; }]] }] },
+      { t: 'falar', npc: 'ilva', txt: 'Conte a Ilva que está resolvido', get fala() { return J.S.sinais.preso === 'solto' ? [['ilva', '', 'O primo chegou. É menor que uma bota. Já varreu a escada da torre.'], ['guerreiro', 'sorriso', 'Dormiu melhor?'], ['ilva', '', 'Dormi. Não conta para ninguém.']] : [['ilva', '', 'O cabo Elias chegou antes do sol. Trouxe lança, manta e um baralho.'], ['guerreiro', 'sorriso', 'Dormiu melhor?'], ['ilva', '', 'Perdi três partidas. Então, não.']]; } }],
+    fim: () => J.grupo.forEach(h => h.recalcula()), premio: { nivel: .15, ouro: 90, coisas: [['carne', 3], ['minerio', 1]] } },
+  { id: 'vl_nome', nome: 'Uma placa na estrada', tipo: 'lado', de: 'cota', segue: 1, pre: (S, M) => M.feita('vl1') && total(S) >= 7, nv: 7, resumo: 'Quem viaja pergunta que lugar é este, e ninguém sabe responder. A vila precisa de um nome.', feito: 'A vila tem nome, e o nome está na placa.',
+    oferta: [['cota', '', 'Passou um mercador hoje. Perguntou o nome daqui. Sabe o que eu respondi?'], ['guerreiro', 'serio', 'O quê?'], ['cota', '', '“Ali.” Eu respondi “ali”, capitão. Que vergonha. Vá ouvir o povo e me traga um nome.']],
+    etapas: [
+      { t: 'falar', npc: 'osmar', txt: 'Pergunte a Osmar', fala: [['osmar', '', 'Onze pessoas chegaram ao Vale na primeira noite. Eu pus onze pedras na beira do fogo.'], ['osmar', '', 'Vila dos Onze. As pedras já concordaram.']] },
+      { t: 'falar', npc: 'nhoque', txt: 'Pergunte a Nhoque', fala: [['nhoque', '', 'Alecrim! Nhoque pôs alecrim no caldo e a dona Cota não bateu em Nhoque.'], ['nhoque', '', 'Foi o melhor dia. Lugar bom tem nome de dia bom.']] },
+      { t: 'falar', npc: 'cota', txt: 'Diga a Dona Cota o nome da vila', fala: [['cota', '', 'Eu também pensei num. “Volta”. É o que eu digo para todo mundo que sai por aquela estrada.'], ['cota', '', 'Mas quem segura o pincel é o senhor.'], { t: 'O que escrever na placa?', op: [
+        ['Vila dos Onze', () => { J.S.sinais.nomevila = 'onze'; return [['cota', '', 'Onze. Para ninguém esquecer de quem chegou primeiro, nem de quem ficou no portão.'], ['guerreiro', 'serio', 'Ninguém vai esquecer.']]; }],
+        ['Alecrim', () => { J.S.sinais.nomevila = 'alecrim'; return [['cota', '', 'Alecrim! O goblin vai ficar insuportável.'], ['nhoque', '', 'Nhoque já está!']]; }],
+        ['Volta', () => { J.S.sinais.nomevila = 'volta'; return [['cota', '', 'Olha só. Agora a estrada inteira vai ouvir o que eu digo.'], ['guerreiro', 'sorriso', 'E vai obedecer.']]; }]] }] }],
+    fim: () => J.ui.nomeGrande(batismo(), 'A placa já está na estrada'), premio: { nivel: .15, ouro: 120, coisas: [['essencia', 2]] } },
 ];
 
 export const CONVV = {
+  juvencio: [{ f: [['juvencio', '', 'Ontem puxei a corda e puxaram de volta! Era a mula do Zeca. Conta mesmo assim.']] }, { f: [['juvencio', '', 'Amarrei as barracas todas. Agora o vento passa e pede licença.']] }],
+  jurema: [{ f: [['jurema', '', 'Já curei dois resfriados e uma saudade. Saudade leva mais hortelã.']] }, { f: [['jurema', '', 'Aprendi o nome de todo mundo pela tosse.']] }],
+  toco: [{ f: [['toco', '', 'Toco ganhou uma cama. Toco dorme do lado, para não gastar.']] }, { f: [['toco', '', 'Toco não tropeçou hoje. Ainda é cedo.']] }],
+  graveto: [{ f: [['graveto', '', 'Graveto é forte! Graveto carregou uma colher!']] }, { f: [['graveto', '', 'Aqui ninguém chuta Graveto. Graveto estranhou. Depois gostou.']] }],
+  elias: [{ f: [['elias', '', 'Posto calmo, capitão. A coisa mais perigosa daqui é a panela da dona Cota.']] }, { f: [['elias', '', 'O goblin está bem. Trabalha na cozinha do quartel. Já tropeçou no sargento duas vezes.']] }],
   dalva: [{ f: [['dalva', '', 'A Marta me ensinou tudo. Depois disse que eu fazia barulho demais. Numa forja!']] }, { f: [['dalva', '', 'Bigorna boa canta. Esta aqui desafina, mas eu gosto dela.']] }, { se: S => nivel('forja', S) > 1, f: [['dalva', '', 'Agora tem telhado. Chuva em ferro quente é bonito só na primeira vez.']] }, { se: S => nivel('forja', S) > 2, f: [['dalva', '', 'O leão na parede fui eu que fiz. Era para ser um cachorro. Ficou melhor.']] }],
   anisio: [{ f: [['anisio', '', 'Tenho quatro alunos e um goblin. O goblin é o único que faz a lição.']] }, { f: [['anisio', '', 'Ensino a escrever o próprio nome. Hoje em dia, é a matéria mais importante.']] }, { se: f('m4'), f: [['anisio', '', 'Nina manda um desenho por semana, lá de Valdoro. A parede é dela. Eu só ponho os pregos.']] }, { se: S => nivel('escola', S) > 2, f: [['anisio', '', 'O sino toca na hora da aula. E quando venta. Então temos muita aula.']] }],
   moema: [{ f: [['moema', '', 'Ainda deixo a mochila pronta. É costume. Mas ontem usei ela de travesseiro.']] }, { f: [['moema', '', 'Conheço todas as estradas do reino. Nenhuma tinha uma porta com o meu nome.']] }, { se: S => total(S) >= 8, f: [['moema', '', 'Quando cheguei, isto era meia dúzia de barracas. Eu vou contar isso para alguém um dia.']] }],
@@ -133,7 +175,7 @@ export const RODAS = [
   R('r11', 'anisio', 'A lição de casa', [['anisio', '', 'Pedi uma redação: “O que é uma casa?”. Uma aluna escreveu uma palavra só.'], ['guerreiro', 'serio', 'Qual?'], ['anisio', '', '“Volta.” Dei nota dez.']], S => nivel('escola', S) > 0),
   R('r12', 'moema', 'Moema desfez a mochila', [['moema', '', 'Tinha uma pedra no fundo da mochila. Carreguei dois anos sem saber.'], ['guerreiro', 'sorriso', 'E o que fez com ela?'], ['moema', '', 'Dei para o Osmar. Ele disse que ela estava cansada de viajar.']], S => !!S.sinais.moema),
   R('r13', 'nina', 'Nina desenha a vila', [['nina', '', 'Desenhei a vila de quando ela crescer. Tem um castelo, um dragão e uma padaria.'], ['guerreiro', 'sorriso', 'Um dragão?'], ['nina', '', 'Ele mora na padaria. Assa o pão. É lógico.']], (S, M) => !M.feita('m4')),
-  R('r14', 'cota', 'O nome no portão', [['cota', '', 'O povo quer pôr o seu nome na vila, capitão.'], ['guerreiro', 'susto', 'O meu, não.'], ['cota', '', 'Foi o que eu disse. Um nome só não segura telhado. Vamos escrever o de todo mundo.']], S => total(S) >= 14),
+  R('r14', 'cota', 'O nome no portão', [['cota', '', 'O povo quer pôr o seu nome na vila, capitão.'], ['guerreiro', 'susto', 'O meu, não.'], ['cota', '', 'Foi o que eu disse. Um nome só não segura telhado. Vamos escrever o de todo mundo.']], S => total(S) >= 14 && !batismo(S)),
 ];
 // quem senta em volta do fogo, além do grupo
 export const RODA = (S, M) => ['cota', 'ilva', 'nhoque', 'osmar', ...(M.feita('m4') ? [] : ['nina']), ...(nivel('forja', S) ? ['dalva'] : []), ...(nivel('escola', S) ? ['anisio'] : []), ...(S.sinais.moema ? ['moema'] : [])].slice(0, 6);

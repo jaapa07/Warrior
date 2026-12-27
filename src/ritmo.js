@@ -28,11 +28,11 @@ export const ritmo = {
 export function pesa(de, em, o) {
   if (de.time !== 0) return 1; const h = de, her = h === J.heroi, k = h.mov || 'a', forte = !!o.forte, novo = em._mv !== h.uid * 1e5 + (h.movN || 0); let m = 1;
   if (her) {
-    m = 1 + ritmo.v * .14; if (k === 'a' && !facil()) m *= ritmo.rep > 2 ? .6 : ritmo.rep > 1 ? .8 : 1; if (h.movX) m *= 2.2; if (h.cert && forte && k === 'a') m *= 1.7;
+    m = 1 + ritmo.v * .14; if (k === 'a' && !facil()) m *= ritmo.rep > 2 ? .6 : ritmo.rep > 1 ? .8 : 1; if (h.movX) m *= 2.2 * (1 + (h.st.contraP || 0)); if (h.cert && forte && k === 'a') m *= 1.7 * (1 + (h.st.certP || 0));
     if (h.movX && h._cx !== h.movN) { h._cx = h.movN; conta(h, 'Contra-ataque', '#9fe8ff'); toca('critico', { forca: .7, pan: pan(em.x) }); } else if (h.cert && forte && k === 'a' && h._cc !== h.movN) { h._cc = h.movN; conta(h, 'Certeiro', '#ffe08a', .7); J.fx.onda(em.x, em.y, '#ffe9a8', .9, .3); }
     ritmo.acertou(h, forte);
   }
-  if (FORCA[k] === 2) m *= 1.45;      // o golpe especial compensa a espada que deixou de bater
+  if (FORCA[k] === 2) m *= 1.45 * (1 + (h.st.golpeP || 0));      // o golpe especial compensa a espada que deixou de bater
   if (em.gd > 0) {
     if (novo) { em._mv = h.uid * 1e5 + (h.movN || 0); em._mg = 0; }
     const q = (k === 'a' || k === 'k' ? (forte ? (her && h.cert ? 2 : her ? 1 : .34) : 0) : (FORCA[k] || 1.5) * (her ? 1 : .5)) + (her && h.movX ? 3 : 0);
