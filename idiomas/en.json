@@ -11515,6 +11515,8 @@
 "x1.js|As salas não responderam. Tente daqui a pouco.":"The rooms didn't answer. Try again in a moment.",
 "x1.js|Abrindo a sala…":"Opening the room…",
 "x1.js|Bora lutar ao vivo no Warrior? Código da sala: {0}":"Up for a live fight in Warrior? Room code: {0}",
+"x1.js|Um amigo está esperando você para um 2x2. Escolha o seu lutador e o parceiro, depois entre.":"Um amigo está esperando você para um 2x2. Escolha o seu lutador e o parceiro, depois entre.",
+"x1.js|header p":"header p",
 "menus.js|<button type=\"button\" class=\"fd\" data-a=\"solta\" aria-label=\"Fechar detalhes\">{0}</button>":"<button type=\"button\" class=\"fd\" data-a=\"solta\" aria-label=\"Close details\">{0}</button>",
 "menus.js|<header class=\"cb\"><h2>{0}</h2>{1}<span class=\"ouro\"><i></i><b>{2}</b></span><button type=\"button\" class=\"fx\" data-a=\"fecha\" aria-label=\"Fechar\">{3}</button></header>":"<header class=\"cb\"><h2>{0}</h2>{1}<span class=\"ouro\"><i></i><b>{2}</b></span><button type=\"button\" class=\"fx\" data-a=\"fecha\" aria-label=\"Close\">{3}</button></header>",
 "menus.js|<button type=\"button\" class=\"bt pri\" data-a=\"emforca\" data-id=\"{0}\" {1}>{2} pontos</button>":"<button type=\"button\" class=\"bt pri\" data-a=\"emforca\" data-id=\"{0}\" {1}>{2} points</button>",

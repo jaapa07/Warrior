@@ -18,12 +18,13 @@ export default async function sala(req, res) {
   const pronto = !!(URL_() && TOKEN()); if (req.method === 'GET') return diz(200, { ok: pronto ? 1 : 0 }); if (req.method !== 'POST') return diz(405, { erro: 'metodo' }); if (!pronto) return diz(503, { erro: 'fora' });
   if (!/^application\/json/.test(req.headers['content-type'] || '') || (o && !SITES.has(o) && o !== 'https://' + req.headers.host)) return diz(403, { erro: 'pedido' });
   try {
-    let b = req.body; if (typeof b === 'string') b = JSON.parse(b); if (!b || typeof b !== 'object') return diz(400, { erro: 'pedido' }); const { a } = b, raro = a === 'cria' || a === 'entra';
-    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim(), lim = `lim:${raro ? 'r' : 'c'}:${resumo(ip + TOKEN())}:${Date.now() / 60000 | 0}`, [n] = await banco(['INCR', lim], ['EXPIRE', lim, 120]); if (n > (raro ? 12 : 120)) return diz(429, { erro: 'calma' });
+    let b = req.body; if (typeof b === 'string') b = JSON.parse(b); if (!b || typeof b !== 'object') return diz(400, { erro: 'pedido' }); const { a } = b, raro = a === 'cria' || a === 'entra' || a === 've';
+    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim(), lim = `lim:${raro ? 'r' : 'c'}:${resumo(ip + TOKEN())}:${Date.now() / 60000 | 0}`, [n] = await banco(['INCR', lim], ['EXPIRE', lim, 120]); if (n > (raro ? 16 : 120)) return diz(429, { erro: 'calma' });
     if (a === 'cria') {
-      for (let i = 0; i < 5; i++) { const s = Array.from({ length: 5 }, () => LETRAS[randomInt(32)]).join(''), k = chave(), [novo] = await banco(['HSETNX', 'sala:' + s, 'h', resumo(k)], ['EXPIRE', 'sala:' + s, VIDA, 'NX']); if (novo) return diz(200, { sala: s, chave: k }); } return diz(503, { erro: 'fora' });
+      for (let i = 0; i < 5; i++) { const s = Array.from({ length: 5 }, () => LETRAS[randomInt(32)]).join(''), k = chave(), [novo] = await banco(['HSETNX', 'sala:' + s, 'h', resumo(k)], ['EXPIRE', 'sala:' + s, VIDA, 'NX'], ['HSETNX', 'sala:' + s, 'm', b.m === 2 ? '2' : '1']); if (novo) return diz(200, { sala: s, chave: k }); } return diz(503, { erro: 'fora' });
     }
     if (typeof b.sala !== 'string' || !/^[0-9A-HJKMNP-TV-Z]{5}$/.test(b.sala)) return diz(400, { erro: 'codigo' }); const S = 'sala:' + b.sala;
+    if (a === 've') { const [[ha, m, g]] = await banco(['HMGET', S, 'h', 'm', 'g']); return ha ? g ? diz(409, { erro: 'cheia' }) : diz(200, { m: m === '2' || m === 2 ? 2 : 1 }) : diz(404, { erro: 'codigo' }); }
     if (a === 'entra') {
       if (!boaSdp(b.sdp)) return diz(400, { erro: 'pedido' }); const [ha] = await banco(['EXISTS', S]); if (!ha) return diz(404, { erro: 'codigo' });
       const k = chave(), [vaga] = await banco(['HSETNX', S, 'g', resumo(k)]); if (!vaga) return diz(409, { erro: 'cheia' }); await banco(['HSET', S, 'o', b.sdp], ['EXPIRE', S, VIDA]); return diz(200, { chave: k });

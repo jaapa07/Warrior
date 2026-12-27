@@ -4,6 +4,8 @@ const dorme = s => new Promise(ok => setTimeout(ok, s * 1000));
 const pede = async c => { const r = await fetch(SERVE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) }), j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.erro || 'fora'), { cod: j.erro || 'fora' }); return j; };
 let ok_; export const temSala = () => ok_ ??= fetch(SERVE).then(r => r.ok ? r.json() : {}).then(j => !!j.ok).catch(() => { ok_ = null; return false; });
 
+export const veSala = sala => pede({ a: 've', sala });
+
 export class Ligacao {
   constructor() { this.fila = []; this.vivo = 0; this.fim = 0; this.ult = 0; }
   cria_() {
@@ -16,7 +18,7 @@ export class Ligacao {
   async junta() { const pc = this.pc; if (pc.iceGatheringState !== 'complete') await Promise.race([new Promise(ok => { pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') ok(); }; }), dorme(2.5)]); return pc.localDescription.sdp; }
   async espera(sala, chave, seg) { const T = performance.now(); while (!this.fim && performance.now() - T < seg * 1000) { if (!document.hidden) { try { const { sdp } = await pede({ a: 'pega', sala, chave }); if (sdp) return sdp; } catch (e) { if (e.cod === 'codigo' || e.cod === 'chave') throw e; } } await dorme(1.5); } throw Object.assign(new Error('demorou'), { cod: this.fim ? 'saiu' : 'demorou' }); }
   // quem cria a sala espera o outro chegar e só então abre a ligação: dá tempo de sair do jogo para mandar o código
-  async cria(ao) { this.dono = 1; const { sala, chave } = await pede({ a: 'cria' }); ao?.(sala); const sdp = await this.espera(sala, chave, 840), pc = this.cria_(); await pc.setRemoteDescription({ type: 'offer', sdp }); await pc.setLocalDescription(await pc.createAnswer()); await pede({ a: 'responde', sala, chave, sdp: await this.junta() }); return this.abre(); }
+  async cria(ao, m = 1) { this.dono = 1; const { sala, chave } = await pede({ a: 'cria', m }); ao?.(sala); const sdp = await this.espera(sala, chave, 840), pc = this.cria_(); await pc.setRemoteDescription({ type: 'offer', sdp }); await pc.setLocalDescription(await pc.createAnswer()); await pede({ a: 'responde', sala, chave, sdp: await this.junta() }); return this.abre(); }
   async entra(sala, ao) { this.dono = 0; const pc = this.cria_(); await pc.setLocalDescription(await pc.createOffer()); const { chave } = await pede({ a: 'entra', sala, sdp: await this.junta() }); ao?.(); const sdp = await this.espera(sala, chave, 600); await pc.setRemoteDescription({ type: 'answer', sdp }); return this.abre(); }
   abre() { return Promise.race([this.aberta, dorme(20).then(() => { if (!this.vivo) { this.caiu('ligar'); throw Object.assign(new Error('ligar'), { cod: 'ligar' }); } })]); }
   ouve(f) { this.ao = f; for (const m of this.fila.splice(0)) f(m); }
