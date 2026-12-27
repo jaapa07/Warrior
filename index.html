@@ -44,7 +44,7 @@
 <noscript><p class="semjs">Este jogo precisa de JavaScript ligado. This game needs JavaScript turned on.</p></noscript>
 <script>
 (function () {
-  var A = { pt: "warrior.js?v=e04bcf6d", en: "warrior.en.js?v=b5303be3" }, g = null; try { g = localStorage.getItem("warrior-idioma"); } catch (e) {}
+  var A = { pt: "warrior.js?v=2106a55b", en: "warrior.en.js?v=dc5aa7d7" }, g = null; try { g = localStorage.getItem("warrior-idioma"); } catch (e) {}
   var l = A[g] ? g : /^pt/i.test(navigator.language || "") ? "pt" : "en", s = document.createElement("script");
   if (l === "en") { document.documentElement.lang = "en"; document.title = "Warrior: the Broken Aurora"; document.querySelector(".marca p").textContent = "The Broken Aurora"; document.querySelector(".est").textContent = "Opening the map"; document.querySelector(".barra").setAttribute("aria-label", "Loading"); [["tela", "Game world"], ["fala", "Conversation"], ["painel", "Menu"]].forEach(function (q) { document.getElementById(q[0]).setAttribute("aria-label", q[1]); }); }
   s.type = "module"; s.src = A[l]; document.body.appendChild(s);
