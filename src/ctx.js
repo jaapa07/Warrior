@@ -4,7 +4,7 @@ export const J = {
   S: null,                                  // o que vai para o salvamento
   entrada: { x: 0, y: 0 }, chefe: null, cena: 0, trava: 0, rng: Math.random,
 };
-export const vivos = () => J.grupo.filter(h => !h.caido && !h.fora);      // fora: assiste de longe (duelos)
+export const vivos = h => h?.rival ? [h] : J.grupo.filter(q => !q.caido && !q.fora);      // o rival do duelo só ajuda a si mesmo; fora: assiste de longe (duelos)
 // quem os inimigos podem atingir: o grupo e quem luta ao lado dele
 export const presas = () => J.aliados.length ? vivos().concat(J.aliados.filter(a => !a.caido && !a.intocavel)) : vivos();
 export const toca = (n, o) => J.som?.toca(n, o);

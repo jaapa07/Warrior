@@ -14,8 +14,8 @@ export const recargaC = h => { const c = classeDe(h.id, h.s); return c ? c.p.cd 
 
 export const PODERES = {
   async alvorecer(h, al, tk) {
-    mag(h); toca('buff'); if (await sai(h, tk, .3)) return; const p = { x: h.x, y: h.y }, r = 2.3; J.fx.circulo(p.x, p.y, '#ffe9a0', r, 5); J.fx.coluna(p.x, p.y, '#ffe9a0', 1.8, 1.2); toca('cura'); for (const v of vivos()) cura(v, v.st.hp * .14 * (1 + h.st.curaP) * M(h, 'alvorecer') / .75);
-    areaTempo({ ...p, dur: 5, cada: .5, fn: () => { area(h, p.x, p.y, r, M(h, 'alvorecer'), { mag: 1, elem: 'fogo', kb: 0, som: 0 }); for (const v of vivos()) if (distE(p, v) < r) cura(v, v.st.hp * .012 * (1 + h.st.curaP), 1); }, quadro: () => { J.mundo.luz(p.x, p.y - .4, 3.4, [1.2, 1.05, .6], .8); if (Math.random() < .5) J.fx.sobe(p.x + sorte(-r, r) * .8, p.y + sorte(-r, r) * .6, '#ffe9a0', 1, .1); } }); await sai(h, tk, .2);
+    mag(h); toca('buff'); if (await sai(h, tk, .3)) return; const p = { x: h.x, y: h.y }, r = 2.3; J.fx.circulo(p.x, p.y, '#ffe9a0', r, 5); J.fx.coluna(p.x, p.y, '#ffe9a0', 1.8, 1.2); toca('cura'); for (const v of vivos(h)) cura(v, v.st.hp * .14 * (1 + h.st.curaP) * M(h, 'alvorecer') / .75);
+    areaTempo({ ...p, dur: 5, cada: .5, fn: () => { area(h, p.x, p.y, r, M(h, 'alvorecer'), { mag: 1, elem: 'fogo', kb: 0, som: 0 }); for (const v of vivos(h)) if (distE(p, v) < r) cura(v, v.st.hp * .012 * (1 + h.st.curaP), 1); }, quadro: () => { J.mundo.luz(p.x, p.y - .4, 3.4, [1.2, 1.05, .6], .8); if (Math.random() < .5) J.fx.sobe(p.x + sorte(-r, r) * .8, p.y + sorte(-r, r) * .6, '#ffe9a0', 1, .1); } }); await sai(h, tk, .2);
   },
   async salto_leao(h, al, tk) {
     const a = h.a, d = al ? Math.min(3.8, Math.max(0, distE(h, al) - .4)) : 1.8, x0 = h.x, y0 = h.y; let u = 0; a.pose = 'ga'; h.invul = .6; if (await sai(h, tk, .08)) return; toca('rugido', { forca: .7 }); await rel.anima(.36, k => { if (tk !== h.tk) return; const q = k - u; u = k; move(h, Math.cos(h.ang) * d * q, Math.sin(h.ang) * d * q * YV); a.alt = Math.sin(k * 3.1416) * 1.5; J.fx.faiscas(h.x, h.y - a.alt - .5, '#ffb04a', 2, .6); }, E.lin); if (tk !== h.tk) return;
@@ -27,7 +27,7 @@ export const PODERES = {
   },
   async estandarte(h, al, tk) {
     h.a.pose = 'gb'; toca('trompa'); if (await sai(h, tk, .2)) return; const p = { x: h.x + .35, y: h.y - .1 }, r = 2.8; toca('golpe_martelo'); J.fx.poeira(p.x, p.y, 10); J.fx.circulo(p.x, p.y, '#ffb060', r, 8);
-    const at = new Ator('vila', { anim: 'parado', tam: .8 }); at.x = p.x; at.y = p.y; at.zona = h.zona; at.pose = 'bandeira'; J.extras.push(at); areaTempo({ ...p, dur: 8, cada: .5, fn: () => { for (const v of vivos()) if (distE(p, v) < r) { poeEfeito(v, 'forca', .8, .25); cura(v, v.st.hp * .012 * M(h, 'estandarte'), 1); } }, quadro: () => J.mundo.luz(p.x, p.y - .8, 2.6, [1.1, .7, .35], .55), fim: () => some(at) }); await sai(h, tk, .2);
+    const at = new Ator('vila', { anim: 'parado', tam: .8 }); at.x = p.x; at.y = p.y; at.zona = h.zona; at.pose = 'bandeira'; J.extras.push(at); areaTempo({ ...p, dur: 8, cada: .5, fn: () => { for (const v of vivos(h)) if (distE(p, v) < r) { poeEfeito(v, 'forca', .8, .25); cura(v, v.st.hp * .012 * M(h, 'estandarte'), 1); } }, quadro: () => J.mundo.luz(p.x, p.y - .8, 2.6, [1.1, .7, .35], .55), fim: () => some(at) }); await sai(h, tk, .2);
   },
   async marca_lua(h, al, tk) {
     if (!al) { h.cdK = 1; return; } const a = h.a, m = M(h, 'marca_lua'); h.invul = 1.3; poeEfeito(al, 'exposto', 6); J.fx.circulo(al.x, al.y, '#e6dcff', 1.2, 1.4); J.fx.numero(['Marcado'], al.x, al.y - al.a.alto * 1.1, '#e6dcff', .8); toca('sombra');
@@ -41,7 +41,7 @@ export const PODERES = {
   },
   async floresta_viva(h, al, tk) {
     mag(h); toca('folhas'); J.fx.circulo(h.x, h.y, '#9dff7a', 1.6, 1); if (await sai(h, tk, .35)) return; toca('terremoto', { forca: .6 }); J.mundo.treme(.08); const L = perto(h, h, 3.4), m = M(h, 'floresta_viva'); for (let i = 0; i < 10; i++) { const w = i * .628, x = h.x + Math.cos(w) * 2.3, y = h.y + Math.sin(w) * 2.3 * YV; J.fx.impacto(x, y - .2, '#7be05a', .9, .35); J.fx.faiscas(x, y, '#9dff7a', 6, .8, { tp: 2, ad: 0 }); }
-    for (const v of L) { J.fx.racha(v.x, v.y, '#7be05a', .7, 1.6); fere(h, v, m, { mag: 1, elem: 'espirito', forte: 1, kb: 0, ef: ['atordoar', v.chefe ? .7 : 1.8] }); poeEfeito(v, 'lento', 4); } for (const v of vivos()) { cura(v, v.st.hp * .16 * (1 + h.st.curaP)); J.fx.coluna(v.x, v.y, '#9dff7a', .7, .8); } toca('cura'); await sai(h, tk, .2);
+    for (const v of L) { J.fx.racha(v.x, v.y, '#7be05a', .7, 1.6); fere(h, v, m, { mag: 1, elem: 'espirito', forte: 1, kb: 0, ef: ['atordoar', v.chefe ? .7 : 1.8] }); poeEfeito(v, 'lento', 4); } for (const v of vivos(h)) { cura(v, v.st.hp * .16 * (1 + h.st.curaP)); J.fx.coluna(v.x, v.y, '#9dff7a', .7, .8); } toca('cura'); await sai(h, tk, .2);
   },
   async ceu_partido(h, al, tk) {
     mag(h); toca('vento', { forca: .6 }); J.fx.circulo(h.x, h.y, '#7ae8ff', 1.8, 1.2); if (await sai(h, tk, .3)) return; const m = M(h, 'ceu_partido'), mov = h.mov; J.mundo.filtro = [.8, .88, 1.08]; rel.espera(1.1).then(() => { J.mundo.filtro = [1, 1, 1]; });
@@ -52,7 +52,7 @@ export const PODERES = {
     areaTempo({ ...p, dur: 10, cada: .42, fn: () => { const v = maisPerto(p, 5.5, alvosDe(h)); if (!v) return; const w = angE(p, v); at.vira = Math.cos(w) > 0 ? 1 : -1; at.empurra(-Math.cos(w) * .06, 0); const q = atira(h, 'runa', w, m, { mag: 1, elem: 'raio', segue: v, h: .5, vel: 8 }); q.x = p.x + Math.cos(w) * .3; q.y = p.y + Math.sin(w) * .2; toca('raio', { curto: 1, forca: .22, pan: pan(p.x) }); }, quadro: (o, dt) => { at.quadro(dt); J.mundo.luz(p.x, p.y - .4, 1.4, [1, .8, .45], .5); }, fim: () => { J.fx.faiscas(p.x, p.y - .4, '#ffc46a', 12, 1); some(at); } }); await sai(h, tk, .15);
   },
   async domo(h, al, tk) {
-    mag(h); toca('bloqueio'); if (await sai(h, tk, .25)) return; toca('buff'); toca('raio', { forca: .6 }); J.fx.efeito('cupula', h.x, h.y - .6, 4.6, 3.6, '#43d9ff', 1.1); J.fx.circulo(h.x, h.y, '#43d9ff', 2.4, 1.4); J.fx.onda(h.x, h.y, '#43d9ff', 2.8, .5); for (const v of vivos()) { poeEscudo(v, v.st.hp * .28 * (1 + h.st.escudoP) + h.st.mag, 8); poeEfeito(v, 'protecao', 6, .25); } area(h, h.x, h.y, 2.6, M(h, 'domo'), { mag: 1, elem: 'raio', forte: 1, kb: .8, ef: ['atordoar', .9] }); await sai(h, tk, .25);
+    mag(h); toca('bloqueio'); if (await sai(h, tk, .25)) return; toca('buff'); toca('raio', { forca: .6 }); J.fx.efeito('cupula', h.x, h.y - .6, 4.6, 3.6, '#43d9ff', 1.1); J.fx.circulo(h.x, h.y, '#43d9ff', 2.4, 1.4); J.fx.onda(h.x, h.y, '#43d9ff', 2.8, .5); for (const v of vivos(h)) { poeEscudo(v, v.st.hp * .28 * (1 + h.st.escudoP) + h.st.mag, 8); poeEfeito(v, 'protecao', 6, .25); } area(h, h.x, h.y, 2.6, M(h, 'domo'), { mag: 1, elem: 'raio', forte: 1, kb: .8, ef: ['atordoar', .9] }); await sai(h, tk, .25);
   },
   async lancas(h, al, tk) { h.a.pose = 'ga'; J.fx.circulo(h.x, h.y, '#bfeaff', .9, .6); if (await sai(h, tk, .22)) return; h.a.pose = 'gb'; toca('gelo'); if (al && !al.morto) h.ang = angE(h, al); const m = M(h, 'lancas'); for (let i = -2; i <= 2; i++) atira(h, 'gelo', h.ang + i * .17, m, { elem: 'gelo', forte: 1, ef: Math.abs(i) < 2 ? ['congelar', 1.1] : ['lento', 3], atravessa: 1, vida: .95, vel: 7.5, r: .28 }); await sai(h, tk, .25); },
   async fortaleza(h, al, tk) {

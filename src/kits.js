@@ -40,7 +40,7 @@ export const PECA = {
   async apoio(h, al, tk, o) {
     if (!o.junto) { pose(h, 'mag', 'ga'); if (await sai(h, tk, o.eu ? .06 : .2)) return 1; } const c = h.d.cor; toca(o.cura || o.levanta ? 'cura' : 'buff'); J.fx.circulo(h.x, h.y, c, o.eu ? .9 : 1.7, .9);
     if (o.levanta) for (const v of J.grupo) if (v.caido) v.levanta(o.levanta);
-    for (const v of o.eu ? [h] : vivos()) { if (o.cura) cura(v, v.st.hp * o.cura * (1 + h.st.curaP)); if (o.escudo) poeEscudo(v, v.st.hp * o.escudo * (1 + h.st.escudoP), 7); if (o.forca) poeEfeito(v, 'forca', ...o.forca); if (o.protecao) poeEfeito(v, 'protecao', ...o.protecao); if (o.pressa) poeEfeito(v, 'pressa', o.pressa); if (o.furtivo) poeEfeito(v, 'furtivo', o.furtivo); J.fx.coluna(v.x, v.y, c, .7, .8); }
+    for (const v of o.eu ? [h] : vivos(h)) { if (o.cura) cura(v, v.st.hp * o.cura * (1 + h.st.curaP)); if (o.escudo) poeEscudo(v, v.st.hp * o.escudo * (1 + h.st.escudoP), 7); if (o.forca) poeEfeito(v, 'forca', ...o.forca); if (o.protecao) poeEfeito(v, 'protecao', ...o.protecao); if (o.pressa) poeEfeito(v, 'pressa', o.pressa); if (o.furtivo) poeEfeito(v, 'furtivo', o.furtivo); J.fx.coluna(v.x, v.y, c, .7, .8); }
     if (o.provoca) h.provoca = J.t + o.provoca; if (o.furtivo) for (const v of J.inimigos) if (v.alvo === h) v.alvo = null; return sai(h, tk, o.eu ? .12 : .3);
   },
   async rajada(h, al, tk, o, m) {
@@ -55,7 +55,7 @@ export const PECA = {
   },
   async zona(h, al, tk, o, m) {
     if (!o.noAlvo) pose(h, 'mag', 'ga'); const p = o.noAlvo ? alvoP(h, al) : { x: h.x, y: h.y }, c = h.d.cor, C = cor(c), mov = h.mov; J.fx.circulo(p.x, p.y, c, o.r, o.dur); toca(o.cura ? 'cura' : 'fogo', { pan: pan(p.x), forca: .7 });
-    areaTempo({ ...p, dur: o.dur, cada: .5, fn: () => { h.mov = mov; area(h, p.x, p.y, o.r, o.m * m, { ...base(h, o), kb: 0, som: 0 }); if (o.cura) for (const v of vivos()) if (distE(p, v) < o.r) cura(v, v.st.hp * o.cura * (1 + h.st.curaP), 1); }, quadro: (q, dt) => { J.mundo.luz(p.x, p.y - .4, o.r * 1.5, C, .6); if (Math.random() < dt * 45) { const w = Math.random() * 6.283, s = Math.sqrt(Math.random()) * o.r; J.fx.par({ x: p.x + Math.cos(w) * s, y: p.y + Math.sin(w) * s * YV, vy: -sorte(.5, 1.1), tam: sorte(.05, .12), c: C, a: .8, dur: .6 }); } } }); return sai(h, tk, .16);
+    areaTempo({ ...p, dur: o.dur, cada: .5, fn: () => { h.mov = mov; area(h, p.x, p.y, o.r, o.m * m, { ...base(h, o), kb: 0, som: 0 }); if (o.cura) for (const v of vivos(h)) if (distE(p, v) < o.r) cura(v, v.st.hp * o.cura * (1 + h.st.curaP), 1); }, quadro: (q, dt) => { J.mundo.luz(p.x, p.y - .4, o.r * 1.5, C, .6); if (Math.random() < dt * 45) { const w = Math.random() * 6.283, s = Math.sqrt(Math.random()) * o.r; J.fx.par({ x: p.x + Math.cos(w) * s, y: p.y + Math.sin(w) * s * YV, vy: -sorte(.5, 1.1), tam: sorte(.05, .12), c: C, a: .8, dur: .6 }); } } }); return sai(h, tk, .16);
   },
   async ergue(h, al, tk, o, m) {
     pose(h, 'ga2', 'ga'); const p = alvoP(h, al, 1.6), c = h.d.cor; J.fx.circulo(p.x, p.y, c, o.r + .2, .6); if (await sai(h, tk, .16)) return 1; pose(h, 'gb'); toca('explosao', { forca: .45, pan: pan(p.x) }); J.fx.coluna(p.x, p.y, c, o.r * 1.1, .8); J.fx.faiscas(p.x, p.y - .2, c, 18, 1.4, { ang: -1.57, ab: .5 }); for (const v of perto(h, p, o.r)) { fere(h, v, o.m * m, { ...base(h, o), forte: 1, kb: .06 }); if (!v.morto && !v.noAr) lanca(v, 1); } return sai(h, tk, .2);
