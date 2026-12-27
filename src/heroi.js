@@ -58,7 +58,7 @@ export class Heroi extends Vivo {
   quadro(dt) {
     this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
     for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdK > 0) this.cdK -= dt * (1 + this.st.cdP); if (this.cdC) for (const k in this.cdC) if (this.cdC[k] > 0) this.cdC[k] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + (this.rival ? 0 : doGrupo('regenG')); if (rg) cura(this, this.st.hp * rg * dt, 1);
-    if (this.vaiA) this.segueCena(dt); else if (this === J.heroi && !J.x1?.auto) this.controla(dt); else if (J.x1) J.x1.pensa(this, dt); else this.pensa(dt); this.pos(dt);
+    if (this.vaiA) this.segueCena(dt); else if (this === J.heroi && !J.x1?.auto) this.controla(dt); else if (J.x1) J.x1.pensa(this, dt); else if (this.rival) J.x1c.pensa(this, dt); else this.pensa(dt); this.pos(dt);
   }
   pos(dt) { const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim(dt, this.vv || 0); if (this === J.heroi && a.pisou() && !this.oculto) toca('passo', { ch: pisoEm(this), malha: MALHA.has(this.id), forca: J.combate ? .3 : lim(this.vv * .19, .25, .48) }); a.pende = segue(a.pende, this.ocupado || a.dir !== 'lado' ? 0 : lim((this.vv || 0) * .02, 0, .075), 9, dt); a.alfa = this.oculto ? 0 : segue(a.alfa, this.tem('furtivo') ? .4 : 1, 8, dt); if (this.vv > 1.6 && (this.rastroD += this.vv * dt) > .62) { this.rastroD = 0; J.fx.poeira(this.x, this.y, 2, this.zona.l.poeira); } }
 

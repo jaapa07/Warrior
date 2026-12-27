@@ -1,8 +1,9 @@
 // Duelo 1x1: escolhe um lutador, enfrenta outro na roda de pedra e manda o desafio por link.
 // O link leva só o lutador, o jeito de jogar e um apelido; quem recebe luta contra uma cópia guiada pelo jogo. Nada passa por servidor.
+import { temFolha } from './ator.js';
 import { J, toca } from './ctx.js';
 import { rel, sorte, lim, escolhe } from './tempo.js';
-import { Heroi } from './heroi.js';
+import { Heroi, calcula } from './heroi.js';
 import { move, distE, angE, YV } from './combate.js';
 import { BASE, arq } from './carga.js';
 import { ui, el, $, esc } from './ui.js';
@@ -12,12 +13,14 @@ import { cor } from './gl.js';
 import { LUTADORES, NV_X1 } from './dados/lutadores.js';
 import * as salva from './salva.js';
 
-const ORD = Object.keys(LUTADORES), C = [455, 380], RAIO = 3.1, TEMPO = 60, VIDA = 2.3;
+const TODOS = Object.keys(LUTADORES);
+// só entra na lista quem já tem corpo próprio
+const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return f.kit || f.h !== 'guerreiro' || f.cl === 'campeao' || temFolha('c_' + f.cl); }), C = [455, 380], RAIO = 3.1, TEMPO = 60, VIDA = 2.3;
 const ATOS = ['a', 'h0', 'h1', 'h2', 'h4', 'b', 'c', 'l', 'esq'], PADRAO = '955555555' + '4';      // o último número é a distância que a pessoa gosta
 const NIVEIS = [['Fácil', .25], ['Normal', .55], ['Difícil', .9]];
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem('warrior-x1-' + k) || ''; localStorage.setItem('warrior-x1-' + k, v); } catch { /* sem armazenamento */ } return ''; };
 export const limpaNome = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
-const ficha = f => ({ id: f.h, nv: NV_X1, xp: 0, pt: 0, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: f.cl });
+const ficha = f => ({ id: f.h, nv: NV_X1, xp: 0, pt: 0, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: f.cl, ...(f.kit ? { kit: f.kit } : {}) });
 
 // ---- o link
 export const fazLink = o => `${location.origin}${location.pathname}?x1=${[o.f, o.e, o.p, encodeURIComponent(o.n)].join('.')}`;
@@ -32,8 +35,8 @@ class Rival extends Heroi {
   acorda() {} aviso() {}
   quadro(dt) { super.quadro(dt); this.hpV += (this.hp - this.hpV) * Math.min(1, dt * 4); }
 }
-const LONGE = new Set(['tiros', 'chuva', 'ergue', 'zona', 'pisca']), LONGE_H = new Set(['facas', 'lobo_esp', 'lamento', 'cadeia', 'drone', 'fenda', 'danca', 'orbe_fogo', 'quebra_cranio', 'investida', 'fumaca', 'totem_vida', 'baluarte', 'geleira', 'trompa']);
-const CURA = new Set(['k_oracao', 'totem_vida', 'k_respira']);
+const LONGE = new Set(['tiros', 'chuva', 'ergue', 'pisca', 'caveiras', 'dreno', 'costas', 'fileira']), LONGE_H = new Set(['facas', 'lobo_esp', 'lamento', 'cadeia', 'drone', 'fenda', 'danca', 'orbe_fogo', 'quebra_cranio', 'investida', 'fumaca', 'totem_vida', 'baluarte', 'geleira', 'trompa']);
+const CURA = new Set(['x_seiva', 'x_casca', 'k_oracao', 'totem_vida', 'k_respira']);
 const alcance = h => h.f ? h.f[0][0] === 'apoio' ? 9 : h.f[0][0] === 'corre' ? h.f[0][1].d < 0 ? 2 : h.f[0][1].d + .3 : LONGE.has(h.f[0][0]) ? 4.6 : 1.9 : LONGE_H.has(h.id) ? 3.4 : 2;
 
 // a cópia: lê o que o outro faz, escolhe os golpes na proporção de quem mandou o desafio
@@ -58,9 +61,21 @@ function pensa(h, dt) {
   if (dc > RAIO - .5) { const k = angE(h, x1.c); vx += Math.cos(k) * .8; vy += Math.sin(k) * .8; } const l = Math.hypot(vx, vy); if (l > .1) h.passeia(vx / l, vy / l * YV, dt, Math.min(1, l) * (.72 + q * .28)); h.a.olha(Math.cos(w), 0); if (d < 4) h.ang = w;
 }
 
+// ---- duelo dentro da campanha: a força do rival parte das contas de quem joga e se ajusta um pouco a cada resultado (perto de 7 vitórias em 10)
+export const campanha = {
+  get f() { return J.S.duelo?.f ?? .9; },
+  pensa,
+  aprende(g) { const d = J.S.duelo ??= { f: .9, v: 0, p: 0 }; d.f = lim(d.f + (g ? .035 : -.08), .45, 1.6); d[g ? 'v' : 'p']++; },
+  async desafiante(st, z, L, r) {
+    const F = LUTADORES[st.lut], s = { ...ficha(F), nv: L.s.nv }, v = new Rival(F, s); v.nome = st.titulo; v.ia = { e: PADRAO, q: [.4, .55, .7][J.S.op.dif ?? 1] ?? .55 }; await v.a._p.catch(() => {}); for (let i = 0; i < 100 && v.a.arte !== v.d.arte && v.temRoupa(); i++) await new Promise(ok => setTimeout(ok, 40));
+    const B = calcula('guerreiro', { id: 'guerreiro', nv: s.nv, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: 'campeao' }), forca = q => Math.max(q.atq, q.mag) * (1 + q.crit * (.6 + (q.critDano || 0))) * (1 + (q.golpeP || 0)), casca = q => q.hp * (100 + q.def * 2.1), k = this.f;
+    v.st.hp = v.hp = v.hpV = Math.round(v.st.hp * VIDA * (F.hp || 1) * forca(L.st) / forca(B) * k); v.fx = (F.f || 1) * casca(L.st) / casca(B) / VIDA * k / (J.dific || 1); v.zona = v.a.zona = z; J.inimigos.push(v); x1.rival = v; x1.c = r.c; return v;
+  },
+};
+
 export const x1 = {
   c: { x: 0, y: 0 }, rival: null, on: 0, placar: [0, 0], usos: null,
-  mede(h) { const f = h.lut || LUTADORES[ORD.find(k => LUTADORES[k].h === h.id && LUTADORES[k].cl === h.s.cl)] || {}; h.fx = f.f || 1; h.st.hp = Math.round(h.st.hp * VIDA * (f.hp || 1)); },
+  mede(h) { const f = h.lut || LUTADORES[TODOS.find(k => LUTADORES[k].h === h.id && LUTADORES[k].cl === h.s.cl && LUTADORES[k].kit === h.s.kit)] || {}; h.fx = f.f || 1; h.st.hp = Math.round(h.st.hp * VIDA * (f.hp || 1)); },
   pesa: de => de.fx || 1,
   pensa,
   // conta o que a pessoa usa, para a cópia dela lutar parecido
@@ -107,7 +122,7 @@ export const x1 = {
 
   // ---- escolha do lutador
   tela(des = this.des, volta) {
-    $('#x1t')?.remove(); let f = guarda('lutador'), nv = +(guarda('nivel') || 1); if (!Object.hasOwn(LUTADORES, f)) f = 'campeao'; if (!NIVEIS[nv]) nv = 1; J.trava = 1; const foto = k => { const i = ORD.indexOf(k); return `<i class="lut" style="background-image:url(${arq('lutadores.webp').startsWith(BASE) ? arq('lutadores.webp') : BASE + 'lutadores.webp'});background-position:${i % 6 * 20}% ${(i / 6 | 0) * 33.3333}%"></i>`; };
+    $('#x1t')?.remove(); let f = guarda('lutador'), nv = +(guarda('nivel') || 1); if (!Object.hasOwn(LUTADORES, f)) f = 'campeao'; if (!NIVEIS[nv]) nv = 1; J.trava = 1; const foto = k => { const i = TODOS.indexOf(k); return `<i class="lut" style="background-image:url(${arq('lutadores.webp').startsWith(BASE) ? arq('lutadores.webp') : BASE + 'lutadores.webp'});background-position:${i % 6 * 20}% ${(i / 6 | 0) * 20}%"></i>`; };
     const e = el(`<div class="x1t" id="x1t"><div class="cx"><header>${des ? `${foto(des.f)}<div><h2>${esc(des.n || 'Um amigo')} desafiou você</h2><p>Vai lutar de ${esc(LUTADORES[des.f].nome)}. Quem ganhar dois rounds vence.</p></div>` : '<div><h2>Duelo 1x1</h2><p>Quem ganhar dois rounds vence. Depois, desafie um amigo por link.</p></div>'}</header><div class="gl" role="radiogroup" aria-label="Escolha o seu lutador">${ORD.map(k => `<button type="button" role="radio" data-f="${k}" aria-checked="${k === f}">${foto(k)}<b>${esc(LUTADORES[k].nome)}</b></button>`).join('')}</div><p class="jt"></p>${des ? '' : `<div class="chips" role="group" aria-label="Dificuldade">${NIVEIS.map(([n], i) => `<button type="button" data-n="${i}" aria-pressed="${i === nv}">${n}</button>`).join('')}</div>`}<div class="pes"><button type="button" class="lk" data-i="volta">Voltar</button><button type="button" class="bt pri" data-i="luta">Lutar</button></div><p class="est" aria-live="polite"></p></div></div>`);
     const poe = () => { for (const b of e.querySelectorAll('[data-f]')) b.setAttribute('aria-checked', b.dataset.f === f); for (const b of e.querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', +b.dataset.n === nv); e.querySelector('.jt').textContent = LUTADORES[f].jeito; }; poe(); document.body.append(e); this.falha = t => { e.querySelector('.est').textContent = t; };
     e.onclick = async v => { const b = v.target.closest('button'); if (!b || e.vai) return; J.som.iniciar(); toca('ui_toque'); if (b.dataset.f) { f = b.dataset.f; guarda('lutador', f); poe(); } else if (b.dataset.n) { nv = +b.dataset.n; guarda('nivel', nv); poe(); } else if (b.dataset.i === 'volta') { if (volta) { e.remove(); J.trava = 0; volta(); } else this.sai(); } else if (b.dataset.i === 'luta') { e.vai = 1; const t = setTimeout(() => e.remove(), 400); this.falha = m => { clearTimeout(t); e.vai = 0; if (!e.isConnected) document.body.append(e); e.querySelector('.est').textContent = m; }; this.luta(f, des, nv); } };

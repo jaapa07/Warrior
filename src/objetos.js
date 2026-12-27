@@ -41,7 +41,7 @@ class Facho {
 }
 export const FRIO = [.12, .5, 1], LUZ_FRIA = [.28, .72, 1.05];
 class Npc {
-  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi ? 'lado' : 'frente'; if (d.pose) a.pose = d.pose; if (d.alfa) a.alfa = d.alfa; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; nasce(this); }
+  constructor(d, z) { this.d = d; this.id = d.id; this.npc = 1; this.zona = z; const q = z.perto(d.x, d.y), m = z.m(q.x, q.y); this.x = m.x; this.y = m.y; const a = this.a = new Ator(temFolha(d.arte) ? d.arte : 'guerreiro', { tam: d.tam || 1, cor: d.cor || '#ffd76a', anim: d.anim || 'heroi' }); a.x = this.x; a.y = this.y; a.zona = z; a.vira = d.vira || 1; a.dir = d.heroi || d.lut ? 'lado' : 'frente'; if (d.pose) a.pose = d.pose; if (d.alfa) a.alfa = d.alfa; if (d.invis) { a.alfa = 0; a.sombraF = 0; } this.r = .3; this.raio = 1.15; nasce(this); }
   quadro(dt) { vive(this, dt); this.a.quadro(dt); }
   rotulo() { return 'Falar com ' + this.d.nome; }
   usa() { missoes.conversa(this); }

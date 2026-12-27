@@ -12,7 +12,7 @@ export function nasce(n) {
   const a = n.a, c = a.b?.c, d = n.d; n.casa = { x: n.x, y: n.y }; n.prox = sorte(.5, 6); n.boca = 0; n.pes = c?.pernas?.length > 0 && !d.pose && !d.invis; n.gente = c?.k === 'gente' && !d.invis; if (OFICIO.has(n.id)) a.oficio = 'trabalha';
   if (d.povo) { n.oficioP = d.faz || d.fixo ? 'faz' : null; if (n.oficioP) a.pose = 'faz'; n.corre = !d.fixo && a.tem('corre'); if (d.fixo) n.pes = false; }
   else if (a.tem('medo')) { n.muda = 1; n.oficioP = a.tem('faz') && !n.id.startsWith('p_') ? 'faz' : null; if (n.oficioP) a.pose = 'faz'; }
-  n.rua = n.pes && !d.heroi && (c.k === 'gente' || c.k === 'bip') && a.anim !== 'flutua' && a.anim !== 'parado' && !PARADOS.has(n.id) && (a.voa || 0) < .02;
+  n.rua = n.pes && !d.heroi && !d.lut && (c.k === 'gente' || c.k === 'bip') && a.anim !== 'flutua' && a.anim !== 'parado' && !PARADOS.has(n.id) && (a.voa || 0) < .02;
 }
 // um lugar livre perto de casa, em linha reta e longe dos outros
 function rumo(n) {

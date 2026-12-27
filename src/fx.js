@@ -78,6 +78,24 @@ export class Fx {
     for (let i = 0; i < 16; i++) { x.save(); x.rotate(i / 16 * 6.283); x.translate(0, -109); const g = R[i % 6]; x.beginPath(); for (let k = 0; k < g.length; k += 4) { x.moveTo(g[k], g[k + 1]); x.lineTo(g[k + 2], g[k + 3]); } x.stroke(); x.restore(); }
     x.lineWidth = 1.6; for (const f of [0, Math.PI / 4]) { x.save(); x.rotate(f); x.strokeRect(-55, -55, 110, 110); x.restore(); } this.runas = deImagem(c, { mip: true });
   }
+  // o corpo de cada projétil: flecha, faca e pedra são desenhadas aqui; caveira e estrela vêm de pinturas
+  _projs() {
+    const nova = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineJoin = x.lineCap = 'round'; f(x); return { t: deImagem(c, { mip: true }), w, h }; }, risca = (x, P, cor_, ct) => { x.beginPath(); P.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0], q[1])); x.closePath(); if (ct) { x.lineWidth = ct; x.strokeStyle = '#17100c'; x.stroke(); } x.fillStyle = cor_; x.fill(); };
+    this.pj = {
+      flecha: nova(128, 32, x => { x.strokeStyle = '#17100c'; x.lineWidth = 8; x.beginPath(); x.moveTo(12, 16); x.lineTo(100, 16); x.stroke(); for (const s of [1, -1]) risca(x, [[8, 16], [0 + 3, 16 - 11 * s], [18, 16 - 11 * s], [30, 16]], s > 0 ? '#f4ead2' : '#cdbf9c', 4); x.strokeStyle = '#a8743c'; x.lineWidth = 3.6; x.beginPath(); x.moveTo(12, 16); x.lineTo(100, 16); x.stroke(); risca(x, [[96, 5], [125, 16], [96, 27], [102, 16]], '#e8eef4', 5); }),
+      faca: nova(96, 32, x => { risca(x, [[4, 12], [30, 12], [30, 20], [4, 20]], '#5a3a2a', 5); risca(x, [[30, 6], [36, 6], [36, 26], [30, 26]], '#d9a441', 4); risca(x, [[36, 9], [78, 9], [93, 16], [78, 23], [36, 23]], '#dfe6ee', 5); risca(x, [[36, 16], [90, 16], [78, 23], [36, 23]], '#9aa7b8'); }),
+      pedra: nova(48, 48, x => { risca(x, [[8, 18], [18, 6], [34, 7], [43, 20], [39, 37], [24, 43], [9, 35]], '#a79d90', 5); risca(x, [[12, 19], [20, 10], [32, 11], [34, 20], [20, 25]], '#cfc6b8'); }),
+    }; for (const n of ['caveira', 'estrela']) tex(`fx_${n}.webp`, { mip: true }).then(q => { this.pj[n] = q; }, () => {});
+  }
+  // monta, a cada quadro, o desenho dos projéteis no ar
+  projeteis() {
+    if (!J.proj.length) return []; if (!this.pj) this._projs(); const L = []; for (const p of J.proj) {
+      const A = p.o?.corpo || p.T.arte; if (A) { const I = this.pj[A[0]]; if (I === undefined) { this.pj[A[0]] = 0; tex(`fx_${A[0]}.webp`, { mip: true }).then(q => { this.pj[A[0]] = q; }, () => {}); } if (I) { const k = Math.min(1, p.t / .08) * (p.o?.tam || 1), dx = Math.cos(p.ang), dy = Math.sin(p.ang) * .74, h = A[1] * k, g = A[2] || 0, vi = dx < 0 && !A[3] ? -1 : 1; L.push({ tipo: FX.figura, x: p.x, y: p.y - p.h, w: h * I.w / I.h * vi, h, cor: [1, 1, 1], m: I.t, g: 1.1, s: 0, rot: A[3] ? p.t * A[3] : vi < 0 ? Math.atan2(dy, dx) - 3.1416 - g : Math.atan2(dy, dx) + g }); continue; } }
+      const T = p.T, k = Math.min(1, p.t / .08) * (p.o?.tam || 1), dx = Math.cos(p.ang), dy = Math.sin(p.ang) * .74, y = p.y - p.h, a = Math.atan2(dy, dx), n = p.tipo === 'faca' ? 'faca' : T.flecha ? 'flecha' : T.pedra ? 'pedra' : T.estrela ? 'estrela' : T.caveira ? 'caveira' : 0, I = n && this.pj[n], c = cor(T.cor), tam = T.tam || .4;
+      if (!I || p.tipo !== 'pedra' && p.tipo !== 'flecha') L.push({ tipo: FX.orbe, x: p.x + (I && T.flecha ? dx * .2 : 0), y: y + (I && T.flecha ? dy * .2 : 0), w: tam * k * (I ? 1.15 : 1.25), h: tam * k * (I ? 1.15 : 1.25), cor: c });
+      if (I) { const h = (T.flecha ? .17 : tam * 1.05) * k, w = h * I.w / I.h, vai = T.estrela || T.pedra ? p.t * 16 : T.caveira ? 0 : a; L.push({ tipo: FX.figura, x: p.x, y, w: T.caveira && dx < 0 ? -w : w, h, cor: [1, 1, 1], m: I.t, g: 1.05, s: 0, rot: vai }); }
+    } return L;
+  }
   // letras dos números de dano: branco com contorno
   _letras() {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
@@ -106,7 +124,7 @@ export class Fx {
   alerta(x, y, r, dur, c = '#ff4a3a', o = {}) { return this.efeito('alerta', x, y, r * 2, r * 2, c, dur, { chao: 1, ...o }); }
   faixa(x, y, ang, comp, larg, dur, c = '#ff4a3a', o = {}) { return this.efeito('faixa', x + Math.cos(ang) * comp / 2, y + Math.sin(ang) * comp / 2 / .62 * .62, comp, larg, c, dur, { rot: Math.atan2(Math.sin(ang) / .62, Math.cos(ang)), chao: 1, ...o }); }
   cone(x, y, ang, r, ab, dur, c = '#ff4a3a', o = {}) { return this.efeito('cone', x, y, r * 2, r * 2, c, dur, { rot: Math.atan2(Math.sin(ang) / .62, Math.cos(ang)), g: ab, chao: 1, ...o }); }
-  async figura(nome, x, y, h, dur, o = {}) { const t = await tex(nome + '.webp', { mip: true }).catch(() => null); if (!t) return; const w = h * t.w / t.h; return this.efeito('figura', x, y, w * (o.vira || 1), h, '#ffffff', dur, { m: t.t, g: o.brilho || 1, s: o.add || 0, alfa: 0, rot: o.rot || 0, ao: (q, k) => { q.alfa = Math.min(1, k / .15) * Math.min(1, (1 - k) / .3) * (o.alfa ?? 1); const z = 1 - (o.cresce ?? .2) * (1 - E.sai(Math.min(1, k * 2))); q.w = w * z * (o.vira || 1); q.h = h * z; o.mov?.(q, k); } }); }
+  async figura(nome, x, y, h, dur, o = {}) { const t = await tex(nome + '.webp', { mip: true }).catch(() => null); if (!t) return; if (o.larg) h = o.larg * .5; const w = o.larg || h * t.w / t.h; return this.efeito('figura', x, y, w * (o.vira || 1), h, '#ffffff', dur, { chao: o.chao || 0, m: t.t, g: o.brilho || 1, s: o.add || 0, alfa: 0, rot: o.rot || 0, ao: (q, k) => { q.alfa = Math.min(1, k / .15) * Math.min(1, (1 - k) / .3) * (o.alfa ?? 1); const z = 1 - (o.cresce ?? .2) * (1 - E.sai(Math.min(1, k * 2))); q.w = w * z * (o.vira || 1); q.h = h * z; o.mov?.(q, k); } }); }
 
   // ---- partículas
   par(o) { const p = this.p[this.pi = (this.pi + 1) % MAXP]; Object.assign(p, { x: 0, y: 0, vx: 0, vy: 0, g: 0, arr: 0, tam: .03, rot: 0, gira: 0, c: [1, 1, 1], a: 1, tp: 0, ad: 1, el: 1, dur: .6, onda: 0, some: 1 }, o); p.v = p.dur; return p; }
@@ -129,7 +147,7 @@ export class Fx {
     const c = this.M.cam, z = this.M.atual; for (const q of l) { mistura('normal'); poe(this.P, { C: c.C, P: [q.x, q.y], S: [q.w, q.h], O: [z.ox, z.oy], Hz: z.H, rot: q.rot || 0, chao: q.chao ? 1 : 0, tipo: q.tipo, k: q.k, g: q.g ?? 1, s: q.s || 0, t: this.M.t, c: q.cor, m: q.m || G.branca, bm: z.bm, tam: [LARG, ALT], alfa: q.alfa ?? 1, uvr: q.uvr || U1, pe: q.pe ? (q.pe - z.oy) * z.H : 0 }); desenha(); }
   }
   pintaChao() { this._pinta(this.l.filter(q => q.chao)); }
-  pintaAlto() { this._pinta(this.l.filter(q => !q.chao)); if (this.lp.n) { mistura('normal'); poe(this.pp, { C: this.M.cam.C }); this.lp.desenha(); } }
+  pintaAlto() { this._pinta(this.l.filter(q => !q.chao)); this._pinta(this.projeteis()); if (this.lp.n) { mistura('normal'); poe(this.pp, { C: this.M.cam.C }); this.lp.desenha(); } }
   // barras e números ficam por cima de tudo, em pixels de tela
   barra(x, y, w, h, c, a = 1) { this.lb.poe(x, y, w, h, c[0], c[1], c[2], a); }
   pintaTela() {

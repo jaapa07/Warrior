@@ -1,6 +1,9 @@
 // Interface: retratos, minimapa, botões, conversas, faixas e avisos. Os menus grandes ficam em menus.js.
 import { J, vivos, toca } from './ctx.js';
 import { rel, lim, dist } from './tempo.js';
+import { temFolha } from './ator.js';
+import { arq } from './carga.js';
+import { LUTADORES } from './dados/lutadores.js';
 import { batismo } from './dados/vila.js';
 import { amizade } from './amizade.js';
 import { recargaC } from './classes.js';
@@ -31,7 +34,11 @@ const fig = (q, arq, n, tam) => { const i = q.i[n]; return `background-image:url
 export const icone = (n, tam) => `<i class="ic" style="${fig(UI.ic, 'icones.webp', nomeIcone(n), tam)}"></i>`;
 const EXP = { guerreiro: 'serio', barbara: 'sorriso', elfo: 'calmo', orc: 'serio', anao: 'serio', gelo: 'serio' };
 export function chaveRetrato(quem, expr) { const R = UI.re.i, d = NPCS[quem], h = HEROIS[quem] ? quem : d?.heroi; if (h) return R[`${h}_${expr}`] !== undefined ? `${h}_${expr}` : `${h}_${EXP[h]}`; const ag = GENTE[quem]?.arte; if (ag === 'reiv' || ag === 'salustros') return 'n_' + ag;   /* quem mudou de cara no meio da história */ if (R['n_' + quem] !== undefined) return 'n_' + quem; const a = d?.arte || INIMIGOS[quem]?.arte || GENTE[quem]?.arte || quem; return R['n_' + a] !== undefined ? 'n_' + a : HEROIS[a] ? `${a}_serio` : null; }
-export const retrato = (quem, expr, tam) => { const k = chaveRetrato(quem, expr); return k ? `<i class="ret" style="${fig(UI.re, 'retratos.webp', k, tam)}"></i>` : `<i class="ret vazio" style="${tam ? `width:${tam}px;height:${tam}px` : ''}">${esc((NPCS[quem]?.nome || INIMIGOS[quem]?.nome || GENTE[quem]?.nome || '?')[0])}</i>`; };
+// rosto de quem luta na Roda e do Auren com o corpo de uma classe
+const ORD_LUT = Object.keys(LUTADORES);
+const corpoDe = q => { const s = J.x1 ? J.heroi?.id === q && J.heroi.s : J.S?.herois?.[q], h = J.grupo?.find(v => v.id === q); if (!s || h?.forma) return null; const k = s.kit || (q === 'guerreiro' && s.cl); return k && k !== 'campeao' && temFolha('c_' + k) ? k : null; };
+export const rostoLut = (k, tam) => { const i = ORD_LUT.indexOf(k); return `<i class="ret lut" style="${tam ? `width:${tam}px;height:${tam}px;` : ''}background-image:url(${arq('lutadores.webp')});background-position:${i % 6 * 20}% ${(i / 6 | 0) * 20}%"></i>`; };
+export const retrato = (quem, expr, tam) => { const lu = NPCS[quem]?.lut || (quem === J.heroi?.id || quem === 'guerreiro') && corpoDe(quem); if (lu) return rostoLut(lu, tam); const k = chaveRetrato(quem, expr); return k ? `<i class="ret" style="${fig(UI.re, 'retratos.webp', k, tam)}"></i>` : `<i class="ret vazio" style="${tam ? `width:${tam}px;height:${tam}px` : ''}">${esc((NPCS[quem]?.nome || INIMIGOS[quem]?.nome || GENTE[quem]?.nome || '?')[0])}</i>`; };
 const quem = id => HEROIS[id] ? { nome: HEROIS[id].nome, cor: HEROIS[id].cor } : NPCS[id] ? { nome: NPCS[id].nome, cor: NPCS[id].cor } : INIMIGOS[id] ? { nome: INIMIGOS[id].nome, cor: INIMIGOS[id].cor } : GENTE[id] ? { nome: GENTE[id].nome, cor: GENTE[id].cor } : id === 'voz' ? { nome: 'Uma voz', cor: '#b47cff' } : { nome: '', cor: '#c9a45a' };
 
 // desenhos simples para os botões

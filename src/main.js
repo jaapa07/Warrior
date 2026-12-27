@@ -17,7 +17,7 @@ import { LUGARES } from './dados/lugares.js';
 import * as salva from './salva.js';
 import * as itens from './dados/itens.js';
 import { missaoDe } from './cronica.js';
-import { x1, leLink } from './x1.js';
+import { x1, campanha, leLink } from './x1.js';
 
 Object.assign(ETAPAS, ETAPASX);
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
@@ -63,5 +63,6 @@ async function entra(S) {
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) { const { x, y } = J.heroi; setTimeout(() => { if (Math.hypot(J.heroi.x - x, J.heroi.y - y) < 1) ui.dica('anda'); }, 3400); } else if (faz > 12e5) setTimeout(() => ui.recorda(), 900);      // voltou depois de vinte minutos: lembra onde parou
 }
 ajustaNpcs();
+J.x1c = campanha;
 if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.duelo1 = x1; J.passo = passo; J.ent = ent; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
 abre();

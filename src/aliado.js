@@ -8,7 +8,7 @@ import { pisoEm } from './piso.js';
 
 export const HEROI_ARTE = ['guerreiro', 'barbara', 'elfo', 'orc', 'anao', 'gelo'];
 const nvGrupo = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
-function faz(o, zona) { const h = HEROI_ARTE.includes(o.arte), a = new Ator(temFolha(o.arte) ? o.arte : 'guerreiro', { tam: o.tam || 1, cor: o.cor || '#9fe0a8', anim: o.anim || (h ? 'heroi' : 'agil'), voa: o.voa }); a.zona = zona; a.dir = h ? 'lado' : 'frente'; if (o.pose) a.pose = o.pose; return a; }
+function faz(o, zona) { const h = HEROI_ARTE.includes(o.arte) || !!o.lut, a = new Ator(temFolha(o.arte) ? o.arte : 'guerreiro', { tam: o.tam || 1, cor: o.cor || '#9fe0a8', anim: o.anim || (h ? 'heroi' : 'agil'), voa: o.voa }); a.zona = zona; a.dir = h ? 'lado' : 'frente'; if (o.pose) a.pose = o.pose; return a; }
 
 export class Aliado extends Vivo {
   constructor(o, zona) {
