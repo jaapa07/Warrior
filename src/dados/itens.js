@@ -51,6 +51,15 @@ export function gera(base, nv, raro, sorteia = Math.random) {
   if (b.unico) for (const k in b.unico) m[k] = r2((m[k] || 0) + b.unico[k]); const L = AFIXOS.slice(); for (let i = 0; i < raro - 1 - (b.unico ? 2 : 0); i++) { const j = Math.floor(sorteia() * L.length), [k, lo, hi] = L.splice(j, 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + nv / 40)); x ||= k; }
   return { id: novoId(), b: base, r: raro, n: nv, m, p: 0, x, l: __IDIOMA__, nome: batiza(base, x) };
 }
+// bônus novos para a mesma peça: o corpo (ataque, vida, defesa) fica igual, só os extras são sorteados outra vez
+export function reencanta(it, sorteia = Math.random) {
+  const b = BASES[it.b], pw = (4 + it.n * 1.15) * F_RARO[it.r], m = {}; let x;
+  if (b.slot === 'arma') { if (b.de === 'orc') m.mag = Math.round(pw * .82); else { m.atq = Math.round(pw * .82); m.mag = Math.round(pw * .3); } }
+  else if (b.slot === 'armadura') { m.def = Math.max(1, Math.round(pw * .55 * b.def)); m.hp = Math.round(pw * 3.4 * b.hp); if (b.extra) m[b.extra] = r2(.02 + it.r * .008); }
+  else { const k = Object.keys(it.m)[0]; m[k] = it.m[k]; }
+  const L = AFIXOS.slice(); for (let i = 0; i < it.r - 1; i++) { const [k, lo, hi] = L.splice(Math.floor(sorteia() * L.length), 1)[0]; m[k] = r2((m[k] || 0) + lo + (hi - lo) * sorteia() * Math.min(1, .5 + it.n / 40)); x ||= k; }
+  return { ...it, m, x, l: __IDIOMA__, nome: batiza(it.b, x) };
+}
 export function sorteiaRaro(q = 0, rnd = Math.random) { const v = rnd() - q; return v < .03 ? 4 : v < .16 ? 3 : v < .48 ? 2 : 1; }
 export function sorteiaEquip(nv, q = 0, grupo = null) {
   const s = Math.random(), slot = s < .4 ? 'arma' : s < .72 ? 'armadura' : 'reliquia', L = Object.keys(BASES).filter(k => { const b = BASES[k]; return b.slot === slot && !b.unico && (!b.de || !grupo || grupo.includes(b.de)); });

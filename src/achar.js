@@ -11,8 +11,8 @@ import { luzes, LUZES } from './luzes.js';
 export const limpo = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const terraDe = z => LUGARES[z]?.pai || z;
 const SERV = {
-  loja: ['Loja', 'Comprar e vender', 'loja comprar vender mercado pocao moeda dinheiro ouro', 'bolsa'], forja: ['Forja', 'Melhorar arma e armadura', 'forja ferreira melhorar arma armadura minerio', 'g_espada'],
-  taverna: ['Taverna', 'Dormir e preparar poções', 'taverna dormir descansar curar cozinhar receita pocao noite dia', 'pocao'], mural: ['Mural', 'Caçadas e procurados', 'mural cacada procurado recompensa dinheiro xp', 'moedas'],
+  loja: ['Loja', 'Comprar e vender', 'loja comprar vender mercado pocao moeda dinheiro ouro encomendar encomenda material minerio nucleo', 'bolsa'], forja: ['Forja', 'Melhorar peças e trocar bônus', 'forja ferreira melhorar arma armadura minerio trocar bonus', 'g_espada'],
+  taverna: ['Taverna', 'Dormir, treinar e preparar poções', 'taverna dormir descansar curar cozinhar receita pocao noite dia treino treinar rodada experiencia', 'pocao'], mural: ['Mural', 'Caçadas e procurados', 'mural cacada procurado recompensa dinheiro xp', 'moedas'],
 };
 const fui = z => J.S.visitados.includes(z) || J.S.lugar === z;
 // gente que está em algum lugar já visitado

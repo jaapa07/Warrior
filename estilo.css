@@ -249,3 +249,4 @@ body.falando #dicas, body.cinema #dicas { visibility: hidden; } body.cinema::bef
 .amz li { display: flex; gap: 12px; padding: 7px 0; align-items: center; font-size: 17px; } .amz li > div { flex: 1; } .amz strong { font-size: 19px; margin-right: 6px; } .amz i { display: block; height: 8px; border-radius: 4px; background: var(--perg2); overflow: hidden; margin: 4px 0 2px; } .amz i b { display: block; height: 100%; background: var(--lacre); } .amz small { font-size: 15px; color: var(--lacre2); }
 .ac.sup .par { position: absolute; right: -6px; top: -8px; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 2px solid #ffe08a; background: #2a1f14; }
 .corte.duo div { padding-left: 14%; gap: 4px; } .corte.duo .ret { zoom: .72; flex: none; } .corte.duo strong { font-size: clamp(22px, 6vw, 46px); margin-left: 8px; max-width: 46vw; }
+.enc { border-top: 1px solid var(--linha); padding-top: 10px; display: grid; gap: 8px; } .enc p { margin: 0; }
