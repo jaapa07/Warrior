@@ -175,6 +175,8 @@ export const TRANCAS = {
   arquivo: { abre: (S, M) => M.feita('arquivo') || M.feita('m4'), txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
   salao: { abre: (S, M) => M.feita('ne3') && !S.sinais.portao, txt: S => S.sinais.portao ? 'O portão está fechado por fora. Do outro lado, alguém bate.' : 'O portão não abre. Do outro lado, três batidas. Depois, silêncio.' },
   trono: { abre: S => quantos(S) >= 3, txt: 'A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave.' },
+  breu: { abre: 'p8', txt: 'Um arco de pedra e uma corda. Do outro lado, só vento.' },
+  ninho: { abre: S => S.feitas.includes('b4') || !!S.miss.b5, txt: 'A corda termina aqui. Alguém pendurou um sininho: “Ainda não”.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. É a entrada do Vazio: sem os cinco pedaços da Aurora, ninguém atravessa.' },
 };
 
