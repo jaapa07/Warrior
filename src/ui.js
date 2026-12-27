@@ -56,7 +56,7 @@ const TOQUE = () => document.body.classList.contains('toque');
 let segT = 0; const solta = () => { clearTimeout(segT); segT = 0; document.body.classList.remove('segurando'); }, segura = fn => { solta(); document.body.classList.add('segurando'); segT = setTimeout(() => { solta(); fn(); }, 1000); };
 addEventListener('keyup', e => { if (e.code === 'KeyE') solta(); }); addEventListener('blur', solta);
 export const ui = {
-  $, el, esc, icone, retrato, svg,
+  $, el, esc, icone, retrato, rostoLut, svg,
   monta() {
     hud = $('#hud'); const B = [['atq', 'Atacar', 'F'], ['esq', 'Esquivar', 'Espaço'], ['h0', 'Habilidade 1', '1'], ['h1', 'Habilidade 2', '2'], ['h2', 'Habilidade 3', '3'], ['h3', 'Poder da classe', '4'], ['sup', 'Supremo', 'R'], ['pocao', 'Beber poção', 'Q'], ['def', 'Defender', 'Q'], ['lampada', 'Erguer a lamparina', 'G']];
     hud.innerHTML = `<div class="eu"><button class="cara" data-ab="grupo" aria-label="Abrir grupo"><span class="aro"></span><span class="foto"></span><b class="nv"></b></button><div class="barras"><strong class="nome"></strong><div class="vida"><i></i><i class="v"></i><i class="e"></i><span></span></div><div class="xp"><i></i></div></div></div><div class="outros"></div>

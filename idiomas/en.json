@@ -11764,6 +11764,8 @@
 "menus.js|falar, abrir e próxima fala":"talk, open and next line",
 "menus.js|Segurar E":"Hold E",
 "menus.js|pular a conversa":"skip the conversation",
+"menus.js|Trocar de graça, uma vez":"Switch for free, once",
+"itens.js|Esquiva":"Dodge",
 "menus.js|<button type=\"button\" class=\"fd\" data-a=\"solta\" aria-label=\"Fechar detalhes\">{0}</button>":"<button type=\"button\" class=\"fd\" data-a=\"solta\" aria-label=\"Close details\">{0}</button>",
 "menus.js|<header class=\"cb\"><h2>{0}</h2>{1}<span class=\"ouro\"><i></i><b>{2}</b></span><button type=\"button\" class=\"fx\" data-a=\"fecha\" aria-label=\"Fechar\">{3}</button></header>":"<header class=\"cb\"><h2>{0}</h2>{1}<span class=\"ouro\"><i></i><b>{2}</b></span><button type=\"button\" class=\"fx\" data-a=\"fecha\" aria-label=\"Close\">{3}</button></header>",
 "menus.js|<button type=\"button\" class=\"bt pri\" data-a=\"emforca\" data-id=\"{0}\" {1}>{2} pontos</button>":"<button type=\"button\" class=\"bt pri\" data-a=\"emforca\" data-id=\"{0}\" {1}>{2} points</button>",

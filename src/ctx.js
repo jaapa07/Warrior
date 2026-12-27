@@ -4,7 +4,7 @@ export const J = {
   S: null,                                  // o que vai para o salvamento
   entrada: { x: 0, y: 0 }, chefe: null, cena: 0, trava: 0, rng: Math.random,
 };
-export const NOVAS = globalThis.__novas ? 1 : 0;               // classes novas de Auren: só aparecem quando estiverem prontas (o duelo do título já usa tudo)
+export const NOVAS = 1;               // as oito classes de Auren
 export const vivos = h => h?.rival ? J.x1?.par ? J.inimigos.filter(q => !q.caido) : [h] : J.grupo.filter(q => !q.caido && !q.fora);      // o rival do duelo só ajuda a si mesmo; fora: assiste de longe (duelos)
 // quem os inimigos podem atingir: o grupo e quem luta ao lado dele
 export const presas = () => J.aliados.length ? vivos().concat(J.aliados.filter(a => !a.caido && !a.intocavel)) : vivos();
