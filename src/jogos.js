@@ -3,6 +3,7 @@
 import { J, toca } from './ctx.js';
 import { sorte, lim } from './tempo.js';
 import { imagem } from './carga.js';
+import { uvIcone } from './objetos.js';
 
 const TAU = Math.PI * 2, mistura = L => { const R = L.slice(); for (let i = R.length; i > 1;) { const k = Math.random() * i-- | 0; [R[i], R[k]] = [R[k], R[i]]; } return R; };
 const volta = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; }, $ = (q, r) => r.querySelector(q);
@@ -33,6 +34,11 @@ const PADRAO = {
   ritmo: { titulo: 'No compasso', dica: 'Toque quando cada marca entrar no anel.' },
   furos: { titulo: 'Ler com o dedo', dica: 'Feche os olhos, se quiser. Arraste o dedo pelos furinhos, linha por linha.' },
   marca: { titulo: 'O mapa raspado', dica: 'Arraste o alfinete até as três distâncias baterem.' },
+  mesa: { titulo: 'Jantar no escuro', dica: 'Passe o dedo pela mesa. O que você toca aparece um pouquinho. Segure para pegar.' },
+  nos: { titulo: 'O nó da praça', dica: 'Arraste os ganchos até nenhuma corda cruzar outra.' },
+  caderno: { titulo: 'O caderno de Auren', dica: 'Faltam palavras. Toque na que cabe na linha aberta.' },
+  acordo: { titulo: 'O acordo de Breu', dica: 'Escolha três promessas. Cada casa que concorda toca o sino.' },
+  pisca: { titulo: 'Ensinar a piscar', dica: 'Segure para abrir a luz, solte para fechar. Siga o anel, sem pressa.' },
   pesca: { titulo: 'Puxe com calma', dica: 'Segure para subir, solte para descer. Fique junto do peixe.' },
 };
 
@@ -126,6 +132,66 @@ const JOGOS = {
       P.forEach((p, i) => { const r = p[3] * o.dia / 100 / K * s, q = [p[1], p[2]]; if (B[i]) { x.strokeStyle = 'rgba(255,224,130,.85)'; x.lineWidth = 2.5; x.setLineDash([7, 6]); x.beginPath(); x.arc(mx(q), my(q), r, 0, TAU); x.stroke(); x.setLineDash([]); } x.strokeStyle = B[i] ? '#ffe28a' : 'rgba(255,246,220,.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx(q), my(q)); x.lineTo(mx(pin), my(pin)); x.stroke(); x.fillStyle = '#7a2a1c'; x.strokeStyle = '#fff0cc'; x.beginPath(); x.arc(mx(q), my(q), 6, 0, TAU); x.fill(); x.stroke(); });
       const px = mx(pin), py = my(pin); x.fillStyle = '#ffd76a'; x.strokeStyle = '#1c120b'; x.lineWidth = 3; x.beginPath(); x.moveTo(px, py); x.lineTo(px - 9, py - 19); x.arc(px, py - 22, 10, Math.PI * .85, Math.PI * 2.15); x.lineTo(px, py); x.fill(); x.stroke(); x.restore();
       const lh = (j.h - H) / P.length; x.textBaseline = 'middle'; P.forEach((p, i) => { const y = H + lh * (i + .5) + 2, v = Math.max(0, Math.round(C[i])), f = Math.round(Math.min(s * .056, 19)); x.fillStyle = B[i] ? '#2f6a3a' : '#4a3520'; x.font = `600 ${f}px Grenze, serif`; x.textAlign = 'left'; x.fillText(`${p[3]} dias ${p[0]}`, 6, y); x.textAlign = 'right'; x.fillText(B[i] ? 'bateu' : `aqui dá ${v || 'menos de 1'}${C[i] > p[3] && v === p[3] ? ' e pouco' : ''}`, s - 6, y); });
+    };
+  },
+
+  // jantar sem ver: { itens: [[ícone, tato, bronca]], pede: [[índice, pedido]] }. O dedo revela só o que toca; segurar pega
+  mesa(j, o) {
+    const x = j.tela(1), P = o.pede, V = []; for (let i = 0; i < o.itens.length; i++) { let a, b, n = 0; do { const w = Math.random() * TAU, r = .1 + Math.random() * .29; a = .5 + Math.cos(w) * r; b = .5 + Math.sin(w) * r; } while (n++ < 400 && V.some(v => Math.hypot(v.a - a, v.b - b) < .235)); V.push({ a, b, i, k: 0, on: 1, g: sorte(-.4, .4) }); }
+    let at = 0, dedo = null, seg = 0, alvo = null, dito = null, im = null; const fala = () => { const p = P[at]; if (p) j.diz(p[1]); }; j.prog(0, P.length); fala(); imagem('icones.webp', false).then(v => { im = v; }, () => {});
+    const pega = v => { if (v.i === P[at][0]) { v.on = 0; at++; toca('item', { forca: .7 }); j.prog(at, P.length); dito = null; if (at >= P.length) { j.diz(o.certo || 'Mesa posta.'); return j.fim(true, 1300); } fala(); } else { toca('ui_erro', { forca: .4 }); j.diz(o.itens[v.i][2]); dito = null; } dedo = null; seg = 0; alvo = null; };
+    j.toque = (a, b) => { if (a === undefined) { const v = V.find(v => v.on && v.i === P[at]?.[0]); if (v) { v.k = 1; pega(v); } return; } dedo = [a, b]; }; j.solta = () => { dedo = null; seg = 0; alvo = null; }; j.vence = () => { while (at < P.length) pega(V.find(v => v.i === P[at][0])); };
+    j.q.addEventListener('pointermove', e => { if (!dedo || j.acabou) return; const r = j.q.firstElementChild.getBoundingClientRect(); dedo = [e.clientX - r.left, e.clientY - r.top]; });
+    j.quadro = dt => {
+      const s = j.s, R = s * .1; x.clearRect(0, 0, s, s); x.fillStyle = '#0d0c14'; x.beginPath(); x.roundRect(0, 0, s, s, 10); x.fill(); const g = x.createRadialGradient(s / 2, s / 2, s * .1, s / 2, s / 2, s * .48); g.addColorStop(0, '#211b26'); g.addColorStop(1, '#15121b'); x.fillStyle = g; x.beginPath(); x.arc(s / 2, s / 2, s * .47, 0, TAU); x.fill(); x.strokeStyle = 'rgba(190,180,220,.13)'; x.lineWidth = 2; x.stroke();
+      let perto = null; if (dedo) for (const v of V) if (v.on && Math.hypot(v.a * s - dedo[0], v.b * s - dedo[1]) < R) perto = v; if (perto !== alvo) { alvo = perto; seg = 0; if (alvo) { toca('ui_toque', { forca: .3, tom: .7 + alvo.i * .08 }); if (dito !== alvo.i) { dito = alvo.i; j.diz(o.itens[alvo.i][1]); } } } if (alvo) { seg += dt; if (seg > .75) pega(alvo); }
+      for (const v of V) { if (!v.on) continue; const d = dedo ? Math.hypot(v.a * s - dedo[0], v.b * s - dedo[1]) : 1e9; v.k += ((d < R ? 1 : d < R * 1.7 ? .25 : 0) - v.k) * Math.min(1, dt * (d < R ? 9 : 2)); if (v.k < .02) continue; const [ux, uy, uw, uh] = uvIcone(o.itens[v.i][0]), h = s * .19; x.save(); x.globalAlpha = v.k * .85; x.translate(v.a * s, v.b * s); x.rotate(v.g); if (im) x.drawImage(im, ux * im.width, uy * im.height, uw * im.width, uh * im.height, -h / 2, -h / 2, h, h); x.restore(); }
+      if (dedo) { const q = x.createRadialGradient(...dedo, 2, ...dedo, R * 1.3); q.addColorStop(0, 'rgba(170,185,255,.24)'); q.addColorStop(1, 'rgba(150,165,255,0)'); x.fillStyle = q; x.fillRect(0, 0, s, s); if (alvo) { x.strokeStyle = '#cfd6ff'; x.lineWidth = 3; x.beginPath(); x.arc(alvo.a * s, alvo.b * s, R, -1.57, -1.57 + TAU * Math.min(1, seg / .75)); x.stroke(); } }
+    };
+  },
+
+  // desfazer o nó: { pontos: [[x, y] certos], cordas: [[a, b]], rotulos } começa embaralhado e termina quando nenhuma corda cruza outra
+  nos(j, o) {
+    const x = j.tela(1), N = o.pontos.length, C = o.cordas, P = []; let leva = -1, n = 0, ok = 0; const cruza = (a, b, c, d) => { const v = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return v(a, b, c) * v(a, b, d) < 0 && v(c, d, a) * v(c, d, b) < 0; };
+    const conta = () => { const R = new Set(); for (let i = 0; i < C.length; i++) for (let k = i + 1; k < C.length; k++) { const [a, b] = C[i], [c, d] = C[k]; if (a === c || a === d || b === c || b === d) continue; if (cruza(P[a], P[b], P[c], P[d])) { R.add(i); R.add(k); } } return R; };
+    let melhor = null, mc = -1; for (let t = 0; t < 60; t++) { const O = mistura(Array.from({ length: N }, (_, i) => i)); P.length = 0; for (let i = 0; i < N; i++) { const w = O[i] / N * TAU + .3; P.push({ x: .5 + Math.cos(w) * .37, y: .5 + Math.sin(w) * .37 }); } const c = conta().size; if (c > mc) { mc = c; melhor = P.map(p => ({ ...p })); } if (mc >= C.length) break; } P.length = 0; P.push(...melhor); let ruim = conta(); const de = ruim.size;
+    const ve = () => { ruim = conta(); j.prog(Math.round((1 - ruim.size / de) * 6), 6); if (!ruim.size && !ok) { ok = 1; toca('memoria'); j.diz(o.certo || 'Corda solta, caminho certo.'); j.fim(true, 1300); } else if (!ok) j.diz(ruim.size > 1 ? `${ruim.size} cordas ainda se cruzam.` : ''); }; ve();
+    const move = (i, a, b) => { P[i].x = lim(a, .07, .93); P[i].y = lim(b, .07, .93); }; j.toque = (a, b) => { if (ok) return; if (a === undefined) { const i = n++ % N; move(i, ...o.pontos[i]); toca('ui_toque'); return ve(); } let m = 30; P.forEach((p, i) => { const d = Math.hypot(p.x * j.s - a, p.y * j.s - b); if (d < m) { m = d; leva = i; } }); if (leva >= 0) toca('ui_toque', { forca: .4 }); };
+    j.solta = () => { if (leva < 0) return; leva = -1; toca('equipar', { forca: .35 }); ve(); }; j.vence = () => { P.forEach((p, i) => move(i, ...o.pontos[i])); ve(); };
+    j.q.addEventListener('pointermove', e => { if (leva < 0 || ok) return; const r = j.q.firstElementChild.getBoundingClientRect(); move(leva, (e.clientX - r.left) / j.s, (e.clientY - r.top) / j.s); ruim = conta(); });
+    j.quadro = () => {
+      const s = j.s; x.clearRect(0, 0, s, s); x.fillStyle = '#1d1f33'; x.beginPath(); x.roundRect(0, 0, s, s, 10); x.fill(); x.strokeStyle = 'rgba(150,160,220,.09)'; x.lineWidth = 1; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(0, s * i / 6 + 6 * Math.sin(i * 2)); x.lineTo(s, s * i / 6 - 6 * Math.sin(i)); x.stroke(); }
+      C.forEach(([a, b], i) => { const A = P[a], B = P[b], mau = ruim.has(i), X = (A.x + B.x) / 2 * s, Y = (A.y + B.y) / 2 * s + (mau ? 0 : Math.sin(j.t * 1.5 + i) * 1.5); for (const [c, w, t] of [['#0c0a12', 9, 0], [mau ? '#b8503a' : '#c9a35c', 6, 0], [mau ? '#f0977c' : '#f0d79a', 1.6, 1]]) { x.strokeStyle = c; x.lineWidth = w; if (t) x.setLineDash([5, 6]); x.beginPath(); x.moveTo(A.x * s, A.y * s); x.quadraticCurveTo(X, Y, B.x * s, B.y * s); x.stroke(); x.setLineDash([]); } });
+      P.forEach((p, i) => { const R = i === leva ? 17 : 14; x.fillStyle = '#0c0a12'; x.beginPath(); x.arc(p.x * s, p.y * s, R + 2.5, 0, TAU); x.fill(); const g = x.createRadialGradient(p.x * s - 4, p.y * s - 5, 1, p.x * s, p.y * s, R); g.addColorStop(0, '#fff0b8'); g.addColorStop(.5, '#d9a13c'); g.addColorStop(1, '#7c4d17'); x.fillStyle = g; x.beginPath(); x.arc(p.x * s, p.y * s, R, 0, TAU); x.fill(); x.fillStyle = '#3a2410'; x.beginPath(); x.arc(p.x * s, p.y * s + 3, 3.4, 0, TAU); x.fill(); });
+    };
+  },
+
+  // frases com um buraco e palavras soltas: { linhas: [[antes, palavra, depois]], sobra: [palavras a mais], errado: [frases] }
+  caderno(j, o) {
+    const L = o.linhas, W = mistura([...L.map(l => l[1]), ...(o.sobra || [])]); let at = 0, er = 0; j.q.innerHTML = `<div class="folha">${L.map((l, i) => `<p data-i="${i}">${l[0]} <b></b>${l[2]}</p>`).join('')}</div><div class="fichas">${W.map(w => `<button type="button">${w}</button>`).join('')}</div>`; const F = [...j.q.querySelectorAll('.folha p')], B = [...j.q.querySelectorAll('.fichas button')];
+    const pinta = () => { F.forEach((p, i) => { p.className = i < at ? 'ok' : i === at ? 'vez' : ''; $('b', p).textContent = i < at ? L[i][1] : ''; }); F[Math.min(at, F.length - 1)].scrollIntoView?.({ block: 'nearest' }); j.prog(at, L.length); };
+    const poe = b => { if (j.acabou || at >= L.length) return; if (b.textContent === L[at][1]) { at++; b.disabled = true; toca('pagina'); j.diz(''); pinta(); if (at >= L.length) { toca('memoria'); j.diz(o.certo || 'Tudo no lugar.'); j.fim({ erros: er }, 1500); } return; } er++; toca('ui_erro', { forca: .4 }); j.diz((o.errado || ['Não é essa.'])[(er - 1) % (o.errado?.length || 1)]); b.classList.add('nao'); setTimeout(() => b.classList.remove('nao'), 450); };
+    for (const b of B) b.addEventListener('click', () => poe(b)); pinta(); j.vence = () => { while (at < L.length) poe(B.find(b => !b.disabled && b.textContent === L[at][1])); };
+  },
+
+  // juntar promessas até a vila inteira concordar: { casas: [[código, nome, reclamação]], leis: [[código, texto, casas que gostam, casas que não aceitam]], max }
+  acordo(j, o) {
+    const S = new Set(), K = o.casas, M = o.max || 3; let er = 0; j.q.innerHTML = `<div class="casas">${K.map(k => `<span data-k="${k[0]}"><i></i>${k[1]}</span>`).join('')}</div><div class="leis">${o.leis.map(l => `<button type="button" data-l="${l[0]}">${l[1]}</button>`).join('')}</div><button type="button" class="vai">Ler em voz alta</button>`; const B = [...j.q.querySelectorAll('.leis button')], H = [...j.q.querySelectorAll('.casas span')], V = $('.vai', j.q);
+    const aceita = () => { const L = o.leis.filter(l => S.has(l[0])); return new Set(K.map(k => k[0]).filter(k => L.some(l => l[2].includes(k)) && !L.some(l => l[3]?.includes(k)))); }, pinta = () => { for (const b of B) { const on = S.has(b.dataset.l); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } V.disabled = S.size !== M; j.prog(S.size, M); };
+    const troca = l => { if (j.acabou || j.ocup) return; if (S.has(l)) S.delete(l); else { if (S.size >= M) { toca('ui_erro', { forca: .3 }); return j.diz(`São só ${M}. Tire uma antes.`); } S.add(l); } toca('ui_toque'); for (const h of H) h.className = ''; pinta(); };
+    const le = async () => { if (j.acabou || j.ocup || S.size !== M) return; j.ocup = 1; const A = aceita(); let n = 0; for (const h of H) { await new Promise(ok => setTimeout(ok, 330)); const v = A.has(h.dataset.k); h.className = v ? 'sim' : 'nao'; toca(v ? 'cristal' : 'ui_erro', { forca: v ? .6 : .2, tom: .8 + n * .1 }); n++; } j.ocup = 0; if (A.size === K.length) { j.diz(o.certo || 'Todas as casas tocaram.'); toca('memoria'); return j.fim({ erros: er, leis: [...S] }, 1500); } er++; const k = K.find(k => !A.has(k[0])); j.diz(`${k[1]}: ${k[2]}`); };
+    for (const b of B) b.addEventListener('click', () => troca(b.dataset.l)); V.addEventListener('click', le); pinta(); j.vence = () => { S.clear(); for (const l of o.solucao) S.add(l); pinta(); le(); };
+  },
+
+  // respirar junto com a luz: { voltas: [segundos de cada piscada], cores: [cor de cada volta] }
+  pisca(j, o) {
+    const x = j.tela(1), T = o.voltas, C = o.cores || [], QUER = o.quer || .62; let v = .15, seg = 0, n = 0, f = 0, bom = 0, tot = 0, wait = 1.2, boa = 0; j.prog(0, T.length); j.toque = () => { seg = 1; }; j.solta = () => { seg = 0; }; j.vence = () => { while (n < T.length) { n++; } j.prog(n, T.length); j.fim(true, 700); };
+    const anel = k => .5 - .5 * Math.cos(k * TAU);
+    j.quadro = dt => {
+      const s = j.s, c = s / 2; if (!j.acabou) { v += (seg ? 1 - v : -v) * Math.min(1, dt * 1.75) + (seg ? .16 : -.16) * dt; v = lim(v, 0, 1); if (wait > 0) wait -= dt; else { f += dt / T[n]; const q = Math.abs(v - anel(f)) < .19; tot += dt; if (q) bom += dt; boa += ((q ? 1 : 0) - boa) * Math.min(1, dt * 6); if (f >= 1) { const ok = bom / tot >= QUER; if (ok) { n++; toca('memoria', { forca: .6, tom: .8 + n * .12 }); j.prog(n, T.length); j.diz((o.fala || [])[n - 1] || 'Isso.'); } else { toca('ui_erro', { forca: .3 }); j.diz('Quase. Olhe o anel, não a luz.'); } f = 0; bom = tot = 0; wait = 1; if (n >= T.length) j.fim(true, 1400); } } }
+      const R = .1 * s + .34 * s * v, a = wait > 0 ? 0 : anel(f), A = .1 * s + .34 * s * a, K = C[Math.min(n, C.length - 1)] || '255,215,120'; x.clearRect(0, 0, s, s); x.fillStyle = '#0b0d1c'; x.beginPath(); x.roundRect(0, 0, s, s, 10); x.fill(); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(230,235,255,${(.75 - v * .7) * (.5 + .5 * Math.sin(j.t * 2 + i * 7))})`; x.beginPath(); x.arc(s * ((i * .618) % 1), s * ((i * .377 + .1) % 1), 1.3, 0, TAU); x.fill(); }
+      const g = x.createRadialGradient(c, c, 2, c, c, R * 1.18); g.addColorStop(0, `rgba(255,252,235,${.35 + .6 * v})`); g.addColorStop(.45, `rgba(${K},${.3 + .55 * v})`); g.addColorStop(1, `rgba(${K},0)`); x.fillStyle = g; x.fillRect(0, 0, s, s); x.strokeStyle = boa > .5 ? '#fff4c8' : 'rgba(200,210,255,.75)'; x.lineWidth = boa > .5 ? 5 : 3; x.setLineDash(wait > 0 ? [4, 8] : []); x.beginPath(); x.arc(c, c, A, 0, TAU); x.stroke(); x.setLineDash([]);
+      x.strokeStyle = `rgba(${K},.95)`; x.lineWidth = 2.5; x.beginPath(); x.arc(c, c, R, 0, TAU); x.stroke();
     };
   },
 
