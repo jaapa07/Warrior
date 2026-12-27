@@ -30,14 +30,14 @@ class Icone {          // figura pequena no chão, entra na mesma ordem dos pers
 // chama em pé no chão: quem passa na frente cobre, quem passa atrás aparece por trás
 class Labareda {
   constructor(m, h, c, luz = .3, pe = 1) { Object.assign(this, { x: m.x, y: m.y, h, c, luz, pe, alto: h, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
-  pintaSombra() { if (this.luz) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2, h: this.h * 2, cor: this.c, k: this.luz * this.alfa * (.8 + .2 * Math.sin(J.t * 7 + this.s)), chao: 1 }]); }
-  pinta() { J.fx._pinta([{ tipo: 23, x: this.x, y: this.y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.pe ? this.y : 0 }]); }
+  pintaSombra() { if (this.luz && !J.breu) J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: this.h * 2, h: this.h * 2, cor: this.c, k: this.luz * this.alfa * (.8 + .2 * Math.sin(J.t * 7 + this.s)), chao: 1 }]); }
+  pinta() { if (J.breu) return; J.fx._pinta([{ tipo: 23, x: this.x, y: this.y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.pe ? this.y : 0 }]); }
 }
 // luz de lampião: chama pequena no alto e um círculo claro no chão
 class Facho {
   constructor(m, alt, h, c) { Object.assign(this, { x: m.x, y: m.y + .012, alt, h, c, alto: alt, voa: 0, ordem: 0, alfa: 0, s: Math.random() * 50 }); }
-  pintaSombra() { J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: 5, h: 5, cor: this.c, k: .3 * this.alfa * (1 - .8 * (J.mundo.sol ?? 0)) * (.93 + .07 * Math.sin(J.t * 5 + this.s)), chao: 1 }]); }
-  pinta() { const y = this.y - this.alt, k = this.alfa * (.9 + .1 * Math.sin(J.t * 6 + this.s)) * (1 - .6 * (J.mundo.sol ?? 0)); J.fx._pinta([{ tipo: 23, x: this.x, y: y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.y }, { tipo: 11, x: this.x, y: y - this.h * .4, w: 1.5, h: 1.5, cor: this.c, k: .62 * k, pe: this.y }]); }
+  pintaSombra() { if (J.breu) return; J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: 5, h: 5, cor: this.c, k: .3 * this.alfa * (1 - .8 * (J.mundo.sol ?? 0)) * (.93 + .07 * Math.sin(J.t * 5 + this.s)), chao: 1 }]); }
+  pinta() { if (J.breu) return; const y = this.y - this.alt, k = this.alfa * (.9 + .1 * Math.sin(J.t * 6 + this.s)) * (1 - .6 * (J.mundo.sol ?? 0)); J.fx._pinta([{ tipo: 23, x: this.x, y: y - this.h * .48, w: this.h * .84, h: this.h, cor: this.c, k: 1, s: this.s, alfa: this.alfa, pe: this.y }, { tipo: 11, x: this.x, y: y - this.h * .4, w: 1.5, h: 1.5, cor: this.c, k: .62 * k, pe: this.y }]); }
 }
 export const FRIO = [.12, .5, 1], LUZ_FRIA = [.28, .72, 1.05];
 class Npc {
@@ -133,7 +133,7 @@ export const objetos = {
   usa() { const o = this.maisPerto(); if (!o) return; J.heroi.a.olha(o.x - J.heroi.x, o.y - J.heroi.y); o.usa(); },
 
   // ---- desenho
-  luzes() { lampada.luz(); const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, J.S.coisas.vara ? 4.6 : 3.6, [1.05, .8, .5], (J.S.coisas.vara ? .86 : .72) * esc);     // lanterna do grupo à noite
+  luzes() { lampada.luz(); J.montaria?.luz(); const h = J.heroi, esc = 1 - (J.mundo.sol ?? 1); if (h && esc > .05 && !(J.breu >= 1) && J.modo === 'jogo') J.mundo.luz(h.x, h.y - .35, J.S.coisas.vara ? 4.6 : 3.6, [1.05, .8, .5], (J.S.coisas.vara ? .86 : .72) * esc);     // lanterna do grupo à noite
     for (const o of this.lista) if (o.tipo === 'lasca') J.mundo.luz(o.x, o.y - .4, 1.4, [1, .7, .35], .5); else if (o.luz) J.mundo.luz(o.x, o.y - .3, o.luz[3] || 1.4, o.luz, .6); },
   pintaChao() {
     const S = J.S, z = J.mundo.atual, fx = J.fx, L = []; if (!S) return; for (const o of this.lista) if (o.tipo === 'pedra') { const on = S.pedras.includes(z.id), t = J.t; L.push({ tipo: 3, x: o.px, y: o.py, w: 2.1 * MAIOR, h: 2.1 * MAIOR, cor: on ? [.4, .85, 1] : [.6, .62, .66], k: on ? .55 + .2 * Math.sin(t * 1.7) : .22, g: t * .15, chao: 1, m: fx.runas }); if (on && Math.random() < .12) fx.par({ x: o.px + sorte(-.6, .6), y: o.py + sorte(-.2, .3), vy: -sorte(.3, .7), tam: sorte(.015, .035), c: [.5, .9, 1], dur: 1.2 }); } else if (o.anel && o.raio) L.push({ tipo: 15, x: o.x, y: o.y, w: 1.5, h: 1.5, cor: cor(o.cor || '#ffd76a'), k: 1, chao: 1, alfa: .7 + .3 * Math.sin(J.t * 3) });

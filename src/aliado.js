@@ -18,7 +18,7 @@ export class Aliado extends Vivo {
   }
   poe(px, py) { const q = this.objeto ? { x: px, y: py } : this.zona.perto(px, py), m = this.zona.m(q.x, q.y); this.poeXY(m.x, m.y); this.casa = { ...m }; if (this.o.vira) this.a.vira = this.o.vira; return this; }
   quadro(dt) { this.vv = 0; if (this.poseT > 0 && ((this.poseT -= dt) <= 0 || this.caido)) { this.poseT = 0; this.a.pose = null; } if (this.caido) { this.caido += dt; if (!J.combate && this.caido > 1.6 && !this.objeto) this.levanta(.6); } else if (!this.objeto && !this.parado && !this.ocupado && (!J.trava || this.passeia)) this.pensa(dt); const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
-  anda(dx, dy, dt, f = 1) { const v = J.heroi.st.vel * 1.16 * f * (this.tem('lento') ? .55 : 1); if (Math.abs(dx) > .1) this.a.vira = dx > 0 ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte)) this.a.olha(dx, dy); if (move(this, dx * v * dt, dy * v * dt * YV)) this.vv = v * Math.hypot(dx, dy); }
+  anda(dx, dy, dt, f = 1) { const v = J.heroi.st.vel * 1.16 * (J.montaria?.passo() || 1) * f * (this.tem('lento') ? .55 : 1); if (Math.abs(dx) > .1) this.a.vira = dx > 0 ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte)) this.a.olha(dx, dy); if (move(this, dx * v * dt, dy * v * dt * YV)) this.vv = v * Math.hypot(dx, dy); }
   irAte(x, y, dt, f = 1, perto = .3) { const dx = x - this.x, dy = (y - this.y) / YV, d = Math.hypot(dx, dy); if (d < perto) return true; this.anda(dx / d, dy / d, dt, f * lim(d * 1.6, .45, 1)); return false; }
   // vai até um ponto: em linha reta quando dá, pelo caminho quando há coisa no meio ou quando enroscou
   rumoA(x, y, dt, f = 1, perto = .3) {

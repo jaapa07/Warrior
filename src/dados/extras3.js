@@ -13,14 +13,14 @@ import { NOITE, MANHA, TARDE, POENTE, S_, pista, comenta, laco, enfeita } from '
 export const acompanha = {
   cria(M, id, st, s, r, z) { const g = GENTE[st.quem] || {}; r.c = mede(z, trilha(z, st.via)); r.f = new Figurante(g.arte || st.quem, st.via[0][0], st.via[0][1], { ...g, id: st.quem, solto: 1 }, z); r.figs.push(r.f); r.d = 0; r.ja = 0; r.sus = 0; r.v = {}; },
   quadro(M, id, st, s, r, z, dt) {
-    const f = r.f, h = J.heroi, d = distE(f, h); if (J.trava || J.combate) { f.mv = 0; return; } if (!r.ja) { if (d < 3) { r.ja = 1; M.balao(f, 'Zzz… com licença…', 2); } return; }
-    const longe = st.longe || 5, mexeu = Math.hypot(h.x - (r.hx ?? h.x), h.y - (r.hy ?? h.y)) > .5 * dt, perto = mexeu ? st.perto || .85 : 0; r.hx = h.x; r.hy = h.y;   // parado não faz barulho: se ele vier na sua direção, é só esperar passar
-    r.sus = lim(r.sus + (d < perto ? dt * .8 : d > longe ? dt * .55 : -dt * .5), 0, 1); r.med = 1; J.ui.medidor({ nome: d < perto ? 'Vai acordar!' : d > longe ? 'Está sumindo' : 'Sono', k: 1 - r.sus, cor: r.sus > .5 ? '#ff6a4a' : '#a8c8ff' });
+    const f = r.f, h = J.heroi, d = distE(f, h); if (J.trava || J.combate) { f.mv = 0; return; } if (!r.ja) { if (d < 3) { r.ja = 1; M.balao(f, st.inicio || 'Zzz… com licença…', 2); } return; }
+    const longe = st.longe || 5, mexeu = Math.hypot(h.x - (r.hx ?? h.x), h.y - (r.hy ?? h.y)) > .5 * dt, perto = mexeu ? st.perto ?? .85 : 0; r.hx = h.x; r.hy = h.y;   // parado não faz barulho: se ele vier na sua direção, é só esperar passar
+    r.sus = lim(r.sus + (d < perto ? dt * .8 : d > longe ? dt * .55 : -dt * .5), 0, 1); r.med = 1; J.ui.medidor({ nome: d < perto ? 'Vai acordar!' : d > longe ? st.aviso || 'Está sumindo' : st.nome || 'Sono', k: 1 - r.sus, cor: r.sus > .5 ? '#ff6a4a' : '#a8c8ff' });
     if (r.sus >= 1) { r.sus = 0; r.d = Math.max(0, r.d - 5); toca('ui_erro', { forca: .5 }); M.balao(f, d < perto ? st.acorda || 'Hã? Não fui eu!' : st.perdeu || 'Zzz… sozinho não…', 2); }
     const v = d > longe ? .25 : st.vel || .95; r.d = Math.min(r.c.s, r.d + v * dt); const m = em(r.c, r.d); if (Math.abs(m.x - f.x) > .002) f.a.vira = m.x > f.x ? 1 : -1; f.x = m.x; f.y = m.y; f.mv = v; const k = r.d / r.c.s; (st.papo || []).forEach(([q, t], i) => { if (k >= q && !r.v[i]) { r.v[i] = 1; M.balao(f, t, 4.4); toca('memoria', { forca: .3 }); } }); if (k >= 1 && !r.fimJa) { r.fimJa = 1; f.mv = 0; M.avanca(id); }
   },
   alvo(M, id, st, s, r) { if (!r?.f || J.mundo.atual?.id !== st.z) return { z: st.z, x: st.via[0][0], y: st.via[0][1], semAnel: 1 }; const p = r.f.zona.p(r.f.x, r.f.y); return { z: st.z, x: p.x, y: p.y, semAnel: 1 }; },
-  chao(L, st, s, r) { const f = r.f; if (!f || !r.ja) return; for (const [q, c] of [[st.perto || .85, '#ff9a7a'], [st.longe || 5, '#a8c8ff']]) L.push({ tipo: 15, x: f.x, y: f.y, w: q * 2, h: q * 2, cor: cor(c), k: 1, chao: 1, alfa: .35 }); },
+  chao(L, st, s, r) { const f = r.f; if (!f || !r.ja) return; for (const [q, c] of [[st.perto ?? .85, '#ff9a7a'], [st.longe || 5, '#a8c8ff']]) L.push({ tipo: 15, x: f.x, y: f.y, w: q * 2, h: q * 2, cor: cor(c), k: 1, chao: 1, alfa: .35 }); },
 };
 
 enfeita('gelo', [726, 752].map(x => ({ q: 'banco', x, y: 302, tam: .95, se: S => S.feitas.includes('x_sentar') })));

@@ -4,7 +4,7 @@ import { segue, sorte } from './tempo.js';
 
 export const lampada = {
   on: 0, k: 0, falta: 0,                     // k: 0 abaixada … 1 erguida; falta: a etapa pede a lamparina
-  tem() { const S = J.S; return !!S && (!!S.sinais.lampada || S.feitas.includes('v1')) && !J.heroi?.disfarce; },
+  tem() { const S = J.S; return !!S && (!!S.sinais.lampada || S.feitas.includes('v1')) && !J.heroi?.disfarce && !(J.breu >= 1); },
   acesa() { return this.k > .5; },
   troca(v = !this.on) { if (!this.tem() || J.trava || J.cena || J.combate) return; this.on = v ? 1 : 0; toca(v ? 'equipar' : 'ui_volta', { forca: .5 }); if (v) { J.fx.onda(J.heroi.x, J.heroi.y, '#ffd98a', 2.2, .6); J.fx.faiscas(J.heroi.x, J.heroi.y - .8, '#ffe2a0', 12, .8, { tp: 5 }); } J.ui.lampada(); },
   quadro(dt) {

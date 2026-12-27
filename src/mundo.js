@@ -138,12 +138,12 @@ export class Mundo {
   clima(dt) {
     const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
     const noite = (l.noite || [.42, .48, .74]).map(v => v * (J.S?.sinais['claro_' + this.atual?.id] ? 1.34 : 1.14) + .03), dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
-    if (J.climaX?.chuva && !inter) a = a.map((v, i) => v * [.7, .76, .86][i]); this.sol = inter ? 1 - (l.escuro || 0) : sol; if (J.som) { const q = J.som.clima, cx = inter ? null : J.climaX; q.sol = inter ? 1 : sol; q.chuva = cx?.chuva ? Math.min(1, .25 + cx.chuva * .25) : 0; q.vento = cx?.chuva > 2 || cx?.neve > 5 ? 1 : 0; q.fogo = J.musCena === 'acampamento' ? 1 : 0; } for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
+    if (J.climaX?.chuva && !inter) a = a.map((v, i) => v * [.7, .76, .86][i]); if (J.breu && !J.x1) a = J.breu < 1 ? [.34, .4, .68] : [.1, .115, .2]; this.sol = inter ? 1 - (l.escuro || 0) : sol; if (J.som) { const q = J.som.clima, cx = inter ? null : J.climaX; q.sol = inter ? 1 : sol; q.chuva = cx?.chuva ? Math.min(1, .25 + cx.chuva * .25) : 0; q.vento = cx?.chuva > 2 || cx?.neve > 5 ? 1 : 0; q.fogo = J.musCena === 'acampamento' ? 1 : 0; } for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
   }
   luz(x, y, r, c, f = 1) { this.luzes.push([x, y, r, c, f]); }     // luz de um golpe ou feitiço, só neste quadro
   pintaLuz() {
     const gl = G.gl, a = this.amb; noAlvo(this.lz); gl.clearColor(a[0] * .5, a[1] * .5, a[2] * .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('soma'); poe(this.pl, { C: this.cam.C });
-    const k = 1.05 - this.sol * .72, c = this.cam, um = (x, y, r, q, f) => { if (Math.abs(x - c.x) > c.vw / 2 + r || Math.abs(y - c.y) > c.vh / 2 + r) return; poe(this.pl, { L: [x, y, r, r * .8], c: [q[0] * f, q[1] * f, q[2] * f] }); desenha(); };
+    const k = (1.05 - this.sol * .72) * (J.breu ? .07 : 1), c = this.cam, um = (x, y, r, q, f) => { if (Math.abs(x - c.x) > c.vw / 2 + r || Math.abs(y - c.y) > c.vh / 2 + r) return; poe(this.pl, { L: [x, y, r, r * .8], c: [q[0] * f, q[1] * f, q[2] * f] }); desenha(); };
     for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
     for (const [x, y, r, q, f] of this.luzes) um(x, y, r, q, f); this.luzes.length = 0; noAlvo(null);
   }
