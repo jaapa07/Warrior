@@ -37,6 +37,10 @@ const mesmo = (id, n) => id === n.id || id === n.d.de;
 const CONTEUDO = 10;      // versão da história: jogos salvos antes dela passam por `velho`
 const PREM = ['matar', 'juntar', 'usar', 'ondas', 'fazer'];
 
+// ponto sem volta: depois que alguém entrou no grupo ou um presente único foi entregue, a missão recomeça dali
+const UNICO = /\.(recruta|ganhaCoisa|ganhaEquip)\(/, fonte = (o, n = 0) => { let r = ''; if (o && n < 4) for (const k of Object.keys(o)) { const d = Object.getOwnPropertyDescriptor(o, k), v = d.get || d.value; if (typeof v === 'function') r += v; else if (v && typeof v === 'object') r += fonte(v, n + 1); } return r; };
+export const inicioDe = (q, e) => { for (let i = Math.min(e, q.etapas.length); i-- > 0;) if (UNICO.test(fonte(q.etapas[i]))) return i + 1; return 0; };
+
 export const missoes = {
   feita: id => J.S.feitas.includes(id) || !!J.S.sinais[id],
   ativa: id => !!J.S.miss[id],
@@ -56,6 +60,8 @@ export const missoes = {
   inicia(id) {
     const st = this.etapa(id), S = J.S, s = S.miss[id]; if (!st) return this.conclui(id); if (st.se && !st.se(S, this)) { s.e++; return this.inicia(id); } s.n = 0; s.p = []; delete s.v; st.ini?.(this, s); if (st.t === 'lugar' && J.mundo.atual?.id === st.z) return this.avanca(id); this.conta(st, s); if (st.t === 'juntar') { s.n = Math.min(st.n, S.coisas[st.q] || 0); } this.acerta(); this.cria(id); J.objs?.refaz(); J.ui.rastro(); this.confere(id);
   },
+  // perdeu nesta missão? os inimigos dela voltam um pouco mais cansados
+  cansa: id => Q[id].oculta || Q[id].repete ? 1 : 1 - .09 * Math.min(4, J.S.sinais['caiu_' + id] || 0),
   // etapas que contam o que já se tem (as quarenta lascas, por exemplo) leem o número verdadeiro
   conta(st, s) { if (st?.conta) s.n = Math.min(st.n || 1, st.conta(J.S)); },
   // nível de um chefe ou de um duelo: nas terras de ordem livre, `nv` é só a referência das medidas dele
@@ -63,12 +69,12 @@ export const missoes = {
   // inimigos ou chefes que a etapa coloca no mundo
   cria(id) {
     const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas || st.bocas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); if (st.bocas) respira.cria(st, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;
-    if (st.t === 'chefe') { if (s.fora || s.n) return; const aj = 1 - .09 * Math.min(4, J.S.sinais['caiu_' + id] || 0), v = J.jogo.criaChefe(st.q, z, st.x, st.y, { ...this.doNivel(id, st), missao: id, vida: aj * (st.vida || 1), forca: aj * (st.forca || 1) });   /* perdeu para ele? volta um pouco mais cansado */ v.acordado = false; v.est = 'calmo'; v.persegue = 1; v.surge = 0; v.espera = 1; v.escondido = !!st.surge; v.atordoadoMais = 1; if (st.fase) v.falaFase = f => st.fase(this, v, f); }
-    else if (st.t === 'matar' && st.cria) { for (const g of st.cria) J.jogo.criaGrupo(z, { ...g, n: g.n || 1, nv: g.nv || Q[id].nv || 1 }, 'm:' + id, { missao: id, elite: g.elite, nome: g.nome }); }
+    if (st.t === 'chefe') { if (s.fora || s.n) return; const aj = this.cansa(id), v = J.jogo.criaChefe(st.q, z, st.x, st.y, { ...this.doNivel(id, st), missao: id, vida: aj * (st.vida || 1), forca: aj * (st.forca || 1) });   /* perdeu para ele? volta um pouco mais cansado */ v.acordado = false; v.est = 'calmo'; v.persegue = 1; v.surge = 0; v.espera = 1; v.escondido = !!st.surge; v.atordoadoMais = 1; if (st.fase) v.falaFase = f => st.fase(this, v, f); }
+    else if (st.t === 'matar' && st.cria) { for (const g of st.cria) J.jogo.criaGrupo(z, { ...g, n: g.n || 1, nv: g.nv || Q[id].nv || 1 }, 'm:' + id, { missao: id, elite: g.elite, nome: g.nome, cansa: this.cansa(id) }); }
   },
   confere(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return; if (PREM.includes(st.t) && s.n >= (st.n || (st.pts || st.ondas || []).length || 1)) this.avanca(id); else if (st.t === 'sinal' && this.feita(st.q)) this.avanca(id); },
   async avanca(id) {
-    const s = J.S.miss[id], q = Q[id]; if (!s || s.indo) return; const st = q.etapas[s.e]; s.indo = 1; try { if (st.ao) await st.ao(this, s); } catch (e) { console.error('missão', id, s.e, e); } delete s.indo; if (!J.S.miss[id]) return; limpaEtapa(id); s.e++; delete s.fora; delete s.q; if (s.e >= q.etapas.length) return this.conclui(id); toca('item', { forca: .6 }); this.inicia(id); J.jogo.salva();
+    const s = J.S.miss[id], q = Q[id]; if (!s || s.indo) return; const st = q.etapas[s.e]; s.indo = 1; try { if (st.ao) await st.ao(this, s); } catch (e) { console.error('missão', id, s.e, e); } delete s.indo; if (J.S.miss[id] !== s) return; limpaEtapa(id); s.e++; delete s.fora; delete s.q; if (s.e >= q.etapas.length) return this.conclui(id); toca('item', { forca: .6 }); this.inicia(id); J.jogo.salva();
   },
   conclui(id) {
     const S = J.S, q = Q[id]; limpaEtapa(id); delete S.miss[id]; if (!q.repete) S.feitas.push(id); else S.sinais['fez_' + id] = (S.sinais['fez_' + id] || 0) + 1; let p = premioDe(q); const nq = nvDe(q); if (p.fresta) { const n = grupoNv(), l = Math.random() < .14; p = { xp: Math.round(60 + n * n * 3), ouro: 60 + n * 16, coisas: [['minerio', 2 + (n / 6 | 0)], [n > 11 ? 'nucleo' : 'essencia', 1]], sorte: l ? 0 : .5, nv: n }; if (l) { const d = [...J.S.grupo]; p.lenda = 1; } } if (!q.oculta && !q.quieta || p.xp) { toca('vitoria', { forca: .7 }); J.ui.missaoFeita(q, p); } if (p.ouro) J.jogo.ganhaOuro(p.ouro); if (p.xp) this.xpGrupo(p.xp); for (const [c, n] of p.coisas || []) J.jogo.ganhaCoisa(c, n); for (const e of p.equip || []) { const it = typeof e === 'string' ? gera(e, p.nv || nq, 3) : gera(e[0], p.nv || nq, e[1]); this.espaco(); J.jogo.ganhaEquip(it); } if (p.sorte) this.espaco(), J.jogo.ganhaEquip(sorteiaEquip(Math.max(nq, p.nv || 1, grupoNv() - 1) + 1, p.sorte, S.grupo)); if (p.lenda) this.espaco(), J.jogo.ganhaEquip(gera(escolhe(LENDARIOS.filter(b => !BASES[b].de || S.herois[BASES[b].de])), grupoNv() + 1));
@@ -99,7 +105,7 @@ export const missoes = {
   saiu() { ondas = null; for (const q of this.aoSair.splice(0)) q(); this.extra.length = 0; J.podeUsar = 0; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
   entrou(z) { ondas = null; this.autos(); this.acerta(); for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'lugar' && st.z === z) this.avanca(id); else this.cria(id); } },
   matou(t, v) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) continue; if (st.t === 'matar' && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) { s.n++; st.uso?.(this, s.n, v); J.ui.rastro(1); this.confere(id); } } if (ondas && v.missao === ondas.id) ondas.vivos--; },
-  caiu(v) { const id = v.missao, st = this.etapa(id); if (st?.t === 'chefe' && v.chefe) { J.S.miss[id].n = 1; rel.espera(1.9, 1).then(() => this.avanca(id)); } },
+  caiu(v) { const id = v.missao, st = this.etapa(id); if (st?.t === 'chefe' && v.chefe) { const s = J.S.miss[id]; s.n = 1; rel.espera(1.9, 1).then(() => J.S?.miss[id] === s && this.avanca(id)); } },
   coletou(c, n) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (st?.t === 'juntar' && st.q === c) { s.n = Math.min(st.n, J.S.coisas[c] || 0); J.ui.rastro(1); this.confere(id); } } },
   usou(t, q) { for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'fazer' && st.q === t && (!st.id || st.id === q)) { const s = J.S.miss[id]; s.n++; this.conta(st, s); J.ui.rastro(1); if (s.n >= (st.n || 1)) this.avanca(id); } } },
 
@@ -112,10 +118,15 @@ export const missoes = {
   },
   async comecaOndas(id) {
     const st = this.etapa(id), z = J.mundo.atual, s = J.S.miss[id]; if (ondas || !st) return; ondas = { id, vivos: 0 }; J.objs.refaz(); toca('trompa'); const N = st.ondas.length;
-    for (let i = 0; i < N; i++) { J.ui.nomeGrande(st.titulo || 'Onda', `${i + 1} de ${N}`); await rel.espera(1.6); if (!ondas || ondas.id !== id) return; for (const g0 of st.ondas[i]) { const g = st.fenda ? { ...g0, nv: grupoNv() + 1 } : g0, R = J.jogo.criaGrupo(z, { ...g, x: g.x ?? st.x + sorte(-110, 110), y: g.y ?? st.y + sorte(-70, 70) }, 'o:' + id, { missao: id, elite: g.elite, nome: g.nome, desperto: 1, fixoNv: st.fenda }); ondas.vivos += R.length; for (const v of R) { v.a.alfa = 0; rel.anima(.5, k => v.a.alfa = k); J.fx.fumo(v.x, v.y - .4, '#6a4a9a', { n: 3, tam: .7, dur: .7 }); v.surge = .6; v.persegue = 1; rel.espera(.6).then(() => v.acorda(1)); } } while (ondas && ondas.id === id && J.inimigos.some(v => v.missao === id && !v.morto)) await rel.espera(.4); if (!ondas || ondas.id !== id) return; s.n = i + 1; J.ui.rastro(1); toca('nivel', { forca: .5 }); for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * .25); }
+    for (let i = 0; i < N; i++) { J.ui.nomeGrande(st.titulo || 'Onda', `${i + 1} de ${N}`); await rel.espera(1.6); if (!ondas || ondas.id !== id) return; for (const g0 of st.ondas[i]) { const g = st.fenda ? { ...g0, nv: grupoNv() + 1 } : g0, R = J.jogo.criaGrupo(z, { ...g, x: g.x ?? st.x + sorte(-110, 110), y: g.y ?? st.y + sorte(-70, 70) }, 'o:' + id, { missao: id, elite: g.elite, nome: g.nome, desperto: 1, fixoNv: st.fenda, cansa: this.cansa(id) }); ondas.vivos += R.length; for (const v of R) { v.a.alfa = 0; rel.anima(.5, k => v.a.alfa = k); J.fx.fumo(v.x, v.y - .4, '#6a4a9a', { n: 3, tam: .7, dur: .7 }); v.surge = .6; v.persegue = 1; rel.espera(.6).then(() => v.acorda(1)); } } while (ondas && ondas.id === id && J.inimigos.some(v => v.missao === id && !v.morto)) await rel.espera(.4); if (!ondas || ondas.id !== id) return; s.n = i + 1; J.ui.rastro(1); toca('nivel', { forca: .5 }); for (const h of vivos()) h.hp = Math.min(h.st.hp, h.hp + h.st.hp * .25); }
     ondas = null; this.avanca(id);
   },
-  depoisDaQueda() { this.saiu(); J.inimigos = J.inimigos.filter(v => !v.missao); this.acerta(); for (const id of this.ativas()) { const s = J.S.miss[id], st = this.etapa(id); if (st?.t === 'ondas') s.n = 0; this.cria(id); } J.objs.refaz(); J.ui.rastro(); },
+  // o grupo caiu: a missão em que ele estava volta ao começo. Nível, itens e moedas ficam
+  emQual(ch, L) { const z = J.mundo.atual, aqui = id => { const st = this.etapa(id); return st && (!st.z || casa(st.z) === casa(z.id)); }; return [ch?.missao, ...L.map(v => v.missao), J.S.marcada].find(id => id && this.ativa(id) && aqui(id)) || null; },
+  async depoisDaQueda(id) {
+    this.saiu(); J.inimigos = J.inimigos.filter(v => !v.missao); const S = J.S, q = Q[id], era = S.miss[id]; let nome = ''; if (q && era) { const e = inicioDe(q, era.e); if (era.e > e) nome = q.nome; S.miss[id] = { e, n: 0, p: [] }; }
+    if (S.sozinho && !this.ativas().some(k => this.etapa(k)?.t === 'furtivo' || this.etapa(k)?.solo)) await this.junta(); this.acerta(); for (const k of this.ativas()) { const s = S.miss[k], st = this.etapa(k); if (k === id) { this.inicia(k); continue; } if (st?.t === 'ondas') s.n = 0; this.cria(k); } J.objs.refaz(); J.ui.rastro(); return nome;
+  },
 
   // que inimigos servem para esta etapa, e quais as missões ativas pedem agora neste lugar
   quem(st) { return new Set(st.t === 'matar' ? [].concat(st.q || Object.keys(INIMIGOS)) : Object.keys(INIMIGOS).filter(k => INIMIGOS[k].saque?.some(q => q[0] === st.q))); },
