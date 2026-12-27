@@ -114,7 +114,7 @@ export const x1 = {
   estilo() { const u = this.usos, n = ATOS.reduce((s, k) => s + (k === 'a' ? 0 : u[k]), 0); if (n + u.a < 12) return PADRAO; const m = Math.max(1, ...ATOS.slice(1, 8).map(k => u[k])); return ATOS.map(k => k === 'a' ? lim(Math.round(u.a / Math.max(1, n) * 3), 3, 9) : k === 'esq' ? lim(Math.round(u.esq / Math.max(4, u.t) * 27), 0, 9) : lim(Math.round(u[k] / m * 9), 1, 9)).join('') + lim(Math.round(u.d / Math.max(1, u.nd) * 2), 0, 9); },
   quadro(dt) {
     if (!this.on) return; J.combateT = J.t; const h = J.heroi, r = this.par ? this.lados[1].filter(v => !v.caido).sort((a, b) => distE(h, a) - distE(h, b))[0] || this.rival : this.rival; for (const v of this.todos()) { const d = distE(this.c, v); if (d > RAIO) { const w = angE(v, this.c), k = d - RAIO; v.x += Math.cos(w) * k; v.y += Math.sin(w) * k * YV; if (!v.zona.livre(v.x, v.y)) move(v, 0, 0); } }
-    if (this.on !== 1) return; this.resta -= dt; this.usos.t += dt; this.usos.d += distE(h, r); this.usos.nd++; const s = Math.max(0, Math.ceil(this.resta)); if (s !== this._s) { this._s = s; const t = $('#x1h b'); if (t) { t.textContent = s; t.classList.toggle('fim', s < 11); } if (s < 6 && s) toca('ui_toque', { forca: .5 }); } if (this.rede && J.t > (this.prxE || 0)) { this.prxE = J.t + .045; this.rede.ligeiro(fotografa(h, this.c)); } if (this.resta <= 0 && (!this.rede || this.rede.dono)) this.acaba(this.vida(0) >= this.vida(1) ? 0 : 1);
+    if (this.on !== 1) return; this.resta -= dt; this.usos.t += dt; this.usos.d += distE(h, r); this.usos.nd++; const s = Math.max(0, Math.ceil(this.resta)); if (s !== this._s) { this._s = s; const t = $('#x1h b'); if (t) { t.textContent = s; t.classList.toggle('fim', s < 11); } if (s < 6 && s) toca('ui_toque', { forca: .5 }); } if (this.rede && J.t > (this.prxE || 0)) { this.prxE = J.t + .045; this.rede.ligeiro(fotografa(h, this.c, this.resta)); } if (this.resta <= 0 && (!this.rede || this.rede.dono)) this.acaba(this.vida(0) >= this.vida(1) ? 0 : 1);
   },
   acaba(quem) { if (this.on !== 1) return; if (this.rede?.dono) this.rede.manda({ t: 'fim', n: this.nr, q: 1 - quem }); this.on = 2; this.fimRound?.(quem); },
 
@@ -159,7 +159,7 @@ export const x1 = {
   // ---- ao vivo: a mesma arena, com o amigo do outro lado
   marco(k) { const R = this.rede, M = R.marcos ??= {}; R.manda({ t: 'marco', k }); return new Promise(ok => { if (M[k]) ok(); else M[k + '!'] = ok; }); },
   chega(m) {
-    const R = this.rede, r = this.rival; if (m.t === 'e') { if (r?.remoto && this.on === 1) r.estado(m); } else if (m.t === 'g') { if (r?.remoto && this.on === 1) r.golpe(m); } else if (m.t === 'marco' && /^[a-z]\d{1,4}$/.test(m.k)) { const M = R.marcos ??= {}; M[m.k] = 1; M[m.k + '!']?.(); if (m.k[0] === 'v') R.querRev?.(); }
+    const R = this.rede, r = this.rival; if (m.t === 'e') { if (r?.remoto && this.on === 1) { r.estado(m); if (!R.dono && m.r > 0 && m.r <= TEMPO && Math.abs(m.r - this.resta) > .4) this.resta = m.r; } } else if (m.t === 'g') { if (r?.remoto && this.on === 1) r.golpe(m); } else if (m.t === 'marco' && /^[a-z]\d{1,4}$/.test(m.k)) { const M = R.marcos ??= {}; M[m.k] = 1; M[m.k + '!']?.(); if (m.k[0] === 'v') R.querRev?.(); }
     else if (m.t === 'cai' && R.dono && m.n === this.nr) this.acaba(0); else if (m.t === 'fim' && !R.dono && m.n === this.nr && (m.q === 0 || m.q === 1)) { if (this.on === 3) this.jaFim = m; else this.acaba(m.q); } else if (m.t === 'oi') R.oi?.(m);
   },
   // os dois dizem com quem lutam e o apelido; versões diferentes do jogo não se entendem

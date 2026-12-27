@@ -33,7 +33,7 @@ export class Remoto extends Heroi {
   }
   quadro(dt) {
     this.vv = 0; const N = this.net; if (N && !J.trava && !this.caido) {
-      const v = Math.min(.25, J.t - N.t + (this.rede?.atraso || 0)), tx = N.x + N.mx * v, ty = N.y + N.my * v * YV, solto = !this.ocupado || this.ocupado === 'golpe', k = solto ? 11 : 2.5; this.x = segue(this.x, tx, k, dt); this.y = segue(this.y, ty, k, dt);
+      const v = Math.min(.25, J.t - N.t + (this.rede?.atraso || 0)), tx = N.x + N.mx * v, ty = N.y + N.my * v * YV, solto = !this.ocupado || this.ocupado === 'golpe', longe = Math.hypot(tx - this.x, (ty - this.y) / YV), k = solto ? 11 : 2.5 + lim(longe - .35, 0, 1) * 11;      /* no meio de uma investida só corrige com força se as duas telas se separaram */ this.x = segue(this.x, tx, k, dt); this.y = segue(this.y, ty, k, dt);
       if (!this.ocupado) { const s = Math.hypot(N.mx, N.my); if (s > .3 && !this.parado) { this.vv = s; this.a.olha(N.mx / s, N.my / s); this.ang = Math.atan2(N.my, N.mx); } else this.a.olha(Math.cos(N.w), Math.sin(N.w) * .3); }
       else if (!N.oc && this.ocupado !== 'golpe' && J.t - this.tAc > .6 + (this.rede?.atraso || 0) * 2) larga(this);       // lá o golpe já acabou ou foi interrompido
     }
@@ -42,4 +42,4 @@ export class Remoto extends Heroi {
 }
 // ---- o estado do meu lutador, umas vinte vezes por segundo
 let i = 0;
-export function foto(h, c) { const e = {}; for (const k of EFS) if (h.ef[k]?.t > 0) e[k] = [r2(h.ef[k].t), r2(h.ef[k].v || 0)]; return { t: 'e', i: ++i, e, s: [r2(h.x - c.x), r2(h.y - c.y), r2(h.mx), r2(h.my), r2(h.ang), Math.round(h.hp / h.st.hp * 1e4) / 1e4, Math.round(h.sup), r2(h.fol ?? 1), h.df ? 1 : 0, r2(h.escudo / h.st.hp), h.ocupado ? 1 : 0] }; }
+export function foto(h, c, resta) { const e = {}; for (const k of EFS) if (h.ef[k]?.t > 0) e[k] = [r2(h.ef[k].t), r2(h.ef[k].v || 0)]; return { t: 'e', i: ++i, e, r: r2(resta), s: [r2(h.x - c.x), r2(h.y - c.y), r2(h.mx), r2(h.my), r2(h.ang), Math.round(h.hp / h.st.hp * 1e4) / 1e4, Math.round(h.sup), r2(h.fol ?? 1), h.df ? 1 : 0, r2(h.escudo / h.st.hp), h.ocupado ? 1 : 0] }; }
