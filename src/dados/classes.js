@@ -59,8 +59,23 @@ const ANTES = [
   { id: 'paladino', nome: 'Guardião da Aurora', cor: '#ffe9a0', txt: 'Protege e cura o grupo com a luz.', b: { hpP: .1, curaP: .2 }, p: { id: 'alvorecer', nome: 'Luz do Alvorecer', icone: 'aurora_escudo', cd: 16, desc: 'Um círculo de luz cura o grupo e fere quem estiver dentro por 5 segundos.' }, t: [['Luz teimosa', 'Luz do Alvorecer 15% mais forte', { h_alvorecer: .15 }], ['Mão que cura', 'Curas 12% mais fortes', { curaP: .12 }], ['Guarda alta', 'O grupo sofre 2% menos dano', { aura: .02 }], ['Fé no povo', '+4% de vida e magia', { hpP: .04, magP: .04 }]] },
   { id: 'campeao', nome: 'Campeão do Leão', cor: '#ff9a3c', txt: 'Ataca primeiro e derruba os grandes.', b: { atqP: .1, crit: .04 }, p: { id: 'salto_leao', nome: 'Salto do Leão', icone: 'amuleto_leao', cd: 13, desc: 'Salta no alvo, atordoa quem estiver em volta e bate mais forte por 6 segundos.' }, t: [['Garra', 'Salto do Leão 15% mais forte', { h_salto_leao: .15 }], ['Olhar de fera', 'Críticos causam 12% a mais', { critDano: .12 }], ['Rei da arena', 'Golpes especiais 6% mais fortes', { golpeP: .06 }], ['Orgulho', '+4% de ataque', { atqP: .04 }]] },
 ];
+// ---- forma evoluída de Auren: vem da missão de cada classe e fica guardada em `s.ev = { campeao: 1, … }`.
+// Só vale na campanha. nome: como a classe passa a se chamar; b: bônus pequeno, somado ao da classe; f: o que o poder ganha (peças de src/kits.js); mais: a linha que o menu mostra
+export const EVOLUI = {
+  campeao: { nome: 'Capitão do Leão', cor: '#ffb84a', b: { atqP: .03, hpP: .03 }, mais: 'O rugido dá barreira e força ao grupo inteiro.', f: [['apoio', { junto: 1, escudo: .12, forca: [6, .12] }]] },
+  paladino: { nome: 'Escudo do Amanhecer', cor: '#fff0a0', b: { hpP: .04, defP: .03 }, mais: 'O grupo sofre 25% menos dano por 6 segundos.', f: [['apoio', { junto: 1, protecao: [6, .25] }]] },
+  arqueiro: { nome: 'Olho do Horizonte', cor: '#c8ff7a', b: { crit: .02, atqP: .03 }, mais: 'Saem mais duas flechas, uma de cada lado.', f: [['tiros', { n: 2, ab: .5, tipo: 'seta', m: 1.7, atravessa: 1, vel: 11, r: .34, vida: 1.1, pose: 'gb2' }]] },
+  mago: { nome: 'Guardião da Brasa', cor: '#d08aff', b: { atqP: .03, cdP: .03 }, mais: 'No fim, o redemoinho empurra e atordoa.', solto: 1, f: [['onda', { r: 2, m: 1.7, noAlvo: 1, kb: .8, ef: ['atordoar', .9] }]] },
+  clerigo: { nome: 'Voz da Manhã', cor: '#fffbe0', b: { hpP: .03, curaP: .06 }, mais: 'Também levanta quem caiu, com um terço da vida.', f: [['apoio', { junto: 1, levanta: .33, cura: .06 }]] },
+  assassino: { nome: 'Passo sem Eco', cor: '#ff7a8a', b: { crit: .02, velP: .02 }, mais: 'Depois do último corte, Auren some por 2 segundos.', f: [['apoio', { junto: 1, eu: 1, furtivo: 2 }]] },
+  berserker: { nome: 'Fúria Mansa', cor: '#ffa04a', b: { hpP: .04, atqP: .02 }, mais: 'O grito derruba quem estiver perto e dá uma barreira.', f: [['onda', { r: 1.9, m: 1.5, kb: .8, ef: ['atordoar', .9], ruge: 1 }], ['apoio', { junto: 1, eu: 1, escudo: .15 }]] },
+  monge: { nome: 'Mão do Dragão', cor: '#8ae0ff', b: { velP: .02, atqP: .03 }, mais: 'Volta pelo mesmo caminho com um segundo chute.', f: [['corre', { d: -3, m: 1.5 }]] },
+};
+export const evoluiu = (id, s) => id === 'guerreiro' && !J.x1 && !!s?.ev?.[s.cl] && !!EVOLUI[s.cl];
+const nascida = {};
+const evoluida = c => nascida[c.id] ??= (E => ({ ...c, nome: E.nome, antes: c.nome, cor: E.cor, ev: E, bc: Object.fromEntries([...new Set([...Object.keys(c.bc || {}), ...Object.keys(E.b)])].map(k => [k, (c.bc?.[k] || 0) + (E.b[k] || 0)])), p: { ...c.p, desc: c.p.desc + ' ' + E.mais } }))(EVOLUI[c.id]);
 export const caminhos = id => id === 'guerreiro' && !NOVAS && !J.x1 ? ANTES : CLASSES[id];
-export const classeDe = (id, s) => s?.cl ? caminhos(id).find(c => c.id === s.cl) : null;
+export const classeDe = (id, s) => { const c = s?.cl ? caminhos(id).find(c => c.id === s.cl) : null; return c && evoluiu(id, s) ? evoluida(c) : c; };
 export const bonusCl = c => { const m = { ...c.b }; if (!J.x1) for (const k in c.bc) m[k] = (m[k] || 0) + c.bc[k]; return m; };
 export const mestre = s => s.nv >= NV_MESTRE;
 // quem escolheu o caminho de Auren antes das oito classes troca uma vez de graça (`cv`: já escolheu entre as novas)
