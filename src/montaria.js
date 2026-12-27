@@ -29,8 +29,8 @@ const tira = a => { const i = J.extras.indexOf(a); if (i >= 0) J.extras.splice(i
 
 export const montaria = {
   on: 0, k: 0, a: null, g: null, h: null,
-  nome() { return J.S?.sinais.montaria || ''; },
-  tem() { return !!this.nome(); },
+  nome() { const n = J.S?.sinais.montaria; return n ? { pavio: 'Pavio', candeia: 'Candeia', boanoite: 'Boa-Noite' }[n] || 'Pavio' : ''; },      // o save guarda um código: o nome muda com o idioma
+  tem() { return !!J.S?.sinais.montaria; },
   // onde o botão nem aparece
   aqui() { const z = J.mundo.atual, S = J.S; return !!z && !z.l.interno && !J.x1 && !J.duelo && !(J.breu >= 1) && !S.sozinho && !S.miss.m0 && !J.heroi?.disfarce; },
   // por que não dá para montar agora
