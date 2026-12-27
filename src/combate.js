@@ -64,7 +64,7 @@ export function rumo(z, x, y) {              // direção que diminui a distânc
 // ---- efeitos
 const COR_EF = { queimar: '#ff8a3a', veneno: '#8be05a', sangrar: '#ff4a5a', regen: '#6dffa8' };
 export function poeEfeito(v, nome, dur, val = 0, de = null) { if (v.pazT > 0) return;
-  if (v.caido || v.morto) return; if ((v.chefe || J.x1 || J.duelo?.lut) && (nome === 'congelar' || nome === 'atordoar')) { if ((v.imune || 0) > J.t) { J.fx.numero(['Imune'], v.x, v.y - v.a.alto, '#cfd6e6', .55); return; } dur *= .5; v.imune = J.t + 7; } if (v.time === 0 && (nome === 'lento' || nome === 'veneno' || nome === 'queimar' || nome === 'congelar') && J.t < (J.efeitosGrupo.antidoto || 0)) return;
+  if (v.caido || v.morto || v.remoto) return; if ((v.chefe || J.x1 || J.duelo?.lut) && (nome === 'congelar' || nome === 'atordoar')) { if ((v.imune || 0) > J.t) { J.fx.numero(['Imune'], v.x, v.y - v.a.alto, '#cfd6e6', .55); return; } dur *= .5; v.imune = J.t + 7; } if (v.time === 0 && (nome === 'lento' || nome === 'veneno' || nome === 'queimar' || nome === 'congelar') && J.t < (J.efeitosGrupo.antidoto || 0)) return;
   const e = v.ef[nome]; if (e && e.t > 0) { e.t = Math.max(e.t, dur); e.v = Math.max(e.v, val); e.de = de || e.de; } else v.ef[nome] = { t: dur, v: val, ac: 0, de }; if (nome === 'congelar' || nome === 'atordoar') { v.tk++; v.ocupado = null; v.prep = null; if (v.a) { v.a.pose = null; v.a.rot = 0; v.a.incl = 0; } v.aviso?.(); }
 }
 export function passaEfeitos(v, dt) {
@@ -75,7 +75,7 @@ export function poeEscudo(v, q, dur) { if (v.caido) return; v.escudo = Math.max(
 export function cura(v, q, quieto = 0) { if (v.caido || v.morto || q <= 0) return; const a = v.hp; v.hp = Math.min(v.st.hp, v.hp + q); if (!quieto && v.hp - a >= 1) { J.fx.numero('+' + Math.round(q), v.x, v.y - v.a.alto, '#7dff9a', .8); J.fx.sobe(v.x, v.y, '#7dff9a', 8, .3); } }
 
 // tira vida direto (veneno, fogo, espinhos)
-function perde(v, d, de, c, tam, mudo) { if (v.morto || v.caido) return; d = Math.round(d); v.hp -= d; J.fx.numero(d, v.x, v.y - v.a.alto * .9, c, tam); if (v.hp <= 0) { v.hp = 0; v.cai(de); } }
+function perde(v, d, de, c, tam, mudo) { if (v.morto || v.caido || v.remoto) return;   /* no duelo ao vivo, quem perde vida é decidido no celular de quem apanha */ d = Math.round(d); v.hp -= d; J.fx.numero(d, v.x, v.y - v.a.alto * .9, c, tam); if (v.hp <= 0) { v.hp = 0; v.cai(de); } }
 
 const somElem = { fogo: 'fogo', gelo: 'gelo', raio: 'raio', sombra: 'sombra', espirito: 'espirito' };
 const her0 = v => v.time === 0;
@@ -87,7 +87,7 @@ export function fere(de, em, m, o = {}) {
   d *= pesa(de, em, o); if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (em.guarda) d *= 1 - em.guarda; if (em.df) d *= CORTA; if (em.time === 0) d *= 1 - doGrupo('aura'); if (J.x1) d *= J.x1.pesa(de, em); else if (de.rival) d *= de.fx || 1; if (em.atordoadoMais && em.parado) d *= 1.25; if (em.noAr) { d *= 1.2; if (em.leve && em.vz < 2.2 && (em.jg = (em.jg || 0) + 1) < 7) em.vz = 2.4 - em.jg * .3; } if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
   if (em.df) segurou(em, d / CORTA);
   let abs = 0; if (em.escudo > 0) { abs = Math.min(em.escudo, d); em.escudo -= abs; d -= abs; if (em.escudo <= 0) { J.fx.faiscas(em.x, em.y - em.a.alto * .5, '#8fd0ff', 16, 1, { tp: 7 }); toca('bloqueio', { pan: pan(em.x) }); } }
-  if (her0(em) && de.cg) de.cg.bateu = 1; em.hp -= d; const px = em.x, py = em.y - (em.a.voa + em.a.alto * .5), a = o.ang ?? angE(de, em), ce = ELEM[el]?.cor || '#fff', her = em.time === 0;
+  if (her0(em) && de.cg) de.cg.bateu = 1; if (!em.remoto) em.hp -= d; const px = em.x, py = em.y - (em.a.voa + em.a.alto * .5), a = o.ang ?? angE(de, em), ce = ELEM[el]?.cor || '#fff', her = em.time === 0;
   if (d > 0) J.fx.numero(d, px, em.y - em.a.voa - em.a.alto * .95, her ? '#ff6a5a' : cr ? '#ffd24a' : fr > 0 ? '#ffb07a' : '#ffffff', (cr ? 1.35 : 1) * (o.forte ? 1.15 : .95) * (her && em !== J.heroi ? .65 : 1)); else if (abs) J.fx.numero(abs, px, em.y - em.a.voa - em.a.alto, '#9fd4ff', .7);
   if (cr && !her) J.fx.numero(['Crítico'], px, em.y - em.a.voa - em.a.alto * 1.2, '#ffd24a', .55); if (fr > 0 && !her && Math.random() < .5) J.fx.numero(['Fraqueza'], px, em.y - em.a.voa - em.a.alto * .6, ce, .5); else if (fr < 0 && !her && Math.random() < .3) J.fx.numero(['Resistiu'], px, em.y - em.a.voa - em.a.alto * .6, '#a8b0c0', .5);
   J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14);
@@ -97,7 +97,7 @@ export function fere(de, em, m, o = {}) {
   if (o.ef && !em.df) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
   if (D.vampiro && (de.time === 0 || de.rival)) cura(de, d * D.vampiro, 1); if (o.suga) cura(de, d * o.suga, 1); if (S.espinhos && !o.volta && (her || em.rival)) { perde(de, d * S.espinhos + 1, em, '#ffd0a0', .6); }
   if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival || J.x1 ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
-  em.apanhou?.(de, d, o); if (em.hp <= 0) { em.hp = 0; em.cai(de, o); } return d;
+  em.apanhou?.(de, d, o); if (em.hp <= 0 && !em.remoto) { em.hp = 0; em.cai(de, o); } return d;
 }
 
 // golpe em arco: acerta todos à frente

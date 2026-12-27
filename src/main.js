@@ -17,7 +17,7 @@ import { LUGARES } from './dados/lugares.js';
 import * as salva from './salva.js';
 import * as itens from './dados/itens.js';
 import { missaoDe } from './cronica.js';
-import { x1, campanha, leLink } from './x1.js';
+import { x1, campanha, leLink, linkSala } from './x1.js';
 
 Object.assign(ETAPAS, ETAPASX);
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
@@ -34,7 +34,7 @@ async function abre() {
   try { await prepara($('#tela')); } catch (e) { console.error(e); return falha(/webgl/i.test(e.message) ? 'Este navegador não abriu o WebGL2, que desenha o mundo. Tente um navegador mais novo.' : e.message); }
   ui.monta(); preparaEntrada($('#area'), $('#alav')); if (J.dprTeste === undefined && new URLSearchParams(location.search).has('leve')) J.dprTeste = 1;
   await Promise.allSettled([...L.filter(f => f.startsWith('a_')).map(f => tex(f, { mip: true })), J.mundo.zona(J.mundo.z[z] ? z : 'vale').carrega(), bytes('icones.webp'), bytes('retratos.webp'), document.fonts?.load('700 40px "Grenze Gotisch"'), document.fonts?.load('400 18px Grenze')]);
-  carga.ao = null; menuInicial(); const des = leLink(); if (des) x1.tela(des, () => { history.replaceState(null, '', location.pathname); });
+  carga.ao = null; menuInicial(); const des = leLink(); const sala = linkSala(), limpa = () => { history.replaceState(null, '', location.pathname); }; if (sala) x1.tela(null, limpa, sala); else if (des) x1.tela(des, limpa);
 }
 function falha(m) { const e = I.querySelector('.est') || I.appendChild(el('<p class="est"></p>')); e.textContent = 'Não deu para abrir o jogo. ' + m; e.classList.add('mal'); }
 const falta = S => { const m = missaoDe(S); return m ? `<small class="mi">${esc(m)}</small>` : ''; };

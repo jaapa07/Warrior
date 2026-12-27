@@ -14,12 +14,12 @@ export function defende(h, dt) {
 }
 // o golpe bateu na guarda: gasta fôlego conforme a força dele
 export function segurou(h, d) {
-  h.fol -= lim(d / h.st.hp * 3.2, .05, .5); J.fx.faiscas(h.x + h.a.vira * .3, h.y - h.a.alto * .5, '#a9d6ff', 10, .9, { tp: 7 }); toca('bloqueio', { pan: pan(h.x), forca: .8 }); if (h.fol <= 0) quebra(h);
+  if (!h.remoto) h.fol -= lim(d / h.st.hp * 3.2, .05, .5); J.fx.faiscas(h.x + h.a.vira * .3, h.y - h.a.alto * .5, '#a9d6ff', 10, .9, { tp: 7 }); toca('bloqueio', { pan: pan(h.x), forca: .8 }); if (h.fol <= 0 && !h.remoto) quebra(h);
 }
 function quebra(h) {
   h.fol = 0; h.df = 0; h.folT = 1.2; h.ocupado = null; h.a.incl = 0; if (h.ia) h.ia.def = 0; J.fx.faiscas(h.x, h.y - h.a.alto * .5, '#8fd0ff', 24, 1.3, { tp: 7 }); J.fx.numero(['Guarda quebrada'], h.x, h.y - h.a.alto * 1.15, '#ffb07a', .7); toca('critico', { pan: pan(h.x), forca: .7 }); poeEfeito(h, 'atordoar', 1.6);
 }
-function brilho(h) {
+export function brilho(h) {
   let some = 0; const f = q => { q.x = h.x + h.a.vira * .3; q.y = h.y - (h.a.voa || 0) - h.a.alto * .5; some = lim(some + (h.df || h.ocupado === 'defesa' ? .18 : -.14), 0, 1); q.alfa = some * (.45 + .4 * lim(h.fol, 0, 1)); q.w = Math.abs(q.w) * h.a.vira; };
   J.fx.figura('fx_escudoluz', h.x, h.y, h.a.alto * .85, 5, { mov: f, cresce: 0 });
 }
