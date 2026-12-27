@@ -18,7 +18,7 @@ export const HEROIS = {
       { id: 'muralha', nome: 'Muralha do Leão', icone: 'amuleto_leao', cd: 17, desc: 'O grupo sofre 35% menos dano por 6 segundos e os inimigos miram em Auren.', nv: 6 },
     ],
     supremo: { id: 'carga_leao', nome: 'Carga do Leão', icone: 'fx_investida', desc: 'O leão da Aurora atravessa o campo e protege o grupo. Com cinco lampiões acesos, Auren assume a Forma da Aurora.' },
-    talentos: [['Juba de ferro', '+8% de vida', { hpP: .08 }], ['Lâmina acesa', 'O terceiro golpe queima (+25% por nível)', { queimaForte: .25 }], ['Bastião', 'Barreiras 20% maiores', { escudoP: .2 }], ['Orbes gêmeos', 'Orbe de Fogo 25% mais forte', { h_orbe_fogo: .25 }], ['Aparo perfeito', 'Esquivar no último instante reflete dano (+60%)', { aparo: .6 }], ['Coração do leão', '+5% de ataque e defesa', { atqP: .05, defP: .05 }]],
+    talentos: [['Juba de ferro', '+8% de vida', { hpP: .08 }], ['Lâmina acesa', 'O último golpe da sequência queima (+25% por nível)', { queimaForte: .25 }], ['Bastião', 'Barreiras 20% maiores', { escudoP: .2 }], ['Orbes gêmeos', 'Segunda habilidade 25% mais forte', { h_orbe_fogo: .25 }], ['Aparo perfeito', 'Esquivar no último instante reflete dano (+60%)', { aparo: .6 }], ['Coração do leão', '+5% de ataque e defesa', { atqP: .05, defP: .05 }]],
   },
   barbara: {
     nome: 'Brynja', titulo: 'Fúria do Norte', cor: '#ff6a4a', elem: 'aco', alto: .98, papel: 'Dano bruto', frase: 'Mercenária sem dono. Cobra caro, ri alto e bate primeiro.',

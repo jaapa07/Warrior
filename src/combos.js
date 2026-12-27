@@ -3,23 +3,25 @@ import { J, vivos, toca, pan } from './ctx.js';
 import { rel, E, sorte, lim } from './tempo.js';
 import { move, fere, area, areaTempo, atira, maisPerto, distE, angE, poeEfeito, poeEscudo, cura, YV, alvosDe, lanca, derruba } from './combate.js';
 import { movimento } from './ritmo.js';
-import { GOLPES, temGolpe, CUSTO_FORTE } from './dados/golpes.js';
+import { temGolpe, CUSTO_FORTE } from './dados/golpes.js';
+import { golpesDe, kitDe } from './dados/kits.js';
+import { toca_ } from './kits.js';
 
 const RECARGA = { b: 3.4, c: 3.2, l: 2.8 };
 export const lado = d => d === 'b' || d === 'c' ? d : 'l';
 const sai = async (h, tk, s) => { await rel.espera(s); return tk !== h.tk; };
 const perto = (h, p, r) => alvosDe(h).filter(v => distE(p, v) - v.r < r);
 const pose = (h, ...L) => { const a = h.a; a.pose = L.find(n => a.tem(n)) || null; };
-const magia = h => h.id === 'orc' ? { mag: 1, elem: 'espirito' } : {};
+const magia = h => h.d.conv ? { mag: 1, elem: h.elem } : h.id === 'orc' ? { mag: 1, elem: 'espirito' } : {};
 export const podeGolpe = (h, d) => { const k = lado(d); return temGolpe(J.S, h.s, k) && !(h.cdC?.[k] > 0) && !h.carga && !h.caido && !h.parado && !J.trava && (!h.ocupado || h.ocupado === 'golpe'); };
 export const temForte = h => temGolpe(J.S, h.s, 'forte') && h.sup >= CUSTO_FORTE;
 
 export async function golpeEspecial(h, d, n = 2) {
-  if (!podeGolpe(h, d)) return false; const k = lado(d), q = GOLPES[h.id][k], F = n > 2 && temForte(h) ? 1 : 0, tk = ++h.tk, a = h.a; if (F) h.sup -= CUSTO_FORTE; h.ocupado = 'hab'; h.fila = 0; h.ultGolpe = -9; h.cad = 0; h.cert = 0; movimento(h, k); h.cdC ??= {}; h.cdC[k] = RECARGA[k] * (F ? 1.25 : 1);
+  if (!podeGolpe(h, d)) return false; const k = lado(d), q = golpesDe(h.id, h.s)[k], K = kitDe(h.id, h.s), F = n > 2 && temForte(h) ? 1 : 0, tk = ++h.tk, a = h.a; if (F) h.sup -= CUSTO_FORTE; h.ocupado = 'hab'; h.fila = 0; h.ultGolpe = -9; h.cad = 0; h.cert = 0; movimento(h, k); h.cdC ??= {}; h.cdC[k] = RECARGA[k] * (F ? 1.25 : 1);
   const L = alvosDe(h), voando = k === 'b' ? L.filter(v => v.noAr && distE(h, v) < 4.2) : []; let al = null;
   if (k === 'l') { const w = d === 'd' ? 0 : Math.PI, e = J.entrada, m = h === J.heroi && Math.hypot(e.x, e.y) > .3 ? Math.atan2(e.y / YV, e.x) : d === 'livre' ? h.ang : w; let md = 9; for (const v of L) { const s = distE(h, v), g = Math.abs(((angE(h, v) - m + 9.4248) % 6.2832) - 3.1416); if (s < q.d + 1.2 && g < .75 && s + g * 1.5 < md) { md = s + g * 1.5; al = v; } } h.ang = al ? angE(h, al) : m; } else { al = maisPerto(h, q.longe || 3.4, voando.length ? voando : undefined, v => !v.escondido); if (al) h.ang = angE(h, al); }
   a.golpe = k === 'c' ? -1 : 1; if (al) h.alvo = al; if (Math.abs(Math.cos(h.ang)) > .08) a.vira = Math.cos(h.ang) > 0 ? 1 : -1; a.dir = 'lado'; J.ui?.golpe?.(h, q.nome, F, q.cor, k); if (F) { J.fx.circulo(h.x, h.y, q.cor, 1.1, .7); J.fx.sobe(h.x, h.y, q.cor, 18, .5); toca('buff', { forca: .5 }); }
-  try { await (PROPRIO[h.id]?.[k] || PADRAO[k])(h, q, al, tk, F); } catch (e) { console.error('golpe', h.id, k, e); } if (tk === h.tk) { h.ocupado = null; a.pose = null; a.alt = 0; a.rot = 0; a.incl = 0; } h.alfaC = 1; if (h === J.heroi) J.missoes?.usou?.('golpe', k); return true;
+  try { if (K) { const x = 1 + (F && !q.F ? .5 : 0); if (q.f) { if (await toca_(h, q.f, al, tk, x)) return true; } else { await PADRAO[k](h, q, al, tk, F && 1); } if (F && q.F && tk === h.tk) await toca_(h, q.F, al, tk, 1); } else await (PROPRIO[h.id]?.[k] || PADRAO[k])(h, q, al, tk, F); } catch (e) { console.error('golpe', h.id, k, e); } if (tk === h.tk) { h.ocupado = null; a.pose = null; a.alt = 0; a.rot = 0; a.incl = 0; } h.alfaC = 1; if (h === J.heroi) J.missoes?.usou?.('golpe', k); return true;
 }
 
 // ---- peças comuns
@@ -36,16 +38,17 @@ async function rasga(h, q, tk, D, m, o = {}, quadro) {
   h.atravessa = 0; if (tk !== h.tk) return 1; pose(h, 'gb', 'ga'); a.estica(1.16, .9, .2); return 0;
 }
 
+const mais = h => kitDe(h.id, h.s) ? null : MAIS[h.id];
 const PADRAO = {
   async b(h, q, al, tk, F) {
     const d = al ? Math.min(3, Math.max(0, distE(h, al) - .3)) : .55, r = q.r * (F ? 1.35 : 1); if (await salta(h, tk, h.x + Math.cos(h.ang) * d, h.y + Math.sin(h.ang) * d * YV)) return;
-    impacto(h, q, h.x, h.y, r, F); esmaga(h, h.x, h.y, r, q.m * (F ? 1.7 : 1), { kb: .55, ef: q.ef }); MAIS[h.id]?.b?.(h, q, F, r); await sai(h, tk, .24);
+    impacto(h, q, h.x, h.y, r, F); esmaga(h, h.x, h.y, r, q.m * (F ? 1.7 : 1), { kb: .55, ef: q.ef }); mais(h)?.b?.(h, q, F, r); await sai(h, tk, .24);
   },
   async c(h, q, al, tk, F) {
     if (al) { const d = Math.max(0, distE(h, al) - al.r - .5); if (d > .05) { let u = 0, D = Math.min(1.5, d); await rel.anima(.1, k => { const p = (k - u) * D; u = k; if (tk === h.tk) move(h, Math.cos(h.ang) * p, Math.sin(h.ang) * p * YV); }, E.lin); } } pose(h, 'ga'); h.a.estica(1.1, .86, .12); if (await sai(h, tk, .1)) return; pose(h, 'sobe', 'gb', 'ga'); h.invul = .25;
-    const c = { x: h.x + Math.cos(h.ang) * .55, y: h.y + Math.sin(h.ang) * .45 }, r = q.r * (F ? 1.25 : 1); toca(h.d.som, { ar: 1, pan: pan(h.x), tom: 1.2 }); corteAlto(h, q, c.x, c.y, F ? 2.2 : 1.7); J.fx.faiscas(c.x, c.y - .3, q.cor, 18, 1.4, { ang: -1.57, ab: .5 }); ergue(h, q, perto(h, c, r), q.m * (F ? 1.6 : 1), {}, F ? 1.2 : 1); MAIS[h.id]?.c?.(h, q, F, c); let u = 0; await rel.anima(.3, k => { u = k; if (tk === h.tk) h.a.alt = Math.sin(k * 3.1416) * .55; }, E.lin); h.a.alt = 0; await sai(h, tk, .05);
+    const c = { x: h.x + Math.cos(h.ang) * .55, y: h.y + Math.sin(h.ang) * .45 }, r = q.r * (F ? 1.25 : 1); toca(h.d.som, { ar: 1, pan: pan(h.x), tom: 1.2 }); corteAlto(h, q, c.x, c.y, F ? 2.2 : 1.7); J.fx.faiscas(c.x, c.y - .3, q.cor, 18, 1.4, { ang: -1.57, ab: .5 }); ergue(h, q, perto(h, c, r), q.m * (F ? 1.6 : 1), {}, F ? 1.2 : 1); mais(h)?.c?.(h, q, F, c); let u = 0; await rel.anima(.3, k => { u = k; if (tk === h.tk) h.a.alt = Math.sin(k * 3.1416) * .55; }, E.lin); h.a.alt = 0; await sai(h, tk, .05);
   },
-  async l(h, q, al, tk, F) { const D = q.d * (F ? 1.35 : 1); if (await rasga(h, q, tk, D, q.m * (F ? 1.55 : 1), h.id === 'anao' ? { kb: 1.7, ef: F ? ['atordoar', 1.2] : undefined } : h.id === 'gelo' ? { elem: 'gelo', ef: ['lento', 2.4] } : {}, MAIS[h.id]?.lq?.(h, q, F))) return; MAIS[h.id]?.l?.(h, q, F); await sai(h, tk, .16); },
+  async l(h, q, al, tk, F) { const D = q.d * (F ? 1.35 : 1); if (await rasga(h, q, tk, D, q.m * (F ? 1.55 : 1), h.id === 'anao' ? { kb: 1.7, ef: F ? ['atordoar', 1.2] : undefined } : h.id === 'gelo' ? { elem: 'gelo', ef: ['lento', 2.4] } : q.ef && kitDe(h.id, h.s) ? { ef: q.ef } : {}, mais(h)?.lq?.(h, q, F))) return; mais(h)?.l?.(h, q, F); await sai(h, tk, .16); },
 };
 
 // ---- o que cada um acrescenta ao golpe comum

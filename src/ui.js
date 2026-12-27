@@ -4,6 +4,7 @@ import { rel, lim, dist } from './tempo.js';
 import { batismo } from './dados/vila.js';
 import { amizade } from './amizade.js';
 import { recargaC } from './classes.js';
+import { golpesDe, NV_AUREN } from './dados/kits.js';
 import { NV_CLASSE, NV_MESTRE, NV_T2, NV_T3 } from './dados/classes.js';
 import { HEROIS, ELEM, xpPara, NIVEL_MAX } from './dados/herois.js';
 import { INIMIGOS } from './dados/inimigos.js';
@@ -133,7 +134,7 @@ export const ui = {
       for (const q of L) { const n = this._nova(q.h, q.n); if (n) this.nota(retrato(q.h.id, 'joinha', 26), n, 2400); } if (!J.S.vistos.includes('talento')) setTimeout(() => this.dica('talento'), 3200);
     }; subT = setTimeout(mostra, 900);
   },
-  _nova(h, n) { const abre = v => v > 1 && v > h.s.nv - n && v <= h.s.nv, t = h.d.habs.find(q => abre(q.nv || 1)), g = ['c', 'l'].find(k => abre(NV_GOLPE[k])); if (h === J.heroi && (g || abre(NV_GOLPE.forte))) setTimeout(() => this.dica(g ? 'golpe_' + g : 'golpe_forte'), 3600); return g ? `${h.nome}: novo golpe, ${GOLPES[h.id][g].nome}` : t ? `${h.nome}: nova habilidade, ${t.nome}` : abre(NV_CLASSE) ? `${h.nome} já pode escolher um caminho` : abre(NV_MESTRE) ? `${h.nome}: maestria, poder mais forte` : abre(NV_T2) ? `${h.nome}: talentos novos` : ''; },
+  _nova(h, n) { const abre = v => v > 1 && v > h.s.nv - n && v <= h.s.nv, t = h.d.habs.find(q => abre(q.nv || 1)), g = ['c', 'l'].find(k => abre(NV_GOLPE[k])); if (h === J.heroi && (g || abre(NV_GOLPE.forte))) setTimeout(() => this.dica(g ? 'golpe_' + g : 'golpe_forte'), 3600); return g ? `${h.nome}: novo golpe, ${golpesDe(h.id, h.s)[g].nome}` : t ? `${h.nome}: nova habilidade, ${t.nome}` : abre(h.id === 'guerreiro' ? NV_AUREN : NV_CLASSE) && !h.s.cl ? `${h.nome} já pode escolher uma classe` : abre(NV_MESTRE) ? `${h.nome}: maestria, poder mais forte` : abre(NV_T2) ? `${h.nome}: talentos novos` : ''; },
   recrutou(id, espera) { const d = HEROIS[id]; this.faixa(`${retrato(id, 'joinha', 92)}<small>${esc(d.titulo)}</small><strong>${esc(d.nome)} ${espera ? 'entrou na companhia' : 'entrou no grupo'}</strong><p>${esc(d.papel)}</p>`, 3600, 'nivel'); this.grupo(); },
   estilhaco(l) { const n = 'EDRAN'.split('').map(c => `<b class="${J.S.sinais['letra_' + c] ? 'on' : ''}">${J.S.sinais['letra_' + c] ? c : '·'}</b>`).join(''); this.faixa(`<small>Pedaço da Aurora</small><strong class="letras">${n}</strong><p>Uma letra do nome que a cidade esqueceu.</p>`, 3600, 'cap'); },
   nomeLugar(z, volta) { const l = z.l, n = luzes.conta(z.id); this.nomeGrande(z.id === 'vale' && batismo() || l.nome, n && n[0] ? `Luzes acesas: ${n[0]} de ${n[1]}` : l.seguro ? l.sub : `${l.sub}, nível ${l.nivel[0]} a ${l.nivel[1]}`, 0, volta); },
