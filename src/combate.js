@@ -94,7 +94,7 @@ export function fere(de, em, m, o = {}) {
   if (de === J.heroi || em === J.heroi) { rel.congela(o.forte || cr ? .055 : .022); J.mundo.treme(o.forte || cr ? .05 : her ? .045 : .016); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
   if (o.ef) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
   if (D.vampiro && (de.time === 0 || de.rival)) cura(de, d * D.vampiro, 1); if (o.suga) cura(de, d * o.suga, 1); if (S.espinhos && !o.volta && (her || em.rival)) { perde(de, d * S.espinhos + 1, em, '#ffd0a0', .6); }
-  if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
+  if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival || J.x1 ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
   em.apanhou?.(de, d, o); if (em.hp <= 0) { em.hp = 0; em.cai(de, o); } return d;
 }
 

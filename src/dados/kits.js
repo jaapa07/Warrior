@@ -2,6 +2,7 @@
 import { HEROIS } from './herois.js';
 import { GOLPES } from './golpes.js';
 import { KITS_X1 } from './kits_x1.js';
+import { J, NOVAS } from '../ctx.js';
 
 export const NV_AUREN = 8;                                    // Auren escolhe a classe bem antes dos outros
 const G = (m, o = {}) => ({ m, alc: 1.15, ab: 1.15, t: .11, f: .3, avanca: .22, ...o });
@@ -117,6 +118,6 @@ export const KITS = {
 };
 // aliados e menus leem daqui: o herói com a cara da classe que escolheu
 const feito = {};
-export const kitDe = (id, s) => s?.kit ? KITS_X1[s.kit] : id === 'guerreiro' && s?.cl ? KITS[s.cl] : null;
+export const kitDe = (id, s) => s?.kit ? KITS_X1[s.kit] : id === 'guerreiro' && s?.cl && (NOVAS || J.x1) ? KITS[s.cl] : null;
 export const dDe = (id, s) => { const k = kitDe(id, s); return k ? feito[s.kit || s.cl] ??= { ...HEROIS[id], ...k } : HEROIS[id]; };
 export const golpesDe = (id, s) => kitDe(id, s)?.esp || GOLPES[id];

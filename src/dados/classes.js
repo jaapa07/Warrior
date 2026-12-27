@@ -1,5 +1,6 @@
 // Talentos que abrem mais tarde e os dois caminhos de cada herói. Cada talento: nome, texto, bônus por ponto, nível em que abre.
 import { HEROIS } from './herois.js';
+import { J, NOVAS } from '../ctx.js';
 
 export const NV_CLASSE = 25, NV_MESTRE = 60, NV_T2 = 15, NV_T3 = 60, TAL_MAX = 5;
 const A = (...t) => [...t, NV_T2], B = (...t) => [...t, NV_T3];
@@ -53,7 +54,13 @@ export const CLASSES = {
   ],
 };
 export const PODER_C = { alvorecer: .75, salto_leao: 3.6, machado_voa: 1.9, estandarte: 1, marca_lua: 1.15, clones: .7, floresta_viva: 1.9, ceu_partido: 1, torreta: .62, domo: 1.8, lancas: 1.5, fortaleza: 3.4 };
-export const classeDe = (id, s) => s?.cl ? CLASSES[id].find(c => c.id === s.cl) : null;
+// enquanto as classes novas não saem, a campanha segue com os dois caminhos de antes
+const ANTES = [
+  { id: 'paladino', nome: 'Guardião da Aurora', cor: '#ffe9a0', txt: 'Protege e cura o grupo com a luz.', b: { hpP: .1, curaP: .2 }, p: { id: 'alvorecer', nome: 'Luz do Alvorecer', icone: 'aurora_escudo', cd: 16, desc: 'Um círculo de luz cura o grupo e fere quem estiver dentro por 5 segundos.' }, t: [['Luz teimosa', 'Luz do Alvorecer 15% mais forte', { h_alvorecer: .15 }], ['Mão que cura', 'Curas 12% mais fortes', { curaP: .12 }], ['Guarda alta', 'O grupo sofre 2% menos dano', { aura: .02 }], ['Fé no povo', '+4% de vida e magia', { hpP: .04, magP: .04 }]] },
+  { id: 'campeao', nome: 'Campeão do Leão', cor: '#ff9a3c', txt: 'Ataca primeiro e derruba os grandes.', b: { atqP: .1, crit: .04 }, p: { id: 'salto_leao', nome: 'Salto do Leão', icone: 'amuleto_leao', cd: 13, desc: 'Salta no alvo, atordoa quem estiver em volta e bate mais forte por 6 segundos.' }, t: [['Garra', 'Salto do Leão 15% mais forte', { h_salto_leao: .15 }], ['Olhar de fera', 'Críticos causam 12% a mais', { critDano: .12 }], ['Rei da arena', 'Golpes especiais 6% mais fortes', { golpeP: .06 }], ['Orgulho', '+4% de ataque', { atqP: .04 }]] },
+];
+export const caminhos = id => id === 'guerreiro' && !NOVAS && !J.x1 ? ANTES : CLASSES[id];
+export const classeDe = (id, s) => s?.cl ? caminhos(id).find(c => c.id === s.cl) : null;
 export const mestre = s => s.nv >= NV_MESTRE;
 export const custoTroca = s => 200 + s.nv * 20;
 // ainda há onde gastar ponto?

@@ -57,7 +57,7 @@ export const PECA = {
   },
   async apoio(h, al, tk, o) {
     if (!o.junto) { pose(h, 'mag', 'ga'); if (await sai(h, tk, o.eu ? .06 : .2)) return 1; } const c = h.d.cor; toca(o.cura || o.levanta ? 'cura' : 'buff'); selo(h, h.x, h.y, o.eu ? .9 : 1.7, .9); if (o.arte) pinta(o.arte, h.x, h.y - .75, 1.6, .9, { chao: String(o.arte) !== 'escudoluz', mov: q => { q.x = h.x; q.y = h.y - .75; } });
-    if (o.levanta) for (const v of J.grupo) if (v.caido) v.levanta(o.levanta);
+    if (o.levanta && !J.x1) for (const v of J.grupo) if (v.caido) v.levanta(o.levanta);
     for (const v of o.eu ? [h] : vivos(h)) { if (o.cura) cura(v, v.st.hp * o.cura * (1 + h.st.curaP)); if (o.escudo) poeEscudo(v, v.st.hp * o.escudo * (1 + h.st.escudoP), 7); if (o.forca) poeEfeito(v, 'forca', ...o.forca); if (o.protecao) poeEfeito(v, 'protecao', ...o.protecao); if (o.pressa) poeEfeito(v, 'pressa', o.pressa); if (o.furtivo) poeEfeito(v, 'furtivo', o.furtivo); J.fx.coluna(v.x, v.y, c, .7, .8); }
     if (o.provoca) h.provoca = J.t + o.provoca; if (o.furtivo) for (const v of J.inimigos) if (v.alvo === h) v.alvo = null; return sai(h, tk, o.eu ? .12 : .3);
   },

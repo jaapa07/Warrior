@@ -57,6 +57,7 @@ export const jogo = {
     const lider = L.find(h => h.id === S.ativo) || L[0]; S.ativo = lider.id; const v = J.heroi; for (const h of L) if (v && !h.zona) { h.zona = v.zona; h.poeXY(v.x - .3, v.y); } J.grupo = L; J.heroi = lider; ui.grupo?.(); if (J.modo === 'jogo') missoes.acerta();
   },
   troca(i) {
+    if (J.x1) return;
     const h = typeof i === 'number' ? J.grupo[i] : J.grupo[(J.grupo.indexOf(J.heroi) + 1) % J.grupo.length]; if (!h || h === J.heroi || h.caido || h.fora || J.trava || J.heroi.ocupado === 'supremo') return; const v = J.heroi; if (v.ocupado === 'golpe') { v.tk++; v.ocupado = null; v.a.pose = null; } J.heroi = h; J.S.ativo = h.id; J.trilha.length = 0; J.fx.onda(h.x, h.y, h.c, .9, .4); toca('turno', { forca: .6 }); h.a.contC = null; rel.anima(.5, k => h.a.contorno = 1 - k); atqBotao = 0; ui.grupo();
   },
   // coloca o grupo num ponto de um lugar (coordenadas da pintura)
@@ -165,7 +166,7 @@ export function passo(real) {
   // câmera: um pouco à frente do herói; na luta, puxa para o meio da briga
   olho.x = segue(olho.x, J.entrada.x * .8, 2.6, d); olho.y = segue(olho.y, J.entrada.y * .55, 2.6, d); let ax = h.x + olho.x, ay = h.y - .45 + olho.y; if (J.foco) { ax = J.foco.x; ay = J.foco.y + (J.falando ? .11 * M.cam.vh : 0); /* a caixa de conversa cobre a parte de baixo */ } else if (J.combate) { let sx = 0, sy = 0, n = 0; for (const v of J.inimigos) if (v.acordado && !v.morto && distE(v, h) < 6) { sx += v.x; sy += v.y; n++; } if (n) { ax = h.x + lim((sx / n - h.x) * .32, -1.3, 1.3); ay = h.y - .4 + lim((sy / n - h.y) * .3, -1.2, 1.2); } }
   const cf = J.chefe; if (cf && !J.foco && !cf.morto && !cf.escondido && cf.a && distE(cf, h) < 7) { const vh = M.cam.vh, topo = cf.y - (cf.a.voa || 0) - cf.a.alto - .12; ay = Math.max(Math.min(ay, topo + vh / 2 - J.altoPainel / M.alturaHeroi), h.y + .1 - vh * (J.altoPainel < 200 ? .37 : ent.toque ? .16 : .32)); if (J.altoPainel > 200) ax = h.x + lim((cf.x - h.x) * .5, -1.5, 1.5); }   // a cabeça do chefe abaixo da barra de vida, sem perder o herói
-  if (J.x1?.rival) { const r = J.x1.rival, dx = Math.abs(r.x - h.x), dy = Math.abs(r.y - h.y); ax = (h.x + r.x) / 2; ay = (h.y + r.y) / 2 - .4; J.zoomBase = lim(Math.min(innerWidth / M.alturaHeroi / (dx + 2.1), innerHeight * .55 / M.alturaHeroi / (dy + 1.9)), .7, 1.1); if (rel.lento === 1) M.cam.alvoZoom = J.zoomBase; }   // no duelo os dois ficam sempre na tela
+  if (J.x1?.rival) { const L = J.x1.par ? J.x1.todos().filter(v => !v.caido).concat(h) : [h, J.x1.rival], X = L.map(v => v.x), Y = L.map(v => v.y), x0 = Math.min(...X), x9 = Math.max(...X), y0 = Math.min(...Y), y9 = Math.max(...Y), dx = x9 - x0, dy = y9 - y0; ax = (x0 + x9) / 2; ay = (y0 + y9) / 2 - .4; if (J.x1.par) { ax = lim(ax, h.x - 1.5, h.x + 1.5); ay = lim(ay, h.y - 1.9, h.y + 1.1); } J.zoomBase = lim(Math.min(innerWidth / M.alturaHeroi / (dx + 2.1), innerHeight * .55 / M.alturaHeroi / (dy + 1.9)), .7, 1.1); if (rel.lento === 1) M.cam.alvoZoom = J.zoomBase; }   // no duelo os dois ficam sempre na tela
   else if (M.folga.lado && !J.foco) ax += .42;
   ajustaAltura(0); M.camera(d, ax, ay, J.foco ? 3.2 : 6.5); M.atual.fluxo(M.cam); if (M.viz) M.viz.fluxo?.(M.cam); J.fx.ambiente(M.atual, d); J.fx.quadro(d); ui.quadro(d); passaBaloes(d); papos.quadro(d);
 }
