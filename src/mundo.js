@@ -11,7 +11,7 @@ export const temArte = id => !!DZ[id];
 
 const V_CHAO = `in vec2 a;uniform vec4 R,C;uniform vec2 O;uniform float un;out vec2 p;
 void main(){p=R.xy+a*R.zw;vec2 m=O+p*un;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);}`;
-const F_CHAO = `in vec2 p;uniform sampler2D tx,mk,fl,lz;uniform vec4 T,bd;uniform vec2 tam,res;uniform float t,un,alfa,nuvem,borrao,lava,corre;uniform vec3 agC,filtro;out vec4 o;${RUIDO}
+const F_CHAO = `in vec2 p;uniform sampler2D tx,mk,fl,lz;uniform vec4 T,bd;uniform vec2 tam,res;uniform float t,un,alfa,nuvem,borrao,lava,corre,frio;uniform vec3 agC,filtro;out vec4 o;${RUIDO}
 vec3 S(vec2 q){return textureLod(tx,(q-T.xy)/T.zw,0.).rgb;}
 vec3 Sm(vec2 q){return texture(tx,(q-T.xy)/T.zw,borrao).rgb;}
 void main(){
@@ -26,6 +26,7 @@ void main(){
     g+=mix(agC*smoothstep(.34,.62,n)*.2,g*agC*smoothstep(.25,.6,n)*.85,lava);
     c=mix(c,g,smoothstep(.03,.5,M.r));
   }
+  if(frio>.01){float a=frio*smoothstep(.01,.1,M.b)*max(smoothstep(.04,.2,min(c.g,c.b)-c.r),smoothstep(.4,.62,max(c.g,c.b)));c=mix(c,vec3(dot(c,vec3(.17,.24,.15)))*vec3(1.02,1.,1.08)+.03,a);M.b*=1.-a;}
   vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;
   if(nuvem>.001){float n=vn(p*un*.32+vec2(t*.05,t*.02))*.65+vn(p*un*.9+vec2(t*.09,3.))*.35;L*=1.-nuvem*smoothstep(.46,.7,n);}
   L/=1.+.5*max(max(L.r,max(L.g,L.b))-1.12,0.);
@@ -47,7 +48,7 @@ export class Zona {
     const q = l.quadro || [0, 0, LARG, ALT]; this.q = { x: q[0] / H, y: q[1] / H, w: (q[2] - q[0]) / H, h: (q[3] - q[1]) / H };   // até onde a câmera vai
     const b = Uint8Array.from(atob(d.chao), c => c.charCodeAt(0)); this.g = new Uint8Array(GX * GY); let i = 0, v = 0;
     for (let k = 0; k < b.length; k += 2) { const n = b[k] | b[k + 1] << 8; if (v) this.g.fill(1, i, i + n); i += n; v ^= 1; }  // faixas alternadas
-    for (const f of l.anda || []) this.libera(f); for (const f of l.fecha || []) this.bloqueia(...f); this.semBolsao(); this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = (d.fogo || []).slice(); this.f0 = this.fogos.slice(); this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 }))); this.lf = this.luzes.slice(this.luzes.length - this.f0.length);
+    for (const f of l.anda || []) this.libera(f); for (const f of l.fecha || []) this.bloqueia(...f); this.semBolsao(); this.fixo = this.g.slice(); this.lad = []; this.mapa = {}; this.indo = 0; this.pronta = false; this.fogos = (d.fogo || []).slice(); this.f0 = this.fogos.slice(); this.luzes = (d.luz || []).map(q => ({ x: q[0], y: q[1], r: q[2], c: CORES_LUZ[q[3]] || CORES_LUZ.branco, frio: q[3] === 'ciano', f: q[3] === 'fogo' ? 1 : .35, s: Math.random() * 9 })).concat(this.fogos.map(q => ({ x: q[0], y: q[1] - 6, r: 120 * (q[2] || 1) ** .5, c: CORES_LUZ.fogo, f: 1, s: Math.random() * 9 }))); this.lf = this.luzes.slice(this.luzes.length - this.f0.length);
   }
   m(x, y) { return { x: this.ox + x * this.un, y: this.oy + y * this.un }; }
   p(x, y) { return { x: (x - this.ox) * this.H, y: (y - this.oy) * this.H }; }
@@ -136,6 +137,7 @@ export class Mundo {
 
   // luz do lugar conforme a hora: 0 = meia-noite, .5 = meio-dia
   clima(dt) {
+    const sa = J.tinta?.[2] < .7 ? 1 : 0; this.frio = dt ? segue(this.frio || 0, sa, 1.4, dt) : sa;      // dia sem azul: o que brilha em azul se apaga na pintura
     const l = this.atual.l, h = this.hora, sol = lim(Math.sin((h - .25) * 6.283) * 1.6 + .55, 0, 1), aur = Math.exp(-(((h - .25) / .045) ** 2)) + Math.exp(-(((h - .77) / .05) ** 2));
     const noite = (l.noite || [.42, .48, .74]).map(v => v * (J.S?.sinais['claro_' + this.atual?.id] ? 1.34 : 1.14) + .03), dia = l.dia || [1, 1, 1], inter = l.interno ? 1 : 0; let a = [0, 1, 2].map(i => mis(noite[i], dia[i], inter || sol)); if (!inter) a = [a[0] + aur * .13, a[1] + aur * .02, a[2] - aur * .07];
     if (J.climaX?.chuva && !inter) a = a.map((v, i) => v * [.7, .76, .86][i]); if (J.breu && !J.x1) a = J.breu < 1 ? [.34, .4, .68] : [.1, .115, .2]; this.sol = inter ? 1 - (l.escuro || 0) : sol; if (J.som) { const q = J.som.clima, cx = inter ? null : J.climaX; q.sol = inter ? 1 : sol; q.chuva = cx?.chuva ? Math.min(1, .25 + cx.chuva * .25) : 0; q.vento = cx?.chuva > 2 || cx?.neve > 5 ? 1 : 0; q.fogo = J.musCena === 'acampamento' ? 1 : 0; } for (let i = 0; i < 3; i++) this.amb[i] = dt ? segue(this.amb[i], a[i], 2.4, dt) : a[i];
@@ -144,11 +146,11 @@ export class Mundo {
   pintaLuz() {
     const gl = G.gl, a = this.amb; noAlvo(this.lz); gl.clearColor(a[0] * .5, a[1] * .5, a[2] * .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); mistura('soma'); poe(this.pl, { C: this.cam.C });
     const k = (1.05 - this.sol * .72) * (J.breu ? .07 : 1), c = this.cam, um = (x, y, r, q, f) => { if (Math.abs(x - c.x) > c.vw / 2 + r || Math.abs(y - c.y) > c.vh / 2 + r) return; poe(this.pl, { L: [x, y, r, r * .8], c: [q[0] * f, q[1] * f, q[2] * f] }); desenha(); };
-    for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
+    for (const z of [this.atual, this.viz]) if (z) for (const l of z.luzes) um(z.ox + l.x * z.un, z.oy + l.y * z.un, l.r * z.un * 1.5, l.c, (l.frio ? 1 - (this.frio || 0) : 1) * k * (1 - l.f * .16 + l.f * .16 * Math.sin(this.t * 9 + l.s) * Math.sin(this.t * 5.3 + l.s * 2)));
     for (const [x, y, r, q, f] of this.luzes) um(x, y, r, q, f); this.luzes.length = 0; noAlvo(null);
   }
   pintaZona(z, alfa, bd) {
-    if (!z?.pronta) return; const c = this.cam, l = z.l, base = { C: c.C, O: [z.ox, z.oy], un: z.un, mk: z.mk, fl: z.fl, lz: this.lz.t, tam: [LARG, ALT], res: [G.w, G.h], t: this.t, nuvem: l.nuvem ?? .16, agC: l.brilhoAgua || [.8, .95, 1], lava: l.lava ? 1 : 0, bd: bd || [0, 0, 0, 0], filtro: this.filtro, borrao: 0 };
+    if (!z?.pronta) return; const c = this.cam, l = z.l, base = { C: c.C, O: [z.ox, z.oy], un: z.un, mk: z.mk, fl: z.fl, lz: this.lz.t, tam: [LARG, ALT], res: [G.w, G.h], t: this.t, nuvem: l.nuvem ?? .16, agC: l.brilhoAgua || [.8, .95, 1], lava: l.lava ? 1 : 0, bd: bd || [0, 0, 0, 0], filtro: this.filtro, borrao: 0, frio: z.id === 'breu' ? this.frio || 0 : 0 };
     const x0 = (c.x + c.tx - c.vw / 2 - z.ox) * z.H - 4, x1 = x0 + c.vw * z.H + 8, y0 = (c.y + c.ty - c.vh / 2 - z.oy) * z.H - 4, y1 = y0 + c.vh * z.H + 8;
     if (z.falta(x0, y0, x1, y1)) { poe(this.pc, { ...base, tx: z.pv, T: [0, 0, LARG, ALT], R: [0, 0, LARG, ALT], alfa }); desenha(); } else poe(this.pc, base);
     for (const q of z.lad) { q.a = Math.min(1, q.a + this.dt * 2.6); const R = q.R; if (R[0] > x1 || R[0] + R[2] < x0 || R[1] > y1 || R[1] + R[3] < y0) continue; poe(this.pc, { tx: q.t, T: q.T, R, alfa: alfa * q.a }); desenha(); }

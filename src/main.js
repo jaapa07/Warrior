@@ -4,6 +4,7 @@ import { viva, ETAPAS } from './etapas.js';
 import { NPCS, MISSOES, CONVERSAS, TRANCAS } from './dados/historia.js';
 import { ETAPASX } from './dados/extras.js';
 import { ETAPAS10 } from './etapas10.js';
+import { ETAPAS11 } from './etapas11.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { GENTE } from './dados/gente.js';
 import { PORTAS } from './dados/interiores.js';
@@ -20,7 +21,7 @@ import * as itens from './dados/itens.js';
 import { missaoDe } from './cronica.js';
 import { x1, campanha, leLink, linkSala } from './x1.js';
 
-Object.assign(ETAPAS, ETAPASX, ETAPAS10);
+Object.assign(ETAPAS, ETAPASX, ETAPAS10, ETAPAS11);
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
 const PROLOGO = [
   ['narra', '', 'Há trezentos anos, uma luz mágica brilha no alto da torre de Valdoro. Ela se chama Aurora, e mantém as sombras longe.'],

@@ -15,6 +15,7 @@ import { NPCS7, CAP7, LADO7, CONVERSAS7 } from './cap7.js';
 import { CAP8, LADO8, NPCS8, CONVERSAS8 } from './cap8.js';
 import { NPCS9, CAP9, CONVERSAS9 } from './cap9.js';
 import { NPCS10, CAP10, CONVERSAS10 } from './cap10.js';
+import { NPCS11, CAP11, CONVERSAS11 } from './cap11.js';
 import { NPCSX, LADOX, CONVERSASX } from './extras.js';
 
 // ---- quem mora em cada lugar (x, y na pintura)
@@ -50,7 +51,7 @@ export const NPCS = {
 };
 Object.assign(NPCS, NPCS1, NPCS2);
 // quem tem nome que muda usa `get`: copia sem congelar o valor
-for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7, NPCS8, NPCS9, NPCS10, NPCSX]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
+for (const N of [NPCS3, NPCS4, NPCS5, NPCS6, NPCS7, NPCS8, NPCS9, NPCS10, NPCS11, NPCSX]) Object.defineProperties(NPCS, Object.getOwnPropertyDescriptors(N));
 for (const k in NPCS) NPCS[k].id = k;
 
 // ---- principais
@@ -72,7 +73,7 @@ const PRINCIPAL = [
   ...CAP8,
 
   // o Vazio
-  ...CAP9, ...CAP10,
+  ...CAP9, ...CAP10, ...CAP11,
 ];
 
 // ---- histórias dos companheiros
@@ -175,6 +176,8 @@ export const TRANCAS = {
   arquivo: { abre: (S, M) => M.feita('arquivo') || M.feita('m4'), txt: 'O Arquivo Real está fechado por ordem do Arquivista. A placa é nova. A tinta ainda brilha.' },
   salao: { abre: (S, M) => M.feita('ne3') && !S.sinais.portao, txt: S => S.sinais.portao ? 'O portão está fechado por fora. Do outro lado, alguém bate.' : 'O portão não abre. Do outro lado, três batidas. Depois, silêncio.' },
   trono: { abre: S => quantos(S) >= 3, txt: 'A Sala do Trono está trancada desde a noite da queda. Ninguém na cidade diz quem ficou com a chave.' },
+  breu: { abre: 'p8', txt: 'Um arco de pedra e uma corda. Do outro lado, só vento.' },
+  ninho: { abre: S => S.feitas.includes('b4') || !!S.miss.b5, txt: 'A corda termina aqui. Alguém pendurou um sininho: “Ainda não”.' },
   cristais: { abre: 'x0', txt: 'O ar aqui pesa como pedra. É a entrada do Vazio: sem os cinco pedaços da Aurora, ninguém atravessa.' },
 };
 
@@ -201,5 +204,5 @@ export const CONVERSAS = {
   estatua: [{ se: '!g_estatua', f: [['estatua', '', 'Está ventando do lado que eu não gosto.']] }, { se: 'g_estatua', f: [['estatua', '', 'A outra estátua, do lado de lá da ponte, está com inveja do meu cachecol. Que bom.']] }],
   n_brynja: [{ f: [['barbara', 'serio', 'Fale logo, que eu cobro por hora.']] }], n_vesper: [{ f: [['elfo', 'calmo', 'Eu não estava aqui. Você também não.']] }], n_morga: [{ f: [['orc', 'serio', 'Os altares primeiro. Conversa, depois.']] }], n_skaldur: [{ f: [['gelo', 'serio', 'Quatro braseiros. Eu contei. Tive tempo.']] }],
 };
-for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8, CONVERSAS9, CONVERSAS10, CONVERSASX]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
+for (const C of [CONVERSAS2, CONVERSAS3, CONVERSAS4, CONVERSAS5, CONVERSAS6, CONVERSAS7, CONVERSAS8, CONVERSAS9, CONVERSAS10, CONVERSAS11, CONVERSASX]) for (const k in C) CONVERSAS[k] = [...(CONVERSAS[k] || []), ...C[k]];
 poeVoltam(LUGARES, NPCS, CONVERSAS); poePovo(LUGARES, NPCS, CONVERSAS);
