@@ -39,6 +39,7 @@ const PADRAO = {
   caderno: { titulo: 'O caderno de Auren', dica: 'Faltam palavras. Toque na que cabe na linha aberta.' },
   acordo: { titulo: 'O acordo de Breu', dica: 'Escolha três promessas. Cada casa que concorda toca o sino.' },
   pisca: { titulo: 'Ensinar a piscar', dica: 'Segure para abrir a luz, solte para fechar. Siga o anel, sem pressa.' },
+  toques: { titulo: 'Toques combinados', dica: 'Toque rápido é puxão curto. Segurar é puxão comprido. Repita o que Nicanor tocar.' },
   pesca: { titulo: 'Puxe com calma', dica: 'Segure para subir, solte para descer. Fique junto do peixe.' },
 };
 
@@ -192,6 +193,28 @@ const JOGOS = {
       const R = .1 * s + .34 * s * v, a = wait > 0 ? 0 : anel(f), A = .1 * s + .34 * s * a, K = C[Math.min(n, C.length - 1)] || '255,215,120'; x.clearRect(0, 0, s, s); x.fillStyle = '#0b0d1c'; x.beginPath(); x.roundRect(0, 0, s, s, 10); x.fill(); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(230,235,255,${(.75 - v * .7) * (.5 + .5 * Math.sin(j.t * 2 + i * 7))})`; x.beginPath(); x.arc(s * ((i * .618) % 1), s * ((i * .377 + .1) % 1), 1.3, 0, TAU); x.fill(); }
       const g = x.createRadialGradient(c, c, 2, c, c, R * 1.18); g.addColorStop(0, `rgba(255,252,235,${.35 + .6 * v})`); g.addColorStop(.45, `rgba(${K},${.3 + .55 * v})`); g.addColorStop(1, `rgba(${K},0)`); x.fillStyle = g; x.fillRect(0, 0, s, s); x.strokeStyle = boa > .5 ? '#fff4c8' : 'rgba(200,210,255,.75)'; x.lineWidth = boa > .5 ? 5 : 3; x.setLineDash(wait > 0 ? [4, 8] : []); x.beginPath(); x.arc(c, c, A, 0, TAU); x.stroke(); x.setLineDash([]);
       x.strokeStyle = `rgba(${K},.95)`; x.lineWidth = 2.5; x.beginPath(); x.arc(c, c, R, 0, TAU); x.stroke();
+    };
+  },
+
+  // conversar por sino: { toques: [['..-', nome, frase de quando acerta]] }, ponto = puxão curto, traço = puxão comprido
+  toques(j, o) {
+    const x = j.tela(1), T = o.toques, CURTO = .3, dura = c => c === '-' ? .72 : .18; let at = 0, fase = 'ouve', f = 0, E = [], i = 0, ate = 0, seg = 0, tp = 0, dado = '', ver = 0, er = 0, ang = 0, va = 0, corda = 0, im = null; imagem('icones.webp', false).then(v => { im = v; }, () => {}); j.prog(0, T.length);
+    const bate = c => { toca('cristal', { forca: .8, tom: c === '-' ? .6 : 1.05 }); va += c === '-' ? 3.4 : 2; }, ouve = () => { let t = .9; fase = 'ouve'; f = 0; i = 0; dado = ''; E = [...T[at][0]].map(c => { const e = { c, t }; t += dura(c) + .36; return e; }); ate = t; j.diz(`Nicanor: “${T[at][1]}.”`); };
+    const depois = (s, g) => { fase = 'pausa'; f = 0; ate = s; pausa = g; }; let pausa = null; ouve();
+    j.toque = () => { if (fase !== 'vez' || j.acabou) return; seg = 1; tp = performance.now(); toca('equipar', { forca: .25, tom: 1.3 }); };
+    j.solta = () => {
+      if (!seg || fase !== 'vez' || j.acabou) { seg = 0; return; } seg = 0; const c = performance.now() - tp >= CURTO * 1000 ? '-' : '.', P = T[at][0]; bate(c);
+      if (P[dado.length] !== c) { er++; ver = 1; toca('ui_erro', { forca: .3 }); j.diz(c === '.' ? 'Esse era comprido. Segure mais a corda.' : 'Esse era curto. Só um puxãozinho.'); dado = ''; return depois(1.7, ouve); }
+      dado += c; if (dado.length < P.length) return; at++; ver = 0; toca('memoria', { forca: .5, tom: .9 + at * .08 }); j.prog(at, T.length); j.diz(T[at - 1][2]); if (at >= T.length) { fase = 'fim'; return j.fim({ erros: er }, 1700); } depois(2, ouve);
+    };
+    j.vence = () => { at = T.length; fase = 'fim'; j.prog(at, at); j.fim({ erros: er }, 700); };
+    j.quadro = dt => {
+      const s = j.s, P = T[Math.min(at, T.length - 1)][0]; f += dt; if (fase === 'ouve') { while (i < E.length && f >= E[i].t) bate(E[i++].c); if (f >= ate) { fase = 'vez'; j.diz(ver ? 'Sua vez. O desenho ajuda.' : 'Sua vez.'); } } else if (fase === 'pausa' && f >= ate) pausa();
+      const puxa = fase === 'ouve' ? E.some(e => f >= e.t && f < e.t + dura(e.c)) : seg; corda += ((puxa ? 1 : 0) - corda) * Math.min(1, dt * 16); va += (-ang * 38 - va * 1.5) * dt; ang = lim(ang + va * dt, -.5, .5);
+      x.clearRect(0, 0, s, s); const g = x.createRadialGradient(s / 2, s * .34, 4, s / 2, s * .34, s * .7); g.addColorStop(0, '#2b2e52'); g.addColorStop(1, '#12142a'); x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, s, s, 10); x.fill(); x.strokeStyle = '#0c0a12'; x.lineWidth = 13; x.beginPath(); x.moveTo(s * .2, s * .07); x.lineTo(s * .8, s * .07); x.stroke(); x.strokeStyle = '#6a4a2c'; x.lineWidth = 8; x.stroke();
+      const cy = s * .72 + corda * s * .055, cx = s / 2 + Math.sin(ang) * s * .1; for (const [c, w, t] of [['#0c0a12', 9, 0], ['#c9a35c', 6, 0], ['#f0d79a', 1.6, 1]]) { x.strokeStyle = c; x.lineWidth = w; if (t) x.setLineDash([5, 6]); x.beginPath(); x.moveTo(cx, s * .4); x.quadraticCurveTo(cx, s * .56, s / 2, cy); x.stroke(); x.setLineDash([]); } x.fillStyle = '#0c0a12'; x.beginPath(); x.arc(s / 2, cy + 6, 13, 0, TAU); x.fill(); x.fillStyle = puxa ? '#ffd98a' : '#c9a35c'; x.beginPath(); x.arc(s / 2, cy + 6, 10, 0, TAU); x.fill();
+      if (im) { const [ux, uy, uw, uh] = uvIcone('sino'), h = s * .42; x.save(); x.translate(s / 2, s * .08); x.rotate(ang); x.drawImage(im, ux * im.width, uy * im.height, uw * im.width, uh * im.height, -h / 2, -h * .06, h, h); x.restore(); }
+      const V = s * .17, H = s * .055; let px = s / 2 - V * P.length / 2; [...P].forEach((c, n) => { const on = fase === 'ouve' ? n < i : n < dado.length, sei = on || ver || fase === 'fim' || fase === 'pausa' && !ver, w = sei && c === '-' ? s * .135 : H; x.globalAlpha = on || !sei ? 1 : .55; x.fillStyle = on || fase === 'pausa' && !ver ? '#ffd76a' : sei ? '#5a5f8c' : '#33375c'; x.strokeStyle = '#0c0a12'; x.lineWidth = 3; x.beginPath(); x.roundRect(px + (V - w) / 2, s * .87, w, H, H / 2); x.fill(); x.stroke(); x.globalAlpha = 1; px += V; });
     };
   },
 

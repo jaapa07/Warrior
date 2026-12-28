@@ -133,7 +133,23 @@ async function lutaMae(M, id, st, v, viva) {
 }
 // a Mãe pousada, de asas fechadas, para as cenas
 export const maePousada = (z, x, y, tam = 1.9) => { const f = new Figurante('mariposa_p', x, y, { id: 'mae', solto: 1, tam, vira: -1, nome: 'Mariposa-Mãe', cor: '#e8dcc0' }, z); return f; };
-// a Mãe voando por cima da vila: de = [x, y], para = [x, y]
-export function voaMae(z, de, para, dur = 4, tam = 2.2, alt = 2.6, claro = 1) { const a = new Ator('mariposa', { tam, voa: 0 }); const p = z.m(...de), q = z.m(...para); a.zona = z; a.x = p.x; a.y = p.y; a.vira = q.x > p.x ? 1 : -1; a.sombraF = .6; a.alt = alt; a.ordem = 3; a.bate = .9; a.claro = claro; J.extras.push(a); return rel.anima(dur, k => { a.x = p.x + (q.x - p.x) * k; a.y = p.y + (q.y - p.y) * k; a.alt = alt + Math.sin(k * 7) * .25; a.quadro(J.dt || .016); if (Math.random() < .5) J.fx.par({ x: a.x + sorte(-1, 1) * tam / 2.2, y: a.y - a.alt + sorte(0, .8), vy: .35, tam: .035, c: [1, .84, .5], a: .7, dur: 1.4 }); }).then(() => tiraX(a)); }
+// a Mãe voando por cima da vila: de = [x, y], para = [x, y]; arco: sai do chão e volta para ele; some: entra em algum lugar no fim
+export function voaMae(z, de, para, dur = 4, tam = 2.2, alt = 2.6, claro = 1, { arco, some } = {}) { const a = new Ator('mariposa', { tam, voa: 0 }); const p = z.m(...de), q = z.m(...para); a.zona = z; a.x = p.x; a.y = p.y; a.vira = q.x > p.x ? 1 : -1; a.sombraF = .6; a.alt = alt; a.ordem = 3; a.bate = .9; a.claro = claro; J.extras.push(a); return rel.anima(dur, k => { a.x = p.x + (q.x - p.x) * k; a.y = p.y + (q.y - p.y) * k; a.alt = arco ? alt * Math.sin(k * 3.1416) : alt + Math.sin(k * 7) * .25; if (some) a.alfa = lim((1 - k) * 4, 0, 1); a.quadro(J.dt || .016); if (Math.random() < .5) J.fx.par({ x: a.x + sorte(-1, 1) * tam / 2.2, y: a.y - a.alt + sorte(0, .8), vy: .35, tam: .035, c: [1, .84, .5], a: .7, dur: 1.4 }); }).then(() => tiraX(a)); }
 
-export const ETAPAS11 = { vozes, brasa, abafa, berco };
+// levar a Mãe pelo escuro: ela só avança depois que a poça de luz da frente é coberta. { pts: [[x, y, rótulo]], mae: [onde ela espera antes de cada poça, e no fim], uso }
+const cobre = {
+  cria(M, id, st, s, r, z) { r.P = st.pts.map(p => ponto(z, p[0], p[1])); r.k = r.P.map((_, i) => s.p[i] ? 0 : 1); const q = z.perto(...st.mae[s.n]); r.mae = maePousada(z, q.x, q.y); r.mae.a.fecha = .55; r.mae.a.vira = st.mae[Math.min(s.n + 1, st.mae.length - 1)][0] > q.x ? 1 : -1; r.fim = () => { if (r.mae && !r.mae.fora) r.mae.tira(); }; },
+  pontos(M, id, st, s, r) { const m = r.P[s.n]; return m && !r.ocup ? [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.35, anel: 1, cor: OURO, rotulo: () => st.pts[s.n]?.[2] || 'Cobrir a luz', usa: () => this.tapa(M, id, st, s, r) }] : []; },
+  async tapa(M, id, st, s, r) {
+    if (r.ocup || J.trava) return; r.ocup = 1; const i = s.n, m = r.P[i]; toca('pagina'); toca('fumaca', { forca: .3, tom: 1.4 });
+    await M.cena(async c => { c.foco(m.x, m.y - .7, 1.04); await rel.anima(.8, k => { r.k[i] = 1 - k; }); J.fx.fumo(m.x, m.y - .1, '#4a4a60', { n: 5, tam: .7, dur: .9 }); await this.pula(r, st.mae[i + 1]); await st.uso(M, c, i, s); });
+    if (!r.on) return; s.p[i] = 1; s.n++; r.ocup = 0; J.ui.rastro(1); J.jogo.salva(); if (s.n >= r.P.length) return M.avanca(id); J.objs.refaz();
+  },
+  async pula(r, p) { const z = J.mundo.atual, f = r.mae, a = z.p(f.x, f.y), q = z.perto(...p), m = z.m(q.x, q.y); if (f.fora) return; f.a.alfa = 0; toca('turbilhao', { forca: .2, tom: .8 }); await voaMae(z, [a.x, a.y], [q.x, q.y], 1.8, 1.9, 1.5, 1, { arco: 1 }); if (f.fora) return; f.a.vira = m.x > f.x ? 1 : -1; f.x = m.x; f.y = m.y; f.a.x = m.x; f.a.y = m.y; f.a.alfa = 1; toca('folhas', { forca: .25, tom: .7 }); },
+  quadro(M, id, st, s, r, z) { r.P.forEach((m, i) => { if (r.k[i] > .02) J.mundo.luz(m.x, m.y, 2.3, [1.1, .95, .6], .8 * r.k[i]); }); if (!J.trava && J.t > (r.prx ??= J.t + 9)) { r.prx = J.t + 14; toca('folhas', { forca: .2, tom: .6 }); balao(r.mae, 'Frrrr.', 1.4); } },
+  alvo(M, id, st, s) { const p = st.pts[Math.min(s.n, st.pts.length - 1)]; return { z: st.z, x: p[0], y: p[1], semAnel: 1 }; },
+  texto: (M, id, st, s) => ` (${s.n}/${st.pts.length})`,
+  chao(L, st, s, r) { r.P.forEach((m, i) => { const k = r.k[i]; if (k < .02) return; const w = 1 + .06 * Math.sin(J.t * 1.7 + i * 2); L.push({ tipo: 11, x: m.x, y: m.y, w: 3.3 * w, h: 3.3 * w, cor: [1, .86, .5], k: .65 * k, chao: 1 }, { tipo: 4, x: m.x, y: m.y - 1.6, w: 1.6, h: 3.4, cor: [1, .88, .55], k: .5, alfa: .35 * k }); }); },
+};
+
+export const ETAPAS11 = { vozes, brasa, abafa, berco, cobre };
