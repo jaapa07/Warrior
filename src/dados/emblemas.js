@@ -28,6 +28,7 @@ export const FEITOS = [
   f('amigos', 'maca', 'Amigo dos bichos', 'Bichos acalmados sem matar', [3, 12, 30], S => S.estat.amigos || 0),
   { ...f('breu', 'carta', 'Amigo do escuro', 'Passos na estrada de Breu', [3, 6, 8], S => S.feitas.filter(k => /^p[1-8]$/.test(k)).length), se: S => S.feitas.includes('z1') },
   { ...f('antigos', 'antigos', 'Amigo dos antigos', 'Bichos antigos que fizeram as pazes', [1, 2, 4], S => ANTIGOS.filter(k => S.feitas.includes(k)).length), se: S => ANTIGOS.some(k => S.miss[k] || S.feitas.includes(k)) },
+  { ...f('noite', 'sino', 'Zelador da noite', 'Passos dentro de Breu', [3, 6, 8], S => S.feitas.filter(k => /^b[1-8]$/.test(k)).length), se: S => S.feitas.includes('p8') },
   f('roda', 'cachimbo', 'Bom de conversa', 'Conversas na fogueira da vila', [3, 7, 12], S => S.vila?.rodas?.length || 0),
 ];
 export const GRAUS = ['Bronze', 'Prata', 'Ouro'];

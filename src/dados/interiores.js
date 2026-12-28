@@ -1,4 +1,4 @@
-// Os oito interiores: lugares que se entra por uma porta. Mesmo formato dos lugares de fora, com luz própria. Coordenadas na pintura (1344 x 756).
+// Os interiores: lugares que se entra por uma porta. Mesmo formato dos lugares de fora, com luz própria. Coordenadas na pintura (1344 x 756).
 // interno: não segue o dia e a noite; escuro: quanto as luzes de dentro pesam (0 a 1); vazio: cor fora da pintura; pai: lugar onde fica a porta; quadro: até onde a câmera vai.
 export const INTERIORES = {
   gruta: {
@@ -75,6 +75,18 @@ export const INTERIORES = {
     volta: [545, 690],
     inimigos: [], baus: [{ id: 'tr1', x: 180, y: 520, s: 'raro' }, { id: 'tr2', x: 1110, y: 700, s: 'raro' }], ervas: [], lascas: [],
   },
+  // a vila do escuro: a pintura já é noite, então a hora do dia não muda nada aqui. Tem alfinete próprio no mapa do mundo (não é `pai` de gelo)
+  breu: {
+    nome: 'Breu', sub: 'A vila que não está no mapa', nivel: [23, 26], musica: 'cristais', ambiente: 'ruinas', cor: '#8fa8ff', seguro: 1, interno: 1, so: 'p8',
+    dia: [1.34, 1.32, 1.3], escuro: .5, vazio: [.012, .014, .045], clima: { luzes: 1.6, corLuz: [[.35, .75, 1], [.45, .9, 1], [.6, .7, 1]] }, nuvem: 0, brilhoAgua: [.55, .7, 1],
+    pedra: [292, 658], volta: [262, 700],
+    inimigos: [], baus: [{ id: 'be1', x: 780, y: 712, s: 'raro' }, { id: 'be2', x: 1290, y: 560, s: 'raro' }, { id: 'be3', x: 740, y: 340, s: 'comum' }], ervas: [['erva', 900, 340], ['erva', 935, 225], ['erva', 480, 744]], lascas: [],
+  },
+  ninho: {
+    nome: 'O Ninho', sub: 'Onde a Mariposa-Mãe põe os ovos', nivel: [24, 26], musica: 'triste', ambiente: 'caverna', cor: '#ffd9a0', interno: 1, pai: 'breu',
+    dia: [.7, .7, .78], escuro: .3, vazio: [.012, .014, .02], clima: { luzes: 1.2, cinza: .5, corLuz: [[1, .85, .5], [.8, .8, 1]] }, nuvem: 0,
+    volta: [680, 700], inimigos: [], baus: [{ id: 'ni1', x: 262, y: 512, s: 'raro' }], ervas: [], lascas: [],
+  },
 };
 
 // portas: ponto do lado de fora (z, x, y) e onde o grupo aparece do lado de dentro (px, py); volta é a saída, lá dentro. cond é o nome de uma tranca de historia.js.
@@ -87,6 +99,8 @@ export const PORTAS = [
   { z: 'ruinas', x: 452, y: 652, para: 'subsolo', px: 480, py: 668, rotulo: 'Descer ao subsolo', volta: { x: 420, y: 735, rotulo: 'Subir para as ruínas' } },
   { z: 'vulcao', x: 1318, y: 606, para: 'minas', px: 196, py: 446, rotulo: 'Seguir os trilhos da mina', volta: { x: 140, y: 398, rotulo: 'Voltar para a forja' } },
   { z: 'gelo', x: 858, y: 222, para: 'salao', cond: 'salao', px: 470, py: 545, rotulo: 'Entrar no salão do rei', volta: { x: 424, y: 704, rotulo: 'Sair do salão' } },
+  { z: 'gelo', x: 105, y: 52, para: 'breu', cond: 'breu', oculta: 1, px: 262, py: 700, rotulo: 'Entrar em Breu', volta: { x: 200, y: 738, rotulo: 'Sair de Breu' } },
+  { z: 'breu', x: 1066, y: 740, para: 'ninho', cond: 'ninho', oculta: 1, px: 680, py: 690, rotulo: 'Descer ao ninho', volta: { x: 676, y: 742, rotulo: 'Subir para Breu' } },
 ];
 // portas vistas de um lugar, nos dois sentidos
 export const portasDe = z => PORTAS.flatMap(p => p.z === z ? [{ x: p.x, y: p.y, para: p.para, px: p.px, py: p.py, rotulo: p.rotulo, cond: p.cond, oculta: p.oculta }] : p.para === z ? [{ ...p.volta, para: p.z, px: p.x, py: p.y, sai: 1 }] : []);

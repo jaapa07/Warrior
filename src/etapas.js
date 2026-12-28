@@ -82,7 +82,7 @@ export const ETAPAS = {
       const h = J.heroi, a = aliado(st.quem); if (!a || J.trava) return; if (J.t > (r.prx || 0)) { r.prx = J.t + .6; const p = z.p(h.x, h.y), c = caminho(z, p.x, p.y, st.x, st.y); r.d = c ? mede(z, c).s : 0; r.tot = Math.max(r.tot, r.d); r.k = 1 - r.d / (r.tot || 1); }
       if (J.combate) return; (st.embosca || []).forEach(([k, L, f], i) => { if (s.p[i] || r.k < k || J.combate) return; s.p[i] = 1; if (f) balao(a, f, 2.6); const p = emVolta(2.8); bando(id, L, p.x, p.y); });
       if (!J.combate && J.t > (r.prxFala || 0)) { const i = (st.papo || []).findIndex(([k], i) => !s.v?.[i] && r.k >= k); if (i >= 0) { const [, q, t] = st.papo[i]; (s.v ??= [])[i] = 1; const v = q === 'guerreiro' ? h : aliado(q) || J.grupo.find(g => g.id === q); if (v) { const d = 1.5 + t.length * .055; balao(v, t, d); r.prxFala = J.t + d * .9; } } }
-      const m = ponto(z, st.x, st.y); if (distE(h, m) < (st.r || 1.3) && distE(a, m) < 2.2 && !a.caido) M.avanca(id);
+      const m = ponto(z, st.x, st.y); if (st.ouve && (st.papo.some((_, i) => !s.v?.[i]) || J.t < (r.prxFala || 0))) return; if (distE(h, m) < (st.r || 1.3) && distE(a, m) < 2.2 && !a.caido) M.avanca(id);
     },
     alvo: (M, id, st) => ({ z: st.z, x: st.x, y: st.y, r: st.r }),
   },

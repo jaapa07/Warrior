@@ -98,7 +98,7 @@ export const QUEM = [
   ['eco_barbara', 'A que não grita', 'vz2', 'Mulher igual a Brynja, sentada no escuro. Acha que ninguém escuta, então não grita.', 'vz2', 'A Brynja que ela seria, se ninguém nunca a tivesse escutado. Hoje cabe na voz dela.'],
   ['eco_elfo', 'O que nunca voltou', 'vz3', 'Ladrão com o rosto de Vesper. Roubou o caderno de Auren.', 'vz3', 'O Vesper que nunca teve para quem voltar. Devolveu o caderno e saiu da cela.'],
   ['eco_guerreiro', 'O capitão daquela noite', 'vz4', 'Um capitão igual a Auren. Ficou preso na noite da queda.', 'vz4', 'O Auren que não teve a quem fazer a chamada. Os dez guardas responderam, e ele descansou.'],
-  ['edran', 'Edran', 'z1', 'Acendedor de lampiões de Valdoro. Deu o próprio nome para acender a Aurora.', 'p2', 'Acendedor de lampiões de Valdoro. Nasceu em Breu e saiu de lá menino, para ver a cor das coisas.'],
+  ['edran', 'Edran', 'z1', 'Acendedor de lampiões de Valdoro. Deu o próprio nome para acender a Aurora.', 'p2', 'Acendedor de lampiões de Valdoro. Nasceu em Breu e saiu de lá menino, para ver a cor das coisas.', 'b8', 'Nasceu em Breu e saiu menino, com uma brasa na mão. O sino dele ensinou a Aurora a piscar.'],
   // os quatro antigos
   ['casco', 'Casco-Velho', 'a_casco', 'A ilha que anda. É um caranguejo mais velho que o Reino, com um navio nas costas.', 'a_casco', 'Caranguejo antigo que mora nos barcos de Damião. Hoje leva quem afunda de volta para o cais.'],
   ['touro', 'Touro de Bronze', 'a_touro', 'Carrega no pescoço o sino das grandes lutas. Ficou de pé, esperando o toque do fim.', 'a_touro', 'Esperou trezentos anos o toque que acaba a luta. Auren tocou, e ele dorme no meio da arena.'],
@@ -107,12 +107,18 @@ export const QUEM = [
   // Breu
   ['quiteria', 'Quitéria', 'p4', 'Mora em frente a um lampião de Valdoro. O filho dela só dormiu quando a luz apagou.'],
   ['cervo', 'O cervo', 'p5', 'Tem luz na galhada e fugia das mariposas. Confiou em Auren e agora leva o capitão nas costas.'],
-  ['noa', 'Noa', 'p7', 'Menina que segurou a mão de Auren no escuro.', 'p8', 'Menina de Breu. Usa uma venda porque a Aurora machuca os olhos dela. Tocou o sino por um dia inteiro.'],
+  ['noa', 'Noa', 'p7', 'Menina que segurou a mão de Auren no escuro.', 'p8', 'Menina de Breu. Usa uma venda porque a Aurora machuca os olhos dela. Tocou o sino por um dia inteiro.', 'b8', 'Menina de Breu. Tirou a venda na primeira noite de verdade. Vai ser a próxima sineira.'],
+  ['ondina', 'Vó Ondina', 'b1', 'Avó de Noa. Faz a sopa de Breu e sabe de ouvido onde está cada coisa.', 'b3', 'Avó de Noa. Varre toda semana a casa de Edran, como a avó dela varria.', 'b8', 'Avó de Noa. Dormiu onze horas na primeira noite de verdade.'],
+  ['nicanor', 'Seu Nicanor', 'b1', 'Sineiro de Breu há setenta e um anos. Era dele a voz do outro lado da porta.', 'b8', 'Sineiro de Breu. Todo fim de tarde ele toca, e a Aurora pisca.'],
+  ['nilza', 'Nilza das Galinhas', 'b1', 'Cria onze galinhas que esqueceram como se dorme.', 'b8', 'Cria onze galinhas e um galo convencido. Voltou a ter ovo.'],
+  ['otilia', 'Otília', 'b1', 'Cordoeira. Faz as cordas que guiam a vila inteira.', 'b4', 'Cordoeira. Quis chamar a Mariposa-Mãe para apagar a Aurora, porque a luz levou os olhos do marido.', 'b5', 'Cordoeira. Fez o berço de corda onde dormem os ovos da Mariposa-Mãe.'],
+  ['basilio', 'Basílio', 'b2', 'Carpinteiro, marido de Otília. Olhou para a Aurora quando ela acendeu e ficou cego.', 'b8', 'Carpinteiro. Não vê as cores, mas pediu que elas ficassem. Otília conta para ele toda manhã.'],
+  ['mariposa_mae', 'Mariposa-Mãe', 'b7', 'Mora embaixo de Breu desde antes da vila. Bebia as cores do céu para achar um escuro onde pôr os ovos.', 'b8', 'Mora embaixo de Breu. Guardou nas asas as cores que tirou do céu e devolveu todas.'],
 ];
 
 // [ícone, nome, missão em que aparece, o que é, missão cumprida, o que passa a valer, …]
 export const OQUE = [
-  ['aurora_escudo', 'A Aurora', 'm0', 'Luz mágica da torre de Valdoro. Por trezentos anos, manteve as sombras longe. Partiu-se em cinco pedaços.', 'c7', 'Luz mágica da torre de Valdoro. Partiu-se em cinco pedaços, que caíram em cinco terras.', 'z1', 'Luz mágica de Valdoro. Quem deu o nome por ela foi Edran, e agora cada terra guarda um pedaço.'],
+  ['aurora_escudo', 'A Aurora', 'm0', 'Luz mágica da torre de Valdoro. Por trezentos anos, manteve as sombras longe. Partiu-se em cinco pedaços.', 'c7', 'Luz mágica da torre de Valdoro. Partiu-se em cinco pedaços, que caíram em cinco terras.', 'z1', 'Luz mágica de Valdoro. Quem deu o nome por ela foi Edran, e agora cada terra guarda um pedaço.', 'b8', 'Luz mágica de Valdoro. Aprendeu a piscar: quando o sino toca em Breu, ela fecha os olhos.'],
   ['lanterna', 'Os postes de luz', 'm1', 'Luzes antigas, espalhadas por todas as terras. Onde um poste está aceso, os monstros não voltam.'],
   ['mascara', 'As sombras', 'v1', 'Copiam a voz de quem você ama e levam o seu nome. Quem perde o nome é esquecido por todo mundo.'],
   ['i_runa', 'As pedras das runas', 'v1', 'Pedras azuis que espantam as sombras. Acesas, elas curam o grupo e levam de uma terra a outra.'],
@@ -121,6 +127,6 @@ export const OQUE = [
   ['pergaminho', 'O Arquivo Real', 'c3', 'Guarda todos os livros do reino. Fica embaixo da escadaria de Valdoro.', 'c5', 'Guarda todos os livros do reino. É de lá que saem os Raspadores.'],
   ['lanterna', 'Quem acendeu a Aurora', 'c3', { base: 'Rasparam o nome dele de tudo. Tinha cinco letras. “Leôncio”, o do rei, tem sete.', pistas: [['c5', 'Não era rei. Os livros do cofre dizem “cidadão”.'], ['f1', 'Acendia lampiões nas ruas de Valdoro. É o moço que Luzia espera. Uma letra: E.'], ['k1', 'Tinha medo de água, mas foi de barco acender o farol para os pescadores. Uma letra: D.'], ['r1', 'Foi preso em Eldrath. Podia fugir, e ficou para acender a luz dos outros presos. Uma letra: R.'], ['l1', 'Encomendou a lanterna da Aurora em Brasafunda e pagou com o próprio nome. Uma letra: A.'], ['g1', 'Atravessou o portão do norte depois de dividir um pão com Skaldur. Uma letra: N.']] }, 'x1', 'Edran, acendedor de lampiões de Valdoro. Deu o próprio nome em troca da luz.'],
   ['carta', 'A carta de furinhos', 'p1', 'Escrita para ler com o dedo, no escuro. Diz: “Não dormimos mais. Apague, por favor?”'],
-  ['mapa', 'Breu', 'p1', 'Vila que não está em mapa nenhum. Mandou uma carta sem letras.', 'p2', 'Vila onde Edran nasceu. O rei Leôncio mandou raspá-la dos mapas.', 'p8', 'Vila que vive no escuro há trezentos anos: sino no lugar de lampião, corda no lugar de placa.'],
-  ['lasca', 'As mariposas de cinza', 'p4', 'Comem luz e não atacam ninguém. Vieram do norte quando a Aurora acendeu.', 'p8', 'Filhas da Mariposa-Mãe. A Aurora acendeu o escuro onde ela punha os ovos, e agora ela bebe as cores do céu.'],
+  ['mapa', 'Breu', 'p1', 'Vila que não está em mapa nenhum. Mandou uma carta sem letras.', 'p2', 'Vila onde Edran nasceu. O rei Leôncio mandou raspá-la dos mapas.', 'p8', 'Vila que vive no escuro há trezentos anos: sino no lugar de lampião, corda no lugar de placa.', 'b8', 'Vila que vive no escuro. Tem noite de verdade outra vez, e uma fresta de cor para quem quiser olhar.'],
+  ['lasca', 'As mariposas de cinza', 'p4', 'Comem luz e não atacam ninguém. Vieram do norte quando a Aurora acendeu.', 'p8', 'Filhas da Mariposa-Mãe. A Aurora acendeu o escuro onde ela punha os ovos, e agora ela bebe as cores do céu.', 'b5', 'Filhas da Mariposa-Mãe. Levavam lanternas para o ninho, de presente para a mãe.'],
 ];

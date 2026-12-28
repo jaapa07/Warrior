@@ -46,7 +46,7 @@ export class Heroi extends Vivo {
   recalcula() { const k = this.hp / this.st.hp; this.st = calcula(this.id, this.s); if (J.x1) J.x1.mede(this); this.hp = Math.min(this.st.hp, Math.max(1, Math.round(this.st.hp * k))); }
   get c() { return this.d.cor; }
   livreAgir() { return !this.caido && !this.parado && !this.ocupado; }
-  velAtual() { let v = this.st.vel * (this.carga ? .68 : this.disfarce ? .8 : 1); if (this.tem('lento')) v *= .55; if (this.tem('pressa')) v *= 1.22; return v * (this === J.heroi ? 1.12 : 1.18) * (J.combate ? .98 : 1.32) * (J.montaria && !this.rival ? J.montaria.passo() : 1); }
+  velAtual() { let v = this.st.vel * (this.carga ? .68 : this.disfarce ? .8 : 1); if (this.tem('lento')) v *= .55; if (this.tem('pressa')) v *= 1.22; return v * (J.x1 ? 1 : J.calma || 1) * (this === J.heroi ? 1.12 : 1.18) * (J.combate ? .98 : 1.32) * (J.montaria && !this.rival ? J.montaria.passo() : 1); }
   apeia() { if (J.montaria?.on && this === J.heroi) J.montaria.desce(); }      // golpe, esquiva ou pancada: pé no chão
 
   anda(dx, dy, dt, f = 1) { const v = this.velAtual() * f; move(this, dx * v * dt, dy * v * dt * YV); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.vv = v * Math.hypot(dx, dy); this.mx = dx * v; this.my = dy * v; }

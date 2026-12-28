@@ -9,8 +9,9 @@ import { montaria, novoCervo, novaGalhada } from './montaria.js';
 import { caminho, mede, trilha, em } from './caminho.js';
 import { balao } from './balao.js';
 import { cor } from './gl.js';
+import { tex } from './carga.js';
 
-const OURO = '#ffd76a', CINZA = [.66, .63, .7], CLARA = [.86, .82, .86];
+const OURO = '#ffd76a';
 const ponto = (z, x, y) => { const q = z.perto(x, y); return z.m(q.x, q.y); };
 const med = (r, o) => { r.med = 1; J.ui.medidor(o); };
 const tiraX = a => { const i = J.extras.indexOf(a); if (i >= 0) J.extras.splice(i, 1); };
@@ -18,12 +19,16 @@ const parado = h => (h.vv || 0) < .35;
 // quem fala no balão: alguém do grupo, ou o herói se ele não estiver aqui
 const quem = id => J.grupo.find(h => h.id === id && !h.caido) || J.aliados.find(a => a.id === id) || J.figuras.find(f => f.id === id) || J.npcs.find(n => n.id === id) || J.heroi;
 
-// ---- mariposas de asa de cinza, desenhadas na hora: duas asas que batem e um pó claro
+// ---- mariposas de asa de cinza: oito quadros do bater de asas, tirados da mesma pintura da Mariposa-Mãe
+let FOLHA = null; const folha = () => { if (FOLHA === null) { FOLHA = 0; tex('fx_mariposas.webp', { mip: true }).then(t => { FOLHA = t; }, () => {}); } return FOLHA; };
 class Mariposa {
-  constructor(m, z, o = {}) { Object.assign(this, { x: m.x, y: m.y, zona: z, alt: .8, voa: 0, ordem: 0, alfa: 0, alto: .3, tam: sorte(.15, .22), t: Math.random() * 9, w: Math.random() * 6.28, r: sorte(.25, .8), v: sorte(1.2, 2.3), pousa: 0 }, o); }
+  constructor(m, z, o = {}) { Object.assign(this, { x: m.x, y: m.y, zona: z, alt: .8, voa: 0, ordem: 0, alfa: 0, alto: .3, tam: sorte(.15, .22), t: Math.random() * 9, w: Math.random() * 6.28, r: sorte(.25, .8), v: sorte(1.2, 2.3), pousa: 0, lado: 1 }, o); folha(); }
   quadro() {}
   pintaSombra() { J.fx._pinta([{ tipo: 11, x: this.x, y: this.y, w: .3, h: .2, cor: [.02, .02, .03], k: .2 * this.alfa, chao: 1 }]); }
-  pinta() { const b = this.pousa > .6 ? .55 + .45 * Math.sin(this.t * 2.4) : Math.abs(Math.sin(this.t * 15)), s = this.tam, y = this.y - this.alt, a = this.alfa, w = s * (.25 + .85 * b); J.fx._pinta([{ tipo: 19, x: this.x - w * .5, y, w, h: s * .95, rot: .5, cor: CINZA, k: a, g: 2, pe: this.y + .2 }, { tipo: 19, x: this.x + w * .5, y, w, h: s * .95, rot: -.5, cor: CLARA, k: a, g: 2, pe: this.y + .2 }, { tipo: 11, x: this.x, y, w: s * 2.6, h: s * 2.6, cor: [.7, .66, .85], k: .22 * a, pe: this.y + .2 }]); }
+  pinta() {
+    const F = folha(), s = this.tam, y = this.y - this.alt, a = this.alfa, L = [{ tipo: 11, x: this.x, y, w: s * 2.8, h: s * 2.8, cor: [.7, .66, .85], k: .22 * a, pe: this.y + .2 }]; if (this.x0 !== undefined && Math.abs(this.x - this.x0) > .002) this.lado = this.x > this.x0 ? 1 : -1; this.x0 = this.x;
+    if (F) { const w = this.pousa > .6 ? 1 + Math.sin(this.t * 2.4) * .9 : this.t * 21, q = ((Math.floor(w) % 8) + 8) % 8; L.push({ tipo: 14, x: this.x, y, w: s * 2.7 * this.lado, h: s * 2.7, cor: [1, 1, 1], m: F.t, g: 1, s: 0, alfa: a, uvr: [q / 8, 0, .125, 1], pe: this.y + .2 }); } J.fx._pinta(L);
+  }
 }
 export function nuvem(m, z, n = 6, o = {}) {
   const c = { x: m.x, y: m.y, alt: o.alt ?? .9, abre: 1, pousa: 0, L: [] }; for (let i = 0; i < n; i++) { const p = new Mariposa(m, z, o.tam ? { tam: o.tam * sorte(.8, 1.2) } : {}); c.L.push(p); J.extras.push(p); }

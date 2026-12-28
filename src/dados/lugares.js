@@ -121,7 +121,7 @@ export const LIGACOES = [
   { a: { z: 'costa', lado: 'e', i: 508, f: 542 }, b: { z: 'cristais', lado: 'd', i: 338, f: 438 }, cond: 'cristais' },
   { a: { z: 'ruinas', lado: 'd', i: 150, f: 330 }, b: { z: 'vulcao', lado: 'e', i: 668, f: 752 }, cond: 'vulcao' },
 ];
-export const ORDEM_LUGARES = ['vale', 'cidade', 'floresta', 'costa', 'ruinas', 'vulcao', 'gelo', 'cristais'];
+export const ORDEM_LUGARES = ['vale', 'cidade', 'floresta', 'costa', 'ruinas', 'vulcao', 'gelo', 'cristais', 'breu'];
 Object.assign(LUGARES, INTERIORES);
 const PASSOS = [...LIGACOES.map(l => [l.a, l.b]), ...PORTAS.map(p => [{ z: p.z, porta: [p.x, p.y] }, { z: p.para, porta: [p.volta.x, p.volta.y] }])];
 
