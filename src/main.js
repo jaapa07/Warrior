@@ -17,6 +17,7 @@ import { carga, tex, bytes, BASE } from './carga.js';
 import { HEROIS } from './dados/herois.js';
 import { LUGARES } from './dados/lugares.js';
 import * as salva from './salva.js';
+import { podeMais, recomeca } from './mais.js';
 import * as itens from './dados/itens.js';
 import { missaoDe } from './cronica.js';
 import { x1, campanha, leLink, linkSala } from './x1.js';
@@ -27,6 +28,13 @@ const PROLOGO = [
   ['narra', '', 'Há trezentos anos, uma luz mágica brilha no alto da torre de Valdoro. Ela se chama Aurora, e mantém as sombras longe.'],
   ['narra', '', 'A estátua da praça diz que foi o rei Leôncio quem acendeu essa luz. Ninguém nunca perguntou se era verdade.'],
   ['narra', '', 'Esta noite, a luz começou a falhar. Você é Auren, capitão da guarda, e os seus dez guardas esperam no portão.'],
+];
+
+const DENOVO = [
+  ...PROLOGO.slice(0, 2),
+  ['narra', '', 'Você é Auren, capitão da guarda, e os seus dez guardas esperam no portão. A luz começa a falhar.'],
+  ['guerreiro', 'serio', 'Engraçado. Parece que eu já vivi esta noite.'],
+  ['narra', '', 'Os braços lembram de golpes que ele ainda não aprendeu. E as sombras, desta vez, também estão mais fortes.'],
 ];
 
 async function abre() {
@@ -40,7 +48,7 @@ async function abre() {
 }
 function falha(m) { const e = I.querySelector('.est') || I.appendChild(el('<p class="est"></p>')); e.textContent = 'Não deu para abrir o jogo. ' + m; e.classList.add('mal'); }
 const falta = S => { const m = missaoDe(S); return m ? `<small class="mi">${esc(m)}</small>` : ''; };
-const resumo = S => { const h = Math.floor(S.tempo / 3600), m = Math.floor(S.tempo / 60) % 60; return `${esc(HEROIS[S.ativo].nome)} nível ${S.herois?.[S.ativo]?.nv || 1}, ${esc(LUGARES[S.lugar]?.nome || 'Valdoro')}, ${h ? h + ' h ' : ''}${m} min`; };
+const resumo = S => { const mais = S.mais ? `Jogo+${S.mais > 1 ? ' ' + S.mais : ''}, ` : ''; const h = Math.floor(S.tempo / 3600), m = Math.floor(S.tempo / 60) % 60; return `${mais}${esc(HEROIS[S.ativo].nome)} nível ${S.herois?.[S.ativo]?.nv || 1}, ${esc(LUGARES[S.lugar]?.nome || 'Valdoro')}, ${h ? h + ' h ' : ''}${m} min`; };
 const abreVaga = (n, S) => { salva.usa(n); entra(S); };
 function menuInicial() {
   const L = salva.todos(), u = salva.ultimo(L), livre = L.find(v => !v.S); T.classList.add('pronto'); T.classList.remove('cod', 'vagas');
@@ -52,8 +60,8 @@ function menuInicial() {
 // os três saves: tocar abre, vazio começa um jogo novo, apagar pede confirmação
 function saves(aviso = '') {
   const L = salva.todos(); T.classList.remove('cod'); T.classList.add('vagas');
-  I.innerHTML = L.map(({ n, S }) => S ? `<div class="vaga"><button type="button" class="bt" data-i="abre" data-n="${n}">${retrato(S.ativo, 'serio', 52)}<span><strong>Save ${n}</strong>${falta(S)}<small>${resumo(S)}</small></span></button><button type="button" class="bt mau" data-i="apaga" data-n="${n}" aria-label="Apagar o Save ${n}">Apagar</button></div>` : `<div class="vaga"><button type="button" class="bt livre" data-i="abre" data-n="${n}"><span><strong>Save ${n}</strong><small>Vazio. Toque para começar um jogo novo.</small></span></button></div>`).join('') + `<p class="est" aria-live="polite">${aviso}</p><div class="pes"><button type="button" class="lk" data-i="volta">Voltar</button><button type="button" class="lk" data-i="traz">Tenho um código</button></div>`;
-  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); const i = b.dataset.i, v = L[b.dataset.n - 1]; if (i === 'volta') menuInicial(); else if (i === 'traz') codigo(); else if (i === 'abre') abreVaga(v.n, v.S); else pergunta(`Apagar o Save ${v.n}? ${HEROIS[v.S.ativo].nome} nível ${v.S.herois?.[v.S.ativo]?.nv || 1} some deste aparelho para sempre.`, 'Apagar', () => { salva.apaga(v.n); if (salva.todos().some(q => q.S)) saves(); else menuInicial(); }); };
+  I.innerHTML = L.map(({ n, S }) => S ? `<div class="vaga"><button type="button" class="bt" data-i="abre" data-n="${n}">${retrato(S.ativo, 'serio', 52)}<span><strong>Save ${n}</strong>${falta(S)}<small>${resumo(S)}</small></span></button><button type="button" class="bt mau" data-i="apaga" data-n="${n}" aria-label="Apagar o Save ${n}">Apagar</button>${podeMais(S) ? `<button type="button" class="bt mais" data-i="mais" data-n="${n}"><strong>Jogo+</strong><small>Recomeçar a história com a força que você já tem</small></button>` : ''}</div>` : `<div class="vaga"><button type="button" class="bt livre" data-i="abre" data-n="${n}"><span><strong>Save ${n}</strong><small>Vazio. Toque para começar um jogo novo.</small></span></button></div>`).join('') + `<p class="est" aria-live="polite">${aviso}</p><div class="pes"><button type="button" class="lk" data-i="volta">Voltar</button><button type="button" class="lk" data-i="traz">Tenho um código</button></div>`;
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); const i = b.dataset.i, v = L[b.dataset.n - 1]; if (i === 'volta') menuInicial(); else if (i === 'traz') codigo(); else if (i === 'abre') abreVaga(v.n, v.S); else if (i === 'mais') { const w = L.find(q => !q.S) || v; pergunta(w === v ? `Os 3 saves estão ocupados. O Jogo+ vai ficar no lugar do Save ${v.n}.` : `O Jogo+ abre no Save ${w.n}. O Save ${v.n} continua como está.`, 'Começar', () => { const S = recomeca(v.S); salva.usa(w.n); salva.grava(S); abreVaga(w.n, S); }); } else pergunta(`Apagar o Save ${v.n}? ${HEROIS[v.S.ativo].nome} nível ${v.S.herois?.[v.S.ativo]?.nv || 1} some deste aparelho para sempre.`, 'Apagar', () => { salva.apaga(v.n); if (salva.todos().some(q => q.S)) saves(); else menuInicial(); }); };
 }
 function codigo() {
   const livre = salva.todos().find(v => !v.S); if (!livre) return saves('Os 3 saves estão ocupados. Apague um para abrir o código.'); T.classList.remove('vagas'); T.classList.add('cod');
@@ -61,7 +69,7 @@ function codigo() {
   I.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'volta') return menuInicial(); const s = salva.importa(I.querySelector('textarea').value), diz = t => { I.querySelector('.est').textContent = t; }; if (!s) return diz('Esse código não abriu. Confira se copiou inteiro.'); salva.usa(livre.n); if (salva.grava(s)) location.reload(); else diz('O navegador não deixou guardar. Libere espaço ou saia da janela anônima.'); };
 }
 async function entra(S) {
-  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S, faz = Date.now() - (S?.quando || 0); if (novo) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(PROLOGO); T.classList.add('longe'); }
+  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S || !!S.comeco, faz = Date.now() - (S?.quando || 0); if (novo) { const P = S ? DENOVO : PROLOGO; if (!S) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; } delete S.comeco; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(P); T.classList.add('longe'); }
   await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) { const { x, y } = J.heroi; setTimeout(() => { if (Math.hypot(J.heroi.x - x, J.heroi.y - y) < 1) ui.dica('anda'); }, 3400); } else if (faz > 12e5) setTimeout(() => ui.recorda(), 900);      // voltou depois de vinte minutos: lembra onde parou
 }
 ajustaNpcs();

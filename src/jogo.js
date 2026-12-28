@@ -10,7 +10,8 @@ import { Mundo, LARG, ALT, temArte } from './mundo.js';
 import { preparaAtores, Ator, temFolha, carregaAtor, soltaAtor } from './ator.js';
 import { Fx } from './fx.js';
 import { Som } from './som.js';
-import { Heroi, novoHeroi, descansou, calcula } from './heroi.js';
+import { Heroi, descansou, calcula } from './heroi.js';
+import { dificDe, ganho, traz } from './mais.js';
 import { Inimigo, zeraFichas } from './inimigo.js';
 import { atualizaCampo, passaEfeitos, passaCorpo, passaProj, passaAreas, separa, distE, YV, cura, poeEfeito } from './combate.js';
 import { amizade } from './amizade.js';
@@ -50,12 +51,12 @@ function ajustaAltura(ja) {
 export const jogo = {
   // ---- começo de partida
   async comeca(S) {
-    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = [.7, 1, 1.35][S.op.dif ?? 1]; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= novoHeroi(id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas(); renomeia(S);
+    J.S = S; S.luzes ??= {}; forma.busca(); J.dific = dificDe(S); J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.trava = 1; for (const id of S.grupo) S.herois[id] ??= traz(S, id); for (const s of Object.values(S.herois)) descansou(s); missoes.antigas(); renomeia(S);
     J.mundo.hora = S.hora; J.grupo = []; J.heroi = null; await this.montaGrupo(); const z = J.mundo.zona(S.lugar), l = z.l; const p = S.pos ? { x: S.pos[0], y: S.pos[1] } : { x: l.volta[0], y: l.volta[1] }; await this.poeEm(S.lugar, p.x, p.y, 1); J.modo = 'jogo'; J.trava = 0; ui.hud(true); missoes.retoma(); ui.nomeLugar(z, 1); this.liga();
   },
   liga() { if (!ligado) { ligado = true; ult = performance.now(); requestAnimationFrame(quadro); } },
   async montaGrupo() {
-    const S = J.S, L = []; for (const id of S.grupo) { S.herois[id] ??= novoHeroi(id); let h = J.grupo.find(q => q.id === id); if (!h) { h = new Heroi(id, S.herois[id]); await h.a._p.catch(() => {}); } h.recalcula(); L.push(h); }
+    const S = J.S, L = []; for (const id of S.grupo) { S.herois[id] ??= traz(S, id); let h = J.grupo.find(q => q.id === id); if (!h) { h = new Heroi(id, S.herois[id]); await h.a._p.catch(() => {}); } h.recalcula(); L.push(h); }
     const lider = L.find(h => h.id === S.ativo) || L[0]; S.ativo = lider.id; const v = J.heroi; for (const h of L) if (v && !h.zona) { h.zona = v.zona; h.poeXY(v.x - .3, v.y); } J.grupo = L; J.heroi = lider; ui.grupo?.(); if (J.modo === 'jogo') missoes.acerta();
   },
   troca(i) {
@@ -86,7 +87,7 @@ export const jogo = {
     });
     if ((z.l.ervas || []).some(([, x, y], i) => { const t = S.colhidos[z.id + '.' + i]; return t && t <= S.tempo && dista(x, y) > 8.5 && !J.objs.lista.some(o => o.ch === z.id + '.' + i); })) J.objs.refaz();
   },
-  nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); return Math.max(nv, Math.min(m - 2, nv + Math.max(12, m - 24))); },
+  nivelDe(nv, z) { const m = Math.max(...J.grupo.map(h => h.s.nv)); if (J.S.mais) return Math.max(nv, m - 1); return Math.max(nv, Math.min(m - 2, nv + Math.max(12, m - 24))); },
   criaGrupo(z, g, ch, o = {}) {
     const R = []; for (let i = 0; i < g.n + (g.com ? 1 : 0); i++) { const t = i < g.n ? g.t : g.com, w = i / Math.max(1, g.n) * 6.28 + 1, e = i ? 26 + 8 * i : 0, q = z.perto(g.x + Math.cos(w) * e, g.y + Math.sin(w) * e * .7), m = z.m(q.x, q.y); const elite = o.elite || (!o.missao && i === 0 && g.n > 1 && Math.random() < .07); const nv = o.fixoNv ? g.nv : this.nivelDe(g.nv || 1, z), P = perigo(nv), k = o.cansa || 1, v = new Inimigo(t, nv, m.x, m.y, z, { grupo: ch, ...P, vida: P.vida * k, forca: P.forca * k, ...o, elite }); R.push(v); J.inimigos.push(v); } return R;
   },
@@ -123,7 +124,7 @@ export const jogo = {
   },
 
   // ---- prêmios
-  ganhaOuro(n, quieto) { n = Math.round(n * (1 + Math.max(...J.grupo.map(h => h.st.ouroP || 0)))); J.S.ouro += n; J.S.estat.ouro += n; if (!quieto) ui.ouro(n); },
+  ganhaOuro(n, quieto) { n = Math.round(n * ganho(J.S) * (1 + Math.max(...J.grupo.map(h => h.st.ouroP || 0)))); J.S.ouro += n; J.S.estat.ouro += n; if (!quieto) ui.ouro(n); },
   ganhaCoisa(id, n = 1, quieto) { const lim_ = COISAS[id].max, tem = J.S.coisas[id] || 0; if (lim_ && tem + n > lim_) { const s = Math.min(n, tem + n - lim_); n -= s; if (!quieto) this.ganhaOuro(Math.round(s * COISAS[id].preco * .4)); if (!n) { const v = 'cheio_' + id; if (!quieto && !J.S.vistos.includes(v)) { J.S.vistos.push(v); /* uma vez só no jogo inteiro */ ui.aviso(`Só cabem ${lim_} no cinto. O resto virou moeda.`, '#ffd9a0'); } return; } } J.S.coisas[id] = tem + n; if (!quieto) ui.ganhou({ ic: id, nome: COISAS[id].n, n }); missoes.coletou(id, n); ui.pocoes?.(); },
   ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { if (it.r >= 3) missoes.espaco(); else { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
   usavel() { return objetos.maisPerto(); },

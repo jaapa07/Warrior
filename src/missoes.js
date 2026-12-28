@@ -9,7 +9,8 @@ import { LUGARES, rota } from './dados/lugares.js';
 import { entrega, recebe } from './dados/cantos.js';
 import { INIMIGOS } from './dados/inimigos.js';
 import { HEROIS, xpPara } from './dados/herois.js';
-import { novoHeroi, descansou } from './heroi.js';
+import { descansou } from './heroi.js';
+import { traz } from './mais.js';
 import { caminho } from './caminho.js';
 import { ETAPAS, respira, viva, abre, limpaEtapa, limpaTudo, some, bando } from './etapas.js';
 import { Aliado, Figurante, Chama, Enfeite } from './aliado.js';
@@ -27,8 +28,8 @@ const figura = (g, z) => g.fogo ? new Chama(g, z) : g.icone ? new Enfeite(g, z) 
 function peca(r, st, i, z, feito) { const P = r.pc ??= [], fica = (P[i] || []).filter(f => { if (f.o.ate && feito) return 1; f.tira(); }), L = (feito ? st.pecas.depois : st.pecas.antes)?.(i, st.pts[i]) || []; P[i] = [...fica, ...L.map(g => { const f = figura({ x: st.pts[i][0], y: st.pts[i][1], solto: 1, ...g }, z); r.figs.push(f); if (feito) f.a.estica?.(1.25, .75, .35); return f; })]; }
 export const grupoNv = () => Math.max(1, ...J.grupo.map(h => h.s.nv));
 // missões de ordem livre (`terra`) acompanham o grupo; `nivel` no prêmio é a parte de um nível que a missão vale
-export const nvDe = q => q.terra || q.segue ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + (q.folga || 20))) : q.nv || 1;
-export function premioDe(q) { const p = q.premio || {}; if (!p.nivel) return p; const n = nvDe(q), g = Math.max(n, grupoNv()), k = Math.max(.4, Math.min(1, 1 - (g - 13) * .033)); /* os níveis altos chegam mais devagar, para durar até o fim da história */ return { ...p, xp: Math.round(xpPara(g) * p.nivel * k / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
+export const nvDe = q => J.S?.mais ? Math.max(q.nv || 1, grupoNv()) : q.terra || q.segue ? Math.max(q.nv || 1, Math.min(J.S ? grupoNv() : 1, (q.nv || 1) + (q.folga || 20))) : q.nv || 1;
+export function premioDe(q) { let p = q.premio || {}; if (!p.nivel && J.S?.mais && p.xp) p = { ...p, nivel: q.tipo === 'principal' ? .5 : .35 }; if (!p.nivel) return p; const n = nvDe(q), g = Math.max(n, grupoNv()), k = Math.max(.4, Math.min(1, 1 - (g - 13) * .033)); /* os níveis altos chegam mais devagar, para durar até o fim da história */ return { ...p, xp: Math.round(xpPara(g) * p.nivel * k / 10) * 10, ouro: Math.round((p.ouro || 0) * (1 + (n - (q.nv || 1)) * .05) / 5) * 5 }; }
 // quem está de pé hoje no lugar de um morador que se mudou (Nina do Vale para Valdoro)
 const existe = d => d && (missoes.mudado(d.id) || !d.se || d.se(J.S, missoes));
 const casa = z => LUGARES[z]?.pai || z;                  // um interior pertence à terra onde fica a porta
@@ -65,7 +66,7 @@ export const missoes = {
   // etapas que contam o que já se tem (as quarenta lascas, por exemplo) leem o número verdadeiro
   conta(st, s) { if (st?.conta) s.n = Math.min(st.n || 1, st.conta(J.S)); },
   // nível de um chefe ou de um duelo: nas terras de ordem livre, `nv` é só a referência das medidas dele
-  doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra || q.segue ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
+  doNivel(id, st) { const q = Q[id], n = st.nv || q.nv || 1; return q.terra || q.segue || J.S.mais ? { nv: Math.max(n, nvDe(q)), ref: n } : { nv: n }; },
   // inimigos ou chefes que a etapa coloca no mundo
   cria(id) {
     const st = this.etapa(id), s = J.S.miss[id], z = J.mundo.atual; if (!st || !z || (st.z && st.z !== z.id)) return; const T = ETAPAS[st.t]; if ((T || st.figs || st.pecas || st.bocas) && !viva[id]) { const r = abre(id); for (const g of st.figs || []) r.figs.push(figura(g, z)); if (st.pecas) st.pts.forEach((p, i) => peca(r, st, i, z, s.p[i])); T?.cria?.(this, id, st, s, r, z); if (st.bocas) respira.cria(st, r, z); } if (T || J.inimigos.some(v => v.missao === id && !v.morto)) return;
@@ -213,7 +214,7 @@ export const missoes = {
   anda(v, px, py, vel) { if (v.vai) return v.vai(px, py, vel ? vel * 1.25 : v instanceof Aliado ? .95 : 2.1); const z = J.mundo.atual, a = z.p(v.x, v.y), L = caminho(z, a.x, a.y, px, py); if (!L) return Promise.resolve(); v.velCena = (vel || .62) * 1.1; v.vaiA = L.slice(1).map(p => z.m(p.x, p.y)); return new Promise(ok => { v.okCena = ok; rel.espera(9).then(ok); }); },
   // junta um herói à companhia; com o grupo cheio, quem joga escolhe quem descansa
   async recruta(id, nv) {
-    const S = J.S; if (S.herois[id]) return; const m = Math.max(...Object.values(S.herois).map(h => h.nv)), onde = J.npcs.find(n => n.d.heroi === id && n.a.zona === J.mundo.atual) || J.aliados.find(a => a.id === id), cheio = S.grupo.length >= 3; S.herois[id] = novoHeroi(id, Math.max(nv || 1, m - 1)); if (!cheio) S.grupo.push(id); await J.jogo.montaGrupo();
+    const S = J.S; if (S.herois[id]) return; const m = Math.max(...Object.values(S.herois).map(h => h.nv)), onde = J.npcs.find(n => n.d.heroi === id && n.a.zona === J.mundo.atual) || J.aliados.find(a => a.id === id), cheio = S.grupo.length >= 3; S.herois[id] = traz(S, id, Math.max(nv || 1, m - 1)); if (!cheio) S.grupo.push(id); await J.jogo.montaGrupo();
     const poe = () => { const h = J.grupo.find(q => q.id === id); if (h && onde) { h.poeXY(onde.x, onde.y); h.a.vira = onde.a.vira; } }; poe(); toca('vitoria', { forca: .8 }); J.ui.recrutou(id, cheio); J.objs?.refaz(); if (!cheio) return;
     await rel.espera(1.6); const nome = HEROIS[id].nome; await this.cena(async c => { const r = await c.escolhe(id, 'O grupo leva três. Quem vai na frente?', [...S.grupo.filter(k => k !== 'guerreiro').map(k => [`${nome}. ${HEROIS[k].nome} descansa`, k]), [`O grupo fica como está`, '']]); if (!r) return; S.grupo[S.grupo.indexOf(r)] = id; if (S.ativo === r) S.ativo = S.grupo[0]; await J.jogo.montaGrupo(); poe(); J.objs?.refaz(); }); J.ui.aviso('Para trocar quem vai com você: menu, Grupo.');
   },

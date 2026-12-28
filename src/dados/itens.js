@@ -45,7 +45,7 @@ export const novoId = () => Date.now().toString(36) + (seq++).toString(36);
 const batiza = (base, x) => { const b = BASES[base]; return b.unico || !x ? b.n : b.n + ' ' + (SUFIXO_G[b.g]?.[x] || SUFIXO[x]); };
 // o nome vai gravado no save: quem troca de idioma ganha os nomes de novo. Peça antiga não guardava a qualidade, então ela sai da ordem dos atributos
 export function renomeia(S) {
-  const L = [...S.mochila]; for (const h in S.herois) for (const k in S.herois[h].eq || {}) L.push(S.herois[h].eq[k]);
+  const L = [...S.mochila]; for (const G of [S.herois, S.guarda || {}]) for (const h in G) for (const k in G[h].eq || {}) L.push(G[h].eq[k]);
   for (const it of L) { if (!it || (it.l || 'pt') === __IDIOMA__ || !BASES[it.b]) continue; const b = BASES[it.b]; if (!it.x && it.r > 1) it.x = Object.keys(it.m).slice(b.slot === 'armadura' ? 2 + (b.extra ? 1 : 0) : 1).find(k => SUFIXO[k]) || (b.extra && it.nome !== b.n ? b.extra : undefined); it.nome = batiza(it.b, it.x); it.l = __IDIOMA__; }
 }
 export function gera(base, nv, raro, sorteia = Math.random) {

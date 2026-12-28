@@ -33,7 +33,7 @@ export const FEITOS = [
 ];
 export const GRAUS = ['Bronze', 'Prata', 'Ouro'];
 export const TODOS = [...ESPECIES, ...FEITOS], POR = Object.fromEntries(TODOS.map(e => [e.id, e]));
-export const grau = (e, S) => { const n = e.conta(S); return e.meta.filter(m => n >= m).length; };
+export const grau = (e, S) => { const n = e.conta(S); return Math.max(e.meta.filter(m => n >= m).length, S.emb?.m?.[e.id] || 0); };
 export const ganhos = S => TODOS.reduce((a, e) => a + e.val.slice(0, grau(e, S)).reduce((x, y) => x + y, 0), 0);
 export const saldo = S => ganhos(S) - (S.emb?.gasto || 0);
 
