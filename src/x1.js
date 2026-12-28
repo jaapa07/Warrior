@@ -98,7 +98,7 @@ export const campanha = {
   aprende(g) { const d = J.S.duelo ??= { f: 1, v: 0, p: 0 }; d.f = lim(d.f * (g ? 1.05 : .88), .5, 1.9); d[g ? 'v' : 'p']++; },
   async desafiante(st, z, L, r) {
     const F = LUTADORES[st.lut], s = { ...ficha(F), nv: L.s.nv }, v = new Rival(F, s); v.nome = st.titulo; v.ia = { e: PADRAO, q: [.4, .55, .7][J.S.op.dif ?? 1] ?? .55 }; await v.a._p.catch(() => {}); for (let i = 0; i < 100 && v.a.arte !== v.d.arte && v.temRoupa(); i++) await new Promise(ok => setTimeout(ok, 40));
-    const B = calcula('guerreiro', { id: 'guerreiro', nv: s.nv, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: 'campeao' }), forca = q => Math.max(q.atq, q.mag) * (1 + q.crit * (.6 + (q.critDano || 0))) * (1 + (q.golpeP || 0)), casca = q => q.hp * (100 + q.def * 2.1), k = this.f;
+    const B = calcula('guerreiro', { id: 'guerreiro', nv: s.nv, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: 'campeao' }), forca = q => Math.max(q.atq, q.mag) * (1 + q.crit * (.6 + (q.critDano || 0))) * (1 + (q.golpeP || 0)), casca = q => q.hp * (100 + q.def * 2.1), k = this.f * (st.leve || 1);
     v.st.hp = v.hp = v.hpV = Math.round(v.st.hp * VIDA * (F.hp || 1) * forca(L.st) / forca(B) * k); v.fx = (F.f || 1) * casca(L.st) / casca(B) / VIDA * k / (J.dific || 1); v.zona = v.a.zona = z; J.inimigos.push(v); x1.rival = v; x1.c = r.c; return v;
   },
 };
