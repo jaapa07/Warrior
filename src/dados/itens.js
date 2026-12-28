@@ -21,6 +21,11 @@ export const BASES = {
   aurora_escudo: { n: 'Escudo da Vigília', slot: 'reliquia', historia: 1, unico: { escudoP: .35, hpP: .16, regen: .006 }, conta: 'Ficou anos na parede, de enfeite. Tem marca de dente de lobo na borda de baixo.' },
   aurora_espada: { n: 'Aurora Partida', slot: 'arma', de: 'guerreiro', historia: 1, unico: { atqP: .12, critDano: .25, supP: .35 }, conta: 'Rachou na noite da queda. Com ela na mão, a Forma da Aurora dura 4 segundos a mais.' },
   aurora_livro: { n: 'Livro dos Nomes', slot: 'reliquia', historia: 1, unico: { magP: .18, curaP: .25, cdP: .12 }, conta: 'Veio das estantes do rei. Cada nome lido em voz alta acende uma linha.' },
+  // o que os quatro antigos deixam
+  casco_teimoso: { n: 'Casco de Teimoso', slot: 'armadura', def: 1.35, hp: 1.1, historia: 1, unico: { defP: .12, espinhos: .12, escudoP: .2 }, conta: 'Feito de dez barcos que afundaram. Este não afunda, porque já afundou tudo o que tinha para afundar.' },
+  badalo_bronze: { n: 'Badalo de Bronze', slot: 'reliquia', historia: 1, unico: { atqP: .12, critDano: .3, supP: .15 }, conta: 'Fica quietinho no bolso. Se fizer “dim” sozinho, alguma luta acabou em algum lugar.' },
+  cravo_centesimo: { n: 'Cravo do Centésimo Pé', slot: 'reliquia', historia: 1, unico: { velP: .08, cdP: .1, crit: .05 }, conta: 'Prego de trilho, com um D torto na cabeça. Ainda está morno. Durgan conta os bolsos quando você passa.' },
+  manto_desejos: { n: 'Manto de Bandeirinhas', slot: 'armadura', def: .9, hp: 1.2, historia: 1, unico: { hpP: .14, regen: .008, magP: .1 }, conta: 'Costurado pelas crianças do Norte. Num canto, em letra miúda: “Quero que caiba.” Coube.' },
   bigorna_runica: { n: 'Lasca da Bigorna Rúnica', slot: 'reliquia', unico: { atqP: .14, crit: .06 }, conta: 'Pesa mais à noite.' },
   reliquia_totem: { n: 'Relíquia do Totem', slot: 'reliquia', unico: { regen: .008, hpP: .12 }, conta: 'Alguém ainda canta dentro dela.' },
 };

@@ -8,11 +8,12 @@ import { LADOX4, CONVERSASX4 } from './extras4.js';
 import { NPCSV, MISSV, CONVV } from './vila.js';
 import { NPCSB, MISSB, CONVB } from './bichos.js';
 import { NPCSD, MISSD, CONVD } from './desafios.js';
+import { MISSA, CONVA } from './antigos.js';
 
 export const NPCSX = {};
 for (const N of [NPCSX1, NPCSX2, NPCSX3, NPCSV, NPCSB, ...[NPCSD]]) Object.defineProperties(NPCSX, Object.getOwnPropertyDescriptors(N));
-export const LADOX = [...LADOX1, ...LADOX2, ...LADOX3, ...LADOX4, ...MISSV, ...MISSB, ...MISSD];
+export const LADOX = [...LADOX1, ...LADOX2, ...LADOX3, ...LADOX4, ...MISSV, ...MISSB, ...MISSD, ...MISSA];
 export const CONVERSASX = {};
-for (const C of [CONVERSASX1, CONVERSASX2, CONVERSASX3, CONVERSASX4, CONVV, CONVB, ...[CONVD]]) for (const k in C) CONVERSASX[k] = [...(CONVERSASX[k] || []), ...C[k]];
+for (const C of [CONVERSASX1, CONVERSASX2, CONVERSASX3, CONVERSASX4, CONVV, CONVB, CONVD, CONVA]) for (const k in C) CONVERSASX[k] = [...(CONVERSASX[k] || []), ...C[k]];
 // etapas novas: main.js junta às outras quando tudo já carregou
 export const ETAPASX = { cava, acompanha };

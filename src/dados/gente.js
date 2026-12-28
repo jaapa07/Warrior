@@ -58,5 +58,7 @@ export const GENTE = {
   // a vila do Vale
   dalva: { npc: 'dalva', arte: 'dalva', nome: 'Dalva', cor: '#e06a4a' }, anisio: { npc: 'anisio', arte: 'mestre', tam: .97, nome: 'Professor Anísio', cor: '#7aa85a' }, moema: { npc: 'moema', arte: 'viajante', tam: .98, nome: 'Moema', cor: '#b89a6a' },
   ...GENTEB,
+  // os quatro antigos, quando sentam para descansar
+  casco: { arte: 'casco', tam: 2.75, nome: 'Casco-Velho', cor: '#7fc8d8' }, touro: { arte: 'touro', tam: 2.3, nome: 'Touro de Bronze', cor: '#e0b45a' }, lacraia: { arte: 'lacraia', tam: 2.6, nome: 'Lacraia de Brasa', cor: '#ff7a2a' }, mamute: { arte: 'mamute', tam: 3, nome: 'Mamute de Vidro', cor: '#bfe8ff' },
   padeiro: { arte: 'padeiro', nome: 'Seu Bento, padeiro', cor: '#e8c890' }, alda: { arte: 'alda', nome: 'Dona Alda', cor: '#d8a86a' }, oleo: { arte: 'mineiro', tam: .92, nome: 'Entregador de óleo', cor: '#caa46a' }, leoncio: { arte: 'leoncio', tam: 2.2, nome: 'Rei Leôncio', cor: '#ffd98a' },
 };

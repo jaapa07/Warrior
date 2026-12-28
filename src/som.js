@@ -502,6 +502,7 @@ const RECEITAS = {
     [0, .46, .92].forEach((em, i) => { v.osc('sine', 1180 * r, { em, dur: .34, g: .34, a: .05, seg: .12, curva: [[.07, 1318 * r], [.34, 1296 * r]], vib: [5.4, 11] }); v.osc('sine', 2640 * r, { em: em + .03, dur: .26, g: .035, a: .05 }); v.ruido({ em, dur: .32, tipo: 'bandpass', f: 1500 * r, q: 5, g: .3, a: .04, seg: .1 }); });
     v.rev(0.7, 'caverna');
   },
+  sino(v, r) { for (const [k, g, d] of [[1, .3, 3], [2.01, .16, 2.2], [2.99, .09, 1.4]]) sino(v, 196 * k * r, .005, g, d); v.rev(.5, 'caverna'); },
   cristal(v, r) {
     estalo(v, 0, 0.18, 6000, 0.015);
     v.modos(1397 * r, VIDRO, { g: 0.22 });
@@ -646,7 +647,7 @@ const REAIS = reais({ sino, estalo, baque, metais, zunido });
 Object.assign(RECEITAS, { esquiva: RECEITAS.erro_golpe, folhas(v, r) { v.ruido({ dur: .5, tipo: 'bandpass', f: 3200 * r, q: .8, g: .4, a: .12 }); }, porta: RECEITAS.bau, gole: RECEITAS.cura, voz() { /* só existe gravada */ } });
 // ganho de equilíbrio das receitas com gravação
 const NIVEL_R = {
-  bau: 0.84, bloqueio: 3, buff: 1.14, cristal: 2.41, critico: 2.4, cura: 1.2, debuff: 1.01, equipar: 1.8, erro_golpe: 1.4, espirito: 0.96,
+  bau: 0.84, bloqueio: 3, buff: 1.14, cristal: 2.41, sino: 1.4, critico: 2.4, cura: 1.2, debuff: 1.01, equipar: 1.8, erro_golpe: 1.4, espirito: 0.96,
   esquiva: 1.2, explosao: 1.75, flecha: 1.25, fogo: 0.79, folhas: 0.41, forjar: 1.16, fumaca: 0.87, gelo: 1.5, gole: 1.63, golpe_adaga: 1.8,
   golpe_espada: 1.35, golpe_machado: 0.95, golpe_martelo: 0.95, impacto: 2, impacto_pesado: 2.3, item: 1.37, moeda: 1.02, morte: 1, nivel: 0.91, pagina: 0.78,
   passo: 0.9, porta: 0.85, portal: 0.75, raio: 1.36, rugido: 2.31, sombra: 1.16, terremoto: 0.71, turbilhao: 0.94, ui_abre: 0.87, ui_confirma: 0.99,
@@ -659,7 +660,7 @@ const NIVEL = {
   golpe_adaga: 4.2, golpe_machado: 1.02, golpe_martelo: 0.67, impacto: 3.51, impacto_pesado: 1.27, bloqueio: 3.28, critico: 0.73,
   erro_golpe: 1.7, fogo: 1.3, gelo: 1.9, raio: 2.52, sombra: 1.04, fumaca: 1.3, explosao: 0.99,
   flecha: 2.95, espirito: 1.19, uivo: 0.46, cura: 1.08, buff: 1.61, debuff: 1.48, veneno: 1.42,
-  trompa: 0.83, assobio: 1.05, vapor: 0.84, cristal: 1.33, terremoto: 0.52, turbilhao: 1.3, rugido: 0.69, item: 1.2,
+  trompa: 0.83, assobio: 1.05, vapor: 0.84, cristal: 1.33, sino: 1.2, terremoto: 0.52, turbilhao: 1.3, rugido: 0.69, item: 1.2,
   moeda: 1.43, bau: 1.32, nivel: 0.93, morte: 0.92, vitoria: 0.97, derrota: 0.78, dialogo: 2.68,
   esquiva: 1.1, folhas: 1, porta: 1, gole: 1, voz: 1,
   portal: 0.82, ui_abre: 1.6, pagina: 1.7, fala: 2.3, equipar: 1.8, forjar: 0.9, descanso: 1, memoria: 1.1,

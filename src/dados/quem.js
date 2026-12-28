@@ -99,6 +99,11 @@ export const QUEM = [
   ['eco_elfo', 'O que nunca voltou', 'vz3', 'Ladrão com o rosto de Vesper. Roubou o caderno de Auren.', 'vz3', 'O Vesper que nunca teve para quem voltar. Devolveu o caderno e saiu da cela.'],
   ['eco_guerreiro', 'O capitão daquela noite', 'vz4', 'Um capitão igual a Auren. Ficou preso na noite da queda.', 'vz4', 'O Auren que não teve a quem fazer a chamada. Os dez guardas responderam, e ele descansou.'],
   ['edran', 'Edran', 'z1', 'Acendedor de lampiões de Valdoro. Deu o próprio nome para acender a Aurora.', 'p2', 'Acendedor de lampiões de Valdoro. Nasceu em Breu e saiu de lá menino, para ver a cor das coisas.'],
+  // os quatro antigos
+  ['casco', 'Casco-Velho', 'a_casco', 'A ilha que anda. É um caranguejo mais velho que o Reino, com um navio nas costas.', 'a_casco', 'Caranguejo antigo que mora nos barcos de Damião. Hoje leva quem afunda de volta para o cais.'],
+  ['touro', 'Touro de Bronze', 'a_touro', 'Carrega no pescoço o sino das grandes lutas. Ficou de pé, esperando o toque do fim.', 'a_touro', 'Esperou trezentos anos o toque que acaba a luta. Auren tocou, e ele dorme no meio da arena.'],
+  ['lacraia', 'Lacraia de Brasa', 'a_lacraia', 'Anda a noite inteira embaixo da forja, com noventa e nove pés e um arrasto.', 'a_lacraia', 'Anda para a montanha não esfriar. Durgan tirou do pé dela um prego de trinta anos.'],
+  ['mamute', 'Mamute de Vidro', 'a_mamute', 'O morro onde as crianças do Norte fincam bandeirinhas com pedidos.', 'a_mamute', 'Dorme feito morro e guarda os pedidos das crianças do Norte. Conta todos, todo ano.'],
   // Breu
   ['quiteria', 'Quitéria', 'p4', 'Mora em frente a um lampião de Valdoro. O filho dela só dormiu quando a luz apagou.'],
   ['cervo', 'O cervo', 'p5', 'Tem luz na galhada e fugia das mariposas. Confiou em Auren e agora leva o capitão nas costas.'],

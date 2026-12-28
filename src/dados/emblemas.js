@@ -15,6 +15,7 @@ export const ESPECIES = [
   ['gralha', 'da Gralha', 'vale'], ['espantalho', 'do Espantalho', 'vale'], ['trol', 'do Trol', 'vale', 'g'], ['ursa', 'da Ursa', 'vale', 'g'],
 ].map(([id, de, z, g], i) => ({ id, i, z, nome: 'Emblema ' + de, bicho: INIMIGOS[id].nome, meta: g ? [10, 25, 50] : [20, 50, 100], val: [1, 2, 3], conta: S => S.bestas[id] || 0 }));
 
+const ANTIGOS = ['a_casco', 'a_touro', 'a_lacraia', 'a_mamute'];
 const f = (id, ic, nome, txt, meta, conta) => ({ id: 'f_' + id, ic, nome, txt, meta, val: [2, 3, 5], conta });
 export const FEITOS = [
   f('chefes', 'coroa', 'Derruba-gigantes', 'Chefes derrotados', [3, 7, 12], S => S.chefes.length),
@@ -26,6 +27,7 @@ export const FEITOS = [
   f('vila', 'a_martelo', 'Mestre de obras', 'Níveis de obra na vila', [3, 9, 18], S => obras(S)),
   f('amigos', 'maca', 'Amigo dos bichos', 'Bichos acalmados sem matar', [3, 12, 30], S => S.estat.amigos || 0),
   { ...f('breu', 'carta', 'Amigo do escuro', 'Passos na estrada de Breu', [3, 6, 8], S => S.feitas.filter(k => /^p[1-8]$/.test(k)).length), se: S => S.feitas.includes('z1') },
+  { ...f('antigos', 'antigos', 'Amigo dos antigos', 'Bichos antigos que fizeram as pazes', [1, 2, 4], S => ANTIGOS.filter(k => S.feitas.includes(k)).length), se: S => ANTIGOS.some(k => S.miss[k] || S.feitas.includes(k)) },
   f('roda', 'cachimbo', 'Bom de conversa', 'Conversas na fogueira da vila', [3, 7, 12], S => S.vila?.rodas?.length || 0),
 ];
 export const GRAUS = ['Bronze', 'Prata', 'Ouro'];
