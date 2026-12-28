@@ -15,7 +15,7 @@ const passou = id => J.S.feitas.includes(id) || /^(ob_|moema$)/.test(id) && !!J.
 // capítulos já começados, na ordem em que foram jogados: { nome, feitas: [missão], total, agora: missão aberta }
 export function capitulos() {
   const S = J.S, L = caps().map(c => ({ nome: c.nome, total: c.ids.length, feitas: (c.nome === ABERTURA ? c.ids.filter(passou) : S.feitas.filter(i => c.ids.includes(i))).map(i => Q[i]), agora: Q[c.ids.find(i => S.miss[i])] })).filter(c => c.feitas.length || c.agora), t = c => c.nome === ABERTURA ? -2 : c.feitas[0] ? S.feitas.indexOf(c.feitas[0].id) : 1e6; L.sort((a, b) => t(a) - t(b));
-  const H = S.feitas.map(i => Q[i]).filter(q => q?.heroi && q.feito); if (H.length) L.push({ nome: 'Histórias do grupo', total: MISSOES.filter(q => q.heroi).length, feitas: H, lado: 1 }); return L;
+  const H = S.feitas.map(i => Q[i]).filter(q => q?.heroi && q.feito); if (H.length) L.push({ nome: 'Histórias do grupo', total: MISSOES.filter(q => q.heroi).length, feitas: H, lado: 1 }); const K = S.feitas.map(i => Q[i]).filter(q => q?.cl); if (K.length) L.push({ nome: 'Os caminhos de Auren', total: MISSOES.filter(q => q.cl).length, feitas: K, lado: 1 }); return L;
 }
 // a última coisa que aconteceu na história, em uma frase
 export const ultimo = S => { for (let i = S.feitas.length; i--;) { const q = Q[S.feitas[i]]; if (q && (q.tipo === 'principal' || q.heroi)) return q.feito || ''; } return ''; };
