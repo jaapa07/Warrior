@@ -17,10 +17,11 @@ import * as salva from './salva.js';
 
 const TODOS = Object.keys(LUTADORES);
 // só entra na lista quem já tem corpo próprio
-const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return f.kit || f.h !== 'guerreiro' || f.cl === 'campeao' || temFolha('c_' + f.cl); }), C = [455, 380], RAIO = 3.1, TEMPO = 60, VIDA = 2.3;
+const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return f.kit || f.h !== 'guerreiro' || f.cl === 'campeao' || temFolha('c_' + f.cl); }), C = [455, 380], RAIO = 3.1, TEMPO = 99, VIDA = 2.3, DURA = 1.8;   // DURA: vida a mais só na arena, para o round render luta
+
 const ATOS = ['a', 'h0', 'h1', 'h2', 'h4', 'b', 'c', 'l', 'esq'], PADRAO = '955555555' + '4';      // o último número é a distância que a pessoa gosta
 const NIVEIS = [['Fácil', .25], ['Normal', .55], ['Difícil', .9]];
-const VERSAO = 2;                         // muda quando a conversa entre os dois celulares mudar
+const VERSAO = 3;                         // muda quando a conversa entre os dois celulares mudar
 const ERRO = { codigo: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já tem duas pessoas.', demorou: 'A sala fechou. Crie outra.', ligar: 'Os celulares não se acharam. Tente com os dois no Wi-Fi.', versao: 'Os dois precisam atualizar o jogo: feche e abra de novo.', saiu: 'Seu amigo saiu.', calma: 'Muitas tentativas. Espere um minuto.' };
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem('warrior-x1-' + k) || ''; localStorage.setItem('warrior-x1-' + k, v); } catch { /* sem armazenamento */ } return ''; };
 export const limpaNome = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -85,8 +86,12 @@ function pensa(h, dt) {
     if (d < (tiro ? 4.4 : .9)) L.push([e(0) * (tiro ? 1.5 : 1.8), () => { b.seq = 1 + (Math.random() * (2 + q * 3) | 0) + (tiro ? 0 : 1); }]); if (!L.length && !tiro && d < 3.4 && Math.random() < .35 + q * .5) b.vai = .9;      /* sem golpe à mão: parte para cima */ let s = L.reduce((a, v) => a + v[0], 0) + (1 - q) * 9; s *= Math.random(); for (const v of L) if ((s -= v[0]) < 0) { v[1](); break; } if (h.ocupado) return;
   }
   if (b.seq > 0 && d < (tiro ? 5 : 1.35)) { b.seq--; h.ataca(al); return; } b.seq = 0;
+  if (b.foge) {       // só nos testes: foge em círculo e atira, como quem joga de longe costuma fazer
+    let m = null, mk = -1e9; for (let i = 0; i < 16; i++) { const g = i * .3927, x = h.x + Math.cos(g) * 1.3, y = h.y + Math.sin(g) * 1.3 * YV, c = distE(x1.c, { x, y }), k = Math.min(4, distE({ x, y }, al)) - (c > RAIO - .2 ? (c - RAIO + .2) * 6 : 0) + Math.cos(g - (b.gf ?? g)) * .35; if (k > mk) { mk = k; m = g; } } b.gf = m;
+    if (d < 1.3 && h.cdEsq <= 0) { h.esquiva(Math.cos(m), Math.sin(m) * YV); return; } if (d < 3.4) h.passeia(Math.cos(m), Math.sin(m) * YV, dt, 1); else h.embala(0, 0, 14, dt); h.ang = w; return;
+  }
   // anda: chega perto, guarda distância ou rodeia
-  const quer = tiro ? 2.1 + e(9) * .17 : zonzo || b.t < .15 || b.vai > 0 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < RAIO - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
+  const quer = tiro ? b.foge ? 4.2 : 2.1 + e(9) * .17 : zonzo || b.t < .15 || b.vai > 0 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < RAIO - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
   if (dc > RAIO - .5) { const k = angE(h, x1.c); vx += Math.cos(k) * .8; vy += Math.sin(k) * .8; } const l = Math.hypot(vx, vy); if (l > .1) h.passeia(vx / l, vy / l * YV, dt, Math.min(1, l) * (.72 + q * .28)); h.a.olha(Math.cos(w), 0); if (d < 4) h.ang = w;
 }
 
@@ -107,8 +112,11 @@ export const x1 = {
   c: { x: 0, y: 0 }, rival: null, par: null, lados: [[], []], on: 0,
   todos() { return this.lados.flat(); }, vida(t) { return this.lados[t].reduce((s, v) => s + (v.caido ? 0 : v.hp / v.st.hp), 0); },
   placar: [0, 0], usos: null,
-  mede(h) { const f = h.lut || LUTADORES[TODOS.find(k => LUTADORES[k].h === h.id && LUTADORES[k].cl === h.s.cl && LUTADORES[k].kit === h.s.kit)] || {}; h.fx = f.f || 1; h.st.hp = Math.round(h.st.hp * VIDA * (f.hp || 1)); },
-  pesa: de => de.fx || 1,
+  mede(h) { const f = h.lut || LUTADORES[TODOS.find(k => LUTADORES[k].h === h.id && LUTADORES[k].cl === h.s.cl && LUTADORES[k].kit === h.s.kit)] || {}; h.fx = f.f || 1; h.st.hp = Math.round(h.st.hp * VIDA * DURA * (f.hp || 1)); },
+  // quem luta de longe: o golpe chega mais fraco quanto maior a distância, e recuar é mais lento; quem luta de perto corre um pouco mais para alcançar
+  B: { d0: 1.7, d1: 3.8, min: .6, corre: 1.2, recua: .72 },
+  pesa(de, em) { let k = de.fx || 1; if (em && de.d.golpes[0].tiro) { const B = this.B, d = distE(de, em) - em.r; k *= 1 - (1 - B.min) * lim((d - B.d0) / (B.d1 - B.d0), 0, 1); } return k; },
+  passo(h, vx, vy) { const o = this.on === 1 && alvo(h); if (!o || o.caido) return 1; const d = distE(h, o), l = Math.hypot(vx, vy) || 1, vai = (vx * (o.x - h.x) + vy * (o.y - h.y) / YV) / l / (d || 1); return h.d.golpes[0].tiro ? vai < -.35 ? this.B.recua : 1 : d > 1.7 && vai > .5 ? this.B.corre : 1; },
   pensa,
   // conta o que a pessoa usa, para a cópia dela lutar parecido
   conta(h, k) { if (h === J.heroi && this.on && this.usos && k in this.usos) this.usos[k]++; },

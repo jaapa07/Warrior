@@ -58,7 +58,7 @@ export class Heroi extends Vivo {
     this.mx = segue(this.mx, qx, k, dt); this.my = segue(this.my, qy, k, dt); const v = Math.hypot(this.mx, this.my); if (v < .12 && !qx && !qy) { this.mx = this.my = 0; return; }
     const x = this.x, y = this.y; move(this, this.mx * dt, this.my * dt * YV); const r = dt > 1e-4 ? Math.hypot(this.x - x, (this.y - y) / YV) / dt : v; this.vv = Math.max(Math.min(v, r), v * .4);
   }
-  passeia(dx, dy, dt, f) { const v = this.velAtual() * f; this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.embala(dx * v, dy * v, 14, dt); }
+  passeia(dx, dy, dt, f) { const v = this.velAtual() * f * (J.x1 ? J.x1.passo(this, dx, dy) : 1); this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.embala(dx * v, dy * v, 14, dt); }
   poeXY(x, y) { super.poeXY(x, y); this.mx = this.my = 0; }
   quadro(dt) {
     this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.s.ev) this.auraEv(dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
