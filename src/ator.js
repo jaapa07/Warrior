@@ -46,7 +46,7 @@ void main(){
 let PG = null, PO = null;
 export function preparaAtores() { PG = prog(V, F, 'ator'); PO = prog(V_OSSO, F, 'osso'); }
 
-const DE_FRENTE = { frente: 1, costas: 2 }, SOLTA = new Set(['ga', 'gb', 'ga2', 'gb2', 'mag', 'dash', 'dor']);
+const DE_FRENTE = { frente: 1, costas: 2 }, SOLTA = new Set(['ga', 'gb', 'gc', 'tiro', 'cai2', 'cai3', 'caido', 'ga2', 'gb2', 'mag', 'dash', 'dor']);
 export class Ator {
   constructor(arte, o = {}) {
     this.arte = arte; this.d = DA[arte]; if (!this.d) throw new Error('sem folha: ' + arte);
@@ -61,7 +61,8 @@ export class Ator {
   _rig(n) { const q = this.d.q[n]; if (!q?.es) return null; if (this._rd !== this.d) { this._rd = this.d; this._rs = {}; } const b = this._rs[n] ??= new Boneco(this.d, q); b.dono = this; return b; }      // trocou de folha (forma dourada, disfarce): esqueletos novos
   // escolhe o quadro do momento
   quadroAtual() {
-    const Q = this.d.q; if (this.pose && Q[this.pose]) return this.pose; if (!Q.lado) return Q.u ? (Q.anda && this.andando > .1 && (Q.anda.es || this.passo * 4 % 1 < .5) ? 'anda' : Q.medo && (this.medoT > this.t || this.andando > .1 && this.velo > 1.5 && !Q.anda) ? 'medo' : 'u') : Object.keys(Q)[0];
+    const Q = this.d.q; if (this.pose && Q[this.pose]) { if (this.pose !== this._pq) { this._pq = this.pose; this._pt = this.t; } let n = this.pose, e = this.t - this._pt, d; while ((d = Q[n].dep) && e >= d[0]) { e -= d[0]; n = d[1]; } return n; }   /* golpe em etapas: depois de um tempo, a pose passa para a seguinte */
+    this._pq = null; if (!Q.lado) return Q.u ? (Q.anda && this.andando > .1 && (Q.anda.es || this.passo * 4 % 1 < .5) ? 'anda' : Q.medo && (this.medoT > this.t || this.andando > .1 && this.velo > 1.5 && !Q.anda) ? 'medo' : 'u') : Object.keys(Q)[0];
     if (this.andando > .1 && !(this.dir !== 'lado' && Q[this.dir]?.es)) {
       if (Q.la?.es) return 'la';
       const L = this.dir === 'frente' ? (Q.f1 ? ['f1', 'frente', 'f2', 'frente'] : null) : this.dir === 'costas' ? (Q.c1 ? ['c1', 'costas', 'c2', 'costas'] : null) : Q.la ? ['la', Q.lm ? 'lm' : 'lado', Q.lp ? 'lp' : 'la', 'lado'] : null;

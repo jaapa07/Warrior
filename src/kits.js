@@ -29,7 +29,7 @@ const alvoP = (h, al, d = 2) => al && !al.morto ? { x: al.x, y: al.y } : { x: h.
 
 export const PECA = {
   async tiros(h, al, tk, o, m) {
-    pose(h, o.pose === 'gb2' ? 'gb2' : 'ga'); if (await sai(h, tk, .13)) return 1; if (al && !al.morto) h.ang = angE(h, al); pose(h, o.pose, 'gb'); toca(h.d.som === 'flecha' || o.tipo === 'faca' ? 'flecha' : 'fogo', { pan: pan(h.x) });
+    pose(h, o.pose === 'gb2' ? 'gb2' : 'ga'); if (await sai(h, tk, .13)) return 1; if (al && !al.morto) h.ang = angE(h, al); pose(h, 'tiro', o.pose, 'gb'); toca(h.d.som === 'flecha' || o.tipo === 'faca' ? 'flecha' : 'fogo', { pan: pan(h.x) });
     const mov = h.mov; for (let i = 0; i < o.n; i++) { const p = atira(h, o.tipo, h.ang + (i - (o.n - 1) / 2) * (o.ab || 0), o.m * m, { ...base(h, o), forte: 1, expl: o.expl, atravessa: o.atravessa, vida: o.vida, vel: o.vel, r: o.r || .22, segue: o.n === 1 && !o.reto ? al : null, tam: o.tam, corpo: o.corpo }); p.mov = mov; } return sai(h, tk, .2);
   },
   async chuva(h, al, tk, o, m) {
