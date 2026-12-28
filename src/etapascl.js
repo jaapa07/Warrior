@@ -21,6 +21,8 @@ const COMECA = '#ff9a5a';
 // a prova é de Auren: se outro estiver na frente, ele assume (e vem sozinho se ficou de fora do grupo)
 async function auren(M, r) { if (J.heroi.id === 'guerreiro') return; const i = J.grupo.findIndex(h => h.id === 'guerreiro' && !h.caido); if (i >= 0) return J.jogo.troca(i); await M.solo('guerreiro'); r.solou = 1; }
 const calma = () => { for (const v of J.inimigos) if (!v.missao && !v.chefe && !v.morto) { v.fim = 1; if (v.grupo) J.S.limpos[v.grupo] = J.S.tempo + 60; } };
+// tira os bichos do mato de perto da lição, antes de alguém acordar
+export const sossego = (st, z = J.mundo.atual) => { if (!z?.l || st.z && z.id !== st.z) return; const x = st.x ?? st.alvo?.x ?? st.pts?.[0]?.[0] ?? st.rota?.[0]?.[0] ?? st.via?.[0]?.[0], y = st.y ?? st.alvo?.y ?? st.pts?.[0]?.[1] ?? st.rota?.[0]?.[1] ?? st.via?.[0]?.[1]; if (x === undefined) return; (z.l.inimigos || []).forEach((g, i) => { if (Math.hypot(g.x - x, (g.y - y) / .74) > 420) return; const ch = z.id + i; J.S.limpos[ch] = Math.max(J.S.limpos[ch] || 0, J.S.tempo + 420); J.inimigos = J.inimigos.filter(v => v.grupo !== ch || v.acordado); }); };
 // as marcas de uma etapa somem com ela
 const marcas = (r, extra) => { r.K = []; r.fim = () => { for (const m of r.K) m.tira(); extra?.(); if (r.solou) J.missoes.junta(); }; };
 const comecar = (st, z, usa) => { const m = ponto(z, st.x, st.y); return [{ tipo: 'ponto', x: m.x, y: m.y, raio: 1.2, anel: 1, cor: COMECA, rotulo: () => st.rotulo || 'Começar', usa }]; };
@@ -151,7 +153,7 @@ const queimada = {
     for (const n of r.N) { calor = Math.max(calor, n.k); if (n.k > .02 && n.k < 1) n.k = Math.max(0, n.k - dt * .07); if (n.k >= 1) return this.queimou(M, id, st, s, r, n); } med(r, { nome: calor > .05 ? st.medo || 'Calor no ninho' : 'Espinheiro', k: calor > .05 ? calor : 1 - r.L.filter(o => o.est === 3).length / r.L.length, cor: calor > .5 ? '#ff5a3a' : calor > .05 ? '#ff9a4a' : '#8fc46a' });
   },
   async queimou(M, id, st, s, r, n) { r.vai = 0; toca('fumaca', { forca: .7 }); J.fx.fumo(n.x, n.y - .3, '#6a6a70', { n: 7, tam: .8, dur: 1.1 }); balao(J.heroi, st.perdeu || 'Perto demais. Apaga tudo, começa de novo.', 2.4); semMed(r); await rel.espera(2.2); if (!r.on) return; s.v = []; for (const o of r.L) { o.est = 0; o.t = 0; o.pulou = 0; o.moita.a.alfa = 1; o.moita.a.claro = 1; o.m.escondido = true; } for (const q of r.N) q.k = 0; J.objs.refaz(); J.ui.rastro(1); },
-  chao(L, st, s, r) { for (const o of r.L || []) { if (o.est === 3) L.push({ tipo: 19, x: o.x, y: o.y, w: .9, h: .6, cor: [.06, .05, .05], k: .6, g: 2, chao: 1 }); else if (o.est === 1) brilho(L, o, 1.5, C.fogo, .7); else if (o.est === 2) { anel(L, o, 1.15, o.t > 2.7 ? C.verm : C.ouro, 1, 1.5); brilho(L, o, 1.8, C.fogo, 1); } } for (const n of r.N || []) { anel(L, n, 1.2, n.k > .4 ? C.verm : C.verde, .8); if (n.k > .02) brilho(L, n, 1.6, C.verm, n.k); } },
+  chao(L, st, s, r) { for (const o of r.L || []) { if (o.est === 0) brilho(L, o, 1.5, [.62, .2, .95], .75); if (o.est === 3) L.push({ tipo: 19, x: o.x, y: o.y, w: .9, h: .6, cor: [.06, .05, .05], k: .6, g: 2, chao: 1 }); else if (o.est === 1) brilho(L, o, 1.5, C.fogo, .7); else if (o.est === 2) { anel(L, o, 1.15, o.t > 2.7 ? C.verm : C.ouro, 1, 1.5); brilho(L, o, 1.8, C.fogo, 1); } } for (const n of r.N || []) { anel(L, n, 1.2, n.k > .4 ? C.verm : C.verde, .8); if (n.k > .02) brilho(L, n, 1.6, C.verm, n.k); } },
   alvo: alvoSimples, texto: (M, id, st, s) => ` (${(s.v || []).filter(Boolean).length}/${st.pts.length})`,
 };
 
@@ -216,3 +218,4 @@ const tocaia = {
 };
 
 export const ETAPASCL = { aula, comando, entre, vigilia, corrente, queimada, tiro, raiva, tocaia };
+for (const e of Object.values(ETAPASCL)) { const c = e.cria; e.cria = function (M, id, st, s, r, z) { sossego(st, z); return c.call(this, M, id, st, s, r, z); }; }
