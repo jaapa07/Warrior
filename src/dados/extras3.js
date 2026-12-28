@@ -15,7 +15,7 @@ export const acompanha = {
   quadro(M, id, st, s, r, z, dt) {
     const f = r.f, h = J.heroi, d = distE(f, h); if (J.trava || J.combate) { f.mv = 0; return; } if (!r.ja) { if (d < 3) { r.ja = 1; M.balao(f, st.inicio || 'Zzz… com licença…', 2); } return; }
     const longe = st.longe || 5, mexeu = Math.hypot(h.x - (r.hx ?? h.x), h.y - (r.hy ?? h.y)) > .5 * dt, perto = mexeu ? st.perto ?? .85 : 0; r.hx = h.x; r.hy = h.y;   // parado não faz barulho: se ele vier na sua direção, é só esperar passar
-    r.sus = lim(r.sus + (d < perto ? dt * .8 : d > longe ? dt * .55 : -dt * .5), 0, 1); r.med = 1; J.ui.medidor({ nome: d < perto ? 'Vai acordar!' : d > longe ? st.aviso || 'Está sumindo' : st.nome || 'Sono', k: 1 - r.sus, cor: r.sus > .5 ? '#ff6a4a' : '#a8c8ff' });
+    r.sus = lim(r.sus + (d < perto ? dt * .8 : d > longe ? dt * .55 : -dt * .5), 0, 1); r.med = 1; J.ui.medidor({ nome: d < perto ? st.susto || 'Vai acordar!' : d > longe ? st.aviso || 'Está sumindo' : st.nome || 'Sono', k: 1 - r.sus, cor: r.sus > .5 ? '#ff6a4a' : '#a8c8ff' });
     if (r.sus >= 1) { r.sus = 0; r.d = Math.max(0, r.d - 5); toca('ui_erro', { forca: .5 }); M.balao(f, d < perto ? st.acorda || 'Hã? Não fui eu!' : st.perdeu || 'Zzz… sozinho não…', 2); }
     const v = d > longe ? .25 : st.vel || .95; r.d = Math.min(r.c.s, r.d + v * dt); const m = em(r.c, r.d); if (Math.abs(m.x - f.x) > .002) f.a.vira = m.x > f.x ? 1 : -1; f.x = m.x; f.y = m.y; f.mv = v; const k = r.d / r.c.s; (st.papo || []).forEach(([q, t], i) => { if (k >= q && !r.v[i]) { r.v[i] = 1; M.balao(f, t, 4.4); toca('memoria', { forca: .3 }); } }); if (k >= 1 && !r.fimJa) { r.fimJa = 1; f.mv = 0; M.avanca(id); }
   },

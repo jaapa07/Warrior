@@ -40,8 +40,11 @@ export class Heroi extends Vivo {
   }
   // quem escolheu um caminho muda de roupa (folha <id>2); sem a folha, ganha um contorno da cor do caminho
   veste() {
-    const c = this.classe, a = this.a; this.d = dDe(this.id, this.s); this.elem = this.d.elem; if (this.forma || this.disfarce) return; const k = this.d.arte, f = k && temFolha(k) ? k : c && !k && temFolha(this.id + '2') ? this.id + '2' : this.id; if (f !== this.id || a.arte !== f) { a.contorno = 0; if (a.arte === f) return; const n = new Ator(f, { cor: this.d.cor, anim: 'heroi' }); n._p.then(() => { if (this.forma || this.disfarce || this.d.arte !== k) return; for (const k of ['arte', 'd', 'm', 'tw', 'th', 'tam', 'pronto']) a[k] = n[k]; }); } else if (c && (k || this.id !== 'guerreiro')) { a.contC = cor(c.cor); a.contorno = .32; } else a.contorno = 0;
+    const c = this.classe, a = this.a; this.d = dDe(this.id, this.s); this.elem = this.d.elem; if (this.forma || this.disfarce) return; const ev = c?.ev, k = this.arteEv() || this.d.arte, f = k && temFolha(k) ? k : c && !k && temFolha(this.id + '2') ? this.id + '2' : this.id; if (f !== this.id || a.arte !== f) { a.contorno = 0; if (a.arte === f) return; const n = new Ator(f, { cor: this.d.cor, anim: 'heroi' }); n._p.then(() => { if (this.forma || this.disfarce || (this.arteEv() || this.d.arte) !== k) return; for (const k of ['arte', 'd', 'm', 'tw', 'th', 'tam', 'pronto']) a[k] = n[k]; }); } else if (c && (k || this.id !== 'guerreiro')) { a.contC = cor(c.cor); a.contorno = .32; } else a.contorno = 0; if (ev && a.arte === f) { a.contC = cor(c.cor); a.contorno = .4; }
   }
+  // o desenho da forma evoluída: quando existir a folha `c_<classe>2` (com a medida dela), o corpo troca sozinho; enquanto não existe, fica o corpo da classe com a luz em volta
+  arteEv() { const k = 'c_' + this.s.cl + '2'; return this.classe?.ev && temFolha(k) ? k : null; }
+  auraEv(dt) { const c = this.classe; if (!c?.ev || this.caido || this.oculto || this.forma || this.disfarce || this.tem('furtivo')) return; J.mundo.luz(this.x, this.y - .5, 1.5, cor(c.cor), .26 + .06 * Math.sin(J.t * 2)); if (Math.random() < dt * 2.2) J.fx.sobe(this.x + sorte(-.25, .25), this.y - .05, c.cor, 1, .12); }
   temRoupa() { return temFolha(this.d.arte); }
   recalcula() { const k = this.hp / this.st.hp; this.st = calcula(this.id, this.s); if (J.x1) J.x1.mede(this); this.hp = Math.min(this.st.hp, Math.max(1, Math.round(this.st.hp * k))); }
   get c() { return this.d.cor; }
@@ -58,7 +61,7 @@ export class Heroi extends Vivo {
   passeia(dx, dy, dt, f) { const v = this.velAtual() * f; this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); this.embala(dx * v, dy * v, 14, dt); }
   poeXY(x, y) { super.poeXY(x, y); this.mx = this.my = 0; }
   quadro(dt) {
-    this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
+    this.vv = 0; if (this.forma) forma.quadro(this, dt); if (this.s.ev) this.auraEv(dt); if (this.caido || this.fora) { if (this.caido) this.caido += dt; this.pos(dt); return; }
     for (let i = 0; i < 3; i++) if (this.cd[i] > 0) this.cd[i] -= dt * (1 + this.st.cdP); if (this.cdK > 0) this.cdK -= dt * (1 + this.st.cdP); if (this.cdC) for (const k in this.cdC) if (this.cdC[k] > 0) this.cdC[k] -= dt * (1 + this.st.cdP); if (this.cdEsq > 0) this.cdEsq -= dt; const rg = this.st.regen + (this.rival ? 0 : doGrupo('regenG')); if (rg) cura(this, this.st.hp * rg * dt, 1);
     if (emDuelo()) defende(this, dt); if (this.vaiA) this.segueCena(dt); else if (this === J.heroi && !J.x1?.auto && !(J.x1c.auto && J.duelo?.lut)) this.controla(dt); else if (J.x1) J.x1.pensa(this, dt); else if (this.rival || (J.x1c.auto && this === J.heroi)) J.x1c.pensa(this, dt); else this.pensa(dt); this.pos(dt);
   }
@@ -114,7 +117,7 @@ export class Heroi extends Vivo {
   podeClasse() { return !!this.classe && !this.disfarce && !this.carga && !this.caido && !this.parado && !J.trava && !(this.cdK > 0) && (!this.ocupado || this.ocupado === 'golpe'); }
   async usaClasse() {
     if (!this.podeClasse()) { if (this === J.heroi && this.cdK > 0) toca('ui_erro', { forca: .4 }); return false; } this.apeia(); const c = this.classe, tk = ++this.tk, a = this.a; this.ocupado = 'hab'; this.fila = 0; this.cad = 0; this.cert = 0; this.cdK = recargaC(this); movimento(this, 'h4'); const al = maisPerto(this, 7, undefined, v => !v.escondido); if (al) { this.ang = angE(this, al); this.alvo = al; } if (Math.abs(Math.cos(this.ang)) > .08) a.vira = Math.cos(this.ang) > 0 ? 1 : -1; a.dir = 'lado'; J.ui?.golpe?.(this, c.p.nome, 1, c.cor);
-    try { if (c.p.f) await toca_(this, c.p.f, al, tk, (1 + (this.st['h_' + c.p.id] || 0)) * (mestre(this.s) ? 1.4 : 1)); else await PODERES[c.p.id](this, al, tk); } catch (e) { console.error('classe', c.p.id, e); } if (tk === this.tk) { this.ocupado = null; a.pose = null; a.alt = 0; a.rot = 0; } return true;
+    try { if (c.p.f) await toca_(this, c.p.f, al, tk, (1 + (this.st['h_' + c.p.id] || 0)) * (mestre(this.s) ? 1.4 : 1)); else await PODERES[c.p.id](this, al, tk); if (c.ev && tk === this.tk && !this.caido) { const f = toca_(this, c.ev.f, al, tk, (1 + (this.st['h_' + c.p.id] || 0)) * (mestre(this.s) ? 1.4 : 1)); if (!c.ev.solto) await f; } } catch (e) { console.error('classe', c.p.id, e); } if (tk === this.tk) { this.ocupado = null; a.pose = null; a.alt = 0; a.rot = 0; } return true;
   }
   async usa(i) {
     if (i === 4) return this.usaClasse();
