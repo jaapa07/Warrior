@@ -6,6 +6,12 @@
   color-scheme: light; --couro: #1f3a33; --couro2: #16241f; --perg: #f1e4c6; --perg2: #e6d5ad; --linha: #c3ab78; --tinta: #2b2118; --tinta2: #6a5638; --lacre: #b3372b; --lacre2: #8a231b; --ouro: #d8a43a; --verde: #3f7a4a;
   --cima: max(10px, env(safe-area-inset-top)); --baixo: max(12px, env(safe-area-inset-bottom)); --esq: max(12px, env(safe-area-inset-left)); --dir: max(12px, env(safe-area-inset-right)); --goti: "Grenze Gotisch", Georgia, serif;
 }
+:root:lang(ja) .abas button { white-space: nowrap; font-size: 13px; letter-spacing: -.05em; } :root:lang(ja) .tira button { white-space: nowrap; } :root:lang(ja) .tira button span { letter-spacing: -.08em; font-size: 15px; }
+/* japonês e chinês: as letras do próprio aparelho, em estilo de livro */
+:root:lang(ja) { --goti: "Grenze Gotisch", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; --texto: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; }
+:root:lang(zh) { --goti: "Grenze Gotisch", "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif; --texto: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif; }
+:root:lang(ja) body, :root:lang(zh) body { font-family: Grenze, var(--texto); font-size: 17px; line-height: 1.42; line-break: strict; } :root:lang(ja) :is(h1, h2, h3, h4, strong, b), :root:lang(zh) :is(h1, h2, h3, h4, strong, b) { font-weight: 700; }
+:root:lang(ja) #jogo .folha b, :root:lang(zh) #jogo .folha b { min-width: 62px; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 * { touch-action: pan-x pan-y; } input[type=range] { touch-action: pan-y; }   /* o dedo só rola listas: nada de zoom com dois toques ou com pinça */
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--couro2); overscroll-behavior: none; }
@@ -245,7 +251,7 @@ body.falando #dicas, body.cinema #dicas { visibility: hidden; } body.cinema::bef
 /* avisos: uma linha pequena, para não tampar o jogo na tela do celular */
 @media (max-width: 719px), (max-height: 480px) { .avisos { gap: 4px; } .avisos p { padding: 4px 12px; font-size: 15px; line-height: 1.2; background: #14201cc4; } }
 @media (orientation: portrait) and (max-width: 719px) { .faixa { padding: 7px 22px 8px; } .faixa::before { margin-bottom: 6px; } .faixa::after { margin-top: 7px; } .faixa strong { font-size: 23px; line-height: 1.05; } .faixa p { font-size: 15px; line-height: 1.22; } .faixa small { font-size: 13px; } }
-.idi { display: flex; justify-content: center; gap: 6px; margin-top: 2px; } .idi button { min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 17px; color: #fff6dc; background: #14201cb0; border: 1.5px solid #fff6dc55; text-shadow: none; } .idi button[aria-pressed="true"] { background: var(--perg); color: #2b2118; border-color: var(--ouro); }
+.idi { display: flex; justify-content: center; gap: 6px; margin-top: 2px; } .idi button { min-height: 44px; padding: 0 13px; white-space: nowrap; border-radius: 22px; font-size: 17px; color: #fff6dc; background: #14201cb0; border: 1.5px solid #fff6dc55; text-shadow: none; } .idi button[aria-pressed="true"] { background: var(--perg); color: #2b2118; border-color: var(--ouro); }
 .avisos .nota { display: flex; align-items: center; gap: 7px; max-width: min(86vw, 420px); padding: 3px 13px 3px 9px; font-size: 14px; line-height: 1.25; color: var(--perg); background: #14201cc8; border-radius: 15px; } .nota .sv { width: 17px; height: 17px; flex: none; color: #ffd76a; } .nota b { color: #a8e08a; } .nota .ret, .nota .ic, .nota .med { flex: none; margin: 0; } .nota span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lugar.peq strong { font-size: 27px; } #lugar.peq span { display: none; }
 .chefe .gd { display: block; height: 5px; margin: 4px 0 0; border-radius: 3px; overflow: hidden; background: #0d1512c0; text-decoration: none; } .chefe .gd[hidden] { display: none; } .chefe .gd b { display: block; height: 100%; background: #6bb8ff; transform-origin: 0 50%; transition: transform .15s; } .chefe .gd.aberta b { background: #ffdc66; animation: guardaA .35s infinite alternate; } @keyframes guardaA { to { opacity: .45; } }

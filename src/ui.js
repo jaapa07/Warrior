@@ -1,5 +1,6 @@
 // Interface: retratos, minimapa, botões, conversas, faixas e avisos. Os menus grandes ficam em menus.js.
 import { J, vivos, toca, NOVAS } from './ctx.js';
+import { CJK } from './salva.js';
 import { rel, lim, dist } from './tempo.js';
 import { temFolha } from './ator.js';
 import { arq } from './carga.js';
@@ -171,7 +172,7 @@ export const ui = {
   fala(L) {
     return new Promise(ok => {
       const f = $('#fala'); let i = -1, k = 0, txt = '', tm = 0, fim = 0; const fecha = () => { fim = 1; clearInterval(tm); J.quemFala = null; f.hidden = true; f.innerHTML = ''; dialogo = null; solta(); this.falando(false); ok(); };
-      const linha = () => { if (++i >= L.length) return fecha(); const [q, x, t] = L[i], d = quem(q), pp = papelDe(q); txt = t; k = 0; J.quemFala = q; f.hidden = false; f.className = q === 'narra' ? 'narra' : HEROIS[q] ? 'nosso' : ''; f.style.setProperty('--c', d.cor); f.innerHTML = `<div class="cx">${q === 'narra' || q === 'voz' ? '' : retrato(q, x)}<div class="tx">${d.nome ? `<strong>${esc(d.nome)}${pp ? `<small>${esc(pp)}</small>` : ''}</strong>` : ''}<p><span></span><span class="oc"></span></p></div><button class="pula" type="button">Pular<kbd>Segure E</kbd></button><i class="mais"></i></div>`; const [a, b] = f.querySelectorAll('p span'); b.textContent = t; f.querySelector('.pula').onclick = () => dialogo?.pula(); toca('fala', { forca: .3 }); clearInterval(tm); tm = setInterval(() => { k = Math.min(txt.length, k + 2); a.textContent = txt.slice(0, k); b.textContent = txt.slice(k); if (k >= txt.length) { clearInterval(tm); J.quemFala = null; f.classList.add('pronto'); } }, 26); };
+      const linha = () => { if (++i >= L.length) return fecha(); const [q, x, t] = L[i], d = quem(q), pp = papelDe(q); txt = t; k = 0; J.quemFala = q; f.hidden = false; f.className = q === 'narra' ? 'narra' : HEROIS[q] ? 'nosso' : ''; f.style.setProperty('--c', d.cor); f.innerHTML = `<div class="cx">${q === 'narra' || q === 'voz' ? '' : retrato(q, x)}<div class="tx">${d.nome ? `<strong>${esc(d.nome)}${pp ? `<small>${esc(pp)}</small>` : ''}</strong>` : ''}<p><span></span><span class="oc"></span></p></div><button class="pula" type="button">Pular<kbd>Segure E</kbd></button><i class="mais"></i></div>`; const [a, b] = f.querySelectorAll('p span'); b.textContent = t; f.querySelector('.pula').onclick = () => dialogo?.pula(); toca('fala', { forca: .3 }); clearInterval(tm); tm = setInterval(() => { k = Math.min(txt.length, k + (CJK ? 1 : 2)); a.textContent = txt.slice(0, k); b.textContent = txt.slice(k); if (k >= txt.length) { clearInterval(tm); J.quemFala = null; f.classList.add('pronto'); } }, 26); };
       this.falando(true); dialogo = { t0: performance.now(), pula: () => { if (fim) return; toca('ui_volta'); fecha(); }, passa: () => { if (fim) return; if (k < txt.length) { k = txt.length - 1; } else { toca('ui_toque', { forca: .4 }); linha(); } } }; linha();
     });
   },

@@ -1,11 +1,12 @@
 // Balões de fala no meio da caminhada: ninguém para, o jogo segue.
 import { J } from './ctx.js';
+import { CJK } from './salva.js';
 import { lim, segue } from './tempo.js';
 
 const L = []; let caixa = null;
 export function balao(v, texto, dur = 0) {
   if (!v || !v.a || !texto) return; caixa ??= document.querySelector('#baloes') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'baloes' })); caixa.setAttribute('aria-live', 'polite');
-  const velho = L.find(q => q.v === v); if (velho) tira(velho); while (L.length > 2) tira(L[0]); const e = document.createElement('p'); e.textContent = texto; e.style.setProperty('--c', v.d?.cor || v.o?.cor || '#d8a43a'); caixa.append(e); const o = { v, e, t: 0, dur: dur || 1.6 + texto.length * .055 }; L.push(o); poe(o); return o;
+  const velho = L.find(q => q.v === v); if (velho) tira(velho); while (L.length > 2) tira(L[0]); const e = document.createElement('p'); e.textContent = texto; e.style.setProperty('--c', v.d?.cor || v.o?.cor || '#d8a43a'); caixa.append(e); const o = { v, e, t: 0, dur: (dur || 1.6 + texto.length * .055) + (CJK ? texto.length * .05 : 0) }; L.push(o); poe(o); return o;
 }
 function tira(o) { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1); o.e.classList.add('sai'); setTimeout(() => o.e.remove(), 260); }
 // acima de quem fala; se ali fica o painel do jogo, embaixo dos pés

@@ -13,5 +13,6 @@ export function apaga(n) { try { localStorage.removeItem(CH(n)); } catch { /* se
 export const exporta = S => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 export function importa(t) { try { const s = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); return s && s.v === 1 && s.herois ? s : null; } catch { return null; } }
 // idioma do jogo: a página abre o código certo (index.html); trocar guarda a escolha e abre de novo
-export const IDIOMAS = [['pt', 'Português'], ['en', 'English']];
+export const IDIOMAS = [['pt', 'Português'], ['en', 'English'], ['ja', '日本語'], ['zh', '中文']];
+export const CJK = __IDIOMA__ === 'ja' || __IDIOMA__ === 'zh';      // sem espaço entre palavras; o qualificativo vem antes do nome e cada letra pede mais tempo de leitura
 export function trocaIdioma(l) { if (l === __IDIOMA__) return; try { localStorage.setItem('warrior-idioma', l); } catch { /* sem armazenamento */ } location.reload(); }

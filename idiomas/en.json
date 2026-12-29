@@ -1,4 +1,5 @@
-{"O portão ainda está aberto! Corram!":"The gate is still open! Run!",
+{
+"O portão ainda está aberto! Corram!":"The gate is still open! Run!",
 "A minha mula fugiu antes de mim!":"My mule ran off before I did!",
 "A panela vai comigo!":"The pot comes with me!",
 "Deixa o quadro! Deixa tudo!":"Leave the painting! Leave everything!",
@@ -14809,4 +14810,21 @@
 "menus.js|<span class=\"nvs\" aria-label=\"Nível {0} de 3\">{1}</span>":"<span class=\"nvs\" aria-label=\"Level {0} of 3\">{1}</span>",
 "menus.js|<p class=\"cus\"><span class=\"{0}\">{1} moedas</span>{2}</p>":"<p class=\"cus\"><span class=\"{0}\">{1} coins</span>{2}</p>",
 "ui.js|<div class=\"eu\"><button class=\"cara\" data-ab=\"grupo\" aria-label=\"Abrir grupo\"><span class=\"aro\"></span><span class=\"foto\"></span><b class=\"nv\"></b></button><div class=\"barras\"><strong class=\"nome\"></strong><div class=\"vida\"><i></i><i class=\"v\"></i><i class=\"e\"></i><span></span></div><div class=\"xp\"><i></i></div></div></div><div class=\"outros\"></div>\n      <button class=\"rastro\" data-ab=\"missoes\" aria-live=\"polite\"></button><div class=\"canto\"><button class=\"mini\" data-ab=\"mapa\" aria-label=\"Abrir mapa\"><canvas width=\"192\" height=\"192\"></canvas><span class=\"hora\"></span></button><div class=\"bts\"><button data-ab=\"mochila\" aria-label=\"Mochila\">{0}</button><button data-ab=\"missoes\" aria-label=\"Missões\">{1}</button><button data-ab=\"inicio\" aria-label=\"Menu\">{2}</button></div><div class=\"ouro\"><i></i><b>0</b></div></div>\n      <div class=\"chefe\" hidden><strong></strong><div><i class=\"v\"></i><i></i><i class=\"e\"></i><s style=\"left:33.300%\"></s><s style=\"left:66.600%\"></s></div><u class=\"gd\" hidden><b></b></u></div><div class=\"medidor\" hidden><strong></strong><b></b><div><i></i></div></div><div class=\"ganhos\" aria-live=\"polite\"></div><div class=\"avisos\" aria-live=\"polite\"></div><div class=\"seta\" hidden>{3}<b></b></div><button class=\"usar\" hidden></button>\n      <div class=\"acoes\">{4}</div>":"<div class=\"eu\"><button class=\"cara\" data-ab=\"grupo\" aria-label=\"Open party\"><span class=\"aro\"></span><span class=\"foto\"></span><b class=\"nv\"></b></button><div class=\"barras\"><strong class=\"nome\"></strong><div class=\"vida\"><i></i><i class=\"v\"></i><i class=\"e\"></i><span></span></div><div class=\"xp\"><i></i></div></div></div><div class=\"outros\"></div>\n      <button class=\"rastro\" data-ab=\"missoes\" aria-live=\"polite\"></button><div class=\"canto\"><button class=\"mini\" data-ab=\"mapa\" aria-label=\"Open map\"><canvas width=\"192\" height=\"192\"></canvas><span class=\"hora\"></span></button><div class=\"bts\"><button data-ab=\"mochila\" aria-label=\"Bag\">{0}</button><button data-ab=\"missoes\" aria-label=\"Quests\">{1}</button><button data-ab=\"inicio\" aria-label=\"Menu\">{2}</button></div><div class=\"ouro\"><i></i><b>0</b></div></div>\n      <div class=\"chefe\" hidden><strong></strong><div><i class=\"v\"></i><i></i><i class=\"e\"></i><s style=\"left:33.300%\"></s><s style=\"left:66.600%\"></s></div><u class=\"gd\" hidden><b></b></u></div><div class=\"medidor\" hidden><strong></strong><b></b><div><i></i></div></div><div class=\"ganhos\" aria-live=\"polite\"></div><div class=\"avisos\" aria-live=\"polite\"></div><div class=\"seta\" hidden>{3}<b></b></div><button class=\"usar\" hidden></button>\n      <div class=\"acoes\">{4}</div>",
-"ui.js|<button data-g=\"g{0}\" class=\"{1}\" aria-label=\"Trocar para {2}\" style=\"--h:{3}\"><span class=\"aro\"></span><span class=\"foto\">{4}</span><b>{5}</b><kbd>{6}</kbd></button>":"<button data-g=\"g{0}\" class=\"{1}\" aria-label=\"Switch to {2}\" style=\"--h:{3}\"><span class=\"aro\"></span><span class=\"foto\">{4}</span><b>{5}</b><kbd>{6}</kbd></button>"}
+"ui.js|<button data-g=\"g{0}\" class=\"{1}\" aria-label=\"Trocar para {2}\" style=\"--h:{3}\"><span class=\"aro\"></span><span class=\"foto\">{4}</span><b>{5}</b><kbd>{6}</kbd></button>":"<button data-g=\"g{0}\" class=\"{1}\" aria-label=\"Switch to {2}\" style=\"--h:{3}\"><span class=\"aro\"></span><span class=\"foto\">{4}</span><b>{5}</b><kbd>{6}</kbd></button>",
+"amizade.js|{0} e {1}: {2}":"{0} and {1}: {2}",
+"jogos.js|{0} dias {1}":"{0} days {1}",
+"jogos.js|bateu":"match",
+"x1.js| e ":" and ",
+"x1.js| e {0}":" and {0}",
+"menus.js|<li>{0}<div><strong>{1} <b>{2} de {3}</b></strong><p>{4}{5}</p></div>{6}</li>":"<li>{0}<div><strong>{1} <b>{2} of {3}</b></strong><p>{4}{5}</p></div>{6}</li>",
+"dados/historia.js|oito":"eight",
+"dados/historia.js|dez":"ten",
+"heroi.js| moedas":" coins",
+"dados/cap11.js|respiram":"breathe",
+"dados/cap11.js|gritar":"shout",
+"dados/cap11.js|queijo":"cheese",
+"dados/cap11.js|cochichar":"whisper",
+"dados/cap7.js|É.":"It is.",
+"dados/historia.js|É.":"It is.",
+"dados/papos.js|E?":"And?"
+}

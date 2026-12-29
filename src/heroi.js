@@ -70,7 +70,7 @@ export class Heroi extends Vivo {
   segueCena(dt) { const p = this.vaiA[0], dx = p.x - this.x, dy = (p.y - this.y) / YV, d = Math.hypot(dx, dy); if (d < .16) { this.vaiA.shift(); if (!this.vaiA.length) { this.vaiA = null; this.ficaCena = J.cena ? 1 : 0; this.okCena?.(); } return; } this.anda(dx / d, dy / d, dt, this.velCena || .6); }   // andando numa cena
   controla(dt) {
     const e = guia(this, J.entrada), l = Math.hypot(e.x, e.y), oc = this.ocupado, f = J.trava || this.parado || l < .15 ? 0 : !oc ? 1 : oc === 'giro' ? .85 : oc === 'golpe' ? .45 : oc === 'defesa' ? .38 : 0; if (oc && oc !== 'giro' && oc !== 'golpe' && oc !== 'defesa') { this.mx = this.my = 0; return; }
-    if (!f) return this.embala(0, 0, 17, dt); const v = this.velAtual() * f * Math.min(1, l), dx = e.x / l, dy = e.y / l; if (!oc) { this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); }
+    if (!f) return this.embala(0, 0, 17, dt); const dx = e.x / l, dy = e.y / l, v = this.velAtual() * f * Math.min(1, l) * (J.x1 ? J.x1.passo(this, dx, dy) : 1); if (!oc) { this.a.olha(dx, dy); this.ang = Math.atan2(dy / YV, dx); }
     if (!oc && this.mx * dx + this.my * dy < -.8) J.fx.poeira(this.x, this.y, 3, this.zona.l.poeira);   // deu meia-volta correndo
     this.embala(dx * v, dy * v, 15, dt);
   }

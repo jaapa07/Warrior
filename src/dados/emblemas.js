@@ -1,5 +1,6 @@
 // Emblemas: cada espécie derrotada muitas vezes vira medalha de bronze, prata e ouro, e as medalhas compram força ou equipamento.
 import { INIMIGOS } from './inimigos.js';
+import { CJK } from '../salva.js';
 import { total as obras } from './vila.js';
 
 // na ordem dos desenhos em arte/emblemas.webp; `g` são os grandes, que aparecem menos
@@ -13,7 +14,7 @@ export const ESPECIES = [
   ['lobo_g', 'da Geada', 'gelo'], ['yeti', 'do Yeti', 'gelo', 'g'], ['cristal', 'do Broto', 'gelo'], ['congelado', 'do Congelado', 'gelo'], ['vigia', 'do Vigia', 'gelo', 'g'],
   ['geodo', 'do Geodo', 'cristais'], ['golem_c', 'do Golem', 'cristais', 'g'], ['guardiao', 'do Guardião', 'gelo', 'g'],
   ['gralha', 'da Gralha', 'vale'], ['espantalho', 'do Espantalho', 'vale'], ['trol', 'do Trol', 'vale', 'g'], ['ursa', 'da Ursa', 'vale', 'g'],
-].map(([id, de, z, g], i) => ({ id, i, z, nome: 'Emblema ' + de, bicho: INIMIGOS[id].nome, meta: g ? [10, 25, 50] : [20, 50, 100], val: [1, 2, 3], conta: S => S.bestas[id] || 0 }));
+].map(([id, de, z, g], i) => ({ id, i, z, nome: CJK ? de + 'Emblema ' : 'Emblema ' + de, bicho: INIMIGOS[id].nome, meta: g ? [10, 25, 50] : [20, 50, 100], val: [1, 2, 3], conta: S => S.bestas[id] || 0 }));
 
 const ANTIGOS = ['a_casco', 'a_touro', 'a_lacraia', 'a_mamute'];
 const f = (id, ic, nome, txt, meta, conta) => ({ id: 'f_' + id, ic, nome, txt, meta, val: [2, 3, 5], conta });

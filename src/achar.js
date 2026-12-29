@@ -8,6 +8,7 @@ import { COISAS, BASES, RARO } from './dados/itens.js';
 import { GOLPES, NV_GOLPE, LADOS } from './dados/golpes.js';
 import { missoes, Q, NPCS } from './missoes.js';
 import { luzes, LUZES } from './luzes.js';
+import { CJK } from './salva.js';
 
 export const limpo = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const terraDe = z => LUGARES[z]?.pai || z;
@@ -51,6 +52,6 @@ export function indice() {
   return R;
 }
 export function busca(I, t, max = 14) {
-  const P = limpo(t).split(/\s+/).filter(Boolean); if (!P.length) return []; const v = q => { let s = 0; for (const p of P) { if (q.n.startsWith(p)) s += 6; else if (q.n.includes(' ' + p)) s += 4; else if (q.n.includes(p)) s += 3; else if (q.b.includes(' ' + p)) s += 2; else if (p.length > 3 && q.b.includes(p)) s += 1; else return 0; } return s; };
+  const P = limpo(t).split(/\s+/).filter(Boolean); if (!P.length) return []; const v = q => { let s = 0; for (const p of P) { if (q.n.startsWith(p)) s += 6; else if (q.n.includes(' ' + p)) s += 4; else if (q.n.includes(p)) s += 3; else if (q.b.includes(' ' + p)) s += 2; else if ((CJK || p.length > 3) && q.b.includes(p)) s += 1; else return 0; } return s; };
   return I.map(q => [v(q), q]).filter(q => q[0]).sort((a, b) => b[0] - a[0]).slice(0, max).map(q => q[1]).map((q, i, L) => [L.findIndex(o => o.g === q.g), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]);
 }

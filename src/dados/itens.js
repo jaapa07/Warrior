@@ -1,4 +1,5 @@
 // Itens: armas por herói, armaduras e relíquias com atributos sorteados, lendários fixos, materiais e consumíveis.
+import { CJK } from '../salva.js';
 export const RARO = ['', 'Comum', 'Incomum', 'Raro', 'Épico', 'Lendário'];
 export const COR_RARO = ['', '#b9b4a8', '#7bd06a', '#5ab4ff', '#c07cff', '#ffc04a'];
 // bases de equipamento: slot arma | armadura | reliquia
@@ -42,7 +43,7 @@ const SUFIXO_G = { f: { crit: 'Certeira', vampiro: 'Sedenta', cdP: 'Ligeira' }, 
 const r2 = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k, F_RARO = [0, 1, 1.2, 1.45, 1.75, 2.1];
 let seq = 1;
 export const novoId = () => Date.now().toString(36) + (seq++).toString(36);
-const batiza = (base, x) => { const b = BASES[base]; return b.unico || !x ? b.n : b.n + ' ' + (SUFIXO_G[b.g]?.[x] || SUFIXO[x]); };
+const batiza = (base, x) => { const b = BASES[base]; if (b.unico || !x) return b.n; const s = SUFIXO_G[b.g]?.[x] || SUFIXO[x]; return CJK ? s + b.n : b.n + ' ' + s; };
 // o nome vai gravado no save: quem troca de idioma ganha os nomes de novo. Peça antiga não guardava a qualidade, então ela sai da ordem dos atributos
 export function renomeia(S) {
   const L = [...S.mochila]; for (const G of [S.herois, S.guarda || {}]) for (const h in G) for (const k in G[h].eq || {}) L.push(G[h].eq[k]);
