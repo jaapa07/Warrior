@@ -1,6 +1,7 @@
 // Sons feitos com gravações reais (sons/sons.bin), em camadas. Cada receita recebe a voz, o tom e as opções do toque.
 // Enquanto o banco não chega, o jogo usa as receitas sintetizadas de som.js.
 import { SONS_V, TRECHOS, LACOS } from './dados/sons.js';
+import { pede } from './carga.js';
 
 const sorte = (a, b) => a + Math.random() * (b - a);
 
@@ -9,8 +10,8 @@ export class Banco {
   // baixa uma vez e abre aos poucos; os sons de luta e de passo vêm primeiro
   carrega(ctx, base = '') { return this._p ??= this._abre(ctx, base).catch(() => { this._p = null; }); }
   async _abre(ctx, base) {
-    let r; for (let i = 0; i < 3 && !r?.ok; i++) { if (i) await new Promise(ok => setTimeout(ok, 1500 * i)); r = await fetch(`${base}sons/sons.bin?v=${SONS_V}`).catch(() => null); }
-    if (!r?.ok) throw new Error('sons'); const D = await r.arrayBuffer(), um = (a, n) => new Promise((ok, no) => { const p = ctx.decodeAudioData(D.slice(a, a + n), ok, no); p?.catch?.(no); });
+    let r = null; for (let i = 0; i < 2 && !r; i++) { if (i) await new Promise(ok => setTimeout(ok, 2500)); r = await pede(`${base}sons/sons.bin?v=${SONS_V}`).catch(() => null); }
+    if (!r) throw new Error('sons'); const D = await r.arrayBuffer(), um = (a, n) => new Promise((ok, no) => { const p = ctx.decodeAudioData(D.slice(a, a + n), ok, no); p?.catch?.(no); });
     for (const k in TRECHOS) { const q = TRECHOS[k], L = []; for (let i = 0; i < q.length; i += 2) { try { L.push(apara(await um(q[i], q[i + 1]))); } catch { /* trecho ruim: fica sem ele */ } } if (L.length) this.t[k] = L; }
     this.pronto = true; for (const k in LACOS) { const [a, n, d] = LACOS[k]; try { const b = await um(a, n); this.l[k] = { b, i: Math.max(0, (b.duration - d) / 2), d }; } catch { /* sem o laço */ } }
     this.cheio = true; return this;

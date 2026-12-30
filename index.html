@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="arte/aba.png">
 <link rel="apple-touch-icon" href="arte/icone-180.png">
-<link rel="stylesheet" href="estilo.css?v=7907c38a">
+<link rel="stylesheet" href="estilo.css?v=7907c38a" onerror="this.onerror=null;this.href='https://jaapa07.github.io/Warrior/'+this.getAttribute('href')">
 </head>
 <body>
 <canvas id="tela" aria-label="Mundo do jogo"></canvas>
@@ -36,15 +36,15 @@
 <div id="fala" hidden role="dialog" aria-label="Conversa"></div>
 <div id="painel" hidden role="dialog" aria-label="Menu"></div>
 <div id="titulo">
-  <img class="mapa" src="arte/mapa.webp" alt="">
-  <div class="marca"><h1><img src="arte/logo.webp" width="1000" height="833" alt="Warrior"></h1><p>A Aurora partida</p></div>
+  <img class="mapa" src="arte/mapa.webp" alt="" onerror="this.onerror=null;this.src='https://jaapa07.github.io/Warrior/'+this.getAttribute('src')">
+  <div class="marca"><h1><img src="arte/logo.webp" width="1000" height="833" alt="Warrior" onerror="this.onerror=null;this.src='https://jaapa07.github.io/Warrior/'+this.getAttribute('src')"></h1><p>A Aurora partida</p></div>
   <div class="ini" id="ini"><div class="barra" role="progressbar" aria-label="Carregando"><i></i></div><p class="est">Abrindo o mapa</p></div>
 </div>
 <div id="cortina"></div>
 <noscript><p class="semjs">Este jogo precisa de JavaScript ligado. This game needs JavaScript turned on.</p></noscript>
 <script>
 (function () {
-  var A = { pt: "warrior.js?v=00e3acc2", en: "warrior.en.js?v=cee025fe", ja: "warrior.ja.js?v=8b851fc6", zh: "warrior.zh.js?v=936baeb3" }, g = null; try { g = localStorage.getItem("warrior-idioma"); } catch (e) {}
+  var A = { pt: "warrior.js?v=0fd16060", en: "warrior.en.js?v=394f0ae2", ja: "warrior.ja.js?v=70e4b6a8", zh: "warrior.zh.js?v=20260327" }, g = null; try { g = localStorage.getItem("warrior-idioma"); } catch (e) {}
   var n = navigator.language || "", l = A[g] ? g : /^pt/i.test(n) ? "pt" : /^ja/i.test(n) ? "ja" : /^zh/i.test(n) ? "zh" : "en", s = document.createElement("script");
   var T = {
     en: ["en", "Warrior: the Broken Aurora", "The Broken Aurora", "Opening the map", "Loading", "Game world", "Conversation", "Menu"],
@@ -54,7 +54,7 @@
   if (T) { document.documentElement.lang = T[0]; document.title = T[1]; document.querySelector(".marca p").textContent = T[2]; document.querySelector(".est").textContent = T[3]; document.querySelector(".barra").setAttribute("aria-label", T[4]); ["tela", "fala", "painel"].forEach(function (q, i) { document.getElementById(q).setAttribute("aria-label", T[5 + i]); }); }
   var F = { ja: [["HiraMinProN-W3", "YuMin-Regular", "Noto Serif JP", "Noto Serif CJK JP"], ["HiraMinProN-W6", "YuMin-Demibold", "Noto Serif JP Bold", "Noto Serif CJK JP Bold"]], zh: [["STSongti-SC-Regular", "Noto Serif SC", "Noto Serif CJK SC"], ["STSongti-SC-Bold", "Noto Serif SC Bold", "Noto Serif CJK SC Bold"]] }[l];
   if (F) { var c = document.createElement("style"); c.textContent = [["Grenze", 400, 0], ["Grenze", 600, 1], ["Grenze Gotisch", 600, 1], ["Grenze Gotisch", 700, 1]].map(function (q) { return '@font-face{font-family:"' + q[0] + '";font-weight:' + q[1] + ';src:' + F[q[2]].map(function (n) { return 'local("' + n + '")'; }).join(",") + ';unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}'; }).join(""); document.head.appendChild(c); }
-  s.type = "module"; s.src = A[l]; document.body.appendChild(s);
+  s.type = "module"; s.src = A[l]; s.onerror = function () { var r = document.createElement("script"); r.type = "module"; r.crossOrigin = "anonymous"; r.src = "https://jaapa07.github.io/Warrior/" + A[l]; document.body.appendChild(r); }; document.body.appendChild(s);
 })();
 </script>
 </body>
