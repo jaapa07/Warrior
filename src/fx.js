@@ -1,5 +1,5 @@
 // Efeitos: cortes, ondas, círculos de runa, orbes, raios, fumaça, partículas, números e clima.
-import { G, prog, poe, desenha, mistura, RUIDO, cor, Lote, textura, deImagem } from './gl.js';
+import { G, prog, poe, desenha, mistura, RUIDO, cor, Lote, textura, deImagem, solta } from './gl.js';
 import { rel, E, sorte, lim, mis } from './tempo.js';
 import { tex } from './carga.js';
 import { LARG, ALT, TETO } from './mundo.js';
@@ -42,8 +42,9 @@ void main(){
     vec3 b=mix(c*vec3(.45,.24,.3),c,smoothstep(.95,.87,d));b=mix(b,q1,smoothstep(.66,.58,d+y*.3));b=mix(b,q2,smoothstep(.36,.28,d+y*.55));f=b*al;}
   else if(T==24){float n=vn(p*vec2(9.,11.)+vec2(s,t*.9)),n2=vn(p*vec2(23.,27.)+vec2(-t*.5,t*2.2)),e=r-g-(n-.5)*.05-(n2-.5)*.022,fo=smoothstep(-.004,.03,e)*smoothstep(1.,.82,r);al=fo*(.6+.22*n)*k;float bo=smoothstep(.026,0.,abs(e)),ch=smoothstep(.13,0.,e)*step(0.,e)*(.25+n2*.8);f=vec3(.045,.02,.11)*al+(c*(bo*1.15+ch*.5)+vec3(1.)*smoothstep(.009,0.,abs(e))*.7)*k;}
   else if(T==25){float a=an,w=.5+.5*sin(a*7.+t*.45+sin(a*3.-t*.6)*1.2),w2=.5+.5*sin(a*12.-t*.7+sin(a*5.+t*.4)),x=smoothstep(1.,.12,r);x*=x;f=(c*(pow(w,3.)*.85+pow(w2,4.)*.5)*x*(.45+.75*g)+mix(c,vec3(1.),.45)*exp(-r*r*(15.-6.*g))*.8)*k;al=max(f.r,max(f.g,f.b))*.42;}
+  else if(T==26){float y=p.y-g*(1.-p.x*p.x),d=abs(y)/s,L=v.x*uvr.x*20.+y/s*.8;vec3 b=mix(c*.6,c*1.2,smoothstep(.12,.8,abs(fract(L)-.5)*2.))*(1.06-.38*smoothstep(-.7,1.,y/s));b=mix(b,vec3(.08,.055,.05),smoothstep(.66,.92,d));al=step(v.x,k)*smoothstep(1.2,1.02,d);f=b*al;}
   f*=alfa;al*=alfa;float mxx=max(f.r,max(f.g,f.b));if(mxx+al<.004)discard;
-  if(chao>.5||pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){if(T==24)f=vec3(.045,.02,.11)*al;else{f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}}
+  if(chao>.5&&pe<900.||chao<.5&&pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){if(T==24)f=vec3(.045,.02,.11)*al;else{f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}}
   o=vec4(f,al);
 }`;
 const VP = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;layout(location=3) in vec3 i3;uniform vec4 C;out vec2 v;out vec4 c;out float tp,ad;
@@ -64,7 +65,7 @@ const FN = `in vec2 u;in vec4 c;uniform sampler2D m;out vec4 o;void main(){vec4 
 const VB = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;uniform vec2 T;out vec4 c;out vec2 v;out vec2 s;void main(){v=a;s=i1.zw;c=i2;vec2 p=i1.xy+a*i1.zw;gl_Position=vec4(p.x/T.x*2.-1.,1.-p.y/T.y*2.,0.,1.);}`;
 const FB = `in vec4 c;in vec2 v,s;out vec4 o;void main(){vec2 p=abs(v-.5)*s;float r=min(s.y*.5,3.);vec2 q=p-(s*.5-r);float d=length(max(q,0.))-r;float a=smoothstep(.6,-.6,d)*c.a;o=vec4(c.rgb*(1.08-.3*v.y)*a,a);}`;
 
-export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22, labareda: 23, noite: 24, raios: 25 };
+export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22, labareda: 23, noite: 24, raios: 25, corda: 26 };
 const MAXP = 1500, U1 = [0, 0, 1, 1];
 
 export class Fx {
@@ -98,16 +99,20 @@ export class Fx {
       if (I) { const h = (T.flecha ? .17 : tam * 1.05) * k, w = h * I.w / I.h, vai = T.estrela || T.pedra ? p.t * 16 : T.caveira ? 0 : a; L.push({ tipo: FX.figura, x: p.x, y, w: T.caveira && dx < 0 ? -w : w, h, cor: [1, 1, 1], m: I.t, g: 1.05, s: 0, rot: vai }); }
     } return L;
   }
-  // letras dos números de dano: branco com contorno
+  // letras dos números e das palavrinhas da luta: branco com contorno. Palavra que ainda não está na folha é desenhada na hora em que aparece
   _letras() {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
-    const poeG = (ch, s) => { const w = Math.ceil(x.measureText(s).width) + 16; if (px + w > 1016) { px = 8; py += 80; } x.lineWidth = 12; x.strokeStyle = '#000'; x.strokeText(s, px + 8, py); x.fillStyle = '#fff'; x.fillText(s, px + 8, py); this.g[ch] = [px, py - 58, w, 78]; px += w + 4; };
-    for (const ch of '0123456789+-!?%XPAUREN') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune', 'Choque', 'Estilhaço']) poeG(s, s);
+    const c = this.lc ??= document.createElement('canvas'); c.width = c.height = 1024; const x = this.lx = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; this.lpx = 8; this.lpy = 62;
+    for (const ch of '0123456789+-!?%/XPAUREN') this._letra(ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Imune', 'Choque', 'Estilhaço', 'Certeiro', 'Contra-ataque', 'Guarda aberta', 'Interrompido', 'Errou', 'Zonzo']) this._letra(s);
     // marcas de missão: losango com o sinal vazado
-    for (const ch of '!?') { if (px + 78 > 1016) { px = 8; py += 80; } const cx = px + 39, cy = py - 19; x.save(); x.translate(cx, cy); x.rotate(.7854); x.beginPath(); x.roundRect?.(-22, -22, 44, 44, 7); if (!x.roundRect) x.rect(-22, -22, 44, 44); x.lineWidth = 11; x.strokeStyle = '#000'; x.stroke(); x.fillStyle = '#fff'; x.fill(); x.restore(); x.save(); x.font = '700 50px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(ch, cx, cy + 16); x.restore(); this.g['m' + ch] = [px, py - 58, 78, 78]; px += 82; }
-    // vermelho = miolo, alfa = miolo + contorno
-    this.letras = deImagem(c, { mip: true, premult: false });
+    for (const ch of '!?') { const [px, py] = this._cabe(78), cx = px + 39, cy = py - 19; x.save(); x.translate(cx, cy); x.rotate(.7854); x.beginPath(); x.roundRect?.(-22, -22, 44, 44, 7); if (!x.roundRect) x.rect(-22, -22, 44, 44); x.lineWidth = 11; x.strokeStyle = '#000'; x.stroke(); x.fillStyle = '#fff'; x.fill(); x.restore(); x.save(); x.font = '700 50px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(ch, cx, cy + 16); x.restore(); this.g['m' + ch] = [px, py - 58, 78, 78]; }
   }
+  _cabe(w) { if (this.lpx + w > 1016) { this.lpx = 8; this.lpy += 80; } const p = [this.lpx, this.lpy]; this.lpx += w + 4; return p; }
+  _letra(s) {
+    const w = Math.min(1000, Math.ceil(this.lx.measureText(s).width) + 16); if (this.lpy > 900 && this.lpx + w > 1016) this._letras();      // folha cheia: recomeça
+    const x = this.lx, [px, py] = this._cabe(w); x.lineWidth = 12; x.strokeStyle = '#000'; x.strokeText(s, px + 8, py); x.fillStyle = '#fff'; x.fillText(s, px + 8, py); this.sujo = 1; return this.g[s] = [px, py - 58, w, 78];
+  }
+  // uma palavra ou uma sequência de letras no meio de (x, y), em pixels de tela
+  _escreve(L, S, x, y, z, c, al) { let w = 0; for (const ch of S) w += ((this.g[ch] || ch !== ' ' && this._letra(ch))?.[2] - 14 || 10) * z; let px = x - w / 2; for (const ch of S) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 1024, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 1024, c[0], c[1], c[2], al); px += lw; } }
   add(o) { o.k ??= 0; o.cor = cor(o.cor || '#ffffff'); this.l.push(o); return o; }
   tira(o) { const i = this.l.indexOf(o); if (i >= 0) this.l.splice(i, 1); }
   efeito(tipo, x, y, w, h, c, dur, o = {}, ease = E.lin) { const q = this.add({ tipo: FX[tipo], x, y, w, h, cor: c, ...o }); return rel.anima(dur, (k, l) => { q.k = k; o.ao?.(q, k, l); }, ease).then(() => this.tira(q)); }
@@ -155,10 +160,10 @@ export class Fx {
   pintaTela() {
     const T = [G.w / G.dpr, G.h / G.dpr]; mistura('normal'); if (this.lb.n) { poe(this.pb, { T }); this.lb.desenha(); this.lb.zera(); }
     const L = this.ln; L.zera(); for (const n of this.nums) {
-      const k = n.t / n.dur, p = this.M.tela(n.x + n.vx * k, n.y - n.sobe * E.sai(k)), z = .36 * n.tam * (k < .14 ? .5 + k / .14 * .75 : k < .26 ? 1.25 - (k - .14) / .12 * .25 : 1), al = lim((1 - k) * 3.2, 0, 1); let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2;
-      for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 512, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 512, n.c[0], n.c[1], n.c[2], al); px += lw; }
+      const k = n.t / n.dur, p = this.M.tela(n.x + n.vx * k, n.y - n.sobe * E.sai(k)), z = .36 * n.tam * (k < .14 ? .5 + k / .14 * .75 : k < .26 ? 1.25 - (k - .14) / .12 * .25 : 1); this._escreve(L, n.s, p.x, p.y, z, n.c, lim((1 - k) * 3.2, 0, 1));
     }
-    for (const n of this.rot) { const p = this.M.tela(n.x, n.y), z = .36 * n.tam; let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2; for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 512, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 512, n.c[0], n.c[1], n.c[2], 1); px += lw; } } this.rot.length = 0;
+    for (const n of this.rot) { const p = this.M.tela(n.x, n.y); this._escreve(L, n.s, p.x, p.y, .36 * n.tam, n.c, 1); } this.rot.length = 0;
+    if (this.sujo) { this.sujo = 0; solta(this.letras); this.letras = deImagem(this.lc, { mip: true, premult: false }); }      // vermelho = miolo, alfa = miolo + contorno
     if (L.n) { poe(this.pn, { T, m: this.letras }); L.desenha(); }
   }
 

@@ -10,10 +10,11 @@ import { NPCSV, MISSV, CONVV } from './vila.js';
 import { NPCSB, MISSB, CONVB } from './bichos.js';
 import { NPCSD, MISSD, CONVD } from './desafios.js';
 import { MISSA, CONVA } from './antigos.js';
+import { MISSH } from './altura.js';
 
 export const NPCSX = {};
 for (const N of [NPCSX1, NPCSX2, NPCSX3, NPCSV, NPCSB, ...[NPCSD]]) Object.defineProperties(NPCSX, Object.getOwnPropertyDescriptors(N));
-export const LADOX = [...LADOX1, ...LADOX2, ...LADOX3, ...LADOX4, ...CAPCL, ...MISSV, ...MISSB, ...MISSD, ...MISSA];
+export const LADOX = [...LADOX1, ...LADOX2, ...LADOX3, ...LADOX4, ...CAPCL, ...MISSV, ...MISSB, ...MISSD, ...MISSA, ...MISSH];
 export const CONVERSASX = {};
 for (const C of [CONVERSASX1, CONVERSASX2, CONVERSASX3, CONVERSASX4, CONVERSASCL, CONVV, CONVB, CONVD, CONVA]) for (const k in C) CONVERSASX[k] = [...(CONVERSASX[k] || []), ...C[k]];
 // etapas novas: main.js junta às outras quando tudo já carregou

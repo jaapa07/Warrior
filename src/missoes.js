@@ -111,7 +111,7 @@ export const missoes = {
   },
   // ponto de uso que uma cena ou um chefe põe no mapa por um tempo; e o que desfazer se o grupo sair dali
   extra: [], aoSair: [], poePonto(o) { const p = { tipo: 'ponto', raio: 1.15, anel: 1, ...o }; this.extra.push(p); J.podeUsar = 1; J.objs.refaz(); J.ui.rastro(); return () => { const i = this.extra.indexOf(p); if (i < 0) return; this.extra.splice(i, 1); J.podeUsar = this.extra.length ? 1 : 0; J.objs.refaz(); J.ui.rastro(); }; },
-  saiu() { ondas = null; for (const q of this.aoSair.splice(0)) q(); this.extra.length = 0; J.podeUsar = 0; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
+  saiu() { J.gancho?.cai(); J.pista?.cai(); ondas = null; for (const q of this.aoSair.splice(0)) q(); this.extra.length = 0; J.podeUsar = 0; limpaTudo(); for (const a of J.aliados.slice()) a.sai = 1; J.aliados.length = 0; for (const f of J.figuras.slice()) f.tira(); calaBaloes(); },
   entrou(z) { ondas = null; this.autos(); this.acerta(); for (const id of this.ativas()) { const st = this.etapa(id); if (st?.t === 'lugar' && st.z === z) this.avanca(id); else this.cria(id); } },
   matou(t, v) { for (const id of this.ativas()) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) continue; if (st.t === 'matar' && (st.cria ? v.missao === id : (!st.q || [].concat(st.q).includes(t)) && (!st.z || st.z === v.zona.id) && !v.servo && (!st.elite || v.elite))) { s.n++; st.uso?.(this, s.n, v); J.ui.rastro(1); this.confere(id); } } if (ondas && v.missao === ondas.id) ondas.vivos--; },
   caiu(v) { const id = v.missao, st = this.etapa(id); if (st?.t === 'chefe' && v.chefe) { const s = J.S.miss[id]; s.n = 1; rel.espera(1.9, 1).then(() => J.S?.miss[id] === s && this.avanca(id)); } },
@@ -156,17 +156,17 @@ export const missoes = {
   },
   // a missão marcada (ou outra em curso) pede este item?
   pede(c) { return this.ativas().some(id => { const st = this.etapa(id); return st?.t === 'juntar' && st.q === c; }); },
-  alvo() { const g = this.alvoGuia(); if (g) return g; const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
+  alvo() { if (J.corrida) return J.pista.alvo(); const g = this.alvoGuia(); if (g) return g; const id = J.S?.marcada; return id && J.S.miss[id] ? this.alvoDe(id) : null; },
   // caminho pedido no menu: { npc } ou { z, x, y }, com nome para mostrar
   alvoGuia() { const g = J.S?.guia; if (!g) return null; if (g.npc) { const n = this.onde(NPCS[g.npc]); return n ? { z: n.z, x: n.x, y: n.y, npc: g.npc } : null; } return { z: g.z, x: g.x, y: g.y, semAnel: 1 }; },
   guia(g) { J.S.guia = g; J.ui.rastro(1); },
   // ponto no lugar atual para onde a seta deve apontar
-  seta() { const z = J.mundo.atual, e = this.extra[0]; if (e && z) return { x: e.x, y: e.y }; const a = this.alvo(); if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
+  seta() { const z = J.mundo.atual, e = J.corrida ? null : this.extra[0]; if (e && z) return { x: e.x, y: e.y }; const a = this.alvo(); if (!a || !z) return null; if (a.z === z.id) return z.m(a.x, a.y); const r = rota(z.id, a.z); if (!r || !r[0]) return null; const s = r[0].sai, c = (s.i + s.f) / 2; if (s.porta) return z.m(...s.porta); return z.m(s.lado === 'd' ? 1340 : s.lado === 'e' ? 4 : c, s.lado === 'c' ? 4 : s.lado === 'b' ? 752 : c); },
   textoEtapa(id) { const st = this.etapa(id), s = J.S.miss[id]; if (!st) return ''; const T = ETAPAS[st.t]; if (T) return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (T.texto?.(this, id, st, s) || ''); const n = st.n || (st.pts || []).length || (st.ondas || []).length; return (typeof st.txt === 'function' ? st.txt(J.S) : st.txt) + (n > 1 && PREM.includes(st.t) ? ` (${Math.min(s.n, n)}/${n})` : '') + (id === J.S.marcada && this.falta ? '. Mais um bando já vem' : ''); },
 
   // ---- vigia o tempo todo
   quadro(d) {
-    lampada.falta = 0;
+    lampada.falta = 0; if (J.alto || J.corrida) return;      // no alto e na corrida, as missões esperam
     for (const id of this.ativas()) { const st = this.etapa(id), r = viva[id], s = J.S.miss[id]; if (r?.B && st?.bocas && !s.indo) respira.quadro(st, r, d); if (r && !s.indo && ETAPAS[st?.t]?.quadro) try { ETAPAS[st.t].quadro(this, id, st, s, r, J.mundo.atual, d); } catch (e) { if (!r.erro) { r.erro = 1; console.error('etapa', id, s.e, e); } } }
     if (J.S.guia && J.t > (this.gt || 0)) { this.gt = J.t + .3; const a = this.alvoGuia(), z = J.mundo.atual; if (!a) this.guia(null); else if (z && a.z === z.id && !J.trava) { const m = z.m(a.x, a.y); if (dist(m, J.heroi) < 1.7) { const n = J.S.guia.nome; this.guia(null); J.ui.aviso(`Você chegou: ${n}`, '#ffe9a8'); toca('ui_abre', { forca: .5 }); } } }
     if (J.t > (this.prx || 0)) { this.prx = J.t + 1; const f = !!this.alvo()?.espera; if (f !== !!this.falta) { this.falta = f; J.ui.rastro(); } }

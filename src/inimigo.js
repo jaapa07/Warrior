@@ -61,7 +61,7 @@ export class Inimigo extends Vivo {
   pensa(dt) {
     const L = J.heroi; if (!L) return; const dl = distE(this, L);
     if (!this.acordado) {
-      const vis = this.dorme ? 1.5 : this.d.visao || 3.1; if (dl < vis && !L.tem('furtivo') && (dl < 1.4 || visao(this.zona, this.x, this.y, L.x, L.y))) { this.acorda(); return; }
+      const vis = this.dorme ? 1.5 : this.d.visao || 3.1; if (dl < vis && !J.alto && !J.corrida && !L.tem('furtivo') && (dl < 1.4 || visao(this.zona, this.x, this.y, L.x, L.y))) { this.acorda(); return; }
       if (this.fixo || this.dorme) return; this.pens -= dt; if (this.vai) { const dx = this.vai.x - this.x, dy = this.vai.y - this.y, d = Math.hypot(dx, dy); if (d < .15 || this.pens < -4) { this.vai = null; this.pens = sorte(1, 3.5); } else this.anda(dx / d, dy / d / YV, dt, .38); } else if (this.pens <= 0) { const w = Math.random() * 6.28, r = sorte(.3, 1.3), p = { x: this.casa.x + Math.cos(w) * r, y: this.casa.y + Math.sin(w) * r * YV }; if (this.zona.livre(p.x, p.y) && visao(this.zona, this.x, this.y, p.x, p.y)) this.vai = p; else this.pens = .4; } return;
     }
     if (this.foge > 0) { this.foge -= dt; const w = angE(L, this); if (dl < 6) { this.anda(Math.cos(w), Math.sin(w), dt, this.medo ? .9 : 1.15); return; } }

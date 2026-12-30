@@ -283,8 +283,8 @@ export const ETAPAS = {
 
   // cena que começa quando o herói chega perto (ou na hora, sem x): { x, y, r, fn(M, c) }
   cena: {
-    quadro(M, id, st, s, r, z) { if (r.ocup || J.trava || J.combate || J.chefe) return; if (st.x !== undefined && distE(z.m(st.x, st.y), J.heroi) > (st.r || 1.5)) return; r.ocup = 1; M.cena(c => st.fn(M, c, r)).then(() => { if (r.on) M.avanca(id); }); },
-    alvo: (M, id, st) => st.x === undefined ? null : ({ z: st.z, x: st.x, y: st.y, r: st.r || 1.2 }),
+    quadro(M, id, st, s, r, z) { if (r.ocup || J.trava || J.combate || J.chefe || st.pode && !st.pode()) return; if (st.x !== undefined && distE(z.m(st.x, st.y), J.heroi) > (st.r || 1.5)) return; r.ocup = 1; M.cena(c => st.fn(M, c, r)).then(() => { if (r.on) M.avanca(id); }); },
+    alvo: (M, id, st) => st.x === undefined ? null : ({ z: st.z, x: st.x, y: st.y, r: Math.min(1.5, st.r || 1.2) }),
   },
 
   // passar sem ser visto, um herói só: { heroi, guardas: [{ arte, rota: [[x, y]…], alc, ab }], inicio: [x, y], x, y, r }

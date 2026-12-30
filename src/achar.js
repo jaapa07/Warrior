@@ -8,7 +8,7 @@ import { COISAS, BASES, RARO } from './dados/itens.js';
 import { GOLPES, NV_GOLPE, LADOS } from './dados/golpes.js';
 import { missoes, Q, NPCS } from './missoes.js';
 import { luzes, LUZES } from './luzes.js';
-import { CJK } from './salva.js';
+import { CJK, PONTO } from './salva.js';
 
 export const limpo = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const terraDe = z => LUGARES[z]?.pai || z;
@@ -34,12 +34,13 @@ function fonte(c) {
 export function indice() {
   const S = J.S, R = [], mais = (g, t, s, k, ic, ir) => R.push({ g, t, s, b: limpo(`${t} ${s} ${k}`), n: limpo(t), ic, ir }); const lug = z => LUGARES[z].nome;
   for (const id of missoes.ativas()) { const q = Q[id]; if (q.oculta) continue; mais('Missões', q.nome, missoes.textoEtapa(id), 'missao tarefa', { sv: 'livro' }, { a: 'segue2', id }); }
-  for (const s of servicos()) if (s.n) mais('Lugares', `${s.nome}: ${s.n.nome}`, `${s.faz}. ${lug(s.n.z)}`, SERV[s.k][2], { ic: s.ic }, { a: 'vai', npc: s.n.id });
-  for (const n of gente()) mais('Pessoas', n.nome, `${n.papel || 'Morador'}. ${lug(n.z)}`, 'pessoa', { re: n.id }, { a: 'vai', npc: n.id });
+  for (const s of servicos()) if (s.n) mais('Lugares', `${s.nome}: ${s.n.nome}`, s.faz + PONTO + lug(s.n.z), SERV[s.k][2], { ic: s.ic }, { a: 'vai', npc: s.n.id });
+  for (const n of gente()) mais('Pessoas', n.nome, (n.papel || 'Morador') + PONTO + lug(n.z), 'pessoa', { re: n.id }, { a: 'vai', npc: n.id });
   for (const z of ORDEM_LUGARES) if (fui(z)) mais('Lugares', lug(z), LUGARES[z].sub, 'terra mapa viajar pedra', { sv: 'mapa' }, { a: 'mapaDe', l: z });
   for (const z in LUGARES) if (LUGARES[z].pai && fui(z)) mais('Lugares', lug(z), `Dentro de ${lug(LUGARES[z].pai)}`, 'casa interior', { sv: 'mapa' }, { a: 'vaiZ', l: z });
   for (const [t, s, ab, sv] of [['Mapa', 'Terras, viagem e quem mora em cada uma', 'mapa', 'mapa'], ['Mochila', 'Armas, armaduras, relíquias e itens', 'mochila', 'bolsa'], ['Missões', 'Abertas e cumpridas', 'missoes', 'livro'], ['Grupo', 'Equipar, talentos e golpes', 'grupo', 'pessoas'], ['Ajustes', 'Som, dificuldade e imagem', 'ajustes', 'engrenagem']]) mais('Menu', t, s, 'menu aba', { sv }, { ab });
   mais('Menu', 'Emblemas', 'Medalhas de monstros e feitos, para trocar por força ou equipamento', 'emblema conquista medalha trofeu trocar forca isca', { sv: 'estrela' }, { a: 'parte', p: 'emb' }); mais('Menu', 'História até aqui', 'O que já aconteceu, capítulo por capítulo', 'resumo contexto entender', { sv: 'livro' }, { a: 'parte', p: 'his' }); mais('Menu', 'Quem é quem', 'As pessoas que você conheceu e o que é cada coisa', 'personagem contexto entender aurora sombra', { sv: 'pessoas' }, { a: 'parte', p: 'gen' });
+  for (const z of ORDEM_LUGARES) if (fui(z)) { if (J.pista.existe(z)) mais('Lugares', 'Corrida dos acendedores', J.pista.meu(z) ? `${lug(z)}. Melhor tempo: ${J.pista.tempo(z)} s` : lug(z), 'corrida correr fantasma tempo medalha recorde marco lanterna', { ic: 'bandeirinha' }, { a: 'marco', l: z }); if (J.gancho.tem() && J.gancho.existe(z)) mais('Lugares', 'Lugar alto', lug(z), 'gancho argola subir torre lanterna', { ic: 'gancho' }, { a: 'alto', l: z }); }
   const l = luzPerto(); if (l) mais('Lugares', 'Lampião apagado mais perto', l.nome, 'luz lampiao lanterna acender', { sv: 'mapa' }, { a: 'luz' });
   for (const it of S.mochila) mais('Itens', it.nome + (it.p ? ' +' + it.p : ''), `${RARO[it.r]}. Na mochila`, `equipamento ${BASES[it.b].slot} ${{ arma: 'espada machado', armadura: 'roupa', reliquia: 'amuleto' }[BASES[it.b].slot]}`, { ic: it.b }, { a: 'verItem', id: it.id });
   for (const h of ORDEM) if (S.herois[h]) for (const s in S.herois[h].eq) { const it = S.herois[h].eq[s]; if (it) mais('Itens', it.nome + (it.p ? ' +' + it.p : ''), `Em uso por ${HEROIS[h].nome}`, `equipamento ${BASES[it.b].slot}`, { ic: it.b }, { a: 'verGrupo', h, s: 'eq' }); }

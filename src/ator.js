@@ -23,7 +23,7 @@ void main(){
 const F = `in vec2 u,q;in float hy,ha;uniform sampler2D m,bm,lz,pv;uniform vec2 res,tam,px;uniform float agua,t,pe,alfa,flash,so,some,gelo,brasa,toxi,contorno,fant,sombra,eco,claro;uniform vec3 flashC,corC,filtro;out vec4 o;${RUIDO}
 float B(vec2 z){return textureLod(bm,clamp(z,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;}
 void main(){
-  if(sombra>.5){float k=texture(m,u,2.2).a;if(k<.02||B(q)>q.y+2.)discard;k=min(.85,k*alfa*(.35+.65*smoothstep(1.2,0.,hy)+.5*smoothstep(.16,0.,hy)));o=vec4(.03*k,.03*k,.08*k,k);return;}
+  if(sombra>.5){float k=texture(m,u,2.2).a;if(k<.02||pe<900.&&B(q)>q.y+2.)discard;k=min(.85,k*alfa*(.35+.65*smoothstep(1.2,0.,hy)+.5*smoothstep(.16,0.,hy)));o=vec4(.03*k,.03*k,.08*k,k);return;}
   vec4 c=texture(m,u,-.35);
   if(contorno>.01){float e=0.;for(int i=0;i<8;i++){float g=float(i)*.7854;e=max(e,texture(m,u+vec2(cos(g),sin(g))*px*2.6).a);}float b=e*(1.-c.a*(1.-so))*contorno;c=so>.5?vec4(corC*b,b):vec4(c.rgb+corC*b,c.a+b);}
   if(c.a<.01||agua<-.5&&ha<.012+.02*sin(q.x*.9)+.014*sin(q.x*2.3))discard;

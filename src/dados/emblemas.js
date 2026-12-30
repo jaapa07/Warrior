@@ -31,6 +31,8 @@ export const FEITOS = [
   { ...f('antigos', 'antigos', 'Amigo dos antigos', 'Bichos antigos que fizeram as pazes', [1, 2, 4], S => ANTIGOS.filter(k => S.feitas.includes(k)).length), se: S => ANTIGOS.some(k => S.miss[k] || S.feitas.includes(k)) },
   { ...f('noite', 'sino', 'Zelador da noite', 'Passos dentro de Breu', [3, 6, 8], S => S.feitas.filter(k => /^b[1-8]$/.test(k)).length), se: S => S.feitas.includes('p8') },
   { ...f('caminhos', 'aurora_espada', 'Muitos caminhos', 'Formas evoluídas de Auren', [1, 4, 8], S => Object.keys(S.herois.guerreiro?.ev || {}).length), se: S => !!S.herois.guerreiro?.cl },
+  { ...f('altos', 'gancho', 'Olhar de cima', 'Lugares altos e atalhos achados', [3, 9, 19], S => Object.values(S.altos || {}).filter(v => v & 1).length + (S.saltos || []).length), se: S => !!S.sinais.gancho || !!S.saltos },
+  { ...f('corridas', 'bandeirinha', 'Pé ligeiro', 'Medalhas nas corridas dos acendedores', [3, 12, 24], S => Object.values(S.corridas || {}).reduce((n, q) => n + (q.m || 0), 0)), se: S => !!S.corridas },
   f('roda', 'cachimbo', 'Bom de conversa', 'Conversas na fogueira da vila', [3, 7, 12], S => S.vila?.rodas?.length || 0),
 ];
 export const GRAUS = ['Bronze', 'Prata', 'Ouro'];

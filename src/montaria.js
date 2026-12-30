@@ -32,7 +32,7 @@ export const montaria = {
   nome() { const n = J.S?.sinais.montaria; return n ? { pavio: 'Pavio', candeia: 'Candeia', boanoite: 'Boa-Noite' }[n] || 'Pavio' : ''; },      // o save guarda um código: o nome muda com o idioma
   tem() { return !!J.S?.sinais.montaria; },
   // onde o botão nem aparece
-  aqui() { const z = J.mundo.atual, S = J.S; return !!z && !z.l.interno && !J.x1 && !J.duelo && !(J.breu >= 1) && !S.sozinho && !S.miss.m0 && !J.heroi?.disfarce; },
+  aqui() { const z = J.mundo.atual, S = J.S; return !!z && !z.l.interno && !J.x1 && !J.duelo && !(J.breu >= 1) && !S.sozinho && !S.miss.m0 && !J.heroi?.disfarce && !J.alto && !J.corrida; },
   // por que não dá para montar agora
   nao() {
     const M = J.missoes, h = J.heroi; if (J.combate || J.chefe) return 'No meio da briga, não. Ele tem mais juízo que a gente.'; if (h.carga) return 'Com as mãos ocupadas, não dá.';

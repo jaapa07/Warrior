@@ -35,6 +35,9 @@ import { perigo, escala } from './medida.js';
 import { ritmo, RITMO_MAX } from './ritmo.js';
 import { terra } from './terra.js';
 import { tesouro } from './tesouro.js';
+import { gancho } from './gancho.js';
+import './pulo.js';
+import { pista } from './corrida.js';
 
 J.avisos = []; J.extras = []; J.trilha = []; J.zoomBase = 1; J.combate = 0; J.combateT = -99; J.dific = 1; J.respiro = 0;
 let ligado = false, ult = 0, lentos = 0, medidos = 0, soma = 0, salvou = 0, atqBotao = 0, travaSaida = 0, mini = 0, prxVolta = 0, puxadas = 0;
@@ -84,7 +87,7 @@ export const jogo = {
   },
   // bandos derrotados voltam depois de uns minutos, longe da vista; quando uma missão precisa deles, voltam logo, até saindo do mato na sua frente
   repoe() {
-    const z = J.mundo.atual, S = J.S, h = J.heroi; if (J.chefe || J.trava || J.combate || h.disfarce || J.t < J.respiro) return; const quer = missoes.procura(z.id), dista = (x, y) => { const m = z.m(x, y); return Math.hypot(m.x - h.x, m.y - h.y); };
+    const z = J.mundo.atual, S = J.S, h = J.heroi; if (J.chefe || J.trava || J.combate || J.alto || J.corrida || h.disfarce || J.t < J.respiro) return; const quer = missoes.procura(z.id), dista = (x, y) => { const m = z.m(x, y); return Math.hypot(m.x - h.x, m.y - h.y); };
     (z.l.inimigos || []).forEach((g, i) => {
       const ch = z.id + i, urge = quer.has(g.t) || quer.has(g.com); if (S.luzes[ch] ? !urge : !S.limpos[ch] || (g.cond && !missoes.feita(g.cond)) || (S.limpos[ch] || 0) - S.tempo > (urge ? 222 : 0) || J.inimigos.some(v => v.grupo === ch && !v.morto)) return;
       const perto = dista(g.x, g.y) < 8.5; if (perto && !urge) return; delete S.limpos[ch]; const R = this.criaGrupo(z, g, ch); if (perto) { toca('folhas', { forca: .5 }); for (const v of R) { v.a.alfa = 0; v.surge = .7; rel.anima(.45, k => v.a.alfa = k); J.fx.fumo(v.x, v.y - .3, '#8f8468', { n: 4, tam: .7, dur: .8, espalha: .5 }); } }
@@ -99,7 +102,7 @@ export const jogo = {
 
   // ---- passagem de um lugar para outro
   travessia() {
-    const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); if (travaSaida > 0) { travaSaida -= J.dt; return; } if (J.trava || J.chefe) return;
+    const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); if (travaSaida > 0) { travaSaida -= J.dt; return; } if (J.trava || J.chefe || J.alto || J.corrida) return;
     for (const s of z.sai || []) {
       const perto = s.lado === 'd' ? LARG - p.x : s.lado === 'e' ? p.x : s.lado === 'c' ? p.y : ALT - p.y, l = s.lado === 'd' || s.lado === 'e' ? p.y : p.x; if (l < s.i - 26 || l > s.f + 26) continue; const N = J.mundo.zona(s.para);
       if (perto < 240 && !N.pronta) N.carrega().catch(() => {}); if (perto > 13) continue; const tr = missoes.trancado(s); if (tr) { travaSaida = 1.2; const c = { e: [1, 0], d: [-1, 0], c: [0, 1], b: [0, -1] }[s.lado]; h.kx += c[0] * 5; h.ky += c[1] * 5; ui.aviso(tr, '#ffb07a'); toca('ui_erro'); return; }
@@ -134,7 +137,7 @@ export const jogo = {
   ganhaEquip(it, quieto) { const S = J.S; if (S.mochila.length >= 90) { if (it.r >= 3) missoes.espaco(); else { const v = valorDe(it); this.ganhaOuro(v, 1); ui.aviso(`Mochila cheia: ${it.nome} virou ${v} moedas.`); return; } } S.mochila.push({ ...it, novo: 1 }); if (!quieto) ui.ganhou({ it, nome: it.nome, r: it.r }); },
   usavel() { return objetos.maisPerto(); },
   usa() { if (J.trava || J.modo !== 'jogo') return; objetos.usa(); },
-  salva() { const S = J.S; if (!S || J.x1 || J.modo !== 'jogo' || J.derrota) return; const h = J.heroi, z = h.zona, p = z.p(h.x, h.y); S.pos = [Math.round(p.x), Math.round(p.y)]; S.hora = J.mundo.hora; for (const v of J.grupo) v.s.hp = v.caido ? 1 : Math.round(v.hp); emblemas.confere(); salva.grava(S); salvou = J.t; },
+  salva() { const S = J.S; if (!S || J.x1 || J.modo !== 'jogo' || J.derrota) return; const h = J.heroi, z = h.zona, p = gancho.onde() || z.p(h.x, h.y); S.pos = [Math.round(p.x), Math.round(p.y)]; S.hora = J.mundo.hora; for (const v of J.grupo) v.s.hp = v.caido ? 1 : Math.round(v.hp); emblemas.confere(); salva.grava(S); salvou = J.t; },
 };
 
 J.aoMorrer = (v, de) => {
@@ -167,7 +170,7 @@ export function passo(real) {
   atualizaCampo(M.atual, h.x, h.y); if (atqBotao && !J.trava && !h.ocupado && !h.caido) { miraMouse(); h.ataca(); }
   for (const v of J.grupo) { passaEfeitos(v, d); passaCorpo(v, d); v.quadro(d); } for (const v of J.inimigos) { if (!v.morto) { passaEfeitos(v, d); passaCorpo(v, d); } const longe = Math.abs(v.x - h.x) > 15 || Math.abs(v.y - h.y) > 12; if (!longe || v.acordado) v.quadro(d); } J.inimigos = J.inimigos.filter(v => !v.fim);
   for (const v of J.aliados.slice()) { if (!v.caido) { passaEfeitos(v, d); passaCorpo(v, d); } v.quadro(d); } for (const f of J.figuras.slice()) f.quadro(d);
-  passaProj(d); passaAreas(d); separa([...J.grupo.filter(q => !q.caido), ...J.aliados.filter(q => !q.caido), ...J.inimigos.filter(q => !q.morto && !q.escondido && Math.abs(q.x - h.x) < 9)]); for (const n of J.npcs) n.quadro(d); terra.quadro(d); objetos.quadro(d); lampada.quadro(d); montaria.quadro(d); if (J.quemFala) for (const L of [J.npcs, J.figuras, J.aliados, J.grupo, J.inimigos]) for (const v of L) if (v.a && (v.id === J.quemFala || v.d?.arte === J.quemFala)) { v.a.fala = 1; if (v.a.dir === 'costas' && !v.vv) v.a.dir = 'lado'; }      // quem está falando gesticula, e não fala de costas para quem joga
+  passaProj(d); passaAreas(d); separa([...J.grupo.filter(q => !q.caido && q.ocupado !== 'salto' && !(J.alto && q === h)), ...J.aliados.filter(q => !q.caido), ...J.inimigos.filter(q => !q.morto && !q.escondido && Math.abs(q.x - h.x) < 9)]); for (const n of J.npcs) n.quadro(d); terra.quadro(d); objetos.quadro(d); lampada.quadro(d); montaria.quadro(d); gancho.quadro(d); pista.quadro(d); if (J.quemFala) for (const L of [J.npcs, J.figuras, J.aliados, J.grupo, J.inimigos]) for (const v of L) if (v.a && (v.id === J.quemFala || v.d?.arte === J.quemFala)) { v.a.fala = 1; if (v.a.dir === 'costas' && !v.vv) v.a.dir = 'lado'; }      // quem está falando gesticula, e não fala de costas para quem joga
   const u = J.trilha[J.trilha.length - 1]; if (!u || dist(u, h) > .1) { J.trilha.push({ x: h.x, y: h.y }); if (J.trilha.length > 60) J.trilha.shift(); S.estat.passos += .1; }
   const antes = J.combate; J.combate = J.t - J.combateT < 1.8 && J.inimigos.some(v => v.acordado && !v.morto && v.est !== 'volta') ? 1 : 0; J.eliteViva = J.combate && J.inimigos.some(v => v.elite && v.acordado && !v.morto); if (antes !== J.combate) { J.mudou = J.t; if (!J.combate) { for (const v of J.grupo) if (v.caido && !J.derrota) rel.espera(1.2).then(() => { if (v.caido && !J.combate && !J.derrota) { v.levanta(.35); ui.grupo(); } }); } ui.combate?.(J.combate); } if (J.combate && J.t - (J.mudou || 0) > .5 || !J.combate && J.t - (J.mudou || 0) > 3) jogo.musica(); if (!J.combate && !J.trava && !J.x1) for (const v of vivos()) if (v.hp < v.st.hp) v.hp = Math.min(v.st.hp, v.hp + v.st.hp * d * (J.t - (J.mudou || 0) > 4 ? .035 : .008));
   // respiro depois do chefe: música de fogueira, luz subindo do chão e nenhum bicho voltando por meio minuto. Acaba se outra briga começa

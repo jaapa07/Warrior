@@ -186,7 +186,7 @@ const raiva = {
   async roda(M, id, st, s, r) { if (r.vai) return; await auren(M, r); calma(); r.vai = 1; r.b = 0; r.k = 0; r.F = []; r.prx = J.t + 1.4; r.K[0].escondido = false; J.objs.refaz(); J.ui.nomeGrande(st.titulo || 'Conta até dez', `${s.n + 1} de ${st.metas.length}`); if (!r.disse) { r.disse = 1; J.ui.aviso('Junte raiva com as fagulhas. Bata só no dourado.', '#ffcf7a'); } },
   toque(M, id, st, s, r) {
     if (!r.vai || r.fora || J.t - (r.ut || 0) < .5) return; r.ut = J.t; const h = J.heroi, c = r.c; if (r.k < .68) { toca('erro_golpe', { forca: .5 }); J.fx.numero(['Cedo'], c.x, c.y - 1.1, '#b0b0b8', .8); r.k = Math.max(0, r.k - .16); return; }
-    r.b++; r.k = 0; r.F = []; r.prx = J.t + 1; toca('impacto_pesado', { forca: .9 }); J.mundo.treme(.09); J.fx.onda(c.x, c.y, '#ffb04a', 2.4, .5); J.fx.faiscas(c.x, c.y - .5, '#ffb04a', 34, 2); J.fx.numero([`${r.b}/${st.metas[s.n]}`], c.x, c.y - 1.2, OURO, 1.1); J.ui.rastro(1);
+    r.b++; r.k = 0; r.F = []; r.prx = J.t + 1; toca('impacto_pesado', { forca: .9 }); J.mundo.treme(.09); J.fx.onda(c.x, c.y, '#ffb04a', 2.4, .5); J.fx.faiscas(c.x, c.y - .5, '#ffb04a', 34, 2); J.fx.numero(`${r.b}/${st.metas[s.n]}`, c.x, c.y - 1.2, OURO, 1.1); J.ui.rastro(1);
     if (r.b >= st.metas[s.n]) { r.vai = 0; r.K[0].escondido = true; semMed(r); toca('nivel', { forca: .6 }); const f = st.fala?.[s.n]; passo(M, id, s); if (f) balao(fig(f[0]) || J.grupo.find(g => g.id === f[0]) || h, f[1], 1.6 + f[1].length * .05); r.vai = 1; r.fora = 1; rel.espera(2.2).then(() => { if (!r.on) return; r.fora = 0; if (s.n >= st.metas.length) return M.avanca(id); r.vai = 0; this.roda(M, id, st, s, r); }); }
   },
   quadro(M, id, st, s, r, z, dt) {
