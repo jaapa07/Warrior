@@ -9,6 +9,7 @@ export const LUGARES = {
     nome: 'Vale do Trigo', sub: 'Onde a estrada começa', nivel: [1, 5], musica: 'vale', ambiente: 'campo', cor: '#d8b45a',
     noite: [.36, .43, .72], dia: [1.02, 1, .96], clima: { folhas: .5, vagalumes: 1.4 }, nuvem: .2, brilhoAgua: [.85, .98, 1],
     pedra: [594, 385], volta: [600, 650], abre: [[1176, 505, 1224, 513, 8]],
+    lago: [[618, 288, 633, 313, 651, 314, 665, 328, 671, 341, 700, 345, 712, 338, 735, 329, 730, 302, 706, 284, 672, 270, 650, 268, 632, 274]],   // a beira do poço da cachoeira
     inimigos: [
       { t: 'goblin', x: 390, y: 235, n: 2, nv: 1 }, { t: 'goblin', x: 250, y: 215, n: 2, nv: 2, com: 'goblin_arq' }, { t: 'javali', x: 260, y: 560, n: 1, nv: 2 }, { t: 'javali', x: 470, y: 470, n: 1, nv: 2 },
       { t: 'lobo_c', x: 1190, y: 420, n: 3, nv: 4 }, { t: 'goblin_arq', x: 1080, y: 200, n: 2, nv: 4, com: 'goblin' }, { t: 'lobo_c', x: 1230, y: 60, n: 2, nv: 5 }, ...BANDOSB,
@@ -29,6 +30,7 @@ export const LUGARES = {
     nome: 'Lumevivo', sub: 'Aqui, quem morre vira árvore', nivel: [5, 9], musica: 'floresta', ambiente: 'floresta', cor: '#4ed8c0',
     noite: [.3, .42, .62], dia: [.95, 1, 1.02], clima: { luzes: 2.2, folhas: .35, corLuz: [[.35, .9, 1], [.45, 1, .7], [.3, .75, 1]] }, nuvem: .2, brilhoAgua: [.5, .95, 1],
     pedra: [520, 470], volta: [560, 560], abre: [[1154, 480, 1214, 470, 8], [903, 618, 903, 646, 8]],
+    lago: [[626, 566, 642, 552, 668, 547, 700, 549, 730, 560, 752, 580, 752, 606, 738, 628, 716, 640, 690, 646, 664, 648, 642, 640, 628, 628, 624, 606, 624, 586], [868, 492, 884, 502, 902, 513, 924, 524, 944, 533, 962, 542, 976, 530, 996, 520, 1000, 500, 985, 484, 955, 474, 920, 470, 890, 476]],
     // as árvores dos mortos: com o nome na casca ou raspadas
     fecha: [[470, 536, 494, 546], [608, 680, 632, 690], [224, 328, 248, 338], [1146, 606, 1170, 616], [1110, 512, 1134, 522]],
     decor: [[482, 546, 0], [620, 690, 0], [236, 338, S => S.sinais.casca || S.feitas.includes('f1')], [1158, 616, S => !S.miss.fl3 || S.sinais.zulmira], [1122, 522, S => S.sinais.casca || S.feitas.includes('f1')]].flatMap(([x, y, tem]) => [{ q: 'arvore', x, y, tam: 1.5, se: S => !tem || !!tem(S) }, { q: 'arvore2', x, y, tam: 1.5, se: S => !!tem && !tem(S) }]),

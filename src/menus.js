@@ -228,6 +228,9 @@ function mural() {
   const pr = missoes.lista('procurado').filter(V), ca = missoes.lista('caca').filter(q => missoes.ativa(q.id) || missoes.podePegar(q)); if (!pr.length && !ca.length) return '<p class="nada">O mural está vazio por enquanto. Rolf ainda está pregando os cartazes.</p>'; return `<h4>Procurados</h4><ul class="mis">${pr.map(um).join('')}</ul><h4>Caçadas</h4><ul class="mis">${ca.map(um).join('')}</ul>`;
 }
 
+// o que já dá para melhorar agora (a tela de queda oferece): peça na mochila e talento parado
+export const paraAgora = () => { const K = PT().filter(h => J.S.grupo.includes(h)); return { peca: J.S.grupo.some(melhora), quem: K[0], pt: K.reduce((a, h) => a + J.S.herois[h].pt, 0) }; };
+export const vesteTudo = () => J.S.grupo.reduce((n, h) => n + vesteMelhor(h), 0);
 // ---- cliques
 function vesteMelhor(h) { const S = J.S; let n = 0; for (const s of ['arma', 'armadura', 'rel1', 'rel2']) { const t = s.startsWith('rel') ? 'reliquia' : s, at = S.herois[h].eq[s], m = S.mochila.filter(i => BASES[i.b].slot === t && quemPode(i).includes(h)).sort((a, c) => poder(c) - poder(a))[0]; if (m && (!at || poder(m) > poder(at) + .01)) { troca(h, s, m); n++; } } return n; }
 function troca(h, slot, it) { const S = J.S, e = S.herois[h].eq, v = e[slot]; if (it) { const i = S.mochila.findIndex(q => q.id === it.id); if (i >= 0) S.mochila.splice(i, 1); delete it.novo; e[slot] = it; } else delete e[slot]; if (v) S.mochila.push(v); toca('equipar'); J.grupo.find(q => q.id === h)?.recalcula(); }

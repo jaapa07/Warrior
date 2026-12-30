@@ -4,7 +4,8 @@ import { temFolha } from './ator.js';
 import { J, toca } from './ctx.js';
 import { rel, sorte, lim, escolhe } from './tempo.js';
 import { Heroi, calcula } from './heroi.js';
-import { move, distE, angE, YV } from './combate.js';
+import { move, distE, angE, YV, perde } from './combate.js';
+import { FX } from './fx.js';
 import { derruba, ergue } from './peso.js';
 import { BASE, arq } from './carga.js';
 import { ui, el, $, esc } from './ui.js';
@@ -22,7 +23,8 @@ const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return 
 
 const ATOS = ['a', 'h0', 'h1', 'h2', 'h4', 'b', 'c', 'l', 'esq'], PADRAO = '955555555' + '4';      // o último número é a distância que a pessoa gosta
 const NIVEIS = [['Fácil', .25], ['Normal', .55], ['Difícil', .9]];
-const VERSAO = 3;                         // muda quando a conversa entre os dois celulares mudar
+const CERCO = 40, CHEIO = 11;               // segundos do fim em que a noite começa a fechar e em que ela para
+const VERSAO = 4;                         // muda quando a conversa entre os dois celulares mudar
 const ERRO = { codigo: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já tem duas pessoas.', demorou: 'A sala fechou. Crie outra.', ligar: 'Os celulares não se acharam. Tente com os dois no Wi-Fi.', versao: 'Os dois precisam atualizar o jogo: feche e abra de novo.', saiu: 'Seu amigo saiu.', calma: 'Muitas tentativas. Espere um minuto.' };
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem('warrior-x1-' + k) || ''; localStorage.setItem('warrior-x1-' + k, v); } catch { /* sem armazenamento */ } return ''; };
 export const limpaNome = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -88,12 +90,12 @@ function pensa(h, dt) {
   }
   if (b.seq > 0 && d < (tiro ? 5 : 1.35)) { b.seq--; h.ataca(al); return; } b.seq = 0;
   if (b.foge) {       // só nos testes: foge em círculo e atira, como quem joga de longe costuma fazer
-    let m = null, mk = -1e9; for (let i = 0; i < 16; i++) { const g = i * .3927, x = h.x + Math.cos(g) * 1.3, y = h.y + Math.sin(g) * 1.3 * YV, c = distE(x1.c, { x, y }), k = Math.min(4, distE({ x, y }, al)) - (c > RAIO - .2 ? (c - RAIO + .2) * 6 : 0) + Math.cos(g - (b.gf ?? g)) * .35; if (k > mk) { mk = k; m = g; } } b.gf = m;
+    let m = null, mk = -1e9; for (let i = 0; i < 16; i++) { const g = i * .3927, x = h.x + Math.cos(g) * 1.3, y = h.y + Math.sin(g) * 1.3 * YV, c = distE(x1.c, { x, y }), k = Math.min(4, distE({ x, y }, al)) - (c > x1.raio - .2 ? (c - x1.raio + .2) * 6 : 0) + Math.cos(g - (b.gf ?? g)) * .35; if (k > mk) { mk = k; m = g; } } b.gf = m;
     if (d < 1.3 && h.cdEsq <= 0) { h.esquiva(Math.cos(m), Math.sin(m) * YV); return; } if (d < 3.4) h.passeia(Math.cos(m), Math.sin(m) * YV, dt, 1); else h.embala(0, 0, 14, dt); h.ang = w; return;
   }
   // anda: chega perto, guarda distância ou rodeia
-  const quer = tiro ? b.foge ? 4.2 : 2.1 + e(9) * .17 : zonzo || b.t < .15 || b.vai > 0 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < RAIO - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
-  if (dc > RAIO - .5) { const k = angE(h, x1.c); vx += Math.cos(k) * .8; vy += Math.sin(k) * .8; } const l = Math.hypot(vx, vy); if (l > .1) h.passeia(vx / l, vy / l * YV, dt, Math.min(1, l) * (.72 + q * .28)); h.a.olha(Math.cos(w), 0); if (d < 4) h.ang = w;
+  const quer = tiro ? b.foge ? 4.2 : 2.1 + e(9) * .17 : zonzo || b.t < .15 || b.vai > 0 ? .55 : .7 + e(9) * .09, dc = distE({ x: x1.c.x, y: x1.c.y }, h); let vx = 0, vy = 0; if (d > quer + .25) { vx = Math.cos(w); vy = Math.sin(w); } else if (d < quer - .35 && dc < x1.raio - .35) { vx = -Math.cos(w) * .9; vy = -Math.sin(w) * .9; } vx += -Math.sin(w) * b.lado * .55; vy += Math.cos(w) * b.lado * .55;
+  if (dc > x1.raio - .5) { const k = angE(h, x1.c), f = dc > x1.raio - .1 && x1.raio < RAIO ? 2.4 : .8; vx += Math.cos(k) * f; vy += Math.sin(k) * f; } const l = Math.hypot(vx, vy); if (l > .1) h.passeia(vx / l, vy / l * YV, dt, Math.min(1, l) * (.72 + q * .28)); h.a.olha(Math.cos(w), 0); if (d < 4) h.ang = w;
 }
 
 // ---- duelo dentro da campanha: a força do rival parte das contas de quem joga e se ajusta um pouco a cada resultado (perto de 7 vitórias em 10)
@@ -112,7 +114,15 @@ export const campanha = {
 export const x1 = {
   c: { x: 0, y: 0 }, rival: null, par: null, lados: [[], []], on: 0,
   todos() { return this.lados.flat(); }, vida(t) { return this.lados[t].reduce((s, v) => s + (v.caido ? 0 : v.hp / v.st.hp), 0); },
-  placar: [0, 0], usos: null,
+  placar: [0, 0], usos: null, raio: RAIO,
+  // o cerco: no fim do tempo a noite fecha em volta da roda. Fora da luz a vida escorre, e ninguém ganha fugindo
+  cerca(dt) {
+    if (this.resta > CERCO) return; const k = lim((CERCO - this.resta) / (CERCO - CHEIO), 0, 1), L = 13; this.raio = RAIO - (RAIO - (this.par ? 1.8 : 1.35)) * k * k * (3 - 2 * k); let q = this.noite;
+    if (!q) { q = this.noite = J.fx.add({ tipo: FX.noite, x: this.c.x, y: this.c.y, w: L, h: L * YV / .62, cor: '#a06cff', chao: 1, s: 3 }); ui.nomeGrande('Fique dentro da luz', '', 0, 1); toca('sombra', { forca: .9 }); } q.k = Math.min(1, q.k + dt * .8); q.g = this.raio / L * 2;
+    if (Math.random() < dt * 40) { const w = Math.random() * 6.283, x = this.c.x + Math.cos(w) * this.raio, y = this.c.y + Math.sin(w) * this.raio * YV; J.fx.par({ x, y, vx: sorte(-.15, .15), vy: -sorte(.35, .9), tam: sorte(.03, .07), c: [.66, .42, 1], dur: sorte(.6, 1.1), tp: Math.random() < .4 ? 4 : 0 }); }
+    for (const v of this.todos()) { if (v.caido || v.morto || v.remoto || distE(this.c, v) <= this.raio) { v.frio = 0; continue; } v.frio = (v.frio || .3) + dt; if (v.frio >= .5 && this.on === 1) { v.frio -= .5; perde(v, v.st.hp * .016, null, '#c9a0ff', .8); v.a.lampeja('#a06cff', .6, .2); } }
+  },
+  amanhece() { this.raio = RAIO; const q = this.noite; if (!q) return; this.noite = null; rel.anima(.5, k => { q.alfa = 1 - k; }).then(() => J.fx.tira(q)); },
   mede(h) { const f = h.lut || LUTADORES[TODOS.find(k => LUTADORES[k].h === h.id && LUTADORES[k].cl === h.s.cl && LUTADORES[k].kit === h.s.kit)] || {}; h.fx = f.f || 1; h.st.hp = Math.round(h.st.hp * VIDA * DURA * (f.hp || 1)); },
   // quem luta de longe: o golpe chega mais fraco quanto maior a distância, e recuar é mais lento; quem luta de perto corre um pouco mais para alcançar
   B: { d0: 1.7, d1: 3.8, min: .6, corre: 1.2, recua: .72 },
@@ -124,9 +134,9 @@ export const x1 = {
   estilo() { const u = this.usos, n = ATOS.reduce((s, k) => s + (k === 'a' ? 0 : u[k]), 0); if (n + u.a < 12) return PADRAO; const m = Math.max(1, ...ATOS.slice(1, 8).map(k => u[k])); return ATOS.map(k => k === 'a' ? lim(Math.round(u.a / Math.max(1, n) * 3), 3, 9) : k === 'esq' ? lim(Math.round(u.esq / Math.max(4, u.t) * 27), 0, 9) : lim(Math.round(u[k] / m * 9), 1, 9)).join('') + lim(Math.round(u.d / Math.max(1, u.nd) * 2), 0, 9); },
   quadro(dt) {
     if (!this.on) return; J.combateT = J.t; const h = J.heroi, r = this.par ? this.lados[1].filter(v => !v.caido).sort((a, b) => distE(h, a) - distE(h, b))[0] || this.rival : this.rival; for (const v of this.todos()) { const d = distE(this.c, v); if (d > RAIO) { const w = angE(v, this.c), k = d - RAIO; v.x += Math.cos(w) * k; v.y += Math.sin(w) * k * YV; if (!v.zona.livre(v.x, v.y)) move(v, 0, 0); } }
-    if (this.on !== 1) return; this.resta -= dt; this.usos.t += dt; this.usos.d += distE(h, r); this.usos.nd++; const s = Math.max(0, Math.ceil(this.resta)); if (s !== this._s) { this._s = s; const t = $('#x1h b'); if (t) { t.textContent = s; t.classList.toggle('fim', s < 11); } if (s < 6 && s) toca('ui_toque', { forca: .5 }); } if (this.rede && J.t > (this.prxE || 0)) { this.prxE = J.t + .045; this.rede.ligeiro(fotografa(this.lados[0], this.c, this.resta)); } if (this.resta <= 0 && (!this.rede || this.rede.dono)) this.acaba(this.vida(0) >= this.vida(1) ? 0 : 1);
+    if (this.on !== 1) return; this.resta -= dt; this.usos.t += dt; this.usos.d += distE(h, r); this.usos.nd++; this.cerca(dt); if (this.on !== 1) return; const s = Math.max(0, Math.ceil(this.resta)); if (s !== this._s) { this._s = s; const t = $('#x1h b'); if (t) { t.textContent = s; t.classList.toggle('fim', s < 11); } if (s < 6 && s) toca('ui_toque', { forca: .5 }); } if (this.rede && J.t > (this.prxE || 0)) { this.prxE = J.t + .045; this.rede.ligeiro(fotografa(this.lados[0], this.c, this.resta)); } if (this.resta <= 0 && (!this.rede || this.rede.dono)) this.acaba(this.vida(0) >= this.vida(1) ? 0 : 1);
   },
-  acaba(quem) { if (this.on !== 1) return; if (this.rede?.dono) this.rede.manda({ t: 'fim', n: this.nr, q: 1 - quem }); this.on = 2; this.fimRound?.(quem); },
+  acaba(quem) { if (this.on !== 1) return; if (this.rede?.dono) this.rede.manda({ t: 'fim', n: this.nr, q: 1 - quem }); this.on = 2; this.amanhece(); this.fimRound?.(quem); },
 
   // ---- prepara o lugar uma vez só
   async entraArena() {
@@ -148,11 +158,11 @@ export const x1 = {
     this.lados = [T.filter(v => !v.time), T.filter(v => v.time)]; J.grupo = this.lados[0]; J.heroi = h; J.inimigos = this.lados[1].slice(); this.rival = r; for (const v of T) { v.zona = this.z; v.a.zona = this.z; }
   },
   poeNoLugar() {
-    const [A, B] = this.lados; J.heroi = A[0]; this.rival = B[0]; J.semNome = A[0].nome; J.inimigos = B.slice(); this.ultimo = null; J.proj.length = 0; J.areas.length = 0; J.extras.length = 0; J.avisos.length = 0; this.todos().forEach(v => { const i = v.time, n = this.lados[i].indexOf(v), dy = this.par ? n ? -.75 : .75 : 0; ergue(v, 1); v.caido = 0; v.morto = 0; v.quem = null; v.tk++; v.ocupado = null; v.ef = {}; v.hp = v.hpV = v.hpUI = v.st.hp; v.escudo = 0; v.invul = 0; v.noAr = 0; v.vz = 0; v.kx = v.ky = 0; v.cd = [0, 0, 0]; v.cdC = {}; v.cdK = 0; v.cdEsq = 0; v.fol = 1; v.df = 0; if (v.ia) v.ia.def = 0; v.contra = 0; v.imune = 0; v.fila = 0; v.provoca = 0; const L = i !== (this.rede && !this.rede.dono ? 1 : 0); v.net = null; v.poeXY(this.c.x + (L ? 1 : -1) * (n ? 2 : 1.7), this.c.y + dy); v.ang = L ? Math.PI : 0; Object.assign(v.a, { pose: null, alt: 0, rot: 0, incl: 0, alfa: 1, claro: 1, dir: 'lado', vira: L ? -1 : 1 }); }); ritmo.zera(); J.combateT = J.t;
+    this.amanhece(); const [A, B] = this.lados; J.heroi = A[0]; this.rival = B[0]; J.semNome = A[0].nome; J.inimigos = B.slice(); this.ultimo = null; J.proj.length = 0; J.areas.length = 0; J.extras.length = 0; J.avisos.length = 0; this.todos().forEach(v => { const i = v.time, n = this.lados[i].indexOf(v), dy = this.par ? n ? -.75 : .75 : 0; ergue(v, 1); v.caido = 0; v.morto = 0; v.quem = null; v.tk++; v.ocupado = null; v.ef = {}; v.hp = v.hpV = v.hpUI = v.st.hp; v.escudo = 0; v.invul = 0; v.noAr = 0; v.vz = 0; v.kx = v.ky = 0; v.cd = [0, 0, 0]; v.cdC = {}; v.cdK = 0; v.cdEsq = 0; v.fol = 1; v.df = 0; if (v.ia) v.ia.def = 0; v.contra = 0; v.imune = 0; v.fila = 0; v.provoca = 0; const L = i !== (this.rede && !this.rede.dono ? 1 : 0); v.net = null; v.poeXY(this.c.x + (L ? 1 : -1) * (n ? 2 : 1.7), this.c.y + dy); v.ang = L ? Math.PI : 0; Object.assign(v.a, { pose: null, alt: 0, rot: 0, incl: 0, alfa: 1, claro: 1, dir: 'lado', vira: L ? -1 : 1 }); }); ritmo.zera(); J.combateT = J.t;
   },
   async round(n) {
     this.nr = n; this.poeNoLugar(); this.on = 3; this.resta = TEMPO; this._s = null; J.trava = 1; ui.grupo(); J.chefe = this.rival; ui.chefe(this.rival); this.marca(); ui.nomeGrande(this.placar[0] === 1 && this.placar[1] === 1 ? 'Último round' : 'Round ' + n, '', 1); toca('trompa', { forca: .6 }); await rel.espera(1.5, 1); J.trava = 0; this.on = 1; ui.nomeGrande('Lute!', '', 0, 1); if (this.jaFim) rel.espera(.05).then(() => this.acaba(this.jaFim.q)); toca('turno');
-    const q = await new Promise(ok => { this.fimRound = ok; }), V = this.lados[q].filter(v => !v.caido), p = this.ultimo?.time === 1 - q ? this.ultimo : this.lados[1 - q].find(v => !v.caido) || this.lados[1 - q][0]; this.placar[q]++; this.marca(); J.trava = 1; for (let i = J.proj.length; i--;) J.proj.splice(i, 1); J.areas.length = 0; for (const v of V) v.invul = 99; rel.lento = .3; J.mundo.treme(.1); toca('impacto_pesado'); J.fx.impacto(p.x, p.y - p.a.alto * .5, p.c, 1.6, .5); await rel.espera(.8, 1); rel.lento = 1; await Promise.all(this.lados[1 - q].filter(v => !v.caido).map(v => { v.tk++; v.ocupado = 'fim'; return this.deita(v); })); for (const v of V) { v.tk++; v.ocupado = 'fim'; v.a.pose = v.a.tem('mag') ? 'mag' : null; v.a.alt = 0; v.a.rot = 0; } toca(q ? 'derrota' : 'vitoria', { forca: .7 }); await rel.espera(1.5, 1); return q;
+    const q = await new Promise(ok => { this.fimRound = ok; }), V = this.lados[q].filter(v => !v.caido), p = this.ultimo?.time === 1 - q ? this.ultimo : this.lados[1 - q].find(v => !v.caido) || this.lados[1 - q][0]; this.placar[q]++; this.marca(); J.trava = 1; for (let i = J.proj.length; i--;) J.proj.splice(i, 1); J.areas.length = 0; for (const v of V) v.invul = 99; rel.lento = .3; J.mundo.treme(.1); toca('impacto_pesado'); J.fx.impacto(p.x, p.y - p.a.alto * .5, p.c, 1.6, .5); await rel.espera(.8, 1); rel.lento = 1; await Promise.race([rel.espera(2.6, 1), Promise.all(this.lados[1 - q].filter(v => !v.caido).map(v => { v.tk++; v.ocupado = 'fim'; return this.deita(v); }))]); for (const v of V) { v.tk++; v.ocupado = 'fim'; v.a.pose = v.a.tem('mag') ? 'mag' : null; v.a.alt = 0; v.a.rot = 0; } toca(q ? 'derrota' : 'vitoria', { forca: .7 }); await rel.espera(1.5, 1); return q;
   },
   marca() { let h = $('#x1h'); if (!h) { h = el('<div id="x1h"><span></span><b></b><span></span></div>'); $('#hud').append(h); } const b = n => '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(2 - n), S = h.querySelectorAll('span'); S[0].innerHTML = b(this.placar[0]); S[1].innerHTML = b(this.placar[1]); h.querySelector('b').textContent = Math.ceil(this.resta); },
   async luta(eu, des, nivel, meuPar) {

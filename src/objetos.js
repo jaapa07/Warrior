@@ -14,6 +14,7 @@ import { portasDe } from './dados/interiores.js';
 import { missoes, NPCS } from './missoes.js';
 import { luzes } from './luzes.js';
 import { vila } from './vila.js';
+import { tesouro } from './tesouro.js';
 import { TOTENS } from './dados/totens.js';
 
 const UI = __ICONES__;
@@ -56,6 +57,7 @@ export const objetos = {
   povoa(z) {
     const S = J.S; this.z = z; this.abre(z); vila.bloqueia(z); this.lista = []; this.chao.length = 0; J.npcs = []; const l = z.l;
     for (const b of l.baus || []) this.lista.push(this.bau(z, b, S.baus.includes(b.id)));
+    const tz = tesouro.poe(z); if (tz) this.lista.push(tz, tz.luzes);
     (l.ervas || []).forEach(([t, x, y], i) => { const ch = z.id + '.' + i; if ((S.colhidos[ch] || 0) > S.tempo) return; const q = z.perto(x, y), m = z.m(q.x, q.y); this.lista.push({ tipo: 'erva', ch, coisa: t, x: m.x, y: m.y, raio: .62, auto: 1, ic: new Icone(t, m.x, m.y, z, { h: .4, cor: '#9dff8a', brilha: .35 }) }); });
     (l.lascas || []).forEach(([x, y], i) => { const id = z.id + i; if (S.lascas.includes(id)) return; const q = z.perto(x, y), m = z.m(q.x, q.y), a = temFolha('objetos') ? this.atorObj('lasca', m, z, { voa: .18, anim: 'flutua', tam: .62 }) : new Icone('lasca', m.x, m.y, z, { h: .5, cor: '#ffc66a', brilha: .9, boia: .08, alt: .15 }); this.lista.push({ tipo: 'lasca', id, x: m.x, y: m.y, raio: .7, auto: 1, ic: a }); });
     if (!missoes.ativa('m0')) (TOTENS[z.id] || []).forEach(([x, y], i) => this.totem(z, x, y, z.id + i));

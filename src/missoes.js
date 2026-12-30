@@ -132,9 +132,10 @@ export const missoes = {
   },
   // o grupo caiu: a missão em que ele estava volta ao começo. Nível, itens e moedas ficam
   emQual(ch, L) { const z = J.mundo.atual, aqui = id => { const st = this.etapa(id); return st && (!st.z || casa(st.z) === casa(z.id)); }; return [ch?.missao, ...L.map(v => v.missao), J.S.marcada].find(id => id && this.ativa(id) && aqui(id)) || null; },
+  zera(id) { const s = J.S.miss[id]; if (Q[id] && s) J.S.miss[id] = { e: inicioDe(Q[id], s.e), n: 0, p: [] }; },
   async depoisDaQueda(id) {
-    this.saiu(); J.inimigos = J.inimigos.filter(v => !v.missao); const S = J.S, q = Q[id], era = S.miss[id]; let nome = ''; if (q && era) { const e = inicioDe(q, era.e); if (era.e > e) nome = q.nome; S.miss[id] = { e, n: 0, p: [] }; }
-    if (S.sozinho && !this.ativas().some(k => this.etapa(k)?.t === 'furtivo' || this.etapa(k)?.solo)) await this.junta(); this.acerta(); for (const k of this.ativas()) { const s = S.miss[k], st = this.etapa(k); if (k === id) { this.inicia(k); continue; } if (st?.t === 'ondas') s.n = 0; this.cria(k); } J.objs.refaz(); J.ui.rastro(); return nome;
+    this.saiu(); J.inimigos = J.inimigos.filter(v => !v.missao); const S = J.S; this.zera(id);
+    if (S.sozinho && !this.ativas().some(k => this.etapa(k)?.t === 'furtivo' || this.etapa(k)?.solo)) await this.junta(); this.acerta(); for (const k of this.ativas()) { const s = S.miss[k], st = this.etapa(k); if (k === id) { this.inicia(k); continue; } if (st?.t === 'ondas') s.n = 0; this.cria(k); } J.objs.refaz(); J.ui.rastro();
   },
 
   // que inimigos servem para esta etapa, e quais as missões ativas pedem agora neste lugar

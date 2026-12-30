@@ -5,6 +5,8 @@ import { lim, mis, segue, sorte } from './tempo.js';
 import { LARG, ALT, TETO, GRADE, GX, GY } from './mundo.js';
 import { pisoEm } from './piso.js';
 import { armaDe } from './gravado.js';
+import { FX } from './fx.js';
+import { poeEfeito } from './combate.js';
 
 const DM = __MATO__, PI = Math.PI, { sin, cos, abs, hypot, min, max } = Math, CEL = 160;
 
@@ -75,14 +77,14 @@ function folha() {
 
 // ---- mato de um lugar, tirado das medidas: posição, tamanho, tipo e cor
 function abre(z) {
-  const b = atob(DM[z.id]), n = b.length / 7 | 0, T = { n, x: new Float32Array(n), y: new Float32Array(n), h: new Float32Array(n), t: new Uint8Array(n), c: new Float32Array(n * 3), b: new Float32Array(n), v: new Float32Array(n), s: new Float32Array(n), k: new Float32Array(n).fill(1), e: new Float32Array(n), q: new Float64Array(n) }, B = i => b.charCodeAt(i);
+  const b = atob(DM[z.id]), n = b.length / 7 | 0, T = { n, x: new Float32Array(n), y: new Float32Array(n), h: new Float32Array(n), t: new Uint8Array(n), c: new Float32Array(n * 3), b: new Float32Array(n), v: new Float32Array(n), s: new Float32Array(n), k: new Float32Array(n).fill(1), e: new Float32Array(n), q: new Float64Array(n), f: new Uint8Array(n), z: new Float32Array(n) }, B = i => b.charCodeAt(i);
   for (let i = 0; i < n; i++) { const o = i * 7, c = B(o + 5) | B(o + 6) << 8, q = z.m((B(o) | B(o + 1) << 8) / 32, (B(o + 2) | B(o + 3) << 8) / 64); T.x[i] = q.x; T.y[i] = q.y; T.t[i] = B(o + 4) >> 5; T.h[i] = .1 + (B(o + 4) & 31) / 31 * .4; T.c.set([(c >> 11) / 31, (c >> 5 & 63) / 63, (c & 31) / 31], i * 3); }
   return T;
 }
 const primeiro = (Y, n, y) => { let a = 0, b = n; while (a < b) { const m = a + b >> 1; if (Y[m] < y) a = m + 1; else b = m; } return a; };
 
 export const terra = {
-  m: null, M: [], im: 0, focos: [], sinais: [], itens: [], base: [-.42, .3, .34], ys: new Float32Array(MAXM), ia: 0,
+  m: null, M: [], F: [], im: 0, focos: [], sinais: [], itens: [], base: [-.42, .3, .34], ys: new Float32Array(MAXM), ia: 0,
   prepara() { this.PM = prog(V_MATO, F_MATO, 'mato'); this.PC = prog(V_MARCA, F_MARCA, 'marcas'); this.lt = new Lote(MAXM, [4, 4, 4], malha(1, 4)); this.lm = new Lote(MAXP, [4, 4, 4]); J.terra = this; },
   mato(z) { return DM[z?.id] ? z.mato ??= abre(z) : null; },
   // quantos centímetros de água no pé: 0 no seco, 1 no mais fundo que se pisa
@@ -91,6 +93,7 @@ export const terra = {
   quadro(dt) {
     const M = J.mundo, c = M.cam, w = c.vw / 2 + 1.2, h = c.vh / 2 + 1.4, A = []; if (!M.atual) return;
     for (const L of [J.grupo, J.inimigos, J.aliados, J.npcs, J.figuras]) for (const v of L) { const a = v.a; if (!a?.zona || v.escondido || v.oculto || v.fora || a.alfa < .2 || abs(a.x - c.x) > w || abs(a.y - c.y) > h) { if (a) a._ux = undefined; continue; } if (dt > 1e-4) this.anda(v, a, dt, A); }
+    if (dt > 1e-4 && this.F.length) this.queima(dt);
     if (dt > 1e-4) for (const z of [M.atual, M.viz]) if (z) this.mexe(z, dt, A); for (const m of this.M) m.k += dt / m.dur;
     // sol: baixo e comprido de manhã e à tarde, curto ao meio-dia; de noite, a lua
     const l = M.atual.l, u = (M.hora - .25) / .52, B = this.base; let x = -.42, y = .3, k = .34; if (!l.interno) { if (u > 0 && u < 1) { const e = sin(u * PI), q = .42 / (e + .28); x = -cos(u * PI) * q - .12; y = .3 * (.62 + .38 * e); k = .46 * min(1, .72 + e * .4) * min(1, u / .05, (1 - u) / .05); } else { x = .46; y = .27; k = .22 * min(1, (u > .5 ? u - 1 : -u) / .04); } if (J.climaX?.chuva) k *= .5; if (J.breu) k *= .3; } B[0] = x; B[1] = y; B[2] = k;
@@ -121,7 +124,7 @@ export const terra = {
       const x = T.x[i], y = T.y[i]; if (x < x0 || x > x1) continue; let b = 0, s = 0, ar = 0;
       for (let k = 0; k < A.length; k += 5) { const dx = x - A[k], dy = (y - A[k + 1]) / .62, R = A[k + 2] + .15; if (abs(dx) > R || abs(dy) > R) continue; const d = hypot(dx, dy); if (d < R) { const q = 1 - d / R; b += dx / (abs(dx) + .05) * q * 1.35; s = max(s, q); ar += A[k + 3] * q; } }
       const solto = !s; let bb = T.b[i], vv = T.v[i]; if (solto && abs(bb) + abs(vv) < .004) { T.b[i] = T.v[i] = 0; } else { vv += (((lim(b + ar * .09, -1.3, 1.3)) - bb) * (solto ? 74 : 190) - vv * (solto ? 5.2 : 17)) * h; T.v[i] = vv; T.b[i] = lim(bb + vv * h, -1.45, 1.45); }
-      T.s[i] = segue(T.s[i], min(1, s * 1.5), solto ? 5 : 16, dt); if (T.k[i] < 1 && J.t > T.q[i]) T.k[i] = min(1, T.k[i] + dt / 5);
+      T.s[i] = segue(T.s[i], min(1, s * 1.5), solto ? 5 : 16, dt); if (T.k[i] < 1 && !T.f[i] && J.t > T.q[i]) { T.k[i] = min(1, T.k[i] + dt / 5); T.z[i] = max(0, T.z[i] - dt / 3); }
       let e = 0; for (const q of av) { const dx = x - q.x, dy = (y - q.y) / .62; if (q.tipo === 9) { const g = q.rot || 0, a = dx * cos(g) + dy * sin(g), l = dy * cos(g) - dx * sin(g); if (abs(a) < q.w / 2 && abs(l) < q.h / 2 + .1) e = 1; } else if (hypot(dx, dy) < q.w / 2 + .08) e = 1; } if (!e) for (const o of it) { const dy = y - o.y; if (dy > -.03 && dy < .42 && abs(x - o.x) < .3) { e = 1; break; } } T.e[i] = segue(T.e[i], e, 9, dt);      // aviso de golpe, pegada de missão ou coisa no chão: o mato em cima fica transparente
     }
   },
@@ -135,6 +138,22 @@ export const terra = {
     }
     if (n) toca('folhas', { tom: 1.25, forca: min(.8, .3 + n * .05), pan: pan(de.x) });
   },
+  // fogo no mato: pega no tufo, passa para os vizinhos e deixa cinza, que rebrota um minuto depois. Só queima monstro. Devolve quantos tufos pegaram
+  incendeia(x, y, r, de, g = 0) {
+    const z = J.mundo.atual, T = z && !z.l.interno && !((J.climaX?.chuva || 0) > 1) && this.mato(z); if (!T) return 0; let n = 0;
+    for (let i = primeiro(T.y, T.n, y - r * .62); i < T.n && T.y[i] < y + r * .62 && this.F.length < 26; i++) { const d = hypot(T.x[i] - x, (T.y[i] - y) / .62); if (d > r || T.f[i] || T.k[i] < .55) continue; T.f[i] = 1; n++; this.F.push({ T, i, z, de, g, x: T.x[i], y: T.y[i], t: -d * .3 - Math.random() * .12, dur: sorte(1.7, 2.7), s: Math.random() * 40, fx: null }); }
+    if (n && !g) toca('fogo', { forca: .55, pan: pan(x) }); return n;
+  },
+  queima(dt) {
+    const z = J.mundo.atual, F = this.F; let luz = 0; this.tq = (this.tq || 0) + dt; const bate = this.tq > .4; if (bate) this.tq = 0;
+    for (let j = F.length - 1; j >= 0; j--) {
+      const f = F[j], { T, i } = f, H = T.h[i]; f.t += dt; const k = f.t / f.dur; if (f.z !== z || k >= 1) { if (f.fx) J.fx.tira(f.fx); T.f[i] = 0; T.k[i] = .2; T.z[i] = 1; T.q[i] = J.t + sorte(60, 100); F.splice(j, 1); if (f.z === z) J.fx.efeito('fumo', f.x, f.y - .15, .4, .4, '#4a4440', 1.1, { s: f.s, ao: (q, v) => { q.y = f.y - .15 - v * .5; q.w = q.h = .3 + v * .4; } }); continue; }
+      if (k <= 0) continue; if (!f.fx) f.fx = J.fx.add({ tipo: FX.labareda, x: f.x, y: f.y, w: .1, h: .1, cor: [1, .42, .08], k: 1, s: f.s, alfa: 0, pe: f.y + .02 }); const a = min(1, k * 7, (1 - k) * 3.2), h = (.34 + H * 1.35) * (.55 + .45 * a) * (1 + .08 * sin(J.t * 11 + f.s)); f.fx.alfa = a; f.fx.h = h; f.fx.w = h * .84; f.fx.y = f.y + .02 - h * .48;
+      T.k[i] = max(.2, 1 - k * .85); T.z[i] = min(1, k * 1.7); T.v[i] += sorte(-1, 1) * 14 * dt; if (luz++ < 5) J.mundo.luz(f.x, f.y - .2, 1.5, [1.2, .6, .2], .5 * a); if (Math.random() < dt * 5) J.fx.par({ x: f.x + sorte(-.1, .1), y: f.y - h * .6, vx: sorte(-.12, .12), vy: -sorte(.5, 1.1), tam: sorte(.012, .03), c: [1, .6, .2], tp: 0, dur: sorte(.6, 1.1), onda: .4 });
+      if (!f.foi && k > .3) { f.foi = 1; if (f.g < 3 && Math.random() < .8 - f.g * .2) this.incendeia(f.x, f.y, .5, f.de, f.g + 1); }
+      if (bate && a > .4) for (const v of J.inimigos) if (!v.morto && !v.escondido && !v.fixo && (v.a?.voa || 0) < .5 && hypot(v.x - f.x, (v.y - f.y) / .74) < v.r + .26) poeEfeito(v, 'queimar', 1.4, max(f.de.st.mag, f.de.st.atq) * .12, f.de);
+    }
+  },
   // onda de força: deita tudo para fora
   sopra(x, y, r, f = 1) { for (const z of [J.mundo.atual, J.mundo.viz]) { const T = z && z.mato; if (!T) continue; for (let i = primeiro(T.y, T.n, y - r * .7); i < T.n && T.y[i] < y + r * .7; i++) { const dx = T.x[i] - x, dy = (T.y[i] - y) / .62, d = hypot(dx, dy); if (d < r) T.v[i] += dx / (d + .15) * 13 * f * (1 - .6 * d / r); } } },
 
@@ -147,7 +166,7 @@ export const terra = {
   enche() {
     const M = J.mundo, c = M.cam, L = this.lt, Y = this.ys, y0 = c.y - c.vh / 2 - .1, y1 = c.y + c.vh / 2 + .55, x0 = c.x - c.vw / 2 - .3, x1 = c.x + c.vw / 2 + .3, q = J.fx.qualidade; L.zera(); this.ia = 0; const Q = [];
     for (const z of [M.atual, M.viz]) { const T = z?.pronta && this.mato(z); if (!T) continue; for (let i = primeiro(T.y, T.n, y0); i < T.n && T.y[i] < y1; i++) if (T.x[i] > x0 && T.x[i] < x1 && (q > .7 || i % 3)) Q.push([T, i]); } if (M.viz) Q.sort((a, b) => a[0].y[a[1]] - b[0].y[b[1]]);
-    for (const [T, i] of Q) { if (L.n >= MAXM) break; const k = T.k[i], h = T.h[i] * k, o = i * 3; Y[L.n] = T.y[i]; L.poe(T.x[i], T.y[i] + .012, T.h[i] * (1 - (1 - k) * .25), h, T.t[i], T.b[i] * (k < .6 ? .4 : 1), T.s[i], i & 1 ? 1 : -1, T.c[o], T.c[o + 1], T.c[o + 2], 1 - .62 * T.e[i]); } L.sobe();
+    for (const [T, i] of Q) { if (L.n >= MAXM) break; const k = T.k[i], h = T.h[i] * k, o = i * 3, cz = 1 - .8 * T.z[i]; Y[L.n] = T.y[i]; L.poe(T.x[i], T.y[i] + .012, T.h[i] * (1 - (1 - k) * .25), h, T.t[i], T.b[i] * (k < .6 ? .4 : 1), T.s[i], i & 1 ? 1 : -1, T.c[o] * cz, T.c[o + 1] * cz, T.c[o + 2] * cz, 1 - .62 * T.e[i]); } L.sobe();
   },
   pintaAte(y) {
     const L = this.lt, i0 = this.ia; let i = i0; while (i < L.n && this.ys[i] <= y) i++; if (i === i0) return; this.ia = i; const M = J.mundo, z = M.atual; mistura('normal');

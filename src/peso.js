@@ -79,7 +79,7 @@ export function derruba(v, de, o = {}) {
   return new Promise(ok => {
     v.corpo = dt => {
       if (!dt) return; const k = Math.exp(-dt * (a.alt > .005 ? 1.4 : 7)); vx *= k; vy *= k; if (Math.abs(vx) + Math.abs(vy) > .02) { if (v.remoto) a.rx += vx * dt; else move(v, vx * dt, vy * dt); }
-      if (!no) th = Math.min(LIM, th + LIM / T * dt); if (a.alt > 0 || vz > 0) { vz -= GRAV * dt; a.alt = Math.max(0, a.alt + vz * dt); if (a.alt <= 0 && vz < 0) { const b = -vz; vz = b > 1 && q++ < 2 ? b * .36 : 0; chega(v, no ? .35 : .9, no ? 5 : 10); if (!no) { no = 1; th = LIM; a.estica(1.13, .85, .24); ok(); } } } else if (Math.abs(vx) > .7 && Math.random() < dt * 30) J.fx.poeira(v.x, v.y, 1, v.zona?.l.poeira); poe();
+      if (!no) th = Math.min(LIM, th + LIM / T * dt); if (!no || a.alt > 0 || vz > 0) { vz -= GRAV * dt; a.alt = Math.max(0, a.alt + vz * dt); if (a.alt <= 0 && vz < 0) { const b = -vz; vz = b > 1 && q++ < 2 ? b * .36 : 0; chega(v, no ? .35 : .9, no ? 5 : 10); if (!no) { no = 1; th = LIM; a.estica(1.13, .85, .24); ok(); } } } else if (Math.abs(vx) > .7 && Math.random() < dt * 30) J.fx.poeira(v.x, v.y, 1, v.zona?.l.poeira); poe();
     };
   });
 }

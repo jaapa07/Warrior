@@ -26,7 +26,7 @@ void main(){
   if(sombra>.5){float k=texture(m,u,2.2).a;if(k<.02||B(q)>q.y+2.)discard;k=min(.85,k*alfa*(.35+.65*smoothstep(1.2,0.,hy)+.5*smoothstep(.16,0.,hy)));o=vec4(.03*k,.03*k,.08*k,k);return;}
   vec4 c=texture(m,u,-.35);
   if(contorno>.01){float e=0.;for(int i=0;i<8;i++){float g=float(i)*.7854;e=max(e,texture(m,u+vec2(cos(g),sin(g))*px*2.6).a);}float b=e*(1.-c.a*(1.-so))*contorno;c=so>.5?vec4(corC*b,b):vec4(c.rgb+corC*b,c.a+b);}
-  if(c.a<.01)discard;
+  if(c.a<.01||agua<-.5&&ha<.012+.02*sin(q.x*.9)+.014*sin(q.x*2.3))discard;
   float h=0.;for(int i=0;i<4;i++){vec2 d=vec2(float(i&1)-.5,float(i>>1)-.5)*.7;h+=step(pe+1.5,B(q+d));}h*=.25;
   vec3 a=c.rgb/c.a;float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lum=dot(a,vec3(.3,.59,.11));
   vec3 L=texture(lz,gl_FragCoord.xy/res).rgb*2.;L=L*.8+.25;L/=1.+.42*max(max(L.r,max(L.g,L.b))-1.08,0.);

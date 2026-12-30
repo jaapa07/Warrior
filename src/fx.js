@@ -40,8 +40,10 @@ void main(){
     d=min(d,abs((p.x-z*(.46+.12*sin(t*2.7+s)*y))*1.7)/max(w2,.001)+e*.6*(.2+y2));y2=y*2.3;w2=pow(max(0.,1.-y2/(.8+.2*sin(t*5.1-s))),.8)*.6;d=min(d,abs((p.x+z*.56)*1.9)/max(w2,.001)+e*.6*(.2+y2));
     al=smoothstep(1.,.94,d)*smoothstep(-.01,.03,y-.09*p.x*p.x);vec3 q1=c.r>c.b?vec3(1.,.66,.15):mix(c,vec3(1.),.45),q2=c.r>c.b?vec3(1.,.92,.52):vec3(.92,.98,1.);
     vec3 b=mix(c*vec3(.45,.24,.3),c,smoothstep(.95,.87,d));b=mix(b,q1,smoothstep(.66,.58,d+y*.3));b=mix(b,q2,smoothstep(.36,.28,d+y*.55));f=b*al;}
+  else if(T==24){float n=vn(p*vec2(9.,11.)+vec2(s,t*.9)),n2=vn(p*vec2(23.,27.)+vec2(-t*.5,t*2.2)),e=r-g-(n-.5)*.05-(n2-.5)*.022,fo=smoothstep(-.004,.03,e)*smoothstep(1.,.82,r);al=fo*(.6+.22*n)*k;float bo=smoothstep(.026,0.,abs(e)),ch=smoothstep(.13,0.,e)*step(0.,e)*(.25+n2*.8);f=vec3(.045,.02,.11)*al+(c*(bo*1.15+ch*.5)+vec3(1.)*smoothstep(.009,0.,abs(e))*.7)*k;}
+  else if(T==25){float a=an,w=.5+.5*sin(a*7.+t*.45+sin(a*3.-t*.6)*1.2),w2=.5+.5*sin(a*12.-t*.7+sin(a*5.+t*.4)),x=smoothstep(1.,.12,r);x*=x;f=(c*(pow(w,3.)*.85+pow(w2,4.)*.5)*x*(.45+.75*g)+mix(c,vec3(1.),.45)*exp(-r*r*(15.-6.*g))*.8)*k;al=max(f.r,max(f.g,f.b))*.42;}
   f*=alfa;al*=alfa;float mxx=max(f.r,max(f.g,f.b));if(mxx+al<.004)discard;
-  if(chao>.5||pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}
+  if(chao>.5||pe>0.){float b=textureLod(bm,clamp(q,vec2(0.),tam-.01)/tam,0.).r*${TETO}.;if(b>(chao>.5?q.y+2.:pe+2.)){if(T==24)f=vec3(.045,.02,.11)*al;else{f*=chao>.5?0.:.22;al*=chao>.5?0.:.22;}}}
   o=vec4(f,al);
 }`;
 const VP = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;layout(location=3) in vec3 i3;uniform vec4 C;out vec2 v;out vec4 c;out float tp,ad;
@@ -62,7 +64,7 @@ const FN = `in vec2 u;in vec4 c;uniform sampler2D m;out vec4 o;void main(){vec4 
 const VB = `in vec2 a;layout(location=1) in vec4 i1;layout(location=2) in vec4 i2;uniform vec2 T;out vec4 c;out vec2 v;out vec2 s;void main(){v=a;s=i1.zw;c=i2;vec2 p=i1.xy+a*i1.zw;gl_Position=vec4(p.x/T.x*2.-1.,1.-p.y/T.y*2.,0.,1.);}`;
 const FB = `in vec4 c;in vec2 v,s;out vec4 o;void main(){vec2 p=abs(v-.5)*s;float r=min(s.y*.5,3.);vec2 q=p-(s*.5-r);float d=length(max(q,0.))-r;float a=smoothstep(.6,-.6,d)*c.a;o=vec4(c.rgb*(1.08-.3*v.y)*a,a);}`;
 
-export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22, labareda: 23 };
+export const FX = { corte: 0, impacto: 1, onda: 2, runas: 3, coluna: 4, cupula: 5, fumo: 6, orbe: 7, alerta: 8, faixa: 9, raio: 10, brilho: 11, giro: 12, sopro: 13, figura: 14, mira: 15, cone: 16, cruz: 17, pegada: 19, feixe: 20, visao: 21, racha: 22, labareda: 23, noite: 24, raios: 25 };
 const MAXP = 1500, U1 = [0, 0, 1, 1];
 
 export class Fx {
@@ -98,9 +100,9 @@ export class Fx {
   }
   // letras dos números de dano: branco com contorno
   _letras() {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.font = '700 58px "Grenze", Georgia, serif'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; this.g = {}; let px = 8, py = 62;
     const poeG = (ch, s) => { const w = Math.ceil(x.measureText(s).width) + 16; if (px + w > 1016) { px = 8; py += 80; } x.lineWidth = 12; x.strokeStyle = '#000'; x.strokeText(s, px + 8, py); x.fillStyle = '#fff'; x.fillText(s, px + 8, py); this.g[ch] = [px, py - 58, w, 78]; px += w + 4; };
-    for (const ch of '0123456789+-!?%XPAUREN') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune']) poeG(s, s);
+    for (const ch of '0123456789+-!?%XPAUREN') poeG(ch, ch); for (const s of ['Crítico', 'Fraqueza', 'Resistiu', 'Esquivou', 'Aparou', 'Nível', 'Quebra', 'Imune', 'Choque', 'Estilhaço']) poeG(s, s);
     // marcas de missão: losango com o sinal vazado
     for (const ch of '!?') { if (px + 78 > 1016) { px = 8; py += 80; } const cx = px + 39, cy = py - 19; x.save(); x.translate(cx, cy); x.rotate(.7854); x.beginPath(); x.roundRect?.(-22, -22, 44, 44, 7); if (!x.roundRect) x.rect(-22, -22, 44, 44); x.lineWidth = 11; x.strokeStyle = '#000'; x.stroke(); x.fillStyle = '#fff'; x.fill(); x.restore(); x.save(); x.font = '700 50px "Grenze Gotisch", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(ch, cx, cy + 16); x.restore(); this.g['m' + ch] = [px, py - 58, 78, 78]; px += 82; }
     // vermelho = miolo, alfa = miolo + contorno
@@ -154,9 +156,9 @@ export class Fx {
     const T = [G.w / G.dpr, G.h / G.dpr]; mistura('normal'); if (this.lb.n) { poe(this.pb, { T }); this.lb.desenha(); this.lb.zera(); }
     const L = this.ln; L.zera(); for (const n of this.nums) {
       const k = n.t / n.dur, p = this.M.tela(n.x + n.vx * k, n.y - n.sobe * E.sai(k)), z = .36 * n.tam * (k < .14 ? .5 + k / .14 * .75 : k < .26 ? 1.25 - (k - .14) / .12 * .25 : 1), al = lim((1 - k) * 3.2, 0, 1); let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2;
-      for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 384, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 384, n.c[0], n.c[1], n.c[2], al); px += lw; }
+      for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 512, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 512, n.c[0], n.c[1], n.c[2], al); px += lw; }
     }
-    for (const n of this.rot) { const p = this.M.tela(n.x, n.y), z = .36 * n.tam; let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2; for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 384, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 384, n.c[0], n.c[1], n.c[2], 1); px += lw; } } this.rot.length = 0;
+    for (const n of this.rot) { const p = this.M.tela(n.x, n.y), z = .36 * n.tam; let w = 0; for (const ch of n.s) w += (this.g[ch]?.[2] - 14 || 10) * z; let px = p.x - w / 2; for (const ch of n.s) { const q = this.g[ch]; if (!q) { px += 10 * z; continue; } const lw = (q[2] - 14) * z; L.poe(px + lw / 2, p.y, q[2] * z, q[3] * z, q[0] / 1024, q[1] / 512, (q[0] + q[2]) / 1024, (q[1] + q[3]) / 512, n.c[0], n.c[1], n.c[2], 1); px += lw; } } this.rot.length = 0;
     if (L.n) { poe(this.pn, { T, m: this.letras }); L.desenha(); }
   }
 
