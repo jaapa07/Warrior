@@ -66,7 +66,7 @@ export function rumo(z, x, y) {              // direção que diminui a distânc
 // ---- efeitos
 const COR_EF = { queimar: '#ff8a3a', veneno: '#8be05a', sangrar: '#ff4a5a', regen: '#6dffa8' };
 export function poeEfeito(v, nome, dur, val = 0, de = null) { if (v.pazT > 0 || v.marca) return;
-  if (v.caido || v.morto || v.remoto) return; if ((v.chefe || J.x1 || J.duelo?.lut) && (nome === 'congelar' || nome === 'atordoar')) { if ((v.imune || 0) > J.t) { J.fx.numero(['Imune'], v.x, v.y - v.a.alto, '#cfd6e6', .55); return; } dur *= .5; v.imune = J.t + 7; } if (v.time === 0 && (nome === 'lento' || nome === 'veneno' || nome === 'queimar' || nome === 'congelar') && J.t < (J.efeitosGrupo.antidoto || 0)) return;
+  if (v.caido || v.morto || v.remoto) return; if ((v.chefe || J.x1 && !J.x1.ondas || J.duelo?.lut) && (nome === 'congelar' || nome === 'atordoar')) { if ((v.imune || 0) > J.t) { J.fx.numero(['Imune'], v.x, v.y - v.a.alto, '#cfd6e6', .55); return; } dur *= .5; v.imune = J.t + 7; } if (v.time === 0 && (nome === 'lento' || nome === 'veneno' || nome === 'queimar' || nome === 'congelar') && J.t < (J.efeitosGrupo.antidoto || 0)) return;
   const e = v.ef[nome]; if (e && e.t > 0) { e.t = Math.max(e.t, dur); e.v = Math.max(e.v, val); e.de = de || e.de; } else v.ef[nome] = { t: dur, v: val, ac: 0, de }; if (nome === 'congelar' || nome === 'atordoar') { v.tk++; v.ocupado = null; v.prep = null; if (v.a) { v.a.pose = null; v.a.rot = 0; v.a.incl = 0; } v.aviso?.(); }
 }
 export function passaEfeitos(v, dt) {
@@ -86,7 +86,7 @@ export function fere(de, em, m, o = {}) {
   if (!o.ef && o.forte && de.efBasico && (de.mov === 'b' || de.mov === 'c' || de.mov === 'l')) { const e = de.efBasico(1); if (e) o = { ...o, ef: e }; } const D = de.st, S = em.st, el = o.elem || de.elem || 'aco'; let d = (o.mag ? D.mag : D.atq) * m * (1 + (de.tem('forca') ? de.ef.forca.v : 0)); const df = S.def * (em.tem('exposto') ? .65 : 1); d *= 100 / (100 + df * 2.1);
   if (D.furia) d *= 1 + D.furia * Math.min(1, (1 - de.hp / D.hp) * 2.2); if (D.executa && em.hp < em.st.hp * .35) d *= 1 + D.executa; if (D.predador && (em.tem('lento') || em.tem('congelar'))) d *= 1 + D.predador;
   const cr = o.certo || Math.random() < D.crit; if (cr) d *= 1.6 + (D.critDano || 0); let fr = 0; if (em.fraco?.includes(el)) { fr = 1; d *= 1.4 * (1 + (D.fraqP || 0)); } else if (em.resiste?.includes(el)) { fr = -1; d *= .6; }
-  const mx = de.time === 0 && !o.mix && !J.x1 && !J.duelo?.lut && em.time !== 0 ? mistura(de, em, el, m, o) : null; if (mx) d *= mx.k;
+  const mx = de.time === 0 && !o.mix && (!J.x1 || J.x1.ondas) && !J.duelo?.lut && em.time !== 0 ? mistura(de, em, el, m, o) : null; if (mx) d *= mx.k;
   d *= pesa(de, em, o); if (em.tem('protecao')) d *= 1 - em.ef.protecao.v; if (em.guarda) d *= 1 - em.guarda; if (em.df) d *= CORTA; if (em.time === 0) d *= 1 - doGrupo('aura'); if (J.x1) d *= J.x1.pesa(de, em); else if (de.rival) d *= de.fx || 1; if (em.atordoadoMais && em.parado) d *= 1.25; if (em.noAr) { d *= 1.2; if (em.leve && em.vz < 2.2 && (em.jg = (em.jg || 0) + 1) < 7) em.vz = 2.4 - em.jg * .3; } if (de.time === 0 && de !== J.heroi) d *= .62; if (em.time === 0 && em !== J.heroi) d *= .45; if (em.time === 0) d *= J.dific || 1; d = Math.max(1, Math.round(d * sorte(.93, 1.07)));
   if (em.df) segurou(em, d / CORTA);
   let abs = 0; if (em.escudo > 0) { abs = Math.min(em.escudo, d); em.escudo -= abs; d -= abs; if (em.escudo <= 0) { J.fx.faiscas(em.x, em.y - em.a.alto * .5, '#8fd0ff', 16, 1, { tp: 7 }); toca('bloqueio', { pan: pan(em.x) }); } }
@@ -96,11 +96,11 @@ export function fere(de, em, m, o = {}) {
   J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14); const pesado = !!(o.forte || cr); pancada(em, a, pesado && !o.forte ? { ...o, forte: 1 } : o, de);
   toca(cr ? 'critico' : o.forte ? 'impacto_pesado' : 'impacto', { mat: materia(em), arma: armaDe(de, o), pan: pan(em.x), forca: de === J.heroi || em === J.heroi ? .9 : .4 }); if (o.som !== 0 && somElem[el] && (o.forte || Math.random() < .3)) toca(somElem[el], { curto: 1, pan: pan(em.x), forca: .5 });
   const kb = (o.kb ?? (o.forte ? .5 : .16)) * (em.peso ? 1 / em.peso : 1) * (em.chefe ? .12 : 1) * (em.df ? .3 : 1); if (kb && !em.fixo) { em.kx += Math.cos(a) * kb * 7; em.ky += Math.sin(a) * kb * 7 * YV; }
-  if (de === J.heroi || em === J.heroi) { if (J.x1) rel.congela(pesado ? .055 : .022); else pausa(em.hp <= 0 && !her ? .085 : pesado ? .068 : .03); J.mundo.treme(pesado ? .034 : her ? .034 : .008); const s = pesado ? .034 : .013; J.mundo.soco(Math.cos(a) * s, Math.sin(a) * s * .7); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
+  if (de === J.heroi || em === J.heroi) { if (J.x1 && !J.x1.ondas) rel.congela(pesado ? .055 : .022); else pausa(em.hp <= 0 && !her ? .085 : pesado ? .068 : .03); J.mundo.treme(pesado ? .034 : her ? .034 : .008); const s = pesado ? .034 : .013; J.mundo.soco(Math.cos(a) * s, Math.sin(a) * s * .7); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
   if (o.ef && !em.df) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
   if (D.vampiro && (de.time === 0 || de.rival)) cura(de, d * D.vampiro, 1); if (o.suga) cura(de, d * o.suga, 1); if (S.espinhos && !o.volta && (her || em.rival)) { perde(de, d * S.espinhos + 1, em, '#ffd0a0', .6); }
   if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival || J.x1 ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
-  mx?.ao(); em.apanhou?.(de, d, o); if (em.hp <= 0 && !em.remoto) { em.hp = 0; em.cai(de, o); } return d;
+  mx?.ao(); J.x1?.bateu?.(de, em, d, o, cr); em.apanhou?.(de, d, o); if (em.hp <= 0 && !em.remoto) { em.hp = 0; em.cai(de, o); } return d;
 }
 
 // golpe em arco: acerta todos à frente
@@ -125,17 +125,17 @@ export const TIROS = {
 export function atira(de, tipo, ang, m, o = {}) { const T = TIROS[tipo]; const h = o.h ?? (de.a.voa + de.a.alto * .45); const p = { de, T, tipo, x: de.x + Math.cos(ang) * .3, y: de.y + Math.sin(ang) * .3 * YV, h, ang, vel: (o.vel || T.vel), m, o, vida: o.vida || 1.5, r: o.r || .22, t: 0, bateu: new Set(), time: de.time }; J.proj.push(p); return p; }
 export function passaProj(dt) {
   for (let i = J.proj.length - 1; i >= 0; i--) {
-    const p = J.proj[i]; p.t += dt; const al = p.o.segue; if (al && !al.morto && !al.caido) { const w = angE(p, al); let d = ((w - p.ang + 9.4248) % 6.2832) - 3.1416; p.ang += lim(d, -dt * 7, dt * 7); }
+    const p = J.proj[i]; if (!p) continue; p.t += dt; const al = p.o.segue; if (al && !al.morto && !al.caido) { const w = angE(p, al); let d = ((w - p.ang + 9.4248) % 6.2832) - 3.1416; p.ang += lim(d, -dt * 7, dt * 7); }
     p.x += Math.cos(p.ang) * p.vel * dt; p.y += Math.sin(p.ang) * p.vel * dt * YV; const c = cor(p.T.cor); J.mundo.luz(p.x, p.y - p.h, 1.1, c, .55); if (p.T.rastro || p.tipo === 'esp') J.fx.par({ x: p.x, y: p.y - p.h, vx: sorte(-.2, .2), vy: sorte(-.3, .1), tam: sorte(.05, .1), c, a: .7, dur: .35 });
     let fim = p.t > p.vida || (p.t > .08 && !p.o.atravessaMuro && !p.de.zona.livre(p.x, p.y) && muroAlto(p));
     for (const v of (p.time === 0 ? J.marcas?.length && p.de === J.heroi ? J.inimigos.concat(J.marcas) : J.inimigos : presas())) { if (v.morto || v.escondido || p.bateu.has(v) || distE(p, v) > v.r + p.r) continue; p.bateu.add(v); if (p.T.expl || p.o.expl) { fim = 1; break; } fere(p.de, v, p.m, { ang: p.ang, ...p.o }); if (!p.o.atravessa) { fim = 1; break; } }
-    if (fim) { J.proj.splice(i, 1); const e = p.o.expl || p.T.expl; if (!e && (p.o.elem || p.de.elem) === 'fogo') fogoNoMato(p.de, p.x, p.y, .4); if (e) { J.fx.onda(p.x, p.y, p.T.cor, e * 1.1, .4); J.fx.impacto(p.x, p.y - .3, p.T.cor, e * 1.2, .3); J.fx.faiscas(p.x, p.y - .2, p.T.cor, 18, 1.3); toca('explosao', { pan: pan(p.x), forca: .55 }); area(p.de, p.x, p.y, e, p.m, p.o); } else J.fx.faiscas(p.x, p.y - p.h, p.T.cor, 7, .7); p.o.aoFim?.(p); }
+    if (fim) { const k = J.proj.indexOf(p); if (k >= 0) J.proj.splice(k, 1); /* quem cai leva os próprios tiros junto: a fila pode ter andado */ const e = p.o.expl || p.T.expl; if (!e && (p.o.elem || p.de.elem) === 'fogo') fogoNoMato(p.de, p.x, p.y, .4); if (e) { J.fx.onda(p.x, p.y, p.T.cor, e * 1.1, .4); J.fx.impacto(p.x, p.y - .3, p.T.cor, e * 1.2, .3); J.fx.faiscas(p.x, p.y - .2, p.T.cor, 18, 1.3); toca('explosao', { pan: pan(p.x), forca: .55 }); area(p.de, p.x, p.y, e, p.m, p.o); } else J.fx.faiscas(p.x, p.y - p.h, p.T.cor, 7, .7); p.o.aoFim?.(p); }
   }
 }
 // só paredes altas param tiros: água e barrancos deixam passar
 function muroAlto(p) { const z = p.de.zona, q = z.p(p.x, p.y); return q.x < 0 || q.y < 0 || q.x > LARG || q.y > ALT; }
 export function areaTempo(o) { J.areas.push({ t: 0, ac: 0, cada: .5, ...o }); }
-export function passaAreas(dt) { for (let i = J.areas.length - 1; i >= 0; i--) { const a = J.areas[i]; a.t += dt; a.ac += dt; while (a.ac >= a.cada && a.t <= a.dur + .01) { a.ac -= a.cada; a.fn(a); } a.quadro?.(a, dt); if (a.t >= a.dur) { J.areas.splice(i, 1); a.fim?.(a); } } }
+export function passaAreas(dt) { for (let i = J.areas.length - 1; i >= 0; i--) { const a = J.areas[i]; if (!a) continue; a.t += dt; a.ac += dt; while (a.ac >= a.cada && a.t <= a.dur + .01) { a.ac -= a.cada; a.fn(a); } a.quadro?.(a, dt); if (a.t >= a.dur) { const k = J.areas.indexOf(a); if (k >= 0) J.areas.splice(k, 1); a.fim?.(a); } } }
 
 // ---- jogado no ar: quem é pesado só dá um pulinho; bater em quem está no ar segura lá em cima mais um pouco
 export function lanca(v, f = 1) { if (v.marca || v.morto || v.caido || v.fixo) return; const pes = v.chefe ? .34 : v.peso > 1.8 ? .55 : 1; v.vz = 5.3 * Math.sqrt(pes) * f; v.noAr = 1; v.jg = 0; v.leve = pes > .5; if (v.leve) poeEfeito(v, 'atordoar', .5); v.a.incl = 0; toca('erro_golpe', { forca: .5, tom: .7, pan: pan(v.x) }); }

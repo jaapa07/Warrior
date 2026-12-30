@@ -22,9 +22,9 @@ export const tesouro = {
   // o último de um bando caiu: conta e, às vezes, o chão devolve um baú
   async limpou(v) {
     const S = J.S, z = v.zona; if (J.x1 || J.derrota || S.tesouro || J.modo !== 'jogo' || !temFolha('bau_raro')) return;
-    const n = S.sinais.tesouro = (S.sinais.tesouro ?? COMECO) + 1; if (n < CERTO && Math.random() >= CHANCE) return;
+    const n = S.sinais.tesouro = (S.sinais.tesouro ?? COMECO) + 1; const deve = S.sinais.bausDz > 0; /* ganho na Arena do Desafio */ if (!deve && n < CERTO && Math.random() >= CHANCE) return;
     for (let i = 0; ; i++) { if (i > 14 || !await rel.espera(i ? .8 : 1.2) || J.mundo.atual !== z || J.S !== S || J.derrota || S.tesouro) return; if (!J.cena && !J.trava && !J.combate && !J.heroi.caido) break; }
-    this.nasce(z);
+    if (this.nasce(z, deve ? Math.random() < .2 && Math.max(...J.grupo.map(h => h.s.nv)) > 4 ? 5 : 4 : 0) && deve) S.sinais.bausDz--;
   },
   nasce(z, r) {
     const S = J.S, m = this.lugar(z); if (!m) return null; const p = z.p(m.x, m.y), q = Math.random(), nv = Math.max(...J.grupo.map(h => h.s.nv)); S.sinais.tesouro = 0;

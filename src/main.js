@@ -23,6 +23,7 @@ import { podeMais, recomeca } from './mais.js';
 import * as itens from './dados/itens.js';
 import { missaoDe } from './cronica.js';
 import { x1, campanha, leLink, linkSala } from './x1.js';
+import { desafio, leDesafio, abreCofre } from './desafio.js';
 
 Object.assign(ETAPAS, ETAPASX, ETAPAS10, ETAPAS11, ETAPASCL);
 const TAM = __TAM__, T = $('#titulo'), I = $('#ini'), espera = s => new Promise(ok => setTimeout(ok, s * 1000));
@@ -46,7 +47,7 @@ async function abre() {
   try { await prepara($('#tela')); } catch (e) { console.error(e); return falha(/webgl/i.test(e.message) ? 'Este navegador não abriu o WebGL2, que desenha o mundo. Tente um navegador mais novo.' : e.message); }
   ui.monta(); preparaEntrada($('#area'), $('#alav')); if (J.dprTeste === undefined && new URLSearchParams(location.search).has('leve')) J.dprTeste = 1;
   await Promise.allSettled([...L.filter(f => f.startsWith('a_')).map(f => tex(f, { mip: true })), J.mundo.zona(J.mundo.z[z] ? z : 'vale').carrega(), bytes('icones.webp'), bytes('retratos.webp'), document.fonts?.load('700 40px "Grenze Gotisch"'), document.fonts?.load('400 18px Grenze')]);
-  carga.ao = null; menuInicial(); const des = leLink(); const sala = linkSala(), limpa = () => { history.replaceState(null, '', location.pathname); }; if (sala) x1.tela(null, limpa, sala); else if (des) x1.tela(des, limpa);
+  carga.ao = null; menuInicial(); const des = leLink(); const sala = linkSala(), limpa = () => { history.replaceState(null, '', location.pathname); }; if (sala) x1.tela(null, limpa, sala); else if (des) x1.tela(des, limpa); else { const d = leDesafio(); if (d) desafio.tela(d, limpa); }
 }
 function falha(m) { const e = I.querySelector('.est') || I.appendChild(el('<p class="est"></p>')); e.textContent = 'Não deu para abrir o jogo. ' + m; e.classList.add('mal'); }
 const falta = S => { const m = missaoDe(S); return m ? `<small class="mi">${esc(m)}</small>` : ''; };
@@ -56,8 +57,8 @@ function menuInicial() {
   const L = salva.todos(), u = salva.ultimo(L), livre = L.find(v => !v.S); T.classList.add('pronto'); T.classList.remove('cod', 'vagas');
   I.innerHTML = u ? `<button type="button" class="bt pri gr" data-i="cont"><strong>Continuar</strong>${falta(u.S)}<small>${resumo(u.S)}</small></button><button type="button" class="bt" data-i="novo">Novo jogo</button><button type="button" class="bt" data-i="saves">Jogos salvos <small>${L.filter(v => v.S).length} de 3</small></button>`
     : '<button type="button" class="bt pri gr" data-i="novo"><strong>Começar</strong></button><button type="button" class="lk" data-i="traz">Tenho um código</button>';
-  I.innerHTML += `<button type="button" class="bt x1b" data-i="x1">Duelo</button><div class="idi" role="group" aria-label="Idioma">${salva.IDIOMAS.map(([l, n]) => `<button type="button" lang="${l}" data-l="${l}" aria-pressed="${l === __IDIOMA__}">${n}</button>`).join('')}</div>`;
-  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); if (b.dataset.l) return salva.trocaIdioma(b.dataset.l); const i = b.dataset.i; if (i === 'x1') x1.tela(null, () => {}); else if (i === 'cont') abreVaga(u.n, u.S); else if (i === 'traz') codigo(); else if (i === 'saves') saves(); else if (livre) abreVaga(livre.n, null); else saves('Os 3 saves estão ocupados. Apague um para começar outro jogo.'); };
+  I.innerHTML += `<div class="lutas"><button type="button" class="bt x1b" data-i="x1">Duelo</button><button type="button" class="bt x1b" data-i="dz">Desafio</button></div><div class="idi" role="group" aria-label="Idioma">${salva.IDIOMAS.map(([l, n]) => `<button type="button" lang="${l}" data-l="${l}" aria-pressed="${l === __IDIOMA__}">${n}</button>`).join('')}</div>`;
+  I.onclick = e => { const b = e.target.closest('button'); if (!b) return; J.som.iniciar(); toca('ui_toque'); if (b.dataset.l) return salva.trocaIdioma(b.dataset.l); const i = b.dataset.i; if (i === 'x1') x1.tela(null, () => {}); else if (i === 'dz') desafio.tela(null, () => {}); else if (i === 'cont') abreVaga(u.n, u.S); else if (i === 'traz') codigo(); else if (i === 'saves') saves(); else if (livre) abreVaga(livre.n, null); else saves('Os 3 saves estão ocupados. Apague um para começar outro jogo.'); };
 }
 // os três saves: tocar abre, vazio começa um jogo novo, apagar pede confirmação
 function saves(aviso = '') {
@@ -71,10 +72,10 @@ function codigo() {
   I.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'volta') return menuInicial(); const s = salva.importa(I.querySelector('textarea').value), diz = t => { I.querySelector('.est').textContent = t; }; if (!s) return diz('Esse código não abriu. Confira se copiou inteiro.'); salva.usa(livre.n); if (salva.grava(s)) location.reload(); else diz('O navegador não deixou guardar. Libere espaço ou saia da janela anônima.'); };
 }
 async function entra(S) {
-  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const novo = !S || !!S.comeco, faz = Date.now() - (S?.quando || 0); if (novo) { const P = S ? DENOVO : PROLOGO; if (!S) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; } delete S.comeco; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(P); T.classList.add('longe'); }
-  await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } T.remove(); await ui.cortina(0); if (novo) { const { x, y } = J.heroi; setTimeout(() => { if (Math.hypot(J.heroi.x - x, J.heroi.y - y) < 1) ui.dica('anda'); }, 3400); } else if (faz > 12e5) setTimeout(() => ui.recorda(), 900);      // voltou depois de vinte minutos: lembra onde parou
+  I.onclick = null; I.innerHTML = ''; J.som.iniciar(); const zero = !S, novo = zero || !!S.comeco, faz = Date.now() - (S?.quando || 0); if (novo) { const P = S ? DENOVO : PROLOGO; if (!S) { S = salva.novoJogo(); S.lugar = 'cidade'; S.pos = [900, 590]; S.hora = .95; S.visitados = ['vale', 'cidade']; } delete S.comeco; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe }); J.som.musica('titulo'); T.classList.add('conta'); await espera(.9); await ui.fala(P); T.classList.add('longe'); }
+  await ui.cortina(1); try { await jogo.comeca(S); } catch (e) { console.error(e); await ui.cortina(0); return falha(e.message); } const cof = abreCofre(S, zero); if (cof) jogo.salva(); T.remove(); await ui.cortina(0); if (cof) setTimeout(() => ui.nota(ui.icone('moedas', 26), cof[1] ? `Arena do Desafio: ${cof[0]} moedas e um Baú da Aurora` : `A Arena do Desafio rendeu ${cof[0]} moedas`, 3200), 1600); if (novo) { const { x, y } = J.heroi; setTimeout(() => { if (Math.hypot(J.heroi.x - x, J.heroi.y - y) < 1) ui.dica('anda'); }, 3400); } else if (faz > 12e5) setTimeout(() => ui.recorda(), 900);      // voltou depois de vinte minutos: lembra onde parou
 }
 ajustaNpcs();
 J.x1c = campanha;
-if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.duelo1 = x1; J.passo = passo; J.ent = ent; J.fere = fere; J.lanca = lanca; J.poeEfeito = poeEfeito; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
+if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.duelo1 = x1; J.desafio = desafio; J.passo = passo; J.ent = ent; J.fere = fere; J.lanca = lanca; J.poeEfeito = poeEfeito; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
 abre();

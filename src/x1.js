@@ -19,16 +19,17 @@ import * as salva from './salva.js';
 
 const TODOS = Object.keys(LUTADORES);
 // só entra na lista quem já tem corpo próprio
-const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return f.kit || f.h !== 'guerreiro' || f.cl === 'campeao' || temFolha('c_' + f.cl); }), C = [455, 380], RAIO = 3.1, TEMPO = 99, VIDA = 2.3, DURA = 1.8;   // DURA: vida a mais só na arena, para o round render luta
+export const ORD = Object.keys(LUTADORES).filter(k => { const f = LUTADORES[k]; return f.kit || f.h !== 'guerreiro' || f.cl === 'campeao' || temFolha('c_' + f.cl); });
+const C = [455, 380], RAIO = 3.1, TEMPO = 99, VIDA = 2.3, DURA = 1.8;   // DURA: vida a mais só na arena, para o round render luta
 
 const ATOS = ['a', 'h0', 'h1', 'h2', 'h4', 'b', 'c', 'l', 'esq'], PADRAO = '955555555' + '4';      // o último número é a distância que a pessoa gosta
 const NIVEIS = [['Fácil', .25], ['Normal', .55], ['Difícil', .9]];
 const CERCO = 40, CHEIO = 11;               // segundos do fim em que a noite começa a fechar e em que ela para
 const VERSAO = 4;                         // muda quando a conversa entre os dois celulares mudar
 const ERRO = { codigo: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já tem duas pessoas.', demorou: 'A sala fechou. Crie outra.', ligar: 'Os celulares não se acharam. Tente com os dois no Wi-Fi.', versao: 'Os dois precisam atualizar o jogo: feche e abra de novo.', saiu: 'Seu amigo saiu.', calma: 'Muitas tentativas. Espere um minuto.' };
-const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem('warrior-x1-' + k) || ''; localStorage.setItem('warrior-x1-' + k, v); } catch { /* sem armazenamento */ } return ''; };
+export const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem('warrior-x1-' + k) || ''; localStorage.setItem('warrior-x1-' + k, v); } catch { /* sem armazenamento */ } return ''; };
 export const limpaNome = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
-const ficha = f => ({ id: f.h, nv: NV_X1, xp: 0, pt: 0, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: f.cl, ...(f.kit ? { kit: f.kit } : {}) });
+export const ficha = f => ({ id: f.h, nv: NV_X1, xp: 0, pt: 0, tal: Array(18).fill(0), tc: [0, 0, 0, 0], eq: {}, cl: f.cl, ...(f.kit ? { kit: f.kit } : {}) });
 
 // ---- o link
 export const fazLink = o => `${location.origin}${location.pathname}?x1=${[o.f, o.e, o.p, encodeURIComponent(o.n), ...(o.d ? [o.d] : [])].join('.')}`;
@@ -52,7 +53,7 @@ export function leCodigo(t) {
   const s = B.pop(), f = TODOS[B[0]], d = B[1] ? TODOS[B[1] - 1] : null; return s !== certo || !f || d === undefined ? null : { f, d, p: FORCA[B[2]], e: B.slice(3).map(q => '' + GRAU[q >> 2] + GRAU[q & 3]).join(''), n: '' };
 }
 // manda pelo celular ou copia; devolve o aviso para a tela
-async function envia(t, l, est) {
+export async function envia(t, l, est) {
   if (ent.toque && navigator.share) { try { await navigator.share({ title: 'Warrior: duelo', text: t, url: l }); est.textContent = 'Desafio enviado.'; return; } catch (x) { if (x.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t + ' ' + l); est.textContent = 'Link copiado. Cole na conversa com seu amigo.'; } catch { est.innerHTML = `Copie o link:<input readonly value="${esc(l)}">`; est.querySelector('input').select(); }
 }
@@ -69,7 +70,7 @@ const alcance = h => h.f ? h.f[0][0] === 'apoio' ? 9 : h.f[0][0] === 'corre' ? h
 
 // no 2x2 cada um briga com o adversário mais perto, sem ficar trocando toda hora
 function alvo(h) {
-  if (!J.x1) return h === J.heroi ? x1.rival : J.heroi; let m = null, md = 1e9; for (const v of h.time ? J.grupo : J.inimigos) { if (v.caido) continue; const d = distE(h, v) * (v === h.quem ? .7 : 1); if (d < md) { md = d; m = v; } } return h.quem = m;
+  if (!J.x1) return h === J.heroi ? x1.rival : J.heroi; let m = null, md = 1e9; for (const v of h.time ? J.grupo : J.inimigos) { if (v.caido || v.morto || v.escondido) continue; const d = distE(h, v) * (v === h.quem ? .7 : 1); if (d < md) { md = d; m = v; } } return h.quem = m;
 }
 // a cópia: lê o que o outro faz, escolhe os golpes na proporção de quem mandou o desafio
 function pensa(h, dt) {
@@ -77,7 +78,7 @@ function pensa(h, dt) {
   b.t = (b.t || 0) - dt; b.vai = (b.vai || 0) - dt; b.lado ??= 1; if ((b.tl = (b.tl || 0) - dt) < 0) { b.tl = sorte(.8, 2.2); if (Math.random() < .5) b.lado *= -1; }
   // foge do golpe que está vindo (cada golpe é olhado uma vez só)
   if (h.cdEsq <= 0 && (!h.ocupado || h.ocupado === 'golpe')) {
-    const pg = al.ocupado && !al.d.golpes[0].tiro && d < 1.7 && al.tk !== b.vi, pr = J.proj.find(p => p.time !== h.time && !p.vi && distE(p, h) < 1.8 && Math.abs(((angE(p, h) - p.ang + 9.4248) % 6.2832) - 3.1416) < .5);
+    const pg = al.ocupado && !al.d.golpes?.[0].tiro && d < 1.7 && al.tk !== b.vi, pr = J.proj.find(p => p.time !== h.time && !p.vi && distE(p, h) < 1.8 && Math.abs(((angE(p, h) - p.ang + 9.4248) % 6.2832) - 3.1416) < .5);
     if (pg) b.vi = al.tk; if (pr) pr.vi = 1; if ((pg || pr) && Math.random() < (.1 + .75 * q) * (.35 + e(8) / 9) * (h.ocupado ? .3 : 1) * (pr ? .75 : .8)) { const a = pr ? pr.ang + 1.57 * b.lado : tiro ? w + 3.14 + sorte(-.6, .6) : w + (Math.random() < .5 ? 1.7 : 3.1) * b.lado; h.esquiva(Math.cos(a), Math.sin(a) * YV); return; }
     if ((pg || pr) && !h.ocupado && h.fol > .3 && Math.random() < .12 + q * .5) b.def = sorte(.35, .9);
   }
