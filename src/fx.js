@@ -112,8 +112,8 @@ export class Fx {
 
   corte(x, y, ang, c, tam = 1, { vira = 1, dur = .2, g = 1 } = {}) { return this.efeito('corte', x, y, tam * 1.9, tam * 1.9 * vira, c, dur, { rot: ang, g }); }
   impacto(x, y, c, tam = 1, dur = .24) { this.M.luz(x, y, tam * 1.8, cor(c), .5); return this.efeito('impacto', x, y, tam * 1.5, tam * 1.5, c, dur, { s: Math.random() * 9 }, E.sai); }
-  onda(x, y, c, tam = 1, dur = .5) { return this.efeito('onda', x, y, tam * 2, tam * 2, c, dur, { chao: 1 }, E.sai); }
-  racha(x, y, c, tam = 1, dur = 2.2) { return this.efeito('racha', x, y, tam * 2, tam * 2, c, dur, { chao: 1, s: Math.random() * 20 | 0 }); }
+  onda(x, y, c, tam = 1, dur = .5) { J.terra?.sopra(x, y, tam); return this.efeito('onda', x, y, tam * 2, tam * 2, c, dur, { chao: 1 }, E.sai); }
+  racha(x, y, c, tam = 1, dur = 2.2) { const T = J.terra; if (T?.fundo(J.mundo.atual, x, y) > .2) { T.respinga(x, y, 1.6); T.anel(x, y, tam * .8, .45); dur = .01; } return this.efeito('racha', x, y, tam * 2, tam * 2, c, dur, { chao: 1, s: Math.random() * 20 | 0 }); }
   circulo(x, y, c, tam = 1, dur = 1) { return this.efeito('runas', x, y, tam * 2, tam * 2, c, dur, { chao: 1, m: this.runas, ao: (q, k) => { q.k = Math.sin(Math.min(1, k * 1.1) * Math.PI) ** .5; q.g = k * 1.5; } }); }
   coluna(x, y, c, larg = .8, dur = .8) { this.sobe(x, y, c, 12, larg * .5); return this.efeito('coluna', x, y - .85, larg, 1.8, c, dur, { y1: y }); }
   fumo(x, y, c, { n = 6, tam = .7, dur = 1, espalha = .5, sobe = .3 } = {}) { for (let i = 0; i < n; i++) { const x0 = x + sorte(-.5, .5) * espalha, y0 = y + sorte(-.4, .3) * espalha, a = Math.random() * 6.28, z = tam * sorte(.7, 1.3); this.efeito('fumo', x0, y0, z, z, c, dur * sorte(.75, 1.25), { s: Math.random() * 40, rot: a, ao: (q, k) => { const e = z * (.45 + .75 * E.sai(k)); q.w = q.h = e; q.x = x0 + Math.cos(a) * .3 * E.sai(k); q.y = y0 - sobe * k; } }); } }

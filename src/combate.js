@@ -7,6 +7,7 @@ import { ELEM } from './dados/herois.js';
 import { GRADE, GX, GY, LARG, ALT } from './mundo.js';
 import { cor } from './gl.js';
 import { pesa } from './ritmo.js';
+import { pancada, pausa } from './peso.js';
 
 export const YV = .74;                       // a pintura é vista de cima e de frente: andar na vertical rende menos
 let seq = 1;
@@ -75,7 +76,7 @@ export function poeEscudo(v, q, dur) { if (v.caido) return; v.escudo = Math.max(
 export function cura(v, q, quieto = 0) { if (v.caido || v.morto || q <= 0) return; const a = v.hp; v.hp = Math.min(v.st.hp, v.hp + q); if (!quieto && v.hp - a >= 1) { J.fx.numero('+' + Math.round(q), v.x, v.y - v.a.alto, '#7dff9a', .8); J.fx.sobe(v.x, v.y, '#7dff9a', 8, .3); } }
 
 // tira vida direto (veneno, fogo, espinhos)
-function perde(v, d, de, c, tam, mudo) { if (v.morto || v.caido || v.remoto) return;   /* no duelo ao vivo, quem perde vida é decidido no celular de quem apanha */ d = Math.round(d); v.hp -= d; J.fx.numero(d, v.x, v.y - v.a.alto * .9, c, tam); if (v.hp <= 0) { v.hp = 0; v.cai(de); } }
+function perde(v, d, de, c, tam, mudo) { if (v.morto || v.caido || v.remoto) return;   /* no duelo ao vivo, quem perde vida é decidido no celular de quem apanha */ d = Math.round(d); v.hp -= d; J.fx.numero(d, v.x, v.y - v.a.alto * .9, c, tam); if (v.hp <= 0) { v.hp = 0; v.cai(de, { manso: 1 }); } }
 
 const somElem = { fogo: 'fogo', gelo: 'gelo', raio: 'raio', sombra: 'sombra', espirito: 'espirito' };
 const her0 = v => v.time === 0;
@@ -90,10 +91,10 @@ export function fere(de, em, m, o = {}) {
   if (her0(em) && de.cg) de.cg.bateu = 1; if (!em.remoto) em.hp -= d; const px = em.x, py = em.y - (em.a.voa + em.a.alto * .5), a = o.ang ?? angE(de, em), ce = ELEM[el]?.cor || '#fff', her = em.time === 0;
   if (d > 0) J.fx.numero(d, px, em.y - em.a.voa - em.a.alto * .95, her ? '#ff6a5a' : cr ? '#ffd24a' : fr > 0 ? '#ffb07a' : '#ffffff', (cr ? 1.35 : 1) * (o.forte ? 1.15 : .95) * (her && em !== J.heroi ? .65 : 1)); else if (abs) J.fx.numero(abs, px, em.y - em.a.voa - em.a.alto, '#9fd4ff', .7);
   if (cr && !her) J.fx.numero(['Crítico'], px, em.y - em.a.voa - em.a.alto * 1.2, '#ffd24a', .55); if (fr > 0 && !her && Math.random() < .5) J.fx.numero(['Fraqueza'], px, em.y - em.a.voa - em.a.alto * .6, ce, .5); else if (fr < 0 && !her && Math.random() < .3) J.fx.numero(['Resistiu'], px, em.y - em.a.voa - em.a.alto * .6, '#a8b0c0', .5);
-  J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14);
+  J.fx.impacto(px, py, ce, (o.forte || cr ? .95 : .62)); J.fx.faiscas(px, py, ce, o.forte ? 16 : 8, 1, { ang: a, ab: .8, tp: 1, tam: .03, g: 2 }); em.a.lampeja(her ? '#ff5a4a' : '#ffffff', .8, .14); const pesado = !!(o.forte || cr); pancada(em, a, pesado && !o.forte ? { ...o, forte: 1 } : o, de);
   toca(cr ? 'critico' : o.forte ? 'impacto_pesado' : 'impacto', { mat: materia(em), arma: armaDe(de, o), pan: pan(em.x), forca: de === J.heroi || em === J.heroi ? .9 : .4 }); if (o.som !== 0 && somElem[el] && (o.forte || Math.random() < .3)) toca(somElem[el], { curto: 1, pan: pan(em.x), forca: .5 });
   const kb = (o.kb ?? (o.forte ? .5 : .16)) * (em.peso ? 1 / em.peso : 1) * (em.chefe ? .12 : 1) * (em.df ? .3 : 1); if (kb && !em.fixo) { em.kx += Math.cos(a) * kb * 7; em.ky += Math.sin(a) * kb * 7 * YV; }
-  if (de === J.heroi || em === J.heroi) { rel.congela(o.forte || cr ? .055 : .022); J.mundo.treme(o.forte || cr ? .05 : her ? .045 : .016); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
+  if (de === J.heroi || em === J.heroi) { if (J.x1) rel.congela(pesado ? .055 : .022); else pausa(em.hp <= 0 && !her ? .085 : pesado ? .068 : .03); J.mundo.treme(pesado ? .034 : her ? .034 : .008); const s = pesado ? .034 : .013; J.mundo.soco(Math.cos(a) * s, Math.sin(a) * s * .7); if (her && navigator.vibrate && J.S?.op?.vibra !== 0) navigator.vibrate(25); }
   if (o.ef && !em.df) { const [n, t, k] = o.ef; poeEfeito(em, n, t, n === 'queimar' || n === 'veneno' || n === 'sangrar' ? (o.mag ? D.mag : D.atq) * (k || .12) : k || 0, de); }
   if (D.vampiro && (de.time === 0 || de.rival)) cura(de, d * D.vampiro, 1); if (o.suga) cura(de, d * o.suga, 1); if (S.espinhos && !o.volta && (her || em.rival)) { perde(de, d * S.espinhos + 1, em, '#ffd0a0', .6); }
   if (de.time === 0 || de.rival) { de.sup = Math.min(100, (de.sup || 0) + (o.supremo ? 0 : (o.forte ? 3.6 : 1.9) * (1 + (D.supP || 0)) * (de === J.heroi || de.rival || J.x1 ? 1 : .6))); } if (her || em.rival) em.sup = Math.min(100, (em.sup || 0) + 2.2 * (1 + (S.supP || 0)));
@@ -101,7 +102,7 @@ export function fere(de, em, m, o = {}) {
 }
 
 // golpe em arco: acerta todos à frente
-export function arco(de, ang, alc, ab, m, o = {}) { let n = 0; for (const v of alvosDe(de)) { const d = distE(de, v) - v.r; if (d > alc) continue; let da = Math.abs(((angE(de, v) - ang + 9.4248) % 6.2832) - 3.1416); if (d > .35 && da > ab / 1 + .1) continue; if (fere(de, v, m, o)) n++; } return n; }
+export function arco(de, ang, alc, ab, m, o = {}) { let n = 0; if (J.terra) rel.espera(.05).then(() => J.terra.golpe(de, ang, alc, ab)); for (const v of alvosDe(de)) { const d = distE(de, v) - v.r; if (d > alc) continue; let da = Math.abs(((angE(de, v) - ang + 9.4248) % 6.2832) - 3.1416); if (d > .35 && da > ab / 1 + .1) continue; if (fere(de, v, m, o)) n++; } return n; }
 export function area(de, x, y, r, m, o = {}) { let n = 0; const p = { x, y }; for (const v of alvosDe(de)) if (distE(p, v) - v.r * .8 <= r) { if (fere(de, v, m, { ang: angE(p, v), ...o })) n++; } return n; }
 export const alvosDe = v => { if (v.time !== 0) return presas(); const L = J.inimigos.filter(e => !e.morto && !e.escondido); return J.marcas?.length && v === J.heroi ? L.concat(J.marcas.filter(m => !m.morto && !m.escondido)) : L; };
 // coisa de uma missão que o golpe do herói acerta (sino, lanterna de papel, moita): não tem vida, só avisa quem a criou. bate(de, m, o)
@@ -137,7 +138,7 @@ export function passaAreas(dt) { for (let i = J.areas.length - 1; i >= 0; i--) {
 // ---- jogado no ar: quem é pesado só dá um pulinho; bater em quem está no ar segura lá em cima mais um pouco
 export function lanca(v, f = 1) { if (v.marca || v.morto || v.caido || v.fixo) return; const pes = v.chefe ? .34 : v.peso > 1.8 ? .55 : 1; v.vz = 5.3 * Math.sqrt(pes) * f; v.noAr = 1; v.jg = 0; v.leve = pes > .5; if (v.leve) poeEfeito(v, 'atordoar', .5); v.a.incl = 0; toca('erro_golpe', { forca: .5, tom: .7, pan: pan(v.x) }); }
 export function derruba(v) { if (v.noAr) v.vz = -16; }
-function voo(v, dt) { const a = v.a; v.vz -= 12.5 * dt; a.alt = Math.max(0, a.alt + v.vz * dt); if (v.leve) { a.rot = lim((a.rot || 0) - dt * 1.7, -1.1, 0); if (!v.chefe) v.ef.atordoar = { t: Math.max(v.ef.atordoar?.t || 0, .12), v: 0, ac: 0 }; } if (a.alt <= 0 && v.vz < 0) { const f = -v.vz; v.noAr = 0; v.vz = 0; a.alt = 0; if (v.leve) { rel.anima(.25, k => a.rot = -1 * (1 - k) * (v.morto ? 0 : 1)); a.estica?.(1.2, .8, .22); } J.fx.poeira(v.x, v.y, f > 9 ? 14 : 7, v.zona?.l.poeira); if (f > 9) { J.mundo.treme(.06); toca('impacto_pesado', { forca: .6, pan: pan(v.x) }); } } }
+function voo(v, dt) { const a = v.a; v.vz -= 12.5 * dt; a.alt = Math.max(0, a.alt + v.vz * dt); if (v.leve) { a.rot = lim((a.rot || 0) - dt * 1.7, -1.1, 0); if (!v.chefe) v.ef.atordoar = { t: Math.max(v.ef.atordoar?.t || 0, .12), v: 0, ac: 0 }; } if (a.alt <= 0 && v.vz < 0) { const f = -v.vz; v.noAr = 0; v.vz = 0; a.alt = 0; if (v.leve) { if (v.time && a.d?.mov && a.d.q.caido?.es?.s) { a.rot = 0; a.pose = 'caido'; v.dorT = .24; v.surge = Math.max(v.surge || 0, .3); } else rel.anima(.25, k => a.rot = -1 * (1 - k) * (v.morto ? 0 : 1)); a.estica?.(1.2, .8, .22); } J.fx.poeira(v.x, v.y, f > 9 ? 14 : 7, v.zona?.l.poeira); if (f > 9) { J.mundo.treme(.06); toca('impacto_pesado', { forca: .6, pan: pan(v.x) }); } } }
 // empurrões, corpo contra corpo
 export function passaCorpo(v, dt) { if (v.noAr) voo(v, dt); if (Math.abs(v.kx) + Math.abs(v.ky) > .02) { move(v, v.kx * dt, v.ky * dt); const f = Math.exp(-dt * 9); v.kx *= f; v.ky *= f; } }
 export function separa(L) { for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.morto || b.morto || a.caido || b.caido || a.atravessa || b.atravessa) continue; const dx = b.x - a.x, dy = (b.y - a.y) / YV, d = Math.hypot(dx, dy) || .01, m = (a.r + b.r) * (a.time === b.time ? .95 : .72) - d; if (m <= 0) continue; const ux = dx / d, uy = dy / d * YV, fa = a.fixo ? 0 : b.fixo ? 1 : (b.peso || 1) / ((a.peso || 1) + (b.peso || 1)); const ka = a === J.heroi && b.time === 0 ? 0 : fa, kb = b === J.heroi && a.time === 0 ? 0 : 1 - fa; if (ka) move(a, -ux * m * ka * .5, -uy * m * ka * .5); if (kb && !b.fixo) move(b, ux * m * kb * .5, uy * m * kb * .5); } }

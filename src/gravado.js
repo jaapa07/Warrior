@@ -105,7 +105,7 @@ export default function reais({ sino, estalo, baque, metais, zunido }) {
       v.am(g, { g: q.f * (e === 'dor' ? .6 : e === 'morte' ? .9 : .8), taxa: t, a: .01, dur: e === 'dor' ? .3 : e === 'ataque' ? .7 : 1.6, cai: e === 'morte' ? .7 : 0 }); if (q.e) v.rev(q.e, q.e > .3 ? 'caverna' : 'sala');
     },
     passo(v, r, o) {
-      const ch = o.ch || 'terra', p = o.peso || 0; v.am(ch, { g: FORCA_PE[ch] || .6, taxa: r * (1.04 - p * .2) }); if (ch === 'grama') v.am('folhas', { g: .1, taxa: 1.5, dur: .16 });
+      const ch = o.ch || 'terra', p = o.peso || 0; if (ch === 'agua') { v.am('bolhas', { g: .34, taxa: r * 1.5, dur: .16 }); v.am('pingo', { em: .05, g: .26, taxa: r * .8 }); v.ruido({ dur: .16, tipo: 'bandpass', f: 1500 * r, ate: 640 * r, q: .7, g: .3, a: .012 }); return; } v.am(ch, { g: FORCA_PE[ch] || .6, taxa: r * (1.04 - p * .2) }); if (ch === 'grama') v.am('folhas', { g: .1, taxa: 1.5, dur: .16 });
       if (p > .5) { v.am('fundo', { g: p * .4, taxa: r * 1.1 }); if (p > 1) v.am('baque', { g: p * .3, taxa: r * .7 }); } if (o.malha) v.am('chapinha', { em: .015, g: .1, taxa: r * 1.7, dur: .12 }); else v.am('pano', { g: .07, taxa: 1.5, dur: .14 });
     },
 

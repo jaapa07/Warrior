@@ -19,7 +19,7 @@ export function inicia(canvas) {
   return gl;
 }
 
-function malha(nx, ny) {
+export function malha(nx, ny) {
   const gl = G.gl, v = [], id = [];
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx, j / ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; id.push(a, b, a + 1, a + 1, b, b + 1); }
@@ -105,19 +105,25 @@ export function noAlvo(a) { const gl = G.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, 
 
 // lote de quadrados instanciados (partículas, letras, barras)
 export class Lote {
-  constructor(max, attrs) {          // attrs: [tamanho, tamanho, ...] de floats por instância
+  constructor(max, attrs, m = G.quad) {          // attrs: [tamanho, tamanho, ...] de floats por instância
     const gl = G.gl; this.max = max; this.n = 0; this.passo = attrs.reduce((a, b) => a + b, 0); this.d = new Float32Array(max * this.passo);
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, G.quad.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.at = attrs; this.ni = m.n; gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, this.d.byteLength, gl.DYNAMIC_DRAW);
     let of = 0; attrs.forEach((s, i) => { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, s, gl.FLOAT, false, this.passo * 4, of * 4); gl.vertexAttribDivisor(i + 1, 1); of += s; });
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.quad.ib); gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bindVertexArray(null);
   }
   zera() { this.n = 0; }
   poe(...v) { if (this.n >= this.max) return; this.d.set(v, this.n++ * this.passo); }
   desenha() {
     if (!this.n) return; const gl = G.gl; gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.d, 0, this.n * this.passo);
-    gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, this.n);
+    gl.drawElementsInstanced(gl.TRIANGLES, this.ni, gl.UNSIGNED_SHORT, 0, this.n);
+  }
+  // manda tudo uma vez e desenha aos pedaços, na ordem em que entrou
+  sobe() { if (!this.n) return; const gl = G.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.d, 0, this.n * this.passo); }
+  trecho(de, ate) {
+    if (ate <= de) return; const gl = G.gl; gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); let of = de * this.passo; this.at.forEach((s, i) => { gl.vertexAttribPointer(i + 1, s, gl.FLOAT, false, this.passo * 4, of * 4); of += s; });
+    gl.drawElementsInstanced(gl.TRIANGLES, this.ni, gl.UNSIGNED_SHORT, 0, ate - de);
   }
 }
 

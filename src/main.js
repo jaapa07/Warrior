@@ -1,4 +1,5 @@
 // Começo: carrega, mostra o título, conta o prólogo e abre o mundo.
+import { fere, lanca, poeEfeito } from './combate.js';
 import { ajustaNpcs } from './vila.js';
 import { viva, ETAPAS } from './etapas.js';
 import { NPCS, MISSOES, CONVERSAS, TRANCAS } from './dados/historia.js';
@@ -75,5 +76,5 @@ async function entra(S) {
 }
 ajustaNpcs();
 J.x1c = campanha;
-if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.duelo1 = x1; J.passo = passo; J.ent = ent; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
+if (window.__leve) { J.dprTeste = window.__leve; window.J = J; J.itens = itens; J.duelo1 = x1; J.passo = passo; J.ent = ent; J.fere = fere; J.lanca = lanca; J.poeEfeito = poeEfeito; J.viva = viva; J.dados = { NPCS, MISSOES, LUGARES, PORTAS, ETAPAS, CONVERSAS, TRANCAS, INIMIGOS, GENTE, HEROIS }; }
 abre();

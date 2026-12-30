@@ -5,6 +5,7 @@ import { J, toca } from './ctx.js';
 import { rel, sorte, lim, escolhe } from './tempo.js';
 import { Heroi, calcula } from './heroi.js';
 import { move, distE, angE, YV } from './combate.js';
+import { derruba, ergue } from './peso.js';
 import { BASE, arq } from './carga.js';
 import { ui, el, $, esc } from './ui.js';
 import { ent } from './entrada.js';
@@ -131,23 +132,23 @@ export const x1 = {
   async entraArena() {
     if (this.pronta) return; const S = salva.novoJogo(), op = salva.ultimo(salva.todos())?.S?.op; if (op) S.op = { ...S.op, ...op }; S.op.dif = 1; S.vistos = { includes: () => true, push() {} }; S.lugar = 'ruinas'; J.S = S; J.x1 = this; J.dific = 1; J.som.volume({ musica: S.op.mus, efeitos: S.op.efe });
     const M = J.mundo, z = M.zona('ruinas'); M.hora = J.horaFixa = .52; if (!z.pronta) await z.carrega(); M.viz = null; M.passagem = 1; const velha = M.atual; M.atual = z; if (velha && velha !== z) velha.esvazia(); this.c = z.m(...C); this.z = z; await z.primeiros?.(); this.pronta = 1; document.body.classList.add('x1');
-    J.duelo = { perde: h => this.cai(h) };
+    J.duelo = { perde: (h, de, g) => this.cai(h, de, g) };
   },
   // no 2x2 a luta segue enquanto houver alguém de pé; se você cai, assume o parceiro
-  cai(h) {
+  cai(h, de, g) {
     const sobra = this.lados[h.time].find(v => v !== h && !v.caido); if (this.rede && !h.remoto && sobra && this.on === 1 && !h.caido) this.rede.manda({ t: 'caiu', n: this.nr, k: this.lados[0].indexOf(h) });      // ao vivo no 2x2: caiu um, o outro continua
     else if (this.rede) { if (this.on !== 1 || h.caido || h.remoto && !sobra) { h.hp = Math.max(1, h.hp); return; } if (!h.remoto) { h.hp = 1; h.invul = 99; h.tk++; h.ocupado = 'fim'; h.ef = {}; Object.assign(h.a, { pose: 'dor', alt: 0 }); this.ultimo = h; if (this.rede.dono) this.acaba(1); else this.rede.manda({ t: 'cai', n: this.nr }); return; } }
-    if (h.caido || this.on !== 1) { h.hp = Math.max(1, h.hp); return; } h.hp = 1; h.invul = 99; h.tk++; h.ocupado = 'fim'; h.ef = {}; h.a.pose = 'dor'; h.a.alt = 0; this.ultimo = h; const o = this.lados[h.time].find(v => v !== h && !v.caido); if (!o) return this.acaba(h.time ? 0 : 1);
-    h.caido = .01; h.hp = 0; if (h.time) h.morto = 1; this.deita(h); toca('morte', { forca: .8 }); J.mundo.treme(.08); if (h === this.rival) { this.rival = o; J.chefe = o; ui.chefe(o); }
+    if (h.caido || this.on !== 1) { h.hp = Math.max(1, h.hp); return; } h.hp = 1; h.invul = 99; h.tk++; h.ocupado = 'fim'; h.ef = {}; h.a.pose = 'dor'; h.a.alt = 0; this.ultimo = h; const o = this.lados[h.time].find(v => v !== h && !v.caido); if (!o) { this.deita(h, de, g); return this.acaba(h.time ? 0 : 1); }
+    h.caido = .01; h.hp = 0; if (h.time) h.morto = 1; this.deita(h, de, g); toca('morte', { forca: .8 }); J.mundo.treme(.08); if (h === this.rival) { this.rival = o; J.chefe = o; ui.chefe(o); }
     if (h === J.heroi) { ui.aviso(`Agora você é ${o.nome}.`, '#ffd76a'); rel.espera(.5).then(() => { if (this.on === 1 && J.heroi === h && !o.caido) { if (o.ocupado === 'golpe') { o.tk++; o.ocupado = null; o.a.pose = null; } J.heroi = o; J.semNome = o.nome; ui.grupo(); } }); }
   },
-  async deita(p) { const tem = p.a.tem('caido'); p.a.pose = tem ? 'caido' : 'dor'; if (!tem) await rel.anima(.4, k => { p.a.rot = -1.35 * k; }); },
+  deita(p, de, g) { return p.corpo ? p.deitou : (p.deitou = derruba(p, de || this.lados[1 - p.time].find(v => !v.caido), g)); },
   async poeLutadores(eu, ele, ia, par, iaP) {
     const F = LUTADORES[eu], R = LUTADORES[ele], h = new Heroi(F.h, ficha(F)), r = new (this.rede ? Remoto : Rival)(R, ficha(R)), T = [h, r]; h.nome = F.nome; r.nome = R.nome; r.ia = ia; this.par = par || null; if (par) { const A = LUTADORES[par[0]], B = LUTADORES[par[1]], a = new Heroi(A.h, ficha(A)), b = new (this.rede ? Remoto : Rival)(B, ficha(B)); a.nome = A.nome; b.nome = B.nome; a.ia = iaP || { e: PADRAO, q: .6 }; b.ia = { ...ia, e: PADRAO }; T.push(a, b); } document.body.classList.toggle('x2', !!par); J.semNome = F.nome; await Promise.all(T.map(async v => { await v.a._p.catch(() => {}); for (let i = 0; i < 200 && v.d.arte && v.a.arte !== v.d.arte && v.temRoupa(); i++) await new Promise(ok => setTimeout(ok, 40)); }));
     this.lados = [T.filter(v => !v.time), T.filter(v => v.time)]; J.grupo = this.lados[0]; J.heroi = h; J.inimigos = this.lados[1].slice(); this.rival = r; for (const v of T) { v.zona = this.z; v.a.zona = this.z; }
   },
   poeNoLugar() {
-    const [A, B] = this.lados; J.heroi = A[0]; this.rival = B[0]; J.semNome = A[0].nome; J.inimigos = B.slice(); this.ultimo = null; J.proj.length = 0; J.areas.length = 0; J.extras.length = 0; J.avisos.length = 0; this.todos().forEach(v => { const i = v.time, n = this.lados[i].indexOf(v), dy = this.par ? n ? -.75 : .75 : 0; v.caido = 0; v.morto = 0; v.quem = null; v.tk++; v.ocupado = null; v.ef = {}; v.hp = v.hpV = v.hpUI = v.st.hp; v.escudo = 0; v.invul = 0; v.noAr = 0; v.vz = 0; v.kx = v.ky = 0; v.cd = [0, 0, 0]; v.cdC = {}; v.cdK = 0; v.cdEsq = 0; v.fol = 1; v.df = 0; if (v.ia) v.ia.def = 0; v.contra = 0; v.imune = 0; v.fila = 0; v.provoca = 0; const L = i !== (this.rede && !this.rede.dono ? 1 : 0); v.net = null; v.poeXY(this.c.x + (L ? 1 : -1) * (n ? 2 : 1.7), this.c.y + dy); v.ang = L ? Math.PI : 0; Object.assign(v.a, { pose: null, alt: 0, rot: 0, incl: 0, alfa: 1, claro: 1, dir: 'lado', vira: L ? -1 : 1 }); }); ritmo.zera(); J.combateT = J.t;
+    const [A, B] = this.lados; J.heroi = A[0]; this.rival = B[0]; J.semNome = A[0].nome; J.inimigos = B.slice(); this.ultimo = null; J.proj.length = 0; J.areas.length = 0; J.extras.length = 0; J.avisos.length = 0; this.todos().forEach(v => { const i = v.time, n = this.lados[i].indexOf(v), dy = this.par ? n ? -.75 : .75 : 0; ergue(v, 1); v.caido = 0; v.morto = 0; v.quem = null; v.tk++; v.ocupado = null; v.ef = {}; v.hp = v.hpV = v.hpUI = v.st.hp; v.escudo = 0; v.invul = 0; v.noAr = 0; v.vz = 0; v.kx = v.ky = 0; v.cd = [0, 0, 0]; v.cdC = {}; v.cdK = 0; v.cdEsq = 0; v.fol = 1; v.df = 0; if (v.ia) v.ia.def = 0; v.contra = 0; v.imune = 0; v.fila = 0; v.provoca = 0; const L = i !== (this.rede && !this.rede.dono ? 1 : 0); v.net = null; v.poeXY(this.c.x + (L ? 1 : -1) * (n ? 2 : 1.7), this.c.y + dy); v.ang = L ? Math.PI : 0; Object.assign(v.a, { pose: null, alt: 0, rot: 0, incl: 0, alfa: 1, claro: 1, dir: 'lado', vira: L ? -1 : 1 }); }); ritmo.zera(); J.combateT = J.t;
   },
   async round(n) {
     this.nr = n; this.poeNoLugar(); this.on = 3; this.resta = TEMPO; this._s = null; J.trava = 1; ui.grupo(); J.chefe = this.rival; ui.chefe(this.rival); this.marca(); ui.nomeGrande(this.placar[0] === 1 && this.placar[1] === 1 ? 'Último round' : 'Round ' + n, '', 1); toca('trompa', { forca: .6 }); await rel.espera(1.5, 1); J.trava = 0; this.on = 1; ui.nomeGrande('Lute!', '', 0, 1); if (this.jaFim) rel.espera(.05).then(() => this.acaba(this.jaFim.q)); toca('turno');

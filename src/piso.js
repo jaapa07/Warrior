@@ -8,4 +8,4 @@ const NOME = { g: 'grama', t: 'terra', n: 'neve', l: 'laje', w: 'tabua' }, MAPA 
   ruinas: '24t8l50t6l51t5l54t2l54t4l53t3l54t3l53t4l52t5l34t8l9t5l32t12l7t5l30t16l5t4l30t18l4t4l30t18l6t14w17t20l5t14w17t20l5t14w17t20l5t14w17t20l5t14w18t18l6t14w18t18l6t14w19t16l7t14w21t12l14t6l26t8l16t7l49tl2tg4l50t7l48t8l49t8l47t9l47t6l49t6l43tl4t7l44tl4t7l12t',
 }, abre = {};
 const mapa = id => abre[id] ??= MAPA[id].replace(/(\d+)(\w)/g, (_, n, c) => c.repeat(+n));
-export function pisoEm(v) { const z = v.zona; if (!z || !MAPA[z.id]) return piso(z); const p = z.p(v.x, v.y), c = mapa(z.id)[Math.max(0, Math.min(31, Math.floor(p.y / 756 * 32))) * 56 + Math.max(0, Math.min(55, Math.floor(p.x / 1344 * 56)))]; return NOME[c] || piso(z); }
+export function pisoEm(v) { const z = v.zona; if (!z || !MAPA[z.id]) return piso(z); const p = z.p(v.x, v.y); if (z.ag?.[(p.y / 4 | 0) * 336 + (p.x / 4 | 0)] > .1) return 'agua'; const c = mapa(z.id)[Math.max(0, Math.min(31, Math.floor(p.y / 756 * 32))) * 56 + Math.max(0, Math.min(55, Math.floor(p.x / 1344 * 56)))]; return NOME[c] || piso(z); }

@@ -76,7 +76,7 @@ const vaiAte = async g => { const z = g.z || missoes.onde(NPCS[g.npc])?.z, t = t
 
 // ---- grupo
 const pct = v => (v * 100).toFixed(v * 100 % 1 ? 1 : 0).replace('.', __IDIOMA__ === 'pt' ? ',' : '.') + '%';
-function pose(id, alt = innerWidth < 720 ? 168 : 230) { const d = folha(id), q = d.q.frente || d.q.lado, k = alt / q.h; return `<span class="pose" style="width:${q.w * k}px;height:${alt}px;background-image:url(${BASE}a_${id}.webp);background-position:${-q.x * k}px ${-q.y * k}px;background-size:0" data-pose="${id}" data-k="${k}"></span>`; }
+function pose(id, alt = innerWidth < 720 ? 168 : 230) { const d = folha(id), q = d.q.fig || d.q.frente || d.q.lado, k = alt / q.h; return `<span class="pose" style="width:${q.w * k}px;height:${alt}px;background-image:url(${BASE}a_${id}.webp);background-position:${-q.x * k}px ${-q.y * k}px;background-size:0" data-pose="${id}" data-k="${k}"></span>`; }
 const nvClasse = id => id === 'guerreiro' && NOVAS ? NV_AUREN : NV_CLASSE;
 const talBt = (s, t, i, q, a) => { const f = s.nv < (t[3] || 1); return `<button type="button" data-a="${a}" data-i="${i}" ${s.pt && q < TAL_MAX && !f ? '' : 'disabled'} class="${f ? 'tr' : ''}"><strong>${t[0]}</strong><span>${t[1]}</span><i>${'●'.repeat(q)}${'○'.repeat(TAL_MAX - q)}</i></button>`; };
 function talentos(id, s) {

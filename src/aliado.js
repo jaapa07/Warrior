@@ -3,6 +3,7 @@ import { J, toca, pan, atras } from './ctx.js';
 import { rel, E, dist, sorte, lim, escolhe } from './tempo.js';
 import { Ator, temFolha } from './ator.js';
 import { Vivo, move, arco, atira, fere, distE, angE, visao, YV } from './combate.js';
+import { derruba, ergue } from './peso.js';
 import { caminho, mede, em } from './caminho.js';
 import { pisoEm } from './piso.js';
 
@@ -17,7 +18,7 @@ export class Aliado extends Vivo {
     this.a = o.objeto ? J.objs.atorObj(o.arte, { x: 0, y: 0 }, zona, { tam: o.tam || 1 }) : faz(o, zona); this.fixo = this.objeto; this.casa = null; this.cdG = sorte(.4, 1.2); this.esp = 0; this.falaT = 0; if (o.objeto) this.peso = 99;
   }
   poe(px, py) { const q = this.objeto ? { x: px, y: py } : this.zona.perto(px, py), m = this.zona.m(q.x, q.y); this.poeXY(m.x, m.y); this.casa = { ...m }; if (this.o.vira) this.a.vira = this.o.vira; return this; }
-  quadro(dt) { this.vv = 0; if (this.poseT > 0 && ((this.poseT -= dt) <= 0 || this.caido)) { this.poseT = 0; this.a.pose = null; } if (this.caido) { this.caido += dt; if (!J.combate && this.caido > 1.6 && !this.objeto) this.levanta(.6); } else if (!this.objeto && !this.parado && !this.ocupado && (!J.trava || this.passeia)) this.pensa(dt); const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
+  quadro(dt) { this.vv = 0; if (this.poseT > 0 && ((this.poseT -= dt) <= 0 || this.caido)) { this.poseT = 0; this.a.pose = null; } if (this.caido) { this.caido += dt; if (!J.combate && this.caido > 1.6 && !this.objeto) this.levanta(.6); } else if (!this.objeto && !this.parado && !this.ocupado && (!J.trava || this.passeia)) this.pensa(dt); this.corpo?.(dt); const a = this.a; a.x = this.x; a.y = this.y; a.zona = this.zona; a.quadro(dt); a.passoAnim?.(dt, this.vv); }
   anda(dx, dy, dt, f = 1) { const v = J.heroi.st.vel * 1.16 * (J.montaria?.passo() || 1) * f * (this.tem('lento') ? .55 : 1); if (Math.abs(dx) > .1) this.a.vira = dx > 0 ? 1 : -1; if (HEROI_ARTE.includes(this.o.arte)) this.a.olha(dx, dy); if (move(this, dx * v * dt, dy * v * dt * YV)) this.vv = v * Math.hypot(dx, dy); }
   irAte(x, y, dt, f = 1, perto = .3) { const dx = x - this.x, dy = (y - this.y) / YV, d = Math.hypot(dx, dy); if (d < perto) return true; this.anda(dx / d, dy / d, dt, f * lim(d * 1.6, .45, 1)); return false; }
   // vai até um ponto: em linha reta quando dá, pelo caminho quando há coisa no meio ou quando enroscou
@@ -47,8 +48,8 @@ export class Aliado extends Vivo {
     await rel.anima(.22, k => { const s = Math.sin(k * 3.14); if (!a.b) a.incl = .2 * s; a.rx = cx * .24 * s; }, E.lin); a.incl = a.rx = 0; if (h) a.pose = null; if (tk === this.tk) this.ocupado = null; if (Math.random() < .12) J.balao?.(this, escolhe(this.o.grito || ['Toma!', 'Por aqui não!', 'Mais um!']));
   }
   apanhou(de, d) { this.bate = J.t; this.a.empurra?.((this.x > de.x ? 1 : -1) * .06, 0); if (this.objeto) J.fx.poeira(this.x, this.y - .2, 4); }
-  cai() { if (this.caido) return; this.caido = .01; this.tk++; this.ocupado = null; this.ef = {}; this.escudo = 0; const a = this.a; a.claro = .6; toca(this.objeto ? 'explosao' : 'morte', { forca: .6 }); J.fx.poeira(this.x, this.y, 12); if (!this.objeto) rel.anima(.45, k => a.rot = -1.3 * k, E.entra); this.aoCair?.(this); }
-  levanta(q = .6) { if (!this.caido) return; this.caido = 0; this.hp = Math.round(this.st.hp * q); const a = this.a; a.claro = 1; if (!this.objeto) rel.anima(.4, k => a.rot = -1.3 * (1 - k), E.sai); this.invul = 1.4; J.fx.coluna(this.x, this.y, '#9fe0a8', .7, .8); toca('cura', { forca: .5 }); }
+  cai(de, o) { if (this.caido) return; this.caido = .01; this.tk++; this.ocupado = null; this.ef = {}; this.escudo = 0; const a = this.a; a.claro = .6; toca(this.objeto ? 'explosao' : 'morte', { forca: .6 }); if (this.objeto) J.fx.poeira(this.x, this.y, 12); else derruba(this, de, o); this.aoCair?.(this); }
+  levanta(q = .6) { if (!this.caido) return; this.caido = 0; this.hp = Math.round(this.st.hp * q); const a = this.a; a.claro = 1; if (!this.objeto) ergue(this); this.invul = 1.4; J.fx.coluna(this.x, this.y, '#9fe0a8', .7, .8); toca('cura', { forca: .5 }); }
 }
 
 // ---- fogo de uma etapa, quente ou frio: { fogo: 1 ou 'frio', x, y, h }

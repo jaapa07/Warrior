@@ -7,15 +7,15 @@ const MAX = 32, TAU = Math.PI * 2, { sin, cos, abs, hypot, atan2, PI } = Math;
 const max0 = v => v > 0 ? v : 0, suave = (a, b, v) => { const k = lim((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const volta = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a; }, frente = a => { while (a > 4.2) a -= TAU; while (a < -2.1) a += TAU; return a; };      // frente: gira pelo lado de fora do corpo, nunca por dentro
 
-export const V_OSSO = `in vec2 a;layout(location=1) in vec2 uv;layout(location=2) in vec4 oi;layout(location=3) in vec4 op;uniform vec4 C;uniform vec2 P,O,esc,tf;uniform vec3 B[${MAX * 2}];uniform float alt,Hz,vira,nat,rot,incl,t,pano,sombra,sk;out vec2 u,q;out float hy;
+export const V_OSSO = `in vec2 a;layout(location=1) in vec2 uv;layout(location=2) in vec4 oi;layout(location=3) in vec4 op;uniform vec4 C;uniform vec2 P,O,esc,tf;uniform vec3 B[${MAX * 2}];uniform float alt,Hz,vira,nat,rot,incl,t,pano,sombra,sk,sh;out vec2 u,q;out float hy,ha;
 void main(){
   u=uv/tf;hy=clamp(-a.y,0.,1.5);vec3 r=vec3(a,1.);vec2 l=vec2(0.);
   for(int i=0;i<4;i++){int j=int(oi[i])*2;l+=op[i]*vec2(dot(B[j],r),dot(B[j+1],r));}
   if(sombra<.5){
     float longe=smoothstep(.2,.55,abs(a.x))*smoothstep(1.05,.3,hy);l.x+=pano*longe*sin(t*5.2+hy*7.+a.x*4.)*.014;l.y+=pano*longe*sin(t*4.1+a.x*9.)*.01;
     l.x-=incl*l.y*nat;l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l.y-=alt;
-  }else{l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l=vec2(l.x*(1.-alt*.25)-l.y*sk,l.y*.3+alt*.12);}
-  vec2 m=P+l;q=(m-O)*Hz;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);
+  }else{l*=esc;l.x*=vira;float s=sin(rot*vira),k=cos(rot*vira);l=mat2(k,s,-s,k)*l;l=vec2(l.x*(1.-alt*.25)-l.y*sk,l.y*sh+alt*.12);}
+  ha=-l.y;vec2 m=P+l;q=(m-O)*Hz;gl_Position=vec4((m-C.xy)*C.zw,0.,1.);
 }`;
 
 // ---- malha: grade por camada, com o peso de cada osso pela distância
@@ -35,16 +35,29 @@ function malha(tiras) {
 }
 function segm(x, y, b) { const dx = b.x2 - b.x, dy = b.y2 - b.y, k = lim(((x - b.x) * dx + (y - b.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return hypot(x - b.x - dx * k, y - b.y - dy * k); }
 
-const cache = new Map(), POSE = new Set(['ga', 'gb', 'ga2', 'gb2', 'mag', 'dash', 'dor', 'sopra']);
+const cache = new Map(), POSE = new Set(['ga', 'gb', 'ga2', 'gb2', 'mag', 'dash', 'dor', 'sopra', 'fa', 'fb', 'fc', 'ta', 'tb', 'tc']);
 export const temOsso = d => !!d.es;
 // lê a ficha do esqueleto e monta o que não muda: ossos em repouso, pernas, correntes (capa, rabo, orelha) e malhas
-function corpo(d, Q) {
-  if (cache.has(Q)) return cache.get(Q); const E = Q.es, un = d.un, X = v => (v - Q.px) / un, Y = v => (v - Q.py) / un;
+export function corpo(d, Q) {
+  if (cache.has(Q)) return cache.get(Q); const E = Q.es, un = Q.un || d.un, X = v => (v - Q.px) / un, Y = v => (v - Q.py) / un;
   const O = E.b.map(([n, p, x, y, x2, y2], i) => { const o = { n, p, i, x: X(x), y: Y(y), x2: X(x2), y2: Y(y2) }; o.L = hypot(o.x2 - o.x, o.y2 - o.y) || .001; o.a = atan2((o.x2 - o.x) * E.D, o.y2 - o.y); return o; }), ix = {}; O.forEach(o => ix[o.n] = o.i);      // a: direção em repouso; 0 = para baixo, 90° = para a frente, 180° = para cima
   const tiras = E.c.map(([ax, ay, w, h, ox, oy, L, s, k = 1]) => ({ r: [ax, ay, w, h], o: { x: X(ox), y: Y(oy), w: w / k / un, h: h / k / un }, L: L.map(i => O[i]), s: s || .05, cel: un * .045 * k }));
   const c = { O, ix, D: E.D, k: E.k, jeito: E.j || 'soco', arma: E.w || 'A', f: E.f || {}, m: malha(tiras), ms: E.s ? malha([{ r: E.s.slice(0, 4), o: { x: X(E.s[4]), y: Y(E.s[5]), w: E.s[2] / E.s[6] / un, h: E.s[3] / E.s[6] / un }, L: O.filter(o => o.n[0] !== '_'), s: .13, cel: un * .08 * E.s[6] }]) : null };
   c.pernas = (E.p || []).map(([co, ca, pe, fase, f = 1, px, py, r0 = 0]) => { const a = O[ix[co]], b = O[ix[ca]], p = pe ? O[ix[pe]] : null, tx = b.x2, ty = b.y2, z = (b.x - a.x) * (ty - a.y) - (b.y - a.y) * (tx - a.x), jo = f < 0 ? -E.D : abs(z) < a.L * b.L * .12 ? E.D : Math.sign(z); f = abs(f); return { a, b, p, fase, f, tx: px === undefined ? tx : X(px), ty: py === undefined ? ty : Y(py), jo, comp: a.L + b.L, r0: r0 * GR, d0: hypot(tx - a.x, ty - a.y) }; });
-  c.cadeias = (E.z || []).map(([L, tipo, f = 1, pe]) => ({ L: L.map(n => ix[n]).filter(i => i !== undefined), tipo, f, pe })); c.motor = (E.m || []).map(m => ({ ...m, i: ix[m.o] })); c.alt = Math.max(...O.map(o => -Math.min(o.y, o.y2))); c.duas = ix.h1 !== undefined && O[ix.h1].p === ix.t; c.passada = c.pernas.length ? c.pernas.reduce((s, p) => s + p.comp, 0) / c.pernas.length : .4; cache.set(Q, c); return c;
+  c.cadeias = (E.z || []).map(([L, tipo, f = 1, pe]) => ({ L: L.map(n => ix[n]).filter(i => i !== undefined), tipo, f, pe })); c.mole = new Uint8Array(O.length); for (const z of c.cadeias) for (const i of z.L) c.mole[i] = 1; c.motor = (E.m || []).map(m => ({ ...m, i: ix[m.o] })); c.alt = Math.max(...O.map(o => -Math.min(o.y, o.y2))); c.duas = ix.h1 !== undefined && O[ix.h1].p === ix.t; c.passada = c.pernas.length ? c.pernas.reduce((s, p) => s + p.comp, 0) / c.pernas.length : .4; c.d = d; cache.set(Q, c); return c;
+}
+// dois desenhos do mesmo corpo: quanto cada osso de A gira para ficar como em B, e quanto o tronco e os pés andam
+const pares = new Map(), TRONCO = ['q', 't', 'g'];
+function par(A, B) {
+  let m = pares.get(A); if (!m) pares.set(A, m = new Map()); let T = m.get(B); if (T) return T; const n = A.O.length, g = new Float32Array(n), longe = new Uint8Array(n), W = new Float32Array(n), S = [], e = A.D * B.D; let x = 0, y = 0, k = 0;
+  const cima = o => A.ix.g === undefined && o.n === 'q' && abs(o.a) < PI / 2 ? volta(o.a + PI) : o.a;      // o quadril ora foi desenhado para cima, ora para baixo
+  const vira = (dx, dy, w) => { const c = cos(w), s = sin(w) * A.D; return [dx * c + dy * s, dy * c - dx * s]; };
+  A.O.forEach((o, i) => {
+    const b = B.O[B.ix[o.n]], pai = o.p >= 0 ? W[o.p] : 0; g[i] = b ? volta(cima(b) - cima(o) - pai) : 0; W[i] = pai + g[i]; longe[i] = o.n[1] === 'f' && (o.n[0] === 't' || o.n[0] === 'f') ? 1 : 0; const P = o.p >= 0 ? A.O[o.p] : null, v = P ? vira(o.x - P.x, o.y - P.y, W[o.p]) : [o.x, o.y]; S[i] = P ? [S[o.p][0] + v[0], S[o.p][1] + v[1]] : v;
+    if (b && TRONCO.includes(o.n)) { x += b.x * e - S[i][0]; y += b.y - S[i][1]; k++; if (o.n !== 'q' || A.ix.g !== undefined) { const f = vira(o.x2 - o.x, o.y2 - o.y, W[i]); x += b.x2 * e - S[i][0] - f[0]; y += b.y2 - S[i][1] - f[1]; k++; } }
+  });
+  const p = A.pernas.map(l => { const q = B.pernas.find(v => v.a.n === l.a.n), o = B.O[B.ix[l.b.n]], f = l.p && B.O[B.ix[l.p.n]]; return q || o ? [(q ? q.tx : o.x2) * e - l.tx, (q ? q.ty : o.y2) - l.ty, f ? volta(f.a - l.p.a) : 0, l.a.n[1] === 'f' ? 1 : 0] : [0, 0, 0, 0]; });
+  m.set(B, T = { g, longe, x: k ? x / k : 0, y: k ? y / k : 0, p }); return T;
 }
 
 export class Boneco {
@@ -56,10 +69,21 @@ export class Boneco {
   apanha(f = 1) { this.dor = Math.max(this.dor, f); }
   gesticula(n, f) { const A = this.dono; if (A?.d.q.medo && (n === 'medo' || n === 'susto')) { A.medoT = A.t + (n === 'medo' ? 2.6 : 1.5); return n === 'medo' ? 2.4 : 1.1; } return this.c.k === 'gente' && !this.c.f.ch ? comeca(this, n, f) : 0; }      // aceno, susto, viva…: veja gestos.js
   // outro desenho do mesmo corpo entrou em cena: herda o embalo e solta a capa
-  entra(o) { this.zr.fill(0); this.zv.fill(0); this.w0.fill(0); this.ac = null; this.bt = undefined; if (!o) return; this.corre = o.corre; this.dor = o.dor; o.dor = 0; const { c } = this, tras = i => c.O[i].x * c.D < 0, v = o.c.cadeias.find(z => z.tipo === 'capah'), w = v ? o.zr[v.L[0]] - .3 : 0; for (const z of c.cadeias) if (z.tipo === 'capah') z.L.forEach(i => this.zr[i] = o.c.k === 'gente' ? .3 : 0); else if (w && z.tipo === 'capa' && tras(z.L[0])) z.L.forEach(i => this.zr[i] = w); }
+  entra(o) { this.zr.fill(0); this.zv.fill(0); this.w0.fill(0); this.ac = null; this.bt = undefined; this.tw = null; this.wv = 0; if (!o) return; if (this.c.d.mov) { this.ac = o.ac; o.ac = null; } this.corre = o.corre; this.dor = o.dor; o.dor = 0; const { c } = this, tras = i => c.O[i].x * c.D < 0, v = o.c.cadeias.find(z => z.tipo === 'capah'), w = v ? o.zr[v.L[0]] - .3 : 0; for (const z of c.cadeias) if (z.tipo === 'capah') z.L.forEach(i => this.zr[i] = o.c.k === 'gente' ? .3 : 0); else if (w && z.tipo === 'capa' && tras(z.L[0])) z.L.forEach(i => this.zr[i] = w); }
 
+  // dobra este desenho, junta por junta, na direção de outro (w: 0 nada, 1 igual a ele). w2: pernas de longe
+  rumo(o, w, w2 = w) {
+    if (!o || o === this.c || !(w || w2)) return; const T = par(this.c, o), { r } = this, du = this.c.f.duro; for (let i = 0; i < r.length; i++) { const g = T.g[i] * (T.longe[i] ? w2 : w), x = this.c.mole[i] ? .4 : du ? .3 : 9; r[i] += lim(g, -x, x); } this.rx += T.x * w; this.ry += T.y * w;      // duro: desenho de uma peça só, os braços quase não dobram
+    T.p.forEach((q, j) => { const P = this.pes[j], k = q[3] ? w2 : w, H = du ? this.c.passada * .3 : 9; P.x += lim(q[0] * k, -H, H); P.y += lim(q[1] * k, -H, H); P.r += du ? lim(q[2] * k, -.25, .25) : q[2] * k; });
+  }
+  // desenho-chave: sai já dobrado para o próximo (vai) e entra dobrado para o anterior (de), assentando com embalo
+  vai(c, w) { this.pv = c; this.wv = w; }
+  vem(c, w, dur, s) { this.de = c; this.tw = { w, d: dur, s, t: 0 }; }
+  chaves(dt) {
+    if (this.wv) { this.rumo(this.pv, this.wv); this.wv = 0; } const q = this.tw; if (!q) return; q.t += dt; const k = q.t / q.d; if (k >= 1) return void (this.tw = null); const z = k - 1; this.rumo(this.de, -q.w * ((q.s + 1) * z * z * z + q.s * z * z));
+  }
   // quanto do ciclo passa neste quadro: o pé apoiado anda para trás na velocidade do chão
-  ritmo(dt, vel, tam) { const c = this.c, H = c.passada, v = vel / tam / H, alvo = lim((v - 2.1) / 2.6, 0, 1); this.corre = mis(this.corre, alvo, 1 - Math.exp(-dt * 8)); const g = GANHO[c.f.vert ? 'bip' : c.k] || GANHO.bip, k = this.corre, passo = mis(g[0], g[1], k) * (c.f.passada || 1), ap = mis(g[2], g[3], k); return Math.min(v * ap / passo, c.f.ritmo || 2.7) * dt; }
+  ritmo(dt, vel, tam) { const c = this.c, H = c.f.leg || c.passada, v = vel / tam / H, alvo = lim((v - 2.1) / 2.6, 0, 1); this.corre = mis(this.corre, alvo, 1 - Math.exp(-dt * 8)); if (c.f.volta) return Math.min(vel / tam / c.f.volta, c.f.ritmo || 2.7) * dt; const g = GANHO[c.f.vert ? 'bip' : c.k] || GANHO.bip, k = this.corre, passo = mis(g[0], g[1], k) * (c.f.passada || 1), ap = mis(g[2], g[3], k); return Math.min(v * ap / passo, c.f.ritmo || 2.7) * dt; }
   // aponta um osso para uma direção (0 baixo, 90° frente, 180° cima), descontando o que os pais já giraram
   mira(n, alvo, w, dpai, esp) { const o = this.c.O[this.c.ix[n]]; if (!o || w <= 0) return dpai; const g = (esp ? -frente(alvo + o.a) : frente(alvo - o.a)) * w; this.r[o.i] += g - dpai * w; return dpai + this.r[o.i]; }
   gira(n, v) { const i = this.c.ix[n]; if (i !== undefined) this.r[i] += v; }
@@ -67,10 +91,30 @@ export class Boneco {
   quadro(a, dt) {
     const { c, r, sx, sy, dx, dy } = this; r.fill(0); sx.fill(1); sy.fill(1); dx.fill(0); dy.fill(0); this.rx = this.ry = this.rr = 0; this.ex = this.ey = 1; const t = a.t + this.f0 * 20, an = a.andando;
     if (this.dor > 0) this.dor = Math.max(0, this.dor - dt / .24); if (this.ac) { const q = this.ac; q.t += dt; if (q.f === 1 && q.t > q.d + q.v + (q.g || 0)) this.ac = null; else if (q.f === 2 && q.t > q.v) this.ac = null; }
-    this.pes = c.pernas.map(p => ({ x: p.tx, y: p.ty, r: p.r0 })); (KIND[c.k] || KIND.bip).call(this, a, t, an, dt); if (c.f.ch) this.chega(a, t); this.correntes(a, t, an, dt); this.monta();
+    this.pes = c.pernas.map(p => ({ x: p.tx, y: p.ty, r: p.r0 })); (KIND[c.k] || KIND.bip).call(this, a, t, an, dt); if (c.f.ch) this.chega(a, t); if (a.frea > 0) this.breca(a.frea); if (a.bal || a.balV) this.cede(a); if (a.deita) this.larga(a.deita); this.chaves(dt); this.correntes(a, t, an, dt); this.monta();
+  }
+  // empurrado por fora (pancada, arranque, freada): os pés ficam, o quadril cede, o tronco vai mais e cabeça e braços chegam depois
+  cede(a) {
+    const { c } = this, D = c.D, s = a.dir !== 'lado' && !a.pose && a.d.q.lado ? D : a.vira, f = a.bal * s, v = lim(a.balV * s * .045, -.28, .28), H = c.passada, m = c.k === 'morto' ? .3 : 1;
+    if (c.ix.t === undefined || c.ix.g !== undefined || c.k === 'patas') { this.rr -= f * .4 * m; this.rx += D * f * H * .22; this.gira('g', (-f * .35 + v * .7) * m); this.gira('c', (-f * .3 + v * .8) * m); return; }
+    this.rx += D * f * H * .34 * m; this.ry += abs(f) * H * .09 * m; this.gira('q', -f * .12 * m); this.gira('t', -f * .78 * m); this.gira('c', (-f * .22 + v * .9) * m); for (const [l, k] of [['a', 1], ['b', .8]]) { this.gira('b' + l, (-f * .3 - v) * k * m); this.gira('a' + l, (-f * .15 - v * .8) * k * m); }
+  }
+  // freada: quadril desce e fica para trás, o tronco segura e o pé da frente finca adiante
+  breca(e) {
+    const { c } = this, D = c.D, H = c.passada, v = c.f.vert; this.ry += e * H * (v ? .1 : .13); if (v) { this.gira('c', -e * .06); this.pes.forEach((p, j) => { p.x += Math.sign(c.pernas[j].tx) * e * H * .05; }); return; } if (c.ix.t === undefined || c.ix.g !== undefined) return;
+    this.rx -= D * e * H * .1; this.gira('q', e * .05); this.gira('t', e * .27); this.gira('c', -e * .17); this.gira('ba', e * .14); this.gira('bb', -e * .2); this.gira('ab', e * .2); let m = 0; this.pes.forEach((p, j) => { if (p.x * D > this.pes[m].x * D) m = j; }); this.pes.forEach((p, j) => { if (j === m) { p.x += D * e * H * .16; p.r += e * .14; } else p.x += D * e * H * .05; });
+  }
+  // sem força: braços abertos, cabeça para trás, joelhos dobrados
+  larga(k) {
+    const e = suave(0, 1, k), { c } = this, H = c.passada;
+    if (c.k === 'pose' && c.ix.t !== undefined) {      // desenho de dor: o corpo se estica no eixo da queda, com as pernas quase juntas
+      const vai = (n, alvo, max, pai) => { const o = c.O[c.ix[n]]; if (!o) return pai; const w = lim(volta(alvo - o.a) - pai, -max, max) * e; this.r[o.i] += w; return pai + w; }; vai('c', PI + .1, .5, vai('t', PI, .7, 0));
+      let f = 0; this.pes.forEach((p, j) => { if (p.x * c.D > this.pes[f].x * c.D) f = j; }); this.pes.forEach((p, j) => { const l = c.pernas[j], q = j === f ? 1 : 0; p.x += (l.a.x + c.D * H * (q ? .2 : -.04) - p.x) * e * .85; p.y += (l.a.y + l.comp * (q ? .9 : .985) - p.y) * e; p.r += e * (q ? -.2 : .1); }); return;
+    }
+    this.gira('ba', e * 1.15); this.gira('bb', e * .75); this.gira('aa', e * .35); this.gira('ab', e * .5); this.gira('c', e * .28); this.gira('t', e * .1); this.pes.forEach((p, j) => { p.y -= e * H * (j ? .1 : .26); p.x += this.c.D * e * H * (j ? .04 : .2); p.r += e * (j ? .25 : -.3); });
   }
   chega(a, t) {
-    const { c } = this, F = c.f, tp = a.t - (a._tn ?? -9), vem = a._ant; if (F.ch === 'lado' ? !POSE.has(vem) : 0) return; const C = CHEGA[F.ch === 'gb' && a.golpe < 0 ? 'gc' : F.ch], D = c.D, k = lim(tp / C.d, 0, 1), q = k - 1, e = 1 - (1 + (C.s + 1) * q * q * q + C.s * q * q), solta = c.duas ? .3 : 1, forca = (F.ch === 'ga' && vem === 'gb' ? 1.35 : 1) * (F.tiro || 1), v = e * forca;
+    const { c } = this, F = c.f, tp = a.t - (a._tn ?? -9), vem = a._ant; if (F.ch === 'lado' ? !POSE.has(vem) : 0) return; const C = F.vert && CHEGA[F.ch + 'v'] || CHEGA[F.ch === 'gb' && a.golpe < 0 ? 'gc' : F.ch], D = c.D, k = lim(tp / C.d, 0, 1), q = k - 1, e = 1 - (1 + (C.s + 1) * q * q * q + C.s * q * q), solta = c.duas ? .3 : 1, forca = (F.ch === 'ga' && vem === 'gb' ? 1.35 : 1) * (F.tiro || 1), v = e * forca;
     if (v) { this.rx += D * C.x * v; this.ry += C.y * v; this.rr += C.r * v; this.gira('t', C.t * v); this.gira('c', C.c * v); for (const [l, f] of [['a', 1], ['b', .85]]) { const w = C.b * v * solta * f * (F['x' + l] ?? 1); this.gira('b' + l, w); this.gira('a' + l, w * .6); } this.gira('h1', C.h * v * (F.fh ?? 1)); this.gira('h2', C.h * v * (F.fh ?? 1) * .8); }
     if (F.ch === 'ga') { const w = suave(0, .5, tp - C.d); this.gira('t', .06 * w); this.gira('h1', .09 * w); this.rx -= D * .015 * w; if (tp > .4) { const z = sin(t * 52) * .01 * suave(.4, .9, tp); this.gira('t', z); this.gira('h1', -z * 1.6); } } else if (F.ch === 'gb') { const w = suave(.02, .3, tp - C.d); this.gira('t', .05 * w); this.gira('h1', -.1 * w); this.gira('ba', -.06 * w); this.gira('bb', -.06 * w); }
     if (F.ch === 'dash') for (const p of this.pes) { p.x += this.rx; p.y += this.ry; }
@@ -87,7 +131,7 @@ export class Boneco {
   correntes(a, t, an, dt) {
     const { c, r, zr, zv, W } = this, D = c.D, h = Math.min(dt, .04); for (const z of c.cadeias) {
       const T = CADEIA[z.tipo] || CADEIA.pano; z.L.forEach((i, j) => {
-        const o = c.O[i], pai = o.p >= 0 ? W[o.p] : 0, alvo = (T.onda * sin(t * T.w - j * T.at + o.x * 3) + (T.anda || 0) * an * sin(a.passo * TAU * (T.dobro ? 2 : 1) - j * T.at) - (c.k === 'gente' ? .07 * lim(o.x * 7, -1, 1) * -D : T.vento) * an * (1 + this.corre * .6) * (j ? .7 : 1)) * z.f - (this.ac ? this.gesto().s * T.golpe * z.f : 0) + (T.perna && z.pe !== undefined && this.pes[z.pe] ? (this.pes[z.pe].x - c.pernas[z.pe].tx) * c.D / c.pernas[z.pe].comp * T.perna * z.f * (j ? .4 : 1) : 0) + (T.cai ? T.cai * (1 - an * (.55 + .45 * this.corre)) : 0) + (z.mais || 0);
+        const o = c.O[i], pai = o.p >= 0 ? W[o.p] : 0, alvo = (T.onda * sin(t * T.w - j * T.at + o.x * 3) + (T.anda || 0) * an * sin(a.passo * TAU * (T.dobro ? 2 : 1) - j * T.at) - (c.k === 'gente' || c.f.vert ? .07 * lim(o.x * 7, -1, 1) * -D : T.vento) * an * (1 + this.corre * .6) * (j ? .7 : 1)) * z.f - (this.ac ? this.gesto().s * T.golpe * z.f : 0) + (T.perna && z.pe !== undefined && this.pes[z.pe] ? (this.pes[z.pe].x - c.pernas[z.pe].tx) * c.D / c.pernas[z.pe].comp * T.perna * z.f * (j ? .4 : 1) : 0) + (T.cai ? T.cai * (1 - an * (.55 + .45 * this.corre)) : 0) + (a.frea && !c.f.vert ? a.frea * (j ? .6 : .38) : 0) + (z.mais || 0);
         const dp = pai - this.w0[i]; this.w0[i] = pai; if (abs(dp) < 1) zr[i] -= dp * T.solto; zv[i] += ((alvo - zr[i]) * T.k - zv[i] * T.c) * h; zr[i] = lim(zr[i] + zv[i] * h, -T.max, T.max); r[i] += zr[i];
       });
     }
@@ -150,9 +194,10 @@ KIND.quad = function (a, t, an, dt) {
   const bal = sin(p + .6), dois = sin(p * 2 + .7); this.ry = an * (H * .05 + mis(dois * .012, -max0(sin(p - 1.1)) * H * .3, g)) + (1 - an) * res * .004; this.rr = an * bal * .1 * g + an * (1 - g) * dois * .012; this.gira('t', an * (cos(p + .4) * .14 * g + sin(p) * .02 * (1 - g))); this.gira('g', an * (-bal * .1 * g + dois * .05 * (1 - g)) + (1 - an) * sin(t * .9) * .03); this.gira('c', an * (-bal * .08 * g - dois * .03) + (1 - an) * sin(t * 1.3 + 1) * .035); if (a.pasto) { this.gira('g', -a.pasto * 1.5); this.gira('c', -a.pasto * (.5 + .06 * sin(t * 5))); } const it = c.ix.t; if (it !== undefined) this.sx[it] = 1 + res * .014 * (1 - an * .5);
   const { p: P, b: B, s: S } = q, tr = q.tr > .75 ? sin(t * 46) * .012 * (q.tr - .75) * 4 : 0, frente = (x, y, r) => c.pernas.forEach((l, j) => { if (l.fase % 2) { ps[j].x += D * x * (l.fase === 1 ? 1 : .8); ps[j].y += y * (l.fase === 1 ? 1 : .75); ps[j].r += r; } }), tras = (x, r) => c.pernas.forEach((l, j) => { if (!(l.fase % 2)) { ps[j].x += D * x; ps[j].r += r; } });
   switch (q.k) {
-    case 'bote': this.rx += D * (-P * .1 + B * .05); this.ry += H * (P * .3 - B * .12); this.rr += -P * .05 + B * .16; this.gira('t', -P * .1 + B * .12); this.gira('g', P * .22 - B * .1); this.gira('c', P * .1 - B * .12 + tr); frente(B * H * .55 - P * .02, -B * H * .5, B * .5); tras(-B * H * .5, -B * .9); break;
+    case 'bote': if (F.raspa && P) { const z = (t * 2.7) % 1, w = P * (q.tr > .12 ? 1 : 0), i = c.pernas.findIndex(l => l.fase === 1); if (i >= 0) { ps[i].x += D * H * w * (z < .5 ? .32 - z * 1.5 : -.43 + (z - .5) * 1.5); ps[i].y -= z < .5 ? 0 : H * .3 * w * sin((z - .5) * TAU); } this.gira('g', -P * .5); this.gira('c', -P * .22); this.ry -= H * P * .16; this.rr -= P * .05; }      // javali: raspa o chão com a cabeça baixa
+      this.rx += D * (-P * .1 + B * .05); this.ry += H * (P * .3 - B * .12); this.rr += -P * .05 + B * .16; this.gira('t', -P * .1 + B * .12); this.gira('g', P * .22 - B * .1); this.gira('c', P * .1 - B * .12 + tr); frente(B * H * .55 - P * .02, -B * H * .5, B * .5); tras(-B * H * .5, -B * .9); break;
     case 'sopro': this.rx += D * (-P * .06 + B * .05); this.rr += -P * .1 + B * .03; this.gira('g', P * .35 - B * .12); this.gira('c', P * .25 - B * .1 + tr + B * sin(t * 30) * .02); this.gira('m', -P * .1 - B * .3); break;
-    case 'ergue': case 'pisa': this.rr += -P * .3 + B * .06; this.ry += -P * H * .1 + B * H * .12; this.rx += D * -P * .04; this.gira('g', P * .15 - B * .1); this.gira('c', P * .25 - B * .15 + tr); this.gira('m', -P * .25 - B * .2); frente(P * H * .2 + B * .02, -P * H * .75, P * .8); break;
+    case 'ergue': case 'pisa': this.rr += P * .27 - B * .05; this.ry += -P * H * .1 + B * H * .12; this.rx += D * -P * .04; this.gira('g', P * .15 - B * .1); this.gira('c', P * .25 - B * .15 + tr); this.gira('m', -P * .25 - B * .2); frente(P * H * .2 + B * .02, -P * H * .75, P * .8); break;
     case undefined: break;
     default: this.rx += D * (-P * .09 + B * .14); this.ry += H * (P * .14 + B * .06); this.rr += -P * .03 + B * .07; this.gira('t', -P * .05 + B * .05); this.gira('g', P * .3 - B * .28); this.gira('c', P * .18 - B * .2 + tr); this.gira('m', -P * .3 + S * .1); frente(S * H * .3, -S * H * .4, S * .4);
   }
@@ -210,10 +255,20 @@ KIND.gente = function (a, t, an, dt) {
 KIND.pose = function (a, t) {
   const { c } = this, res = sin(t * 2.6); this.ry = (res * .5 + .5) * .004; this.gira('t', res * .008); this.gira('c', sin(t * 1.7 + 1) * .012); const it = c.ix.t; if (it !== undefined) this.sy[it] = 1 + res * .008; for (const [l, w] of [['a', 0], ['b', 1.3]]) { this.gira('b' + l, sin(t * 2.6 - .6 + w) * .015); this.gira('a' + l, sin(t * 2.6 - 1.2 + w) * .018); } if (c.motor.length) this.motores(t, 0, { p: 0, b: 0 }, 0); if (a.queda > 0) this.tomba(a.queda);
 };
+// corrida desenhada em vários quadros: cada desenho dobra até o meio do caminho do vizinho; aqui entram o voo, o peso e a dobra da perna que volta
+KIND.ciclo = function (a, t, an) {
+  const { c } = this, F = c.f, D = c.D, p = a.passo * TAU, q = a._cic, H = F.leg || .45; if (q) this.rumo(corpo(c.d, c.d.q[q.n]), q.w, q.w2);
+  if (c.ix.g !== undefined) {      // quatro patas: estica e recolhe, com um voo em cada ponta
+    const m = cos(p), tr = max0(-m), fr = max0(m); this.rr += m * .07 * (F.arfa ?? 1); this.ry -= (.5 - .5 * cos(p * 2)) * H * .2 - H * .04; this.gira('c', -m * .05);
+    for (const l of ['p', 'f']) { const w = l === 'f' ? .82 : 1; this.gira('t' + l + '1', tr * .22 * w); this.gira('t' + l + '2', -tr * .5 * w); this.gira('t' + l + '3', tr * .3 * w); this.gira('f' + l + '1', fr * .1 * w); this.gira('f' + l + '2', fr * .3 * w); this.gira('f' + l + '3', -fr * .75 * w); }
+  } else { const v = max0(cos(2 * p - 10 * PI / 3 * (F.voo ?? .5))) ** 1.5 * H * .1 * (F.salto ?? 1) * (1 - (a.frea || 0)); this.ry -= v; this.pes.forEach((o, j) => { o.y -= v; if (F.vert) return void (o.reto = 1); const f = ((a.passo + c.pernas[j].fase) % 1 + 1) % 1, k = (f - .36) / .64; o.x += D * (F.mais || 0) * (f < .36 ? 1 - 2 * f / .36 : -1 + 2 * k * k * (3 - 2 * k)); }); this.gira('c', sin(p * 2 + .8) * .02); if (F.vert) { const m = cos(p); this.rx += m * .016; this.gira('q', m * .03); this.gira('t', -m * .055); this.gira('c', m * .03); } }      // de frente: o peso passa de uma perna para a outra
+};
+KIND.morto = function (a, t) { if (this.c.motor.length) this.motores(t, 0, { p: 0, b: 0 }, 0); };
 // chegada: cada pose entra vinda da anterior, com os ossos afastados que voltam com embalo. d: tempo, s: quanto passa do ponto, x y r: corpo; ossos em radianos (braço e arma: + é para cima; tronco: + é para trás)
 const CHEGA = {
   ga: { d: .19, s: .9, x: .05, y: .012, r: 0, t: -.22, c: -.05, b: -.42, h: -.75 }, gb: { d: .12, s: 1.9, x: -.11, y: -.02, r: 0, t: .36, c: -.14, b: .75, h: 1.25 }, gc: { d: .12, s: 1.9, x: -.08, y: .045, r: 0, t: .12, c: .05, b: -.7, h: -1.15 },
   mag: { d: .26, s: 1.1, x: 0, y: .05, r: 0, t: -.12, c: -.2, b: -.55, h: -.3 }, dash: { d: .15, s: .7, x: -.07, y: -.03, r: -.3, t: .24, c: -.2, b: .4, h: .3 }, dor: { d: .16, s: 1.8, x: .06, y: 0, r: .1, t: -.34, c: -.35, b: -.4, h: -.3 }, lado: { d: .26, s: .9, x: .06, y: .03, r: 0, t: -.17, c: .07, b: .32, h: -.14 },
+  gav: { d: .19, s: .9, x: 0, y: .06, r: 0, t: .04, c: .04, b: 0, h: .22 }, gbv: { d: .1, s: 1.6, x: .02, y: -.07, r: 0, t: -.08, c: .05, b: -.4, h: -.85 }, gcv: { d: .18, s: 1.1, x: -.02, y: -.03, r: 0, t: .05, c: .03, b: .2, h: .4 }, ladov: { d: .24, s: .9, x: 0, y: .045, r: 0, t: 0, c: .04, b: .2, h: -.1 },
 };
 // tentáculo e outras hastes vivas: onda que sobe da base para a ponta
 KIND.haste = function (a, t, an) {
